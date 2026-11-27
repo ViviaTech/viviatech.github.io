@@ -7,11 +7,11 @@ featured: true
 projects: [atomplasma]
 resources:
   - label: Atom Plasma on GitHub
-    href: https://github.com/Zinoxx0/Atom-Plasma
+    href: https://github.com/ViviaTech/Atom-Plasma
   - label: Full changelog
-    href: https://github.com/Zinoxx0/Atom-Plasma/blob/main/CHANGELOG.md
+    href: https://github.com/ViviaTech/Atom-Plasma/blob/main/CHANGELOG.md
   - label: Architecture notes
-    href: https://github.com/Zinoxx0/Atom-Plasma/blob/main/docs/ARCHITECTURE.md
+    href: https://github.com/ViviaTech/Atom-Plasma/blob/main/docs/ARCHITECTURE.md
 cover: ../../assets/projects/atomplasma/desks/dusk.jpg
 coverAlt: An Atom Plasma desktop on a starry pink dusk wallpaper, with glass islands along the bottom edge
 ---

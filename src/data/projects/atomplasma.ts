@@ -1,6 +1,6 @@
 /**
  * Atom Plasma. Every fact here comes from the project's README and CHANGELOG at v1.1.2
- * (github.com/Zinoxx0/Atom-Plasma). Screenshots are the repository's own docs/showcase images.
+ * (github.com/ViviaTech/Atom-Plasma). Screenshots are the repository's own docs/showcase images.
  * Update this file when a release ships; the page, homepage card and tests follow.
  */
 import controlCenter from '../../assets/projects/atomplasma/control-center.jpg';
@@ -13,8 +13,8 @@ import themeLauncher from '../../assets/projects/atomplasma/theme-launcher.jpg';
 import themeModules from '../../assets/projects/atomplasma/theme-modules.jpg';
 import type { Project } from '../../lib/projects';
 
-const REPO = 'https://github.com/Zinoxx0/Atom-Plasma';
-const INSTALL_URL = 'https://raw.githubusercontent.com/Zinoxx0/Atom-Plasma/main/install.sh';
+const REPO = 'https://github.com/ViviaTech/Atom-Plasma';
+const INSTALL_URL = 'https://raw.githubusercontent.com/ViviaTech/Atom-Plasma/main/install.sh';
 
 const issue = (title: string) => `${REPO}/issues/new?title=${encodeURIComponent(title)}`;
 
