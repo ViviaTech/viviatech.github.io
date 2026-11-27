@@ -1,43 +1,120 @@
 ---
-import { NAV, SITE } from '../lib/site';
+/**
+ * The one header, on every page. On a project page it carries a breadcrumb (ViVia / Project) from
+ * the start, and once the hero has scrolled away its centre slot cross-fades from the site links
+ * to the page's own sections (main.ts). Book a Meeting never moves.
+ */
+import { BOOK_HREF, NAV, SITE } from '../lib/site';
 import Logo from './Logo.astro';
 
-const onHome = Astro.url.pathname === '/';
+export interface HeaderProject {
+  name: string;
+  sections: { id: string; label: string }[];
+}
+
+interface Props {
+  project?: HeaderProject;
+}
+
+const { project } = Astro.props;
+const path = Astro.url.pathname;
+const onHome = path === '/';
+const onJournal = path.startsWith('/journal/');
+const current = (href: string) => (href === '/' ? onHome : !href.includes('#') && path.startsWith(href));
+const isCurrent = (label: string, href: string) =>
+  current(href) || (project && label === 'Projects') || (onJournal && label === 'ViVia Journal');
 ---
 
-<header class="header" data-header>
+<header class:list={['header', { 'header--project': project }]} data-header data-mode="site">
   <div class="container header__row">
-    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
-      <Logo class="brand__mark" />
-      <span class="brand__name">ViVia</span>
-    </a>
+    <div class="header__left">
+      <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+        <Logo class="brand__mark" />
+        <span class="brand__name">ViVia</span>
+      </a>
+      {
+        project && (
+          <>
+            <span class="crumb__sep" aria-hidden="true">/</span>
+            <a class="crumb" href="#top">
+              {project.name}
+            </a>
+          </>
+        )
+      }
+    </div>
 
-    <nav class="nav" aria-label="Primary">
-      {NAV.map(({ label, href }) => <a href={href} data-spy={onHome ? '' : undefined}>{label}</a>)}
-    </nav>
+    <div class="header__center">
+      <nav class="nav nav--site" aria-label="Main" data-nav-site>
+        {
+          NAV.map(({ label, href }) => (
+            <a href={href} aria-current={isCurrent(label, href) ? 'page' : undefined} data-spy={onHome && href.includes('#') ? '' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      {
+        project && (
+          <nav class="nav nav--sections" aria-label="On this page" data-nav-sections inert>
+            {project.sections.map((s) => (
+              <a href={`#${s.id}`} data-spy>
+                {s.label}
+              </a>
+            ))}
+            <span class="nav__rule" aria-hidden="true" />
+            <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog">
+              Menu
+            </button>
+          </nav>
+        )
+      }
+    </div>
 
-    <a class="btn btn--ghost header__cta" href="/#contact">Start a project</a>
+    <a class="btn btn--primary btn--sm header__cta" href={BOOK_HREF} data-track="book_click" data-track-where="header">Book a Meeting</a>
 
-    <button class="menu-button" type="button" data-menu-open aria-label="Open menu">
+    <button class="menu-button" type="button" data-menu-open aria-label="Open menu" aria-haspopup="dialog">
       <span></span>
       <span></span>
     </button>
   </div>
+  {project && <div class="header__progress" data-progress aria-hidden="true"></div>}
 </header>
 
 <dialog class="menu" data-menu aria-label="Menu">
   <div class="menu__top">
-    <span class="kicker">Menu</span>
+    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+      <Logo class="brand__mark" />
+      <span class="brand__name">ViVia</span>
+    </a>
     <button class="menu__close" type="button" data-menu-close aria-label="Close menu">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M5 5l14 14M19 5L5 19"></path>
       </svg>
     </button>
   </div>
-  <nav aria-label="Menu">
-    {NAV.map(({ label, href }) => <a href={href}>{label}</a>)}
-  </nav>
-  <a class="btn btn--primary" href="/#contact">Start a project</a>
+  <div class="menu__body">
+    {
+      project && (
+        <section class="menu__group">
+          <p class="menu__label">On this page · {project.name}</p>
+          <nav aria-label={`${project.name} sections`} class="menu__sections">
+            {project.sections.map((s) => (
+              <a href={`#${s.id}`}>{s.label}</a>
+            ))}
+          </nav>
+        </section>
+      )
+    }
+    <section class="menu__group">
+      {project && <p class="menu__label">ViVia</p>}
+      <nav aria-label="Menu" class="menu__site">
+        {NAV.map(({ label, href }, i) => <a href={href} aria-current={isCurrent(label, href) ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{label}</a>)}
+      </nav>
+    </section>
+  </div>
+  <a class="btn btn--primary" href={BOOK_HREF} data-track="book_click" data-track-where="menu">Book a Meeting</a>
+  <p class="menu__foot"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
 </dialog>
 
 <style>
@@ -46,28 +123,36 @@ const onHome = Astro.url.pathname === '/';
     inset: 0 0 auto;
     z-index: 100;
     border-bottom: 1px solid transparent;
-    transition: background-color 0.3s, border-color 0.3s;
+    transition: background-color var(--dur-2), border-color var(--dur-2);
+    view-transition-name: site-header;
   }
 
+  /* Matte, not frosted: a blur over the animating circuit would recomposite every frame. */
   .header:global(.is-stuck) {
     border-bottom-color: var(--line);
-    background: rgb(5 7 13 / 0.72);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
+    background: rgb(5 7 13 / 0.94);
   }
 
   .header__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--s-6);
+    height: var(--header);
+  }
+
+  .header__left {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    height: var(--header);
+    gap: var(--s-3);
+    min-width: 0;
   }
 
   .brand {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 0.625rem;
-    margin-right: auto;
   }
 
   .brand :global(.brand__mark) {
@@ -82,32 +167,141 @@ const onHome = Astro.url.pathname === '/';
     letter-spacing: -0.02em;
   }
 
+  .crumb__sep {
+    color: var(--text-3);
+    font-weight: 300;
+  }
+
+  .crumb {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 240ms var(--ease);
+  }
+
+  .header[data-mode='section'] .crumb,
+  .crumb:hover {
+    color: var(--text);
+  }
+
+  /* Both navs share one cell; only one is ever shown, so nothing around them moves. */
+  .header__center {
+    display: grid;
+    justify-items: end;
+    min-width: 0;
+  }
+
   .nav {
     display: flex;
-    gap: 0.25rem;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 0.125rem;
+    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s;
   }
 
-  .nav a {
-    padding: 0.5rem 0.875rem;
+  .nav a,
+  .nav__menu {
+    position: relative;
+    padding: 0.5rem 0.75rem;
+    border: 0;
     border-radius: var(--radius-s);
+    background: none;
     color: var(--text-2);
     font-size: var(--fs-sm);
-    transition: color 0.2s, background-color 0.2s;
+    white-space: nowrap;
+    transition: color var(--dur-1), background-color var(--dur-1);
   }
 
-  .nav a:hover {
+  .nav a:hover,
+  .nav__menu:hover {
     color: var(--text);
     background: rgb(255 255 255 / 0.05);
   }
 
+  .nav a[aria-current],
   .nav a:global(.is-active) {
     color: var(--text);
   }
 
-  .header__cta {
-    min-height: 38px;
-    padding-inline: 0.875rem;
-    font-size: var(--fs-sm);
+  .nav:has(:global(.is-active)) a[aria-current]:not(:global(.is-active)) {
+    color: var(--text-2);
+  }
+
+  .nav:has(:global(.is-active)) a[aria-current]::after {
+    display: none;
+  }
+
+  /* The underline wears the hue of the section being read (scripts/main.ts sets data-tint). */
+  .nav a[aria-current]::after,
+  .nav a:global(.is-active)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0.25rem;
+    height: 1px;
+    background: var(--tint);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
+    transition: background-color 600ms ease, box-shadow 600ms ease;
+  }
+
+  .nav__rule {
+    width: 1px;
+    height: 16px;
+    margin-inline: var(--s-2);
+    background: var(--line-2);
+  }
+
+  .nav--sections {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 5px;
+    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s 380ms;
+  }
+
+  .header[data-mode='section'] .nav--site {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -5px;
+    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s 380ms;
+  }
+
+  .header[data-mode='section'] .nav--sections {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s;
+  }
+
+  /* Reading progress along the header's lower edge, in the page's accent. */
+  .header__progress {
+    --progress: 0;
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--accent, var(--text-2));
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+    opacity: 0;
+    transition: opacity var(--dur-2);
+  }
+
+  .header[data-mode='section'] .header__progress {
+    opacity: 0.85;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .header__progress {
+      animation: header-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes header-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 
   .menu-button {
@@ -129,13 +323,14 @@ const onHome = Astro.url.pathname === '/';
   }
 
   .menu {
-    width: 100%;
+    width: min(100%, 26rem);
     max-width: none;
     height: 100dvh;
     max-height: none;
-    margin: 0;
-    padding: 0 var(--gutter) 2rem;
+    margin: 0 0 0 auto;
+    padding: 0 var(--gutter) var(--s-8);
     border: 0;
+    border-left: 1px solid var(--line);
     background: var(--bg);
     color: var(--text);
   }
@@ -145,15 +340,28 @@ const onHome = Astro.url.pathname === '/';
     flex-direction: column;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: menu-in 320ms var(--ease);
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 16px 0;
+    }
+  }
+
+  .menu::backdrop {
+    background: rgb(3 4 8 / 0.7);
+  }
+
   .menu__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: var(--header);
-  }
-
-  .menu__top .kicker {
-    margin: 0;
   }
 
   .menu__close {
@@ -166,29 +374,93 @@ const onHome = Astro.url.pathname === '/';
     background: none;
   }
 
-  .menu nav {
-    display: flex;
-    flex-direction: column;
+  .menu__body {
+    display: grid;
     flex: 1;
-    padding-top: 1rem;
+    align-content: start;
+    gap: var(--s-8);
+    padding-top: var(--s-4);
+    overflow-y: auto;
   }
 
-  .menu nav a {
-    padding: 1rem 0;
+  .menu__label {
+    margin-bottom: var(--s-2);
+    color: var(--text-3);
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .menu__sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .menu__sections a {
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  .menu__site {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu__site a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
     border-bottom: 1px solid var(--line);
-    font-size: 1.75rem;
+    font-size: clamp(1.375rem, 4.5vw, 1.75rem);
     font-weight: 500;
     letter-spacing: -0.02em;
   }
 
-  @media (max-width: 767px) {
-    .nav,
-    .header__cta {
+  .menu__site a span {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1 var(--mono);
+  }
+
+  .menu > .btn {
+    margin-top: var(--s-6);
+  }
+
+  .menu__foot {
+    margin-top: var(--s-5);
+    color: var(--text-3);
+    font: 400 var(--fs-sm) / 1.4 var(--mono);
+    text-align: center;
+  }
+
+  @media (max-width: 1079px) {
+    .header__center {
       display: none;
+    }
+
+    .header__row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--s-3);
     }
 
     .menu-button {
       display: grid;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .header--project .brand__name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 379px) {
+    .header__cta {
+      padding-inline: var(--s-3);
     }
   }
 </style>

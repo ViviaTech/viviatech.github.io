@@ -1,76 +1,172 @@
 ---
-import { CATEGORIES } from '../lib/site';
-import { formatDate, postUrl, type Post } from '../lib/journal';
+import { CATEGORIES, formatDate, isoDay, postUrl, readingTime, STAGES, type Post } from '../lib/journal';
 import PostCover from './PostCover.astro';
 
 interface Props {
   post: Post;
+  /** `feature`: wide, image beside the text, for the lead article. */
+  variant?: 'card' | 'feature';
+  /** Heading level, so cards fit the outline of the page they're on. */
+  level?: 'h2' | 'h3';
 }
 
-const { post } = Astro.props;
-const { title, description, category, date, when } = post.data;
+const { post, variant = 'card', level = 'h3' } = Astro.props;
+const { title, description, category, date, stage } = post.data;
+const Heading = level;
+const feature = variant === 'feature';
 ---
 
-<article class="post card spot" data-category={category}>
-  <a href={postUrl(post)}>
+<article class:list={['post', { 'post--feature': feature }]} data-category={category} data-spot>
+  <a href={postUrl(post)} class="post__link">
     <div class="post__cover">
-      <PostCover post={post} widths={[480, 800]} sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 400px" />
+      <PostCover
+        post={post}
+        widths={feature ? [640, 960, 1280] : [480, 800]}
+        sizes={feature ? '(max-width: 900px) 100vw, 720px' : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px'}
+      />
     </div>
     <div class="post__body">
       <p class="post__meta">
-        <span>{CATEGORIES[category]}</span>
-        {when ? <span>{when}</span> : <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
+        <span class="post__category">{CATEGORIES[category]}</span>
+        <time datetime={isoDay(date)}>{formatDate(date)}</time>
+        {feature && <span>{readingTime(post)}</span>}
+        {stage && <span class="badge badge--plain">{STAGES[stage]}</span>}
       </p>
-      <h3>{title}</h3>
-      <p>{description}</p>
+      <Heading class="post__title">{title}</Heading>
+      <p class="post__summary">{description}</p>
+      <span class="link-arrow post__cta">Read article</span>
     </div>
   </a>
 </article>
 
 <style>
-  .post a {
+  .post {
+    container-type: inline-size;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    overflow: hidden;
+    transition: border-color var(--dur-2);
+  }
+
+  .post:hover,
+  .post:focus-within {
+    border-color: var(--line-3);
+  }
+
+  .post__link {
     display: flex;
     flex-direction: column;
     height: 100%;
   }
 
+  .post__link:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radius-l);
+  }
+
   .post__cover {
-    aspect-ratio: 20 / 11;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border-bottom: 1px solid var(--line);
   }
 
   .post__cover :global(.cover),
   .post__cover :global(.post-cover__photo) {
-    transition: transform 0.8s var(--ease);
+    transition: scale 1.2s var(--ease);
   }
 
   .post:hover .post__cover :global(.cover),
   .post:hover .post__cover :global(.post-cover__photo) {
-    transform: scale(1.04);
+    scale: 1.025;
   }
 
   .post__body {
-    padding: 1.25rem 1.5rem 1.5rem;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--s-5) var(--s-6) var(--s-6);
   }
 
   .post__meta {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.875rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
     color: var(--text-3);
-    font: 400 var(--fs-label)/1.4 var(--mono);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
   }
 
-  .post h3 {
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.25;
+  /* Each category keeps one hue of the logo's gradient, on the label and the card's spotlight. */
+  .post[data-category='projects'],
+  .post[data-category='milestones'] { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
+  .post[data-category='engineering'],
+  .post[data-category='updates'] { --tint: var(--azure); --tint-ink: var(--azure-ink); }
+  .post[data-category='research'] { --tint: var(--violet); --tint-ink: var(--violet-ink); }
+  .post[data-category='community'] { --tint: var(--pink); --tint-ink: var(--pink-ink); }
+
+  .post__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    color: var(--tint-ink);
   }
 
-  .post__body > p:last-child {
-    margin-top: 0.625rem;
+  .post__category::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: var(--tint);
+    box-shadow: 0 0 8px var(--tint);
+  }
+
+  .post__title {
+    color: var(--text);
+    font-size: var(--fs-h4);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--lh-snug);
+  }
+
+  .post__summary {
+    margin-top: var(--s-3);
     font-size: 0.9375rem;
+  }
+
+  .post__cta {
+    margin-top: auto;
+    padding-top: var(--s-5);
+    font-size: var(--fs-sm);
+  }
+
+  /* The lead article: image beside the text when there's room. */
+  @container (min-width: 760px) {
+    .post--feature .post__link {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .post--feature .post__cover {
+      aspect-ratio: auto;
+      min-height: 100%;
+      border-right: 1px solid var(--line);
+      border-bottom: 0;
+    }
+
+    .post--feature .post__body {
+      justify-content: center;
+      padding: clamp(1.75rem, 4cqi, 3rem);
+    }
+
+    .post--feature .post__title {
+      font-size: var(--fs-h3);
+    }
+
+    .post--feature .post__summary {
+      font-size: 1rem;
+    }
   }
 </style>

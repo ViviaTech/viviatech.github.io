@@ -1,0 +1,221 @@
+---
+/**
+ * An unreleased project's road to release, drawn as a branch that leaves main and merges back at
+ * the first release. No dates: only the stages, and which one is now.
+ */
+interface Props {
+  /** Index of the current stage. */
+  current: number;
+  stages: { title: string; text: string }[];
+}
+
+const { current, stages } = Astro.props;
+// Geometry: main runs along the top; the branch drops at 45°, carries the stages, and rises back.
+const W = 960;
+const MAIN = 28;
+const LANE = 96;
+// Stage nodes sit at the centres of the three text columns below.
+const xs = [160, 480, 800];
+const rise = LANE - MAIN;
+const branch = `M40 ${MAIN}L${40 + rise} ${LANE}H${xs[2] - rise}L${xs[2]} ${MAIN}`;
+---
+
+<div class="roadmap" data-roadmap>
+  <svg class="roadmap__line" viewBox={`0 0 ${W} 130`} aria-hidden="true" data-git-graph data-draw="view" data-span="2.2">
+    <path class="rm-main" d={`M0 ${MAIN}H${W}`} />
+    <path class="rm-branch" d={branch} pathLength="100" />
+    {
+      xs.map((x, i) => {
+        const y = i === stages.length - 1 ? MAIN : LANE;
+        return (
+          <g class:list={['rm-node', `rm-node--${i}`, { 'is-done': i < current, 'is-now': i === current, 'is-next': i > current }]}>
+            {i === current && <circle class="rm-pulse" cx={x} cy={y} r="14" />}
+            <circle cx={x} cy={y} r={i === stages.length - 1 ? 8 : 6} />
+            {i === stages.length - 1 && <circle cx={x} cy={y} r="3" class="rm-core" />}
+          </g>
+        );
+      })
+    }
+  </svg>
+  <ol class="roadmap__stages">
+    {
+      stages.map((s, i) => (
+        <li class:list={{ 'is-now': i === current }} aria-current={i === current ? 'step' : undefined}>
+          <p class="roadmap__state">{i < current ? 'Done' : i === current ? 'Now' : 'Planned'}</p>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .roadmap__line {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .rm-main {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.16);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+  }
+
+  .rm-branch {
+    fill: none;
+    stroke: var(--plan);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+  }
+
+  .rm-node circle {
+    fill: var(--bg);
+    stroke: var(--text-3);
+    stroke-width: 2;
+  }
+
+  .rm-node.is-done circle {
+    fill: var(--text-2);
+    stroke: var(--text-2);
+  }
+
+  .rm-node.is-now circle {
+    stroke: var(--plan);
+  }
+
+  .rm-node.is-next circle {
+    stroke-dasharray: 3 3;
+  }
+
+  .rm-node .rm-core {
+    fill: var(--text-3);
+    stroke: none;
+  }
+
+  .rm-pulse {
+    fill: none !important;
+    stroke: var(--plan) !important;
+    stroke-width: 1.5 !important;
+    opacity: 0.35;
+  }
+
+  .roadmap__stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-6);
+    text-align: center;
+  }
+
+  .roadmap__stages li {
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+
+  .roadmap__state {
+    margin-bottom: var(--s-2);
+    color: var(--text-3);
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .is-now .roadmap__state {
+    color: var(--plan);
+  }
+
+  .roadmap__stages h3 {
+    font-size: var(--fs-h4);
+  }
+
+  .roadmap__stages p:last-child {
+    margin-top: var(--s-2);
+    color: var(--text-3);
+    font-size: 0.9375rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rm-pulse {
+      animation: breathe 4s ease-in-out infinite alternate;
+    }
+
+    :global(html.js) .roadmap__line:not(:global(.is-drawn)) .rm-branch {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    :global(html.js) .roadmap__line:not(:global(.is-drawn)) .rm-node {
+      opacity: 0;
+    }
+
+    .roadmap__line:global(.is-playing) .rm-branch {
+      animation: rm-draw 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .roadmap__line:global(.is-playing) .rm-node {
+      animation: rm-fade 500ms ease forwards;
+    }
+
+    .roadmap__line:global(.is-playing) .rm-node--0 { animation-delay: 0.5s; }
+    .roadmap__line:global(.is-playing) .rm-node--1 { animation-delay: 0.9s; }
+    .roadmap__line:global(.is-playing) .rm-node--2 { animation-delay: 1.5s; }
+  }
+
+  @keyframes breathe {
+    from { opacity: 0.2; }
+    to { opacity: 0.55; }
+  }
+
+  @keyframes rm-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes rm-fade {
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 700px) {
+    .roadmap__line {
+      display: none;
+    }
+
+    .roadmap__stages {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: var(--s-6);
+      border-left: 1.5px solid var(--plan);
+      text-align: left;
+    }
+
+    .roadmap__stages li {
+      position: relative;
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    /* The stages as commits on the branch line. */
+    .roadmap__stages li::before {
+      content: '';
+      position: absolute;
+      top: 0.15rem;
+      left: calc(var(--s-6) * -1 - 5.75px);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-2);
+    }
+
+    .roadmap__stages li.is-now::before {
+      border: 2px solid var(--plan);
+      background: var(--bg);
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--plan) 22%, transparent);
+    }
+
+    .roadmap__stages li.is-now ~ li::before {
+      border: 1.5px dashed var(--text-3);
+      background: var(--bg);
+    }
+  }
+</style>

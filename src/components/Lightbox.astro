@@ -1,0 +1,77 @@
+---
+/** One full-size image viewer per page, filled by scripts/lightbox.ts from whatever was clicked. */
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Image viewer">
+  <div class="lightbox__top">
+    <p class="lightbox__title" data-lightbox-title></p>
+    <button type="button" data-lightbox-close aria-label="Close viewer">✕</button>
+  </div>
+  <div class="lightbox__body" data-lightbox-body></div>
+</dialog>
+
+<script src="../scripts/lightbox.ts"></script>
+
+<style>
+  .lightbox {
+    width: min(96vw, 1920px);
+    max-width: none;
+    max-height: 96dvh;
+    padding: var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .lightbox::backdrop {
+    background: rgb(3 4 8 / 0.9);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] {
+      animation: lightbox-in var(--dur-2) var(--ease);
+    }
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+      scale: 0.985;
+    }
+  }
+
+  .lightbox__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 0 var(--s-2) var(--s-3);
+  }
+
+  .lightbox__title {
+    font: 500 var(--fs-sm) / 1.3 var(--mono);
+  }
+
+  .lightbox__top button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: none;
+  }
+
+  .lightbox__body {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .lightbox__body :global(img) {
+    width: 100%;
+    max-height: calc(96dvh - 6rem);
+    object-fit: contain;
+    border-radius: var(--radius-m);
+  }
+</style>

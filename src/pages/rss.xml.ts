@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
   const posts = await getPosts();
   return rss({
     title: 'ViVia Journal',
-    description: SITE.tagline,
+    description: SITE.summary,
     site: context.site ?? SITE.url,
     items: posts.map((post) => ({
       title: post.data.title,

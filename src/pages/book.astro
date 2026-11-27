@@ -1,0 +1,393 @@
+---
+import BookingFlow from '../components/BookingFlow.astro';
+import Base from '../layouts/Base.astro';
+import { BOOKING, EMBED_PREFIX, ENQUIRY_TYPES, SITE } from '../lib/site';
+
+// Four states, so a half-finished setup never shows a broken frame:
+// live   - ViVia's own flow, booking through the Worker (worker/);
+// embed  - Google's schedule loads in the page when the visitor asks (Google gets nothing before that);
+// link   - only a share link: send people to Google's booking page;
+// email  - nothing configured yet: arrange it by email.
+const api = (import.meta.env.PUBLIC_BOOKING_API || BOOKING.api).replace(/\/$/, '');
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || BOOKING.turnstileSiteKey;
+const state = api ? 'live' : BOOKING.embedUrl.startsWith(EMBED_PREFIX) ? 'embed' : BOOKING.url ? 'link' : 'email';
+if (state === 'embed') Astro.csp?.insertDirective('frame-src https://calendar.google.com');
+if (state === 'live') {
+  // The Worker, and Turnstile's script and frame. Nothing else leaves the page.
+  Astro.csp?.insertDirective(`connect-src 'self' ${new URL(api).origin}`);
+  if (siteKey) {
+    // Naming any script source replaces Astro's default 'self', so it is named again.
+    Astro.csp?.insertScriptResource("'self'");
+    Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
+    Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
+  }
+}
+
+const mailSubject = encodeURIComponent('Meeting request');
+const mailBody = encodeURIComponent(
+  'Hello ViVia,\n\nI’d like to book a meeting about:\n\n\nTimes that suit me (with time zone):\n\n\nName:\nCompany (optional):\n',
+);
+const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
+---
+
+<Base
+  title="Book a Meeting"
+  description="Book a meeting with ViVia Technologies. Choose a time, tell us what you’d like to discuss, and get a Google Meet link by email."
+  breadcrumbs={[{ name: 'Book a Meeting', path: '/book/' }]}
+>
+  <div class="container book">
+    <header class="book__head">
+      <p class="eyebrow"><b>Book a Meeting</b> Online, via Google Meet</p>
+      <h1>Let’s find a time to talk.</h1>
+      <p>
+        {
+          state === 'email'
+            ? 'Tell us a couple of times that suit you and briefly what you’d like to discuss. We’ll send a calendar invitation with a Google Meet link.'
+            : 'Choose a time that suits you and tell us briefly what you’d like to discuss. You’ll receive a calendar invitation with a Google Meet link.'
+        }
+      </p>
+    </header>
+
+    <ol class="steps" data-bk-steps>
+      {
+        (state === 'email'
+          ? [
+              ['Write to us', 'A few times that suit you, with your time zone. We’re based in Lisbon.'],
+              ['Say what it’s about', 'Your name and a line about what you’d like to discuss.'],
+              ['Get the invitation', 'We reply with a calendar invitation and its Google Meet link.'],
+            ]
+          : [
+              ['Choose a date and time', 'Available times are shown in your own time zone. We’re based in Lisbon.'],
+              ['Add your details', 'Your name, your email and a line about what you’d like to discuss.'],
+              ['Get the invitation', 'The confirmation email holds the date, the time and the Google Meet link.'],
+            ]
+        ).map(([title, text], i) => (
+          <li class:list={{ 'is-current': state === 'live' && i === 0 }}>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <strong>{title}</strong>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="schedule" aria-labelledby="schedule-title" data-state={state}>
+      <h2 id="schedule-title" class="sr-only">Available times</h2>
+      {state === 'live' && <BookingFlow api={api} siteKey={siteKey} fallbackUrl={BOOKING.url || undefined} mailto={mailto} />}
+      {
+        state === 'embed' && (
+          <div class="facade" data-booking data-src={BOOKING.embedUrl}>
+            <div class="facade__cover">
+              <p class="facade__title">See available times</p>
+              <p>
+                The schedule is provided by Google Calendar and loads only when you ask for it, so Google receives nothing
+                from this page until then.
+              </p>
+              <div class="facade__actions">
+                <button class="btn btn--primary" type="button" data-booking-load>
+                  Show Available Times
+                </button>
+                {BOOKING.url && (
+                  <a class="btn btn--ghost" href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
+                    Open in Google Calendar ↗
+                  </a>
+                )}
+              </div>
+            </div>
+            <div class="sheet" data-booking-sheet hidden>
+              <div class="sheet__bar">
+                <span>Google Calendar · Appointment schedule</span>
+                {BOOKING.url && (
+                  <a href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
+                    Open in a new tab ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      }
+      {
+        state === 'link' && (
+          <div class="facade">
+            <div class="facade__cover">
+              <p class="facade__title">Choose a time on Google Calendar</p>
+              <p>Our booking page opens on Google Calendar, which checks availability and sends the invitation.</p>
+              <div class="facade__actions">
+                <a class="btn btn--primary" href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
+                  Choose a Time ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        )
+      }
+      {
+        state === 'email' && (
+          <div class="facade">
+            <div class="facade__cover">
+              <p class="facade__title">Arrange it by email</p>
+              <p>
+                Online booking is being set up. In the meantime, email us with a couple of times that suit you and we’ll
+                send an invitation with a Google Meet link.
+              </p>
+              <div class="facade__actions">
+                <a class="btn btn--primary" href={mailto} data-track="booking_email">
+                  Email to Arrange a Meeting
+                </a>
+                <a class="btn btn--ghost" href={SITE.phoneHref}>
+                  Call {SITE.phone}
+                </a>
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </section>
+
+    <div class="book__more">
+      <div>
+        <h2>What we can talk about</h2>
+        <ul>
+          {ENQUIRY_TYPES.map((t) => <li>{t.label === 'Something else' ? 'Anything else technical you’re weighing up' : t.label}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Prefer to write?</h2>
+        <p>
+          Send us a message from the <a href="/contact/">contact page</a>, or email
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        </p>
+        <p class="book__privacy">
+          {
+            state === 'email'
+              ? 'How we handle what you send us is in our '
+              : state === 'live'
+                ? 'Your booking goes into our Google Calendar through our booking service on Cloudflare, and Google sends the invitation. Read our '
+                : 'Bookings are handled by Google Calendar, which receives the details you enter there. Read our '
+          }
+          <a href="/privacy/">privacy notice</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {state === 'embed' && <script src="../scripts/booking.ts"></script>}
+</Base>
+
+<style>
+  .book {
+    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+  }
+
+  .book__head {
+    max-width: 48rem;
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .book__head > p:last-child {
+    max-width: 38rem;
+    margin-top: var(--s-6);
+    font-size: var(--fs-lead);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+
+  .steps li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5) var(--s-6) var(--s-5) 0;
+  }
+
+  .steps li + li {
+    padding-left: var(--s-6);
+    border-left: 1px solid var(--line);
+  }
+
+  .steps span {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1 var(--mono);
+    transition: color 400ms ease;
+  }
+
+  /* With the live flow, the step you're on is lit. */
+  .steps li {
+    position: relative;
+  }
+
+  .steps li::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 3rem;
+    height: 1px;
+    background: var(--tint);
+    box-shadow: 0 0 8px var(--tint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 600ms var(--ease);
+  }
+
+  .steps li + li::before {
+    left: var(--s-6);
+  }
+
+  .steps li.is-current::before {
+    transform: scaleX(1);
+  }
+
+  .steps li.is-current span {
+    color: var(--tint-ink);
+  }
+
+  .steps strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .steps p {
+    font-size: var(--fs-sm);
+  }
+
+  .facade {
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .facade__cover {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-3);
+    padding: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .facade__cover > p:not(.facade__title) {
+    max-width: 38rem;
+  }
+
+  .facade__title {
+    color: var(--text);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .facade__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+
+  /* Google's schedule is light: framed as a deliberate sheet, not a white box. */
+  .sheet {
+    margin: 0 var(--s-3) var(--s-3);
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: #fff;
+    box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  }
+
+  .sheet__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid #e3e6ec;
+    color: #4a5263;
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+  }
+
+  .sheet__bar a {
+    color: #1a56c4;
+  }
+
+  .sheet :global(iframe) {
+    display: block;
+    width: 100%;
+    height: min(78vh, 720px);
+    border: 0;
+  }
+
+  .book__more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-8);
+    margin-top: var(--s-12);
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+
+  .book__more h2 {
+    margin-bottom: var(--s-4);
+    font-size: var(--fs-h4);
+  }
+
+  .book__more ul {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .book__more li {
+    position: relative;
+    padding-left: var(--s-5);
+  }
+
+  .book__more li::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 8px;
+    height: 1px;
+    background: var(--text-3);
+  }
+
+  .book__more p + p {
+    margin-top: var(--s-3);
+  }
+
+  .book__more a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .book__privacy {
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 760px) {
+    .steps,
+    .book__more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .steps li,
+    .steps li + li {
+      padding: var(--s-4) 0;
+      border-left: 0;
+    }
+
+    .steps li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    .steps li + li::before {
+      left: 0;
+    }
+  }
+</style>

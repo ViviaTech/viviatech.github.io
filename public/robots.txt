@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://viviatech.github.io/sitemap-index.xml
+Sitemap: https://viviatechnologies.com/sitemap-index.xml

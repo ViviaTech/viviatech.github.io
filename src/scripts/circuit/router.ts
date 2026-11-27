@@ -180,8 +180,11 @@ export class Router {
     }
   }
 
-  /** Find a path, reserve it, and return its cells. Null if unroutable. */
-  route(from: Point, to: Point): NetCell[] | null {
+  /**
+   * Find a path, reserve it, and return its cells. Null if unroutable. Pass `visits` to record
+   * every state the search expands, in order (the Journal's router lab draws them).
+   */
+  route(from: Point, to: Point, visits?: number[]): NetCell[] | null {
     if (!this.isFree(from) || !this.isFree(to)) return null;
 
     const { cols, rows, cost, seen, closed, parent, heap } = this;
@@ -222,6 +225,7 @@ export class Router {
       const state = heap.pop();
       if (closed[state] === search) continue;
       closed[state] = search;
+      if (visits) visits.push(state);
 
       const cell = state >> 4;
       if (cell === goal) {

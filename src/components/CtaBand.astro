@@ -1,0 +1,185 @@
+---
+import { BOOK_HREF, ENQUIRY_TYPES } from '../lib/site';
+import Circuit from './Circuit.astro';
+
+interface Props {
+  id?: string;
+  title?: string;
+  text?: string;
+  /** Where the band sits, for analytics. */
+  where: string;
+  /** A live board behind the band (homepage only, to keep other pages light). */
+  board?: boolean;
+  /** Enquiry type shortcuts under the buttons. */
+  types?: boolean;
+  /** Overrides the primary action (Book a Meeting by default). */
+  primary?: { label: string; href: string; track?: string };
+  /** Overrides the secondary action. */
+  secondary?: { label: string; href: string; track?: string };
+  /** Quieter text links under the buttons. */
+  extra?: { label: string; href: string }[];
+}
+
+const {
+  id,
+  title = 'Let’s Make Something Happen.',
+  text = 'Have a project in mind, need help with a technical challenge, or want to explore a partnership? Tell us what you’re working on. We’d be happy to discuss how technology could help.',
+  where,
+  board = false,
+  types = true,
+  primary = { label: 'Book a Meeting', href: BOOK_HREF, track: 'book_click' },
+  secondary = { label: 'Contact ViVia', href: '/contact/' },
+  extra = [],
+} = Astro.props;
+// The closing word carries the highlight: the page's hue, or the brand gradient on the homepage,
+// answering the hero's "affordable".
+const words = title.trim().split(' ');
+const last = words.pop();
+const lead = words.join(' ');
+---
+
+<section class:list={['cta', { 'cta--board': board }]} id={id} aria-labelledby={`cta-${where}`}>
+  {board && <Circuit mode="calm" />}
+
+  <div class="container cta__inner">
+    <div class="cta__copy" data-keepout>
+      <h2 id={`cta-${where}`}>
+        <slot name="title">{lead} <span class:list={['hl', { 'hl--gradient': board }]}>{last}</span></slot>
+      </h2>
+      <p>{text}</p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href={primary.href} data-track={primary.track} data-track-where={where}>
+          {primary.label} <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn--ghost" href={secondary.href} data-track={secondary.track} data-track-where={where}>{secondary.label}</a>
+      </div>
+      {
+        extra.length > 0 && (
+          <p class="cta__extra">
+            {extra.map((l) => (
+              <a class="link-arrow" href={l.href}>
+                {l.label}
+              </a>
+            ))}
+          </p>
+        )
+      }
+      {
+        types && (
+          <div class="cta__types">
+            <span>Or start with</span>
+            <ul>
+              {ENQUIRY_TYPES.map((t) => (
+                <li>
+                  <a href={`/contact/?type=${t.id}`}>{t.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    padding-block: var(--section);
+    overflow: clip;
+    border-top: 1px solid var(--line);
+  }
+
+  .cta--board::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(5 7 13 / 0.94) 0%, rgb(5 7 13 / 0.82) 44%, rgb(5 7 13 / 0.12) 78%);
+    pointer-events: none;
+  }
+
+  /* Blends the board into the sections around it. */
+  .cta--board::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--bg), transparent 16%, transparent 84%, var(--surface));
+    pointer-events: none;
+  }
+
+  .cta__inner {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .cta__copy {
+    max-width: 46rem;
+    pointer-events: auto;
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
+    letter-spacing: -0.04em;
+  }
+
+  .cta__copy > p {
+    max-width: 38rem;
+    margin-top: var(--s-5);
+    font-size: var(--fs-lead);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+
+  .cta__extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin-top: var(--s-6);
+    font-size: 0.9375rem;
+  }
+
+  .cta__types {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+
+  .cta__types > span {
+    color: var(--text-3);
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cta__types ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .cta__types a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgb(5 7 13 / 0.6);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+
+  .cta__types a:hover {
+    border-color: color-mix(in oklch, var(--tint) 55%, var(--line-2));
+    color: var(--text);
+  }
+</style>

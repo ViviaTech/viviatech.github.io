@@ -2,48 +2,63 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
-import Atmosphere from '../components/Atmosphere.astro';
 import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import Seo from '../components/Seo.astro';
+import Header, { type HeaderProject } from '../components/Header.astro';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import { createHash } from 'node:crypto';
+import { ANALYTICS } from '../lib/site';
 
-interface Props {
-  title?: string;
-  description?: string;
-  article?: { published: Date };
-  noindex?: boolean;
-  /** Full-strength backdrop, for pages that manage it behind their own text. */
-  fullBackdrop?: boolean;
+interface Props extends SeoProps {
+  /** Project pages: a breadcrumb and the page's sections in the header. */
+  project?: HeaderProject;
+  /** Atom Plasma: the wallpaper whose palette the page starts in (see atom-stage.ts). */
+  scene?: string;
 }
 
-const { fullBackdrop = false, ...seo } = Astro.props;
+const { project, scene, ...seo } = Astro.props;
+
+// Marks the page before first paint: `js` switches components to their interactive layout, and
+// `js-reveal` lets content below the fold enter gently. If main.ts never confirms (it failed to
+// load), `js-reveal` is removed and everything simply shows.
+const PREPAINT =
+  "(d=>{d.classList.add('js','js-reveal');setTimeout(()=>{if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
+// Astro hashes the scripts it bundles, not inline ones: add this one to the page's policy.
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(PREPAINT).digest('base64')}`);
+
+// Analytics is off until it has a site id; only then does the page allow talking to its host.
+const analytics = ANALYTICS.websiteId ? { id: ANALYTICS.websiteId, host: new URL(ANALYTICS.host).origin } : null;
+if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-umami={analytics?.id} data-umami-host={analytics?.host} data-atom-scene={scene}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#05070d" />
+    <meta name="color-scheme" content="dark" />
     <meta name="generator" content={Astro.generator} />
     <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="ViVia Journal" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Seo {...seo} />
+    <script is:inline set:html={PREPAINT} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Atmosphere dim={!fullBackdrop} />
-    <Header />
+    <Header project={project} />
     <main id="main">
       <slot />
     </main>
     <Footer />
     <script src="../scripts/main.ts"></script>
+    <script src="../scripts/analytics.ts"></script>
   </body>
 </html>

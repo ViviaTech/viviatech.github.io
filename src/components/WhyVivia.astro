@@ -1,0 +1,237 @@
+---
+// The brief's five themes. Claims stay at what the company can stand behind.
+const reasons = [
+  {
+    title: 'Affordable innovation',
+    text: 'We aim to make useful technology and technical expertise more accessible.',
+    icon: 'M12 3a9 9 0 1 0 9 9M16 3h5v5M21 3l-7 7',
+  },
+  {
+    title: 'Practical solutions',
+    text: 'We focus on turning ideas and requirements into working outcomes.',
+    icon: 'M4 4h16v16H4zM8 12.5l2.5 2.5L16 9.5',
+  },
+  {
+    title: 'Technical versatility',
+    text: 'We work across software, hardware, prototyping and technology consultancy.',
+    icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  },
+  {
+    title: 'Learning through building',
+    text: 'Our projects demonstrate experimentation, development and continuous improvement.',
+    icon: 'M3 20h5v-5h5v-5h5V5h3',
+  },
+  {
+    title: 'Community and industry presence',
+    text: 'Participation in relevant events and communities helps us learn, connect and share our work.',
+    icon: 'M12 5a2 2 0 1 0 0 .01M5 18a2 2 0 1 0 0 .01M19 18a2 2 0 1 0 0 .01M12 7v4l-6 5.5M12 11l6 5.5',
+  },
+];
+---
+
+<section class="section" id="why" aria-labelledby="why-title" data-tint="violet">
+  <div class="container why">
+    <div class="why__head">
+      <p class="eyebrow"><b>04</b> Why ViVia</p>
+      <h2 id="why-title">Why Choose <span class="hl">ViVia?</span></h2>
+      <p>
+        We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.
+      </p>
+      <a class="link-arrow" href="#projects">See the work</a>
+      <ol class="why__ticks" id="why-ticks" aria-hidden="true">
+        {reasons.map(() => <li />)}
+      </ol>
+    </div>
+
+    <ol class="why__list" data-follow="why-ticks">
+      {
+        reasons.map(({ title, text, icon }, i) => (
+          <li data-reveal={String((i % 3) + 1)}>
+            <span class="why__index">{String(i + 1).padStart(2, '0')}</span>
+            <span class="why__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+            </span>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--s-12) clamp(2rem, 7vw, 7rem);
+    align-items: start;
+  }
+
+  .why__head {
+    position: sticky;
+    top: calc(var(--header) + var(--s-8));
+  }
+
+  .why__head > p:not(.eyebrow) {
+    max-width: 26rem;
+    margin-top: var(--s-5);
+    font-size: var(--fs-lead);
+  }
+
+  .why__head .link-arrow {
+    margin-top: var(--s-6);
+  }
+
+  .why__list {
+    border-top: 1px solid var(--line);
+  }
+
+  /* The five reasons span the logo's gradient, one hue each, cyan to pink. */
+  .why__list li:nth-child(1),
+  .why__ticks li:nth-child(1) { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
+  .why__list li:nth-child(2),
+  .why__ticks li:nth-child(2) { --tint: var(--azure); --tint-ink: var(--azure-ink); }
+  .why__list li:nth-child(3),
+  .why__ticks li:nth-child(3) {
+    --tint: color-mix(in oklch, var(--azure), var(--violet));
+    --tint-ink: color-mix(in oklch, var(--azure-ink), var(--violet-ink));
+  }
+  .why__list li:nth-child(4),
+  .why__ticks li:nth-child(4) { --tint: var(--violet); --tint-ink: var(--violet-ink); }
+  .why__list li:nth-child(5),
+  .why__ticks li:nth-child(5) { --tint: var(--pink); --tint-ink: var(--pink-ink); }
+
+  .why__list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 2.75rem minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: start;
+    padding-block: var(--s-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* The reason being read lights up: its tile glows and a signal runs along its lower edge. */
+  .why__list li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 55%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--tint), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 900ms var(--ease);
+  }
+
+  .why__index {
+    padding-top: 0.85rem;
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1 var(--mono);
+    transition: color 500ms ease;
+  }
+
+  .why__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid color-mix(in oklch, var(--tint) 30%, transparent);
+    border-radius: 11px;
+    background: color-mix(in oklch, var(--tint) 8%, transparent);
+    color: var(--tint-ink);
+    transition: background-color 600ms ease, border-color 600ms ease, box-shadow 600ms ease;
+  }
+
+  .why__icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .why__list h3 {
+    padding-top: 0.35rem;
+    font-size: var(--fs-h4);
+    transition: color 500ms ease;
+  }
+
+  .why__list p {
+    max-width: 34rem;
+    margin-top: var(--s-2);
+    transition: color 500ms ease;
+  }
+
+  /* Once one is lit, the others rest a step back (still well above AA). */
+  .why__list:has(.is-focus) li:not(.is-focus) h3 {
+    color: var(--text-2);
+  }
+
+  .why__list:has(.is-focus) li:not(.is-focus) p {
+    color: var(--text-3);
+  }
+
+  .why__list li:global(.is-focus)::after {
+    transform: scaleX(1);
+  }
+
+  .why__list li:global(.is-focus) .why__index {
+    color: var(--tint-ink);
+  }
+
+  .why__list li:global(.is-focus) .why__icon {
+    border-color: color-mix(in oklch, var(--tint) 65%, transparent);
+    background: color-mix(in oklch, var(--tint) 18%, transparent);
+    box-shadow: 0 0 28px -6px color-mix(in oklch, var(--tint) 70%, transparent);
+  }
+
+  /* Where the reader is in the list, beside the sticky heading. */
+  .why__ticks {
+    display: flex;
+    gap: 6px;
+    margin-top: var(--s-10);
+  }
+
+  .why__ticks li {
+    width: 1.25rem;
+    height: 3px;
+    border-radius: 3px;
+    background: color-mix(in oklch, var(--tint) 32%, transparent);
+    transition: width 700ms var(--ease), background-color 500ms ease, box-shadow 500ms ease;
+  }
+
+  .why__ticks li:global(.is-focus) {
+    width: 3rem;
+    background: var(--tint);
+    box-shadow: 0 0 10px color-mix(in oklch, var(--tint) 60%, transparent);
+  }
+
+  @media (max-width: 900px) {
+    .why {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .why__head {
+      position: static;
+    }
+
+    .why__ticks {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .why__list li {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+
+    .why__index {
+      display: none;
+    }
+  }
+</style>

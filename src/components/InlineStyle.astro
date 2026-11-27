@@ -1,0 +1,16 @@
+---
+/**
+ * A <style> generated at build time (palette colours, swatches). The CSP forbids inline style
+ * attributes and unknown <style> blocks, so its hash is added to this page's policy.
+ */
+import { styleHash } from '../lib/atom-palettes';
+
+interface Props {
+  css: string;
+}
+
+const { css } = Astro.props;
+if (css) Astro.csp?.insertStyleHash(styleHash(css));
+---
+
+{css && <style is:inline set:html={css} />}

@@ -1,0 +1,160 @@
+---
+import FeatureList from '../components/project/FeatureList.astro';
+import InstallGuide from '../components/project/InstallGuide.astro';
+import AtomStage from '../components/project/AtomStage.astro';
+import Intro from '../components/project/Intro.astro';
+import Release from '../components/project/Release.astro';
+import Requirements from '../components/project/Requirements.astro';
+import Spotlights from '../components/project/Spotlights.astro';
+import Statement from '../components/project/Statement.astro';
+import Support from '../components/project/Support.astro';
+import { LOOKS } from '../data/projects/atomplasma-looks';
+import ProjectPage from '../layouts/ProjectPage.astro';
+import { lookCss } from '../lib/atom-palettes';
+import { getProject, withCode } from '../lib/projects';
+import { BOOK_HREF } from '../lib/site';
+
+const project = getProject('atomplasma');
+const oneLine = project.install[0].steps[0].commands![0];
+const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
+---
+
+<ProjectPage
+  project={project}
+  scene={LOOKS[0].id}
+  sceneCss={lookCss()}
+  sections={[
+    { id: 'inside', label: 'Inside' },
+    { id: 'release', label: 'Release' },
+    { id: 'install', label: 'Install' },
+    { id: 'requirements', label: 'Requirements' },
+    { id: 'support', label: 'Support' },
+  ]}
+  cta={{
+    primary: { label: `Install ${project.name}`, href: '#install' },
+    secondary: { label: 'Book a Meeting', href: BOOK_HREF, track: 'book_click' },
+    extra: [
+      { label: `What’s new in ${project.version}`, href: '#release' },
+      { label: 'Back to ViVia', href: '/' },
+    ],
+  }}
+>
+  <section class="phero" id="top">
+    <div class="container">
+      <Intro project={project}>
+        <a class="btn btn--primary" href="#install">Get Started <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="#inside">See Inside</a>
+      </Intro>
+    </div>
+    <div class="phero__stage">
+      <AtomStage version={project.version!} />
+    </div>
+  </section>
+  <div data-header-sentinel aria-hidden="true"></div>
+
+  <section class="psec" id="overview" aria-label="Overview">
+    <div class="container">
+      <p class="eyebrow">Overview</p>
+      <Statement statement={project.statement} />
+      <div class="oneline">
+        <p class="oneline__label">Install in one line</p>
+        <div class="cmd">
+          <code id="oneline-command" tabindex="0">{oneLine}</code>
+          <button class="copy" type="button" data-copy-from="oneline-command" data-track="install_copy" data-track-where="overview">Copy</button>
+        </div>
+        <a class="link-arrow" href="#install">Full installation guide</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="psec" id="inside" aria-labelledby="inside-title">
+    <div class="container">
+      <div class="psec__head">
+        <p class="eyebrow">Inside</p>
+        <h2 id="inside-title">Every surface follows the <span class="hl">wallpaper.</span></h2>
+        <p>Real screenshots of what ships in {project.version}. Select one to see it whole.</p>
+      </div>
+      <Spotlights spotlights={project.spotlights} />
+      <p class="subhead">Also in {project.version}</p>
+      <FeatureList features={listed} />
+    </div>
+  </section>
+
+  <section class="psec" id="release" aria-labelledby="release-title">
+    <div class="container">
+      <p class="eyebrow">Release</p>
+      <Release project={project} />
+    </div>
+  </section>
+
+  <section class="psec" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <div class="psec__head">
+        <p class="eyebrow">Installation</p>
+        <h2 id="install-title">Get <span class="hl">started.</span></h2>
+        <p>The one-line installer, or read everything first and install by hand.</p>
+      </div>
+      <InstallGuide methods={project.install} />
+      <div class="trouble">
+        <h3>Troubleshooting</h3>
+        {
+          project.troubleshooting.map((t) => (
+            <details>
+              <summary>{t.q}</summary>
+              <div>
+                <p set:html={withCode(t.a)} />
+                {t.command && (
+                  <div class="cmd">
+                    <code tabindex="0">{t.command}</code>
+                  </div>
+                )}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="psec" id="requirements" aria-labelledby="requirements-title">
+    <div class="container">
+      <div class="psec__head">
+        <p class="eyebrow">Requirements</p>
+        <h2 id="requirements-title">What it <span class="hl">needs.</span></h2>
+      </div>
+      <Requirements project={project} />
+    </div>
+  </section>
+
+  <section class="psec" id="support" aria-labelledby="support-title">
+    <div class="container">
+      <div class="psec__head">
+        <p class="eyebrow">Support</p>
+        <h2 id="support-title">Found a bug? <span class="hl">Have an idea?</span></h2>
+        <p>Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.</p>
+      </div>
+      <Support project={project} />
+    </div>
+  </section>
+</ProjectPage>
+
+<style>
+  .oneline {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 52rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .oneline__label {
+    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .oneline .link-arrow {
+    justify-self: start;
+    font-size: 0.9375rem;
+  }
+</style>

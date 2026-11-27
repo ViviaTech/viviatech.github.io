@@ -5,12 +5,11 @@ import { uid } from '../lib/uid';
 interface Props {
   slug: string;
   class?: string;
-  /** Leaves the middle clear for a logo placed on top. */
-  behindLogo?: boolean;
 }
 
-const { slug, class: className, behindLogo = false } = Astro.props;
-const cover = generateCover(slug, behindLogo);
+const { slug, class: className } = Astro.props;
+const behindLogo = false;
+const cover = generateCover(slug);
 const stroke = uid('cover');
 const glow = uid('glow');
 ---

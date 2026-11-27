@@ -1,0 +1,104 @@
+---
+/** A project page's opening: the project's mark and name, the question, the answer, the actions. */
+import type { Project } from '../../lib/projects';
+import ProjectMark from '../ProjectMark.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const released = project.status !== 'in-development';
+// The question with its highlighted words split out (they ink in on load, in the page's accent).
+const at = project.highlight ? project.question.lastIndexOf(project.highlight) : -1;
+const [before, marked, after] =
+  at < 0 ? [project.question, '', ''] : [project.question.slice(0, at), project.highlight!, project.question.slice(at + project.highlight!.length)];
+---
+
+<div class="intro">
+  <p class="intro__kicker">
+    <ProjectMark slug={project.slug} />
+    <span>{project.name}</span>
+  </p>
+  <h1 class:list={{ 'intro__long': project.question.length > 64 }}>{before}{marked && <span class="hl">{marked}</span>}{after}</h1>
+  <div class="intro__aside">
+    <p class="intro__lead">{project.summary}</p>
+    <div class="intro__actions"><slot /></div>
+    <p class="intro__meta">
+      <span class:list={['badge', released ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
+      {project.version && <span>v{project.version}</span>}
+      <span>{project.compatibility}</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .intro {
+    max-width: 52rem;
+  }
+
+  /* Wide screens: the question on the left, the answer and actions beside it, so the stage below
+     rises into view instead of leaving an empty half. */
+  @media (min-width: 1100px) {
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-areas: 'kicker kicker' 'title aside';
+      column-gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: end;
+      max-width: none;
+    }
+
+    .intro__kicker { grid-area: kicker; }
+    h1 { grid-area: title; }
+    .intro__aside { grid-area: aside; padding-bottom: 0.35rem; }
+    .intro__lead { margin-top: 0; }
+  }
+
+  .intro__kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-bottom: var(--s-6);
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .intro__kicker :global(.project-mark) {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 1.4rem + 3.8vw, 4.5rem);
+    letter-spacing: -0.04em;
+  }
+
+  h1.intro__long {
+    font-size: clamp(2.25rem, 1.3rem + 3vw, 3.75rem);
+  }
+
+  .intro__lead {
+    max-width: 38rem;
+    margin-top: var(--s-5);
+    font-size: var(--fs-lead);
+  }
+
+  .intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+
+  .intro__meta {
+    margin-top: var(--s-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+  }
+</style>

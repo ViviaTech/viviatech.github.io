@@ -1,90 +1,122 @@
 ---
 import { render } from 'astro:content';
+import CtaBand from '../../components/CtaBand.astro';
+import PostCard from '../../components/PostCard.astro';
 import PostCover from '../../components/PostCover.astro';
-import Team from '../../components/Team.astro';
+import ProjectMark from '../../components/ProjectMark.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, getPosts, postUrl, readingTime, type Post } from '../../lib/journal';
-import { CATEGORIES } from '../../lib/site';
+import { CATEGORIES, formatDate, getPosts, isoDay, readingTime, relatedPosts, STAGES, type Post } from '../../lib/journal';
+import { getProject, projectUrl } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    // getPosts is newest first, so the next story along is the older one.
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, related: relatedPosts(post, posts) } }));
 }
 
 interface Props {
   post: Post;
-  newer?: Post;
-  older?: Post;
+  related: Post[];
 }
 
-const { post, newer, older } = Astro.props;
-const { title, description, category, label, date, when, where, showTeam } = post.data;
+const { post, related } = Astro.props;
+const { title, description, category, date, updated, stage, projects, resources, cover, coverAlt } = post.data;
 const { Content } = await render(post);
+const linked = projects.map(getProject);
 ---
 
-<Base title={title} description={description} article={{ published: date }}>
+<Base
+  title={title}
+  description={description}
+  image={cover}
+  imageAlt={coverAlt}
+  article={{ published: date, modified: updated, section: CATEGORIES[category] }}
+  breadcrumbs={[
+    { name: 'ViVia Journal', path: '/journal/' },
+    { name: title, path: Astro.url.pathname },
+  ]}
+>
   <div class="progress" data-progress aria-hidden="true"></div>
 
   <article class="article">
     <header class="container article__head">
-      <a class="back" href="/journal/"><span aria-hidden="true">←</span> Journal</a>
-      <p class="kicker">{CATEGORIES[category]} / {label}</p>
+      <a class="back" href="/journal/"><span aria-hidden="true">←</span> ViVia Journal</a>
       <h1>{title}</h1>
       <p class="article__dek">{description}</p>
       <p class="article__meta">
-        {when ? <span>{when}</span> : <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
-        <span>{where ?? readingTime(post)}</span>
+        <span class="article__category">{CATEGORIES[category]}</span>
+        <time datetime={isoDay(date)}>{formatDate(date)}</time>
+        {updated && <span>Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time></span>}
+        <span>{readingTime(post)}</span>
+        {stage && <span class="badge badge--plain">{STAGES[stage]}</span>}
       </p>
     </header>
 
     <div class="container article__cover">
       <div>
-        <PostCover post={post} lead widths={[800, 1200, 1600]} sizes="(max-width: 1100px) 100vw, 1088px" />
+        <PostCover post={post} lead widths={[800, 1200, 1600]} sizes="(max-width: 1140px) 100vw, 1088px" />
       </div>
     </div>
 
     <div class="container">
       <div class="prose">
         <Content />
-        {
-          showTeam && (
-            <>
-              <h2>The team attending</h2>
-              <Team compact />
-            </>
-          )
-        }
       </div>
 
-      <nav class="pager" aria-label="More stories">
-        {
-          newer ? (
-            <a href={postUrl(newer)}>
-              <span class="kicker">Newer</span>
-              <span>{newer.data.title}</span>
-            </a>
-          ) : (
-            <span></span>
-          )
-        }
-        {
-          older && (
-            <a class="pager__older" href={postUrl(older)}>
-              <span class="kicker">Older</span>
-              <span>{older.data.title}</span>
-            </a>
-          )
-        }
-      </nav>
+      {
+        (linked.length > 0 || resources.length > 0) && (
+          <aside class="links" aria-label="Related project and resources">
+            {linked.map((project) => (
+              <a class="links__project" href={projectUrl(project)}>
+                <ProjectMark slug={project.slug} />
+                <span>
+                  <span class="links__label">Related project</span>
+                  <strong>{project.name}</strong>
+                  <span class="links__status">{project.version ? `v${project.version} · ${project.statusLabel}` : project.statusLabel}</span>
+                </span>
+                <span class="links__go" aria-hidden="true">→</span>
+              </a>
+            ))}
+            {resources.length > 0 && (
+              <div class="links__resources">
+                <p class="links__label">Resources</p>
+                <ul>
+                  {resources.map((r) => (
+                    <li>
+                      <a href={r.href} rel="noopener" data-track={r.href.includes('github.com') ? 'outbound_github' : undefined}>
+                        {r.label} <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        )
+      }
     </div>
   </article>
+
+  {
+    related.length > 0 && (
+      <section class="section related" aria-labelledby="related-title">
+        <div class="container">
+          <div class="related__head">
+            <h2 id="related-title">Related articles</h2>
+            <a class="link-arrow" href="/journal/">Back to the Journal</a>
+          </div>
+          <div class="related__grid" data-count={related.length}>
+            {related.map((p) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand where="article" title="Let’s Make Something Happen." />
 </Base>
 
 <style>
+  /* Reading progress: a scroll-driven hairline. main.ts covers browsers without scroll timelines. */
   .progress {
     --progress: 0;
     position: fixed;
@@ -96,22 +128,35 @@ const { Content } = await render(post);
     transform-origin: left;
   }
 
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   .article {
     padding-top: calc(var(--header) + clamp(2rem, 5vw, 4rem));
     padding-bottom: var(--section);
   }
 
   .article__head {
-    max-width: calc(52rem + var(--gutter) * 2);
+    max-width: calc(48rem + var(--gutter) * 2);
     margin-bottom: clamp(2rem, 5vw, 3.5rem);
   }
 
   .back {
-    display: inline-block;
-    margin-bottom: 2rem;
+    display: inline-flex;
+    gap: var(--s-2);
+    margin-bottom: var(--s-8);
     color: var(--text-3);
     font-size: var(--fs-sm);
-    transition: color 0.2s;
+    transition: color var(--dur-1);
   }
 
   .back:hover {
@@ -123,17 +168,22 @@ const { Content } = await render(post);
   }
 
   .article__dek {
-    margin-top: 1.25rem;
+    margin-top: var(--s-5);
     font-size: var(--fs-lead);
   }
 
   .article__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin-top: 1.5rem;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-6);
     color: var(--text-3);
-    font: 400 var(--fs-label)/1.5 var(--mono);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
+  }
+
+  .article__category {
+    color: var(--text-2);
   }
 
   .article__cover {
@@ -142,33 +192,63 @@ const { Content } = await render(post);
   }
 
   .article__cover > div {
-    aspect-ratio: 20 / 9;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
   }
 
   .prose {
-    max-width: 42rem;
+    max-width: var(--measure);
     margin-inline: auto;
     color: #cfd5e1;
     font-size: 1.125rem;
     line-height: 1.75;
   }
 
-  .prose :global(p + p) {
-    margin-top: 1.25rem;
+  .prose > :global(* + *) {
+    margin-top: var(--s-5);
   }
 
   .prose :global(h2) {
-    margin-top: 3rem;
-    margin-bottom: 1rem;
+    margin-top: var(--s-12);
     font-size: 1.75rem;
   }
 
+  .prose :global(h2 + *) {
+    margin-top: var(--s-4);
+  }
+
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .prose :global(ul) {
+    display: grid;
+    gap: var(--s-3);
+    padding-left: var(--s-5);
+    list-style: none;
+  }
+
+  .prose :global(ul > li) {
+    position: relative;
+  }
+
+  .prose :global(ul > li::before) {
+    content: '';
+    position: absolute;
+    top: 0.72em;
+    left: calc(var(--s-5) * -1);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-3);
+  }
+
   .prose :global(blockquote) {
-    margin-block: 2.5rem;
-    padding-left: 1.5rem;
+    margin-block: var(--s-10);
+    padding-left: var(--s-6);
     border-left: 2px solid var(--azure);
     color: var(--text);
     font-size: 1.375rem;
@@ -183,44 +263,112 @@ const { Content } = await render(post);
     text-underline-offset: 3px;
   }
 
-  .pager {
+  .prose :global(code) {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .links {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    max-width: 42rem;
-    margin: clamp(3rem, 6vw, 4.5rem) auto 0;
-    padding-top: 1.5rem;
+    gap: var(--s-4);
+    max-width: var(--measure);
+    margin: var(--s-12) auto 0;
+    padding-top: var(--s-8);
     border-top: 1px solid var(--line);
   }
 
-  .pager a {
+  .links__project {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    transition: border-color var(--dur-1);
+  }
+
+  .links__project:hover {
+    border-color: var(--line-3);
+  }
+
+  .links__project > span:nth-child(2) {
     display: grid;
-    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .links__project strong {
     color: var(--text);
-    font-weight: 500;
-    line-height: 1.35;
-    transition: color 0.2s;
+    font-size: 1.0625rem;
   }
 
-  .pager a:hover {
-    color: var(--cyan);
+  .links__label {
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.6 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .pager .kicker {
-    margin: 0;
+  .links__status {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
   }
 
-  .pager__older {
-    text-align: right;
+  .links__go {
+    color: var(--text-2);
+    font-size: 1.25rem;
   }
 
-  @media (max-width: 560px) {
-    .pager {
+  .links__resources ul {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+
+  .links__resources a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-3);
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-1);
+  }
+
+  .links__resources a:hover {
+    text-decoration-color: #fff;
+  }
+
+  .related__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+
+  .related__head h2 {
+    font-size: var(--fs-h3);
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .related__grid[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .related__grid[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 760px) {
+    .related__grid[data-count] {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .pager__older {
-      text-align: left;
     }
   }
 </style>

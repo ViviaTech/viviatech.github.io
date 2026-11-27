@@ -1,0 +1,149 @@
+---
+/** Version and release information, with the changelog beside it. */
+import { formatDay, type Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const changelog = project.links.find((l) => l.label.toLowerCase().includes('changelog'));
+---
+
+<div class="release">
+  <div>
+    <h2 id="release-title">Version <span class="hl">{project.version}</span></h2>
+    <dl class="ledger">
+      <div><dt>Released</dt><dd>{project.released && formatDay(project.released)}</dd></div>
+      <div><dt>Channel</dt><dd>{project.channel}</dd></div>
+      {project.license && <div><dt>License</dt><dd>{project.license}</dd></div>}
+    </dl>
+  </div>
+  <div>
+    <ol class="changelog" aria-label="Changelog">
+      {
+        project.releases.map((r, i) => (
+          <li>
+            <p class="changelog__version">
+              <strong>{r.version}</strong>
+              <time datetime={r.date}>{formatDay(r.date)}</time>
+              {i === 0 && <span class="badge badge--ok">Latest</span>}
+            </p>
+            <ul>
+              {r.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+    {changelog && <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">Full changelog and release history</a>}
+  </div>
+</div>
+
+<style>
+  .release {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-10) clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .ledger {
+    margin: var(--s-8) 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .ledger > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ledger dt {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.6 var(--mono);
+  }
+
+  .ledger dd {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .changelog {
+    display: grid;
+    gap: var(--s-6);
+    margin-bottom: var(--s-6);
+    border-left: 1px solid var(--line-2);
+  }
+
+  .changelog > li {
+    position: relative;
+    padding-left: var(--s-6);
+  }
+
+  .changelog > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--accent, var(--text-2));
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .changelog__version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-3);
+    font: 400 var(--fs-sm) / 1.3 var(--mono);
+  }
+
+  .changelog__version strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .changelog__version time {
+    color: var(--text-3);
+  }
+
+  .changelog ul {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .changelog ul li {
+    position: relative;
+    padding-left: var(--s-5);
+    font-size: 0.9375rem;
+  }
+
+  .changelog ul li::before {
+    content: '';
+    position: absolute;
+    top: 0.68em;
+    left: 0;
+    width: 8px;
+    height: 1px;
+    background: var(--text-3);
+  }
+
+  @media (max-width: 900px) {
+    .release {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

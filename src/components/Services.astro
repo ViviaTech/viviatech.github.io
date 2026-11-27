@@ -1,195 +1,215 @@
 ---
-import Circuit from './Circuit.astro';
-import Logo from './Logo.astro';
+import { getProject, projectUrl } from '../lib/projects';
+import { BOOK_HREF } from '../lib/site';
+
+const atom = getProject('atomplasma');
+const gv = getProject('git-visualizer');
+
+// Each service names the problem it solves. Examples appear only where there is public, real work.
+const services = [
+  {
+    name: 'Software development',
+    problem: 'You need an application, a tool or an extension built, or an existing one taken further.',
+    examples: [
+      { label: `${atom.name} · v${atom.version}`, href: projectUrl(atom) },
+      { label: `${gv.name} · ${gv.statusLabel}`, href: projectUrl(gv) },
+    ],
+  },
+  {
+    name: 'Hardware development and prototyping',
+    problem: 'You have an idea for a device and need to know whether it can work, and what it would take to build it affordably.',
+    examples: [],
+  },
+  {
+    name: 'Technology consultancy',
+    problem: 'You face a technical decision and want a clear second opinion: which approach, which tools, and what it will cost to keep running.',
+    examples: [],
+  },
+  {
+    name: 'Custom technology solutions',
+    problem: 'Off-the-shelf products don’t fit the way you work, and you need something shaped around your requirements.',
+    examples: [],
+  },
+  {
+    name: 'Technical research and proof of concept',
+    problem: 'Before committing to a full build, you want evidence that an idea works, and an honest account of its limits.',
+    examples: [{ label: 'How our homepage routes its own circuit', href: '/journal/how-our-homepage-routes-its-own-circuit/' }],
+  },
+];
 ---
 
-<section class="section" id="services">
+<section class="section" id="services" aria-labelledby="services-title" data-tint="pink">
   <div class="container">
-    <div class="section-head" data-reveal>
-      <p class="kicker">What we make possible</p>
-      <h2>Good technology should feel obvious.</h2>
-      <p>We bring sharp thinking to the messy middle between an idea and something people can actually use.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow"><b>05</b> Services</p>
+        <h2 id="services-title">What we can <span class="hl">help</span> with.</h2>
+        <p>Plain-language services, each starting from the problem it solves. Where there’s public work to show, it’s linked.</p>
+      </div>
     </div>
 
-    <div class="services">
-      <article class="service card spot" data-reveal>
-        <div class="service__visual terminal" aria-hidden="true">
-          <div class="terminal__bar"><i></i><i></i><i></i></div>
-          <pre class="terminal__body"><code><span class="line"><b>$</b> vivia audit your-site.com</span>
-<span class="line"><u>✓</u> headers, tls, dependencies</span>
-<span class="line"><u>✓</u> design and content review</span>
-<span class="line"><s>!</s> structure: rework advised</span>
-<span class="line"><b>→</b> trust the system</span></code></pre>
-        </div>
+    <ol class="services">
+      {
+        services.map(({ name, problem, examples }, i) => (
+          <li class="service" data-reveal={String((i % 3) + 1)} data-spot="pool">
+            <span class="service__index">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{name}</h3>
+            <p class="service__problem">{problem}</p>
+            <div class="service__proof">
+              {examples.length > 0 ? (
+                <>
+                  <span class="service__label">See it in</span>
+                  <ul>
+                    {examples.map((e) => (
+                      <li>
+                        <a href={e.href}>{e.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <a class="service__ask" href={BOOK_HREF} data-track="book_click" data-track-where={`service-${i + 1}`}>
+                  Discuss your case
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
 
-        <div class="service__body">
-          <p class="kicker">01 / Advisory</p>
-          <h3>Tech Consultancy</h3>
-          <p>Make your digital foundations safer, clearer, and easier to build on.</p>
-          <ul>
-            <li>Verify the safety of websites</li>
-            <li>Website management and design</li>
-            <li>Tech structure rework</li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="service card spot" data-reveal>
-        <div class="service__visual chipzone" aria-hidden="true">
-          <Circuit mode="mini" />
-          <div class="chip" data-circuit-target data-gaps="0,45,90,135,180,225,270,315" data-reach="1" data-bay="0.9">
-            <Logo />
-          </div>
-        </div>
-
-        <div class="service__body">
-          <p class="kicker">02 / Hardware</p>
-          <h3>Making Tech Affordable</h3>
-          <p>Build useful, exciting hardware without making access feel exclusive.</p>
-          <ul>
-            <li>Human-first product thinking</li>
-            <li>Practical prototyping</li>
-            <li>More technology for more people</li>
-          </ul>
-        </div>
-      </article>
-    </div>
+    <aside class="services__note" data-reveal data-spot>
+      <p>
+        <strong>Not sure which fits?</strong> Every engagement is scoped case by case. Tell us what you’re working on and
+        we’ll say honestly whether it’s something we can deliver now.
+      </p>
+      <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="services">Book a Meeting</a>
+    </aside>
   </div>
 </section>
 
 <style>
   .services {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .service {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .service__visual {
-    position: relative;
-    height: 15rem;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    background: rgb(5 7 13 / 0.6);
-  }
-
-  .service__body {
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .service__body .kicker {
-    margin-bottom: 0.75rem;
-  }
-
-  .service__body > p:not(.kicker) {
-    margin-top: 0.75rem;
-  }
-
-  .service__body h3 {
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  }
-
-  .service__body ul {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
     border-top: 1px solid var(--line);
   }
 
-  .service__body li {
-    position: relative;
-    padding-left: 1.125rem;
-    color: var(--text);
-    font-size: 0.9375rem;
+  .service {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: var(--s-4) var(--s-8);
+    align-items: baseline;
+    padding-block: var(--s-8);
+    border-bottom: 1px solid var(--line);
+    transition: background-color var(--dur-2);
   }
 
-  .service__body li::before {
-    content: '';
-    position: absolute;
-    top: 0.65em;
-    left: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--gradient);
+  .service__index {
+    color: var(--tint-ink);
+    font: 400 var(--fs-label) / 1 var(--mono);
   }
 
-  .terminal {
-    padding: 0 1.5rem;
+  .service h3 {
+    font-size: var(--fs-h4);
+    transition: color 300ms ease, translate 500ms var(--ease);
   }
 
-  .terminal__bar {
-    display: flex;
-    gap: 6px;
-    padding-block: 1rem 0.875rem;
-  }
-
-  .terminal__bar i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.12);
-  }
-
-  .terminal__body {
-    margin: 0;
-    color: var(--text-2);
-    font: 400 0.875rem/1.85 var(--mono);
-    white-space: pre-wrap;
-  }
-
-  .terminal__body b { color: var(--text); font-weight: 500; }
-  .terminal__body u { color: var(--cyan); text-decoration: none; }
-  .terminal__body s { color: var(--pink); text-decoration: none; }
-
-  /* The lines print as the card scrolls into view. No JS needed. */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .line {
-        animation: print linear both;
-        animation-timeline: view();
-      }
-
-      .line:nth-child(1) { animation-range: entry 20% entry 45%; }
-      .line:nth-child(2) { animation-range: entry 35% entry 60%; }
-      .line:nth-child(3) { animation-range: entry 50% entry 75%; }
-      .line:nth-child(4) { animation-range: entry 65% entry 90%; }
-      .line:nth-child(5) { animation-range: entry 80% entry 105%; }
+  /* The row under the pointer: its name takes the hue and steps in a touch. */
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover h3 {
+      color: var(--tint-ink);
+      translate: 4px 0;
     }
   }
 
-  @keyframes print {
-    from { opacity: 0; }
+  .service__problem {
+    max-width: 34rem;
   }
 
-  .chip {
-    position: absolute;
-    top: 50%;
-    left: 50%;
+  .service__proof {
     display: grid;
-    place-items: center;
-    width: 5.25rem;
-    height: 5.25rem;
-    border: 1px solid var(--line-2);
-    border-radius: 16px;
-    background: linear-gradient(160deg, #161d2e, #0b0f18);
-    box-shadow: 0 0 44px rgb(42 140 255 / 0.25);
-    translate: -50% -50%;
+    gap: var(--s-2);
+    justify-items: start;
   }
 
-  .chip :global(svg) {
-    width: 2.25rem;
-    height: auto;
+  .service__label {
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  @media (max-width: 860px) {
-    .services {
+  .service__proof ul {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .service__proof a {
+    color: var(--text);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--tint) 55%, transparent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-1), color var(--dur-1);
+  }
+
+  .service__proof a:hover {
+    color: #fff;
+    text-decoration-color: var(--tint);
+  }
+
+  .service__proof .service__ask {
+    color: var(--text-2);
+  }
+
+  .services__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-8);
+    margin-top: var(--s-10);
+    padding: var(--s-6) var(--s-8);
+    border: 1px solid color-mix(in oklch, var(--tint) 22%, var(--line));
+    border-radius: var(--radius-l);
+    background: linear-gradient(100deg, color-mix(in oklch, var(--tint) 7%, var(--surface)), var(--surface) 60%);
+  }
+
+  .services__note p {
+    max-width: 40rem;
+  }
+
+  .services__note strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1000px) {
+    .service {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .service__problem,
+    .service__proof {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .service {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service__index {
+      display: none;
+    }
+
+    .service__problem,
+    .service__proof {
+      grid-column: 1;
+    }
+
+    .services__note {
+      padding: var(--s-5);
     }
   }
 </style>

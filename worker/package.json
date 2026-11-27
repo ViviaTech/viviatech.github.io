@@ -1,0 +1,13 @@
+{
+  "name": "vivia-booking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "token": "node scripts/google-token.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.150.0"
+  }
+}

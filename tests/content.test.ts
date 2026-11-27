@@ -1,0 +1,139 @@
+/**
+ * Content invariants: the rules the briefs set for what the site may claim, checked on every build.
+ * Run with the loader in tests/support (see package.json).
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { EXAMPLE, layout } from '../src/lib/dag.ts';
+import { COLS, NETS, PRESETS } from '../src/lib/lab.ts';
+import { LOOKS } from '../src/data/projects/atomplasma-looks.ts';
+import { contrast, liftForDark, paletteOf } from '../src/lib/palette.ts';
+import { PROJECTS } from '../src/lib/projects.ts';
+import { ANALYTICS, BOOKING, EMBED_PREFIX, NAV, BOOK_HREF } from '../src/lib/site.ts';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+
+test('projects only claim features that ship', () => {
+  for (const p of PROJECTS) {
+    if (p.status === 'in-development') {
+      assert.equal(p.version, undefined, `${p.slug}: no version before release`);
+      assert.equal(p.releases.length, 0, `${p.slug}: no releases before release`);
+      for (const f of p.features) assert.equal(f.status, 'planned', `${p.slug}: "${f.title}" can't be implemented yet`);
+      for (const f of p.features) assert.ok(!f.shownIn || f.shownIn === 'list', `${p.slug}: planned features are only listed`);
+      assert.ok(p.readiness?.length, `${p.slug}: an unreleased project explains what is missing`);
+    } else {
+      assert.ok(p.version && /^\d+\.\d+\.\d+/.test(p.version), `${p.slug}: has a version`);
+      assert.ok(p.released && /^\d{4}-\d{2}-\d{2}$/.test(p.released), `${p.slug}: has a release date`);
+      assert.equal(p.releases[0]?.version, p.version, `${p.slug}: latest changelog entry is the current version`);
+      assert.equal(p.releases[0]?.date, p.released, `${p.slug}: latest changelog entry has the release date`);
+      assert.ok(p.install.length > 0 && p.requirements.length > 0, `${p.slug}: install guide and requirements`);
+      assert.ok(p.tested.length > 0, `${p.slug}: states what has been tested`);
+    }
+  }
+});
+
+test('changelogs run newest first', () => {
+  for (const p of PROJECTS) {
+    const dates = p.releases.map((r) => r.date);
+    assert.deepEqual(dates, [...dates].sort().reverse(), `${p.slug}: releases newest first`);
+  }
+});
+
+test('project links are absolute and secure', () => {
+  for (const p of PROJECTS) {
+    for (const l of [...p.links, ...p.feedback]) {
+      assert.ok(l.href.startsWith('https://') || l.href.startsWith('/'), `${p.slug}: ${l.href}`);
+    }
+  }
+});
+
+test('every spotlight is a real, described screenshot', () => {
+  for (const p of PROJECTS) {
+    for (const spot of p.spotlights) {
+      for (const { image, alt } of spot.images) {
+        assert.ok(existsSync((image as unknown as { fsPath: string }).fsPath), `${p.slug}: ${spot.title} image exists`);
+        assert.ok(alt.length > 20, `${p.slug}: ${spot.title} has a real description`);
+      }
+    }
+    // An unreleased project can't show screenshots of features that don't exist yet.
+    if (p.status === 'in-development') assert.equal(p.spotlights.length, 0, `${p.slug}: no spotlights before release`);
+  }
+});
+
+test('the wallpaper looks are complete and readable', () => {
+  assert.ok(LOOKS.length >= 3, 'at least three looks');
+  for (const look of LOOKS) {
+    for (const img of [look.desk, look.launcher]) assert.ok(existsSync((img as unknown as { fsPath: string }).fsPath), `${look.id} image`);
+    for (const hex of look.accents) {
+      assert.match(hex, /^#[0-9a-f]{6}$/, `${look.id}: ${hex}`);
+      assert.ok(contrast(liftForDark(hex).hex, '#05070d') >= 7, `${look.id}: lifted ${hex} reads on the page`);
+    }
+  }
+});
+
+test('palette accents read on the dark surfaces', async () => {
+  const dir = join(ROOT, 'src/assets/projects/atomplasma/desks');
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.jpg'))) {
+    const palette = await paletteOf(join(dir, file));
+    for (const accent of palette.accents) {
+      assert.ok(contrast(accent.hex, '#05070d') >= 7, `${file}: ${accent.hex} on the page background`);
+      assert.ok(contrast(accent.hex, '#10141f') >= 5.5, `${file}: ${accent.hex} on raised surfaces`);
+    }
+  }
+});
+
+test('booking links are usable when set', () => {
+  if (BOOKING.embedUrl) assert.ok(BOOKING.embedUrl.startsWith(EMBED_PREFIX), 'embedUrl must be the iframe src, not a short link');
+  if (BOOKING.url) assert.ok(BOOKING.url.startsWith('https://'), 'url must be https');
+  if (BOOKING.api) {
+    assert.ok(/^https:\/\/[^/]+$/.test(BOOKING.api), 'api must be the Worker origin: https, no path or trailing slash');
+    assert.ok(BOOKING.turnstileSiteKey, 'the booking flow needs a Turnstile site key too');
+  }
+  if (ANALYTICS.websiteId) assert.ok(ANALYTICS.host.startsWith('https://'), 'analytics host must be https');
+});
+
+test('navigation follows the brief', () => {
+  assert.deepEqual(
+    NAV.map((n) => n.label),
+    ['Home', 'About Us', 'Projects', 'Services', 'ViVia Journal', 'Contact'],
+  );
+  assert.equal(BOOK_HREF, '/book/');
+});
+
+test('the concept graph only turns at 45°', () => {
+  const graph = layout(EXAMPLE);
+  for (const edge of graph.edges) {
+    const points = [...edge.d.matchAll(/[MLH](-?[\d.]+)(?: (-?[\d.]+))?/g)];
+    let [x, y] = [Number(points[0][1]), Number(points[0][2])];
+    for (const [, a, b] of points.slice(1)) {
+      const nx = Number(a);
+      const ny = b === undefined ? y : Number(b);
+      const dx = Math.abs(nx - x);
+      const dy = Math.abs(ny - y);
+      assert.ok(dx === 0 || dy === 0 || Math.abs(dx - dy) < 1e-6, `${edge.d}`);
+      [x, y] = [nx, ny];
+    }
+  }
+});
+
+test('lab presets never cover a net’s pads', () => {
+  const pads = new Set(NETS.flatMap(({ from, to }) => [from.y * COLS + from.x, to.y * COLS + to.x]));
+  for (const [id, preset] of Object.entries(PRESETS)) {
+    for (const cell of preset.cells) assert.ok(!pads.has(cell), `${id} blocks a pad at ${cell}`);
+  }
+});
+
+test('no placeholders in published content', () => {
+  const files = [
+    ...readdirSync(join(ROOT, 'src/content/journal')).map((f) => join(ROOT, 'src/content/journal', f)),
+    ...readdirSync(join(ROOT, 'src/data/projects')).map((f) => join(ROOT, 'src/data/projects', f)),
+  ];
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    for (const marker of ['TODO', 'TBD', 'Lorem', 'Position to be confirmed', 'FIXME']) {
+      assert.ok(!text.includes(marker), `${file} contains "${marker}"`);
+    }
+  }
+});

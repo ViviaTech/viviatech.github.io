@@ -1,0 +1,402 @@
+---
+import Base from '../layouts/Base.astro';
+import { BOOK_HREF, BOOKING, ENQUIRY_TYPES, SITE } from '../lib/site';
+
+// Until the Google booking page is connected, /book/ arranges meetings by email.
+const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
+---
+
+<Base
+  title="Contact"
+  description="Start a conversation with ViVia Technologies: projects, partnerships, investment or anything else. Book a meeting or write to us."
+  breadcrumbs={[{ name: 'Contact', path: '/contact/' }]}
+>
+  <div class="container contact">
+    <header class="contact__head">
+      <p class="eyebrow"><b>Contact</b> Lisbon, Portugal</p>
+      <h1>Tell us what you’re working on.</h1>
+      <p>
+        Project, partnership and investment enquiries all start here. The quickest route is a short meeting; if you’d
+        rather write, put your message together below and send it from your own email.
+      </p>
+    </header>
+
+    <div class="contact__grid">
+      <aside class="contact__side">
+        <a class="meet" href={BOOK_HREF} data-track="book_click" data-track-where="contact">
+          <span class="meet__label">Recommended</span>
+          <strong>Book a Meeting</strong>
+          <span>{bookingLive ? 'Pick a time that suits you and get a Google Meet link straight away.' : 'A short call over Google Meet: suggest a couple of times and we’ll send the invitation.'}</span>
+          <span class="meet__go" aria-hidden="true">→</span>
+        </a>
+
+        <dl class="direct">
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${SITE.email}`} data-track="contact_action" data-track-where="direct-email">{SITE.email}</a>
+              <button class="copy" type="button" data-copy={SITE.email} aria-label="Copy email address">Copy</button>
+            </dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd>
+              <a href={SITE.phoneHref} data-track="contact_action" data-track-where="direct-phone">{SITE.phone}</a>
+              <button class="copy" type="button" data-copy={SITE.phone} aria-label="Copy phone number">Copy</button>
+            </dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>{SITE.location}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <section class="composer" aria-labelledby="composer-title" data-composer data-email={SITE.email}>
+        <h2 id="composer-title">Write to us</h2>
+        <p class="composer__note">
+          Nothing is sent from this page. Your message opens in your email, addressed to {SITE.email} and ready to send.
+        </p>
+
+        <noscript>
+          <p class="composer__noscript">
+            Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={SITE.phoneHref}>{SITE.phone}</a>.
+            Tell us who you are, your company if you have one, and what you’d like to discuss.
+          </p>
+        </noscript>
+
+        <div class="composer__fields">
+          <fieldset class="types">
+            <legend>What is it about?</legend>
+            <div class="types__options">
+              {
+                ENQUIRY_TYPES.map((t, i) => (
+                  <label>
+                    <input type="radio" name="type" value={t.id} checked={i === 0} />
+                    <span>{t.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="c-name">Name</label>
+              <input id="c-name" name="name" autocomplete="name" required aria-describedby="c-name-error" />
+              <p class="field__error" id="c-name-error" hidden>Add your name so we know who to reply to.</p>
+            </div>
+            <div class="field">
+              <label for="c-email">Email</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-error" />
+              <p class="field__error" id="c-email-error" hidden>Add an email address we can reply to, like name@company.com.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="c-company">Company <span>optional</span></label>
+            <input id="c-company" name="company" autocomplete="organization" />
+          </div>
+
+          <div class="field">
+            <label for="c-message">Message</label>
+            <textarea id="c-message" name="message" rows="6" required aria-describedby="c-message-hint c-message-error"></textarea>
+            <p class="field__hint" id="c-message-hint">What you’re working on, what you need, and any timing that matters.</p>
+            <p class="field__error" id="c-message-error" hidden>Add a few words about what you’d like to discuss.</p>
+          </div>
+
+          <div class="composer__actions">
+            <button class="btn btn--primary" type="button" data-send="mailto">Open in Your Email App</button>
+            <button class="btn btn--ghost" type="button" data-send="gmail">Open in Gmail</button>
+            <button class="btn btn--ghost" type="button" data-send="copy">Copy Message</button>
+          </div>
+          <p class="composer__status" data-status aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../scripts/contact.ts"></script>
+</Base>
+
+<style>
+  .contact {
+    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+  }
+
+  .contact__head {
+    max-width: 48rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .contact__head > p:last-child {
+    max-width: 40rem;
+    margin-top: var(--s-6);
+    font-size: var(--fs-lead);
+  }
+
+  .contact__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-8) clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .contact__side {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .meet {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-6);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    transition: border-color var(--dur-2);
+  }
+
+  .meet:hover {
+    border-color: var(--line-3);
+  }
+
+  .meet__label {
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .meet strong {
+    color: var(--text);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .meet__go {
+    position: absolute;
+    top: var(--s-6);
+    right: var(--s-6);
+    color: var(--text);
+    font-size: 1.25rem;
+  }
+
+  .direct {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .direct > div {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .direct dt {
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .direct dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    margin: 0;
+    color: var(--text);
+  }
+
+  .direct a {
+    overflow-wrap: anywhere;
+    transition: color var(--dur-1);
+  }
+
+  .direct a:hover {
+    color: #fff;
+  }
+
+  .composer {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .composer h2 {
+    font-size: var(--fs-h3);
+  }
+
+  .composer__note {
+    margin-top: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .composer__noscript {
+    margin-top: var(--s-5);
+    color: var(--text);
+  }
+
+  .composer__noscript a {
+    text-decoration: underline;
+  }
+
+  /* The composer needs JavaScript to put the message together. */
+  :global(html:not(.js)) .composer__fields {
+    display: none;
+  }
+
+  .composer__fields {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-6);
+  }
+
+  .types {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .types legend,
+  .field label {
+    display: block;
+    margin-bottom: var(--s-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .field label span {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .types__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .types label {
+    position: relative;
+  }
+
+  .types input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .types span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
+  }
+
+  .types input:checked + span {
+    border-color: rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  .types input:focus-visible + span {
+    outline: 2px solid rgb(255 255 255 / 0.85);
+    outline-offset: 2px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: #070a11;
+    color: var(--text);
+    line-height: 1.5;
+    transition: border-color var(--dur-1);
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--line-3);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    border-color: rgb(255 255 255 / 0.6);
+    outline: none;
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: #ff8a8a;
+  }
+
+  .field__hint,
+  .field__error {
+    margin-top: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .field__hint {
+    color: var(--text-3);
+  }
+
+  .field__error {
+    color: #ff9a9a;
+  }
+
+  .composer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .composer__status {
+    min-height: 1.5em;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 900px) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .field-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .composer__actions .btn {
+      width: 100%;
+    }
+  }
+</style>

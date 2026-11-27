@@ -1,83 +1,135 @@
 ---
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
+import CtaBand from '../components/CtaBand.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import Services from '../components/Services.astro';
 import Team from '../components/Team.astro';
+import WhyVivia from '../components/WhyVivia.astro';
 import Base from '../layouts/Base.astro';
-import { getHomepagePosts } from '../lib/journal';
+import { getPosts, leadPost } from '../lib/journal';
+import { PROJECTS } from '../lib/projects';
 
-const posts = await getHomepagePosts();
+// The brief's order: welcome, team, projects, why, services, journal, contact, footer. Each section
+// takes the next hue of the logo's gradient (data-tint), so scrolling travels it.
+const posts = await getPosts();
+const lead = leadPost(posts);
+const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [];
 ---
 
-<Base fullBackdrop>
+<Base>
   <Hero />
-  <div class="page">
-    <About />
-    <Services />
 
-    <section class="section" id="team">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <p class="kicker">The people behind ViVia</p>
-          <h2>Small team. Serious care.</h2>
-          <p>Different disciplines, one shared standard: make every detail earn its place.</p>
+  <section class="section section--team" id="about" aria-labelledby="team-title" data-tint="cyan">
+    <div class="container" id="team">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow"><b>02</b> About us</p>
+          <h2 id="team-title">The <span class="hl">People</span> Behind ViVia</h2>
         </div>
-        <Team />
+        <p class="team-intro">
+          Behind every solution is a team driven by curiosity, creativity, and a desire to make technology more
+          accessible. We bring different skills and perspectives together to turn ideas into practical results.
+        </p>
       </div>
-    </section>
+      <Team />
+    </div>
+  </section>
 
-    <section class="section" id="journal">
-      <div class="container">
-        <div class="journal-head" data-reveal>
-          <div class="section-head">
-            <p class="kicker">Notes from the workbench</p>
-            <h2>Journal</h2>
-            <p>Short thoughts on building better digital products, safer systems, and technology that earns its place.</p>
-          </div>
-          <a class="btn btn--ghost" href="/journal/">All stories <span aria-hidden="true">→</span></a>
+  <section class="section" id="projects" aria-labelledby="projects-title" data-tint="azure">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow"><b>03</b> Projects</p>
+          <h2 id="projects-title">Featured <span class="hl">Projects</span></h2>
         </div>
-        <div class="posts">
-          {posts.map((post) => <div data-reveal><PostCard post={post} /></div>)}
-        </div>
+        <p class="team-intro">
+          Two projects, each with its own page: what it does, what it needs, and exactly where it stands today.
+        </p>
       </div>
-    </section>
-  </div>
-  <Contact />
+      <div class="projects">
+        {PROJECTS.map((project, i) => <div data-reveal={String(i + 1)}><ProjectCard project={project} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <WhyVivia />
+
+  <Services />
+
+  <section class="section" id="journal" aria-labelledby="journal-title" data-tint="azure">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow"><b>06</b> Journal</p>
+          <h2 id="journal-title">The ViVia <span class="hl">Journal</span></h2>
+          <p>
+            Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings
+            together our project updates, technical discoveries, company milestones, and involvement in the wider
+            technology community.
+          </p>
+        </div>
+        <a class="btn btn--ghost" href="/journal/">Explore the Journal <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="posts" data-count={recent.length}>
+        {recent.map((post, i) => <div data-reveal={String(i + 1)}><PostCard post={post} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand id="contact" where="home" board />
 </Base>
 
 <style>
-  /* Dims the backdrop behind the content sections; hero and contact stay open. */
-  .page {
-    background: rgb(5 7 13 / 0.82);
+  .section--team {
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
 
-  .journal-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  .team-intro {
+    max-width: 30rem;
+    font-size: var(--fs-lead);
   }
 
-  .journal-head .section-head {
-    margin-bottom: 0;
+  .section-head--split:has(.team-intro) {
+    align-items: flex-start;
   }
 
-  .posts {
+  @media (min-width: 900px) {
+    .team-intro {
+      padding-top: 2.6rem;
+    }
+  }
+
+  .projects {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
   }
 
+  .projects > div,
   .posts > div {
     display: grid;
   }
 
-  @media (max-width: 960px) {
-    .posts {
+  /* Count-aware: two posts share the row evenly, three or more make a three-column grid. */
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .posts[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .posts[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 900px) {
+    .projects,
+    .posts,
+    .posts[data-count='2'] {
       grid-template-columns: minmax(0, 1fr);
     }
   }

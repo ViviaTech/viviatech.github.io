@@ -1,0 +1,70 @@
+---
+/**
+ * The frame every project page shares: the header with the page's sections, structured data, the
+ * closing call to action and a full-size viewer. Each page composes its own sections in between
+ * (src/pages/atomplasma.astro, git-visualizer.astro), from the components in components/project/.
+ */
+import '../styles/project.css';
+import CtaBand from '../components/CtaBand.astro';
+import InlineStyle from '../components/InlineStyle.astro';
+import Lightbox from '../components/Lightbox.astro';
+import type { Project } from '../lib/projects';
+import { SITE } from '../lib/site';
+import Base from './Base.astro';
+
+type Action = { label: string; href: string; track?: string };
+
+interface Props {
+  project: Project;
+  sections: { id: string; label: string }[];
+  cta: { primary: Action; secondary: Action; extra: { label: string; href: string }[] };
+  /** Social preview for projects without a screenshot. */
+  ogImage?: string;
+  /** Atom Plasma: the wallpaper the page opens in, and the CSS for every wallpaper's palette. */
+  scene?: string;
+  sceneCss?: string;
+}
+
+const { project, sections, cta, ogImage, scene, sceneCss = '' } = Astro.props;
+const released = project.status !== 'in-development';
+
+const schema = {
+  '@type': 'SoftwareApplication',
+  name: project.name,
+  description: project.description,
+  url: new URL(`/${project.slug}/`, SITE.url).href,
+  applicationCategory: project.schema.applicationCategory,
+  operatingSystem: project.schema.operatingSystem,
+  publisher: { '@id': `${SITE.url}/#organization` },
+  ...(project.version ? { softwareVersion: project.version, datePublished: project.released } : {}),
+  ...(project.schema.license ? { license: project.schema.license } : {}),
+  ...(project.schema.codeRepository ? { codeRepository: project.schema.codeRepository } : {}),
+  ...(released ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } } : {}),
+};
+---
+
+<Base
+  title={project.name}
+  description={project.description}
+  image={project.cover?.image ?? ogImage}
+  imageAlt={project.cover?.alt}
+  project={{ name: project.name, sections }}
+  scene={scene}
+  breadcrumbs={[{ name: project.name, path: `/${project.slug}/` }]}
+  schema={[schema]}
+>
+  <InlineStyle css={sceneCss} />
+  <div class:list={['product', `product--${project.slug}`]}>
+    <slot />
+    <CtaBand
+      where={project.slug}
+      title={project.cta.title}
+      text={project.cta.text}
+      types={false}
+      primary={cta.primary}
+      secondary={cta.secondary}
+      extra={cta.extra}
+    />
+  </div>
+  <Lightbox />
+</Base>

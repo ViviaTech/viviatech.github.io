@@ -1,0 +1,192 @@
+/* Shared by the project pages (layouts/ProjectPage.astro). */
+
+/* Atom Plasma's palette glides between wallpapers: registered colours can transition. */
+@property --atom-1 { syntax: '<color>'; inherits: true; initial-value: #88c9e2; }
+@property --atom-2 { syntax: '<color>'; inherits: true; initial-value: #97d4f3; }
+@property --atom-3 { syntax: '<color>'; inherits: true; initial-value: #d2b37c; }
+@property --raw-1 { syntax: '<color>'; inherits: true; initial-value: #88c9e2; }
+@property --raw-2 { syntax: '<color>'; inherits: true; initial-value: #97d4f3; }
+@property --raw-3 { syntax: '<color>'; inherits: true; initial-value: #c5a670; }
+
+html[data-atom-scene] {
+  --accent: var(--atom-1);
+  /* The page's hue (eyebrows, highlights, signals, spotlights) is the wallpaper's. */
+  --tint: var(--accent);
+  --tint-ink: var(--accent);
+  transition: --atom-1 1200ms cubic-bezier(0.22, 1, 0.36, 1), --atom-2 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+    --atom-3 1200ms cubic-bezier(0.22, 1, 0.36, 1), --raw-1 1200ms ease, --raw-2 1200ms ease, --raw-3 1200ms ease;
+}
+
+.product--git-visualizer,
+html:has(.product--git-visualizer) {
+  --accent: var(--plan);
+  --tint: var(--plan);
+  --tint-ink: var(--plan);
+}
+
+.product {
+  overflow-x: clip;
+}
+
+.phero {
+  padding-block: calc(var(--header) + clamp(1.5rem, 3.5vw, 2.5rem)) clamp(3rem, 6vw, 5rem);
+}
+
+.phero__stage {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.psec {
+  position: relative;
+  padding-block: var(--section);
+  border-top: 1px solid var(--line);
+}
+
+.psec__head {
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.psec__head > p:not(.eyebrow) {
+  margin-top: var(--s-5);
+  font-size: var(--fs-lead);
+}
+
+/* A statement: the claim in full white, its continuation stepping back. */
+.statement {
+  max-width: 62rem;
+  font-size: clamp(1.375rem, 1.05rem + 1.9vw, 2.625rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: pretty;
+  color: var(--text);
+}
+
+.statement span {
+  color: var(--text-3);
+}
+
+.statement .w {
+  transition: color 350ms ease;
+}
+
+.statement .w.is-read {
+  color: var(--text);
+}
+
+/* Sticky heading on the left, content on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--s-10) clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.split > :first-child {
+  position: sticky;
+  top: calc(var(--header) + var(--s-8));
+}
+
+.split .psec__head {
+  margin-bottom: 0;
+}
+
+.subhead {
+  margin: clamp(3.5rem, 7vw, 5rem) 0 var(--s-4);
+  color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
+  font: 500 var(--fs-label) / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ledger-wide {
+  margin: var(--s-10) 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.ledger-wide > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+  gap: var(--s-6);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.ledger-wide dt {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.ledger-wide dd {
+  margin: 0;
+  color: var(--text-3);
+}
+
+.trouble {
+  margin-top: var(--s-12);
+}
+
+.trouble h3 {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-h4);
+}
+
+.trouble details {
+  border-top: 1px solid var(--line);
+}
+
+.trouble details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.trouble summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 3.25rem;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.trouble summary::-webkit-details-marker {
+  display: none;
+}
+
+.trouble summary::after {
+  content: '+';
+  color: var(--tint-ink);
+  font: 400 1.25rem / 1 var(--mono);
+  transition: rotate var(--dur-2) var(--ease);
+}
+
+.trouble details[open] summary::after {
+  rotate: 45deg;
+}
+
+.trouble details > div {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 44rem;
+  padding-bottom: var(--s-5);
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split > :first-child {
+    position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .ledger-wide > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+}

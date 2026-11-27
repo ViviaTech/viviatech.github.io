@@ -1,0 +1,220 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import CtaBand from '../../components/CtaBand.astro';
+import PostCard from '../../components/PostCard.astro';
+import Base from '../../layouts/Base.astro';
+import { CATEGORIES, FILTER_THRESHOLD, getPosts, leadPost, PAGE_SIZE, type Category, type Post } from '../../lib/journal';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  const lead = leadPost(posts);
+  // The lead article sits above the grid on the first page; the grid pages through the rest.
+  const rest = posts.filter((p) => p !== lead);
+  return paginate(rest, { pageSize: PAGE_SIZE, props: { lead, total: posts.length, all: posts } });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+  lead?: Post;
+  total: number;
+  all: Post[];
+}
+
+const { page, lead, total, all } = Astro.props;
+const first = page.currentPage === 1;
+
+// Filters only once there is enough to filter: a row of buttons over two articles is noise.
+const counts = all.reduce<Partial<Record<Category, number>>>((acc, p) => ({ ...acc, [p.data.category]: (acc[p.data.category] ?? 0) + 1 }), {});
+const usedCategories = (Object.keys(CATEGORIES) as Category[]).filter((c) => counts[c]);
+const showFilters = first && total >= FILTER_THRESHOLD.posts && usedCategories.length >= FILTER_THRESHOLD.categories;
+const title = first ? 'The ViVia Journal' : `The ViVia Journal, page ${page.currentPage}`;
+---
+
+<Base
+  title={first ? 'ViVia Journal' : `ViVia Journal, page ${page.currentPage}`}
+  description="Project updates, technical articles, company milestones and community work from ViVia Technologies."
+  breadcrumbs={[{ name: 'ViVia Journal', path: '/journal/' }]}
+>
+  <div class="container journal">
+    <header class="journal__head">
+      <p class="eyebrow"><b>Journal</b> {total} {total === 1 ? 'article' : 'articles'} · <a href="/rss.xml">RSS</a></p>
+      <h1>{title}</h1>
+      <p>
+        Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together
+        our project updates, technical discoveries, company milestones, and involvement in the wider technology community.
+      </p>
+    </header>
+
+    {
+      first && lead && (
+        <section class="journal__lead" aria-labelledby="lead-title">
+          <h2 class="sr-only" id="lead-title">Featured article</h2>
+          <PostCard post={lead} variant="feature" level="h3" />
+        </section>
+      )
+    }
+
+    {
+      page.data.length > 0 && (
+        <section aria-labelledby="recent-title" class="journal__recent">
+          <div class="journal__bar">
+            <h2 id="recent-title">{first ? 'Recent articles' : 'More articles'}</h2>
+            {showFilters && (
+              <div class="filters" role="group" aria-label="Filter articles by topic" data-filters>
+                <button type="button" data-filter="all" aria-pressed="true">
+                  All <span>{total - (first && lead ? 1 : 0)}</span>
+                </button>
+                {usedCategories.map((c) => (
+                  <button type="button" data-filter={c} aria-pressed="false">
+                    {CATEGORIES[c]} <span>{counts[c]}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="grid" data-count={page.data.length}>
+            {page.data.map((post) => <PostCard post={post} variant={page.data.length === 1 ? 'feature' : 'card'} />)}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      page.lastPage > 1 && (
+        <nav class="pager" aria-label="Journal pages">
+          {page.url.prev ? <a href={page.url.prev}>← Newer</a> : <span />}
+          <span>
+            Page {page.currentPage} of {page.lastPage}
+          </span>
+          {page.url.next ? <a href={page.url.next}>Older →</a> : <span />}
+        </nav>
+      )
+    }
+  </div>
+
+  <CtaBand
+    where="journal"
+    title="Working on something similar?"
+    text="If an article sparked an idea, or you’d like help with a technical challenge, tell us about it."
+  />
+
+  {showFilters && <script src="../../scripts/journal-filter.ts"></script>}
+</Base>
+
+<style>
+  .journal {
+    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+  }
+
+  .journal__head {
+    max-width: 50rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .journal__head .eyebrow a {
+    color: var(--text-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .journal__head > p:last-child {
+    max-width: 40rem;
+    margin-top: var(--s-6);
+    font-size: var(--fs-lead);
+  }
+
+  .journal__recent {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .journal__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journal__bar h2 {
+    font-size: var(--fs-h4);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 38px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  .filters button[aria-pressed='true'] {
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  .filters span {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1 var(--mono);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  /* Count-aware, so a short list never leaves a hole in the row. */
+  .grid[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid[data-count='2'],
+  .grid[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-top: var(--s-10);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font: 400 var(--fs-sm) / 1.4 var(--mono);
+  }
+
+  .pager a {
+    color: var(--text);
+  }
+
+  @media (max-width: 960px) {
+    .grid,
+    .grid[data-count='4'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .grid,
+    .grid[data-count] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

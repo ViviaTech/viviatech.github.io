@@ -1,14 +1,31 @@
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://viviatech.github.io',
+  site: 'https://viviatechnologies.com',
+  // Every route is a folder, so links end in a slash and GitHub Pages never adds a redirect hop.
+  trailingSlash: 'always',
   // Astro 7 defaults to JSX whitespace rules, which silently eats spaces between
   // inline elements in prose. Keep HTML rules.
   compressHTML: true,
-  integrations: [sitemap()],
+  // Stylesheets ship as files. Astro hashes the styles it inlines into most pages for the CSP, but
+  // not those of components rendered inside MDX, so inlining would let the policy block them.
+  build: { inlineStylesheets: 'never' },
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/og/') })],
+  // Shiki colours code with inline styles, which the CSP blocks. Code blocks stay plain.
+  markdown: { syntaxHighlight: false },
+  // Journal posts retired in the 2026 refactor. Their links were shared, so they land somewhere useful.
+  redirects: {
+    '/journal/meet-the-team/': '/#about',
+    '/journal/quietly-powerful/': '/journal/',
+    '/journal/tools-we-take/': '/journal/',
+    '/journal/unfinished-idea/': '/journal/',
+    '/journal/vivia-at-websummit/': '/journal/',
+  },
   // GitHub Pages can't send response headers, so the policy ships as a <meta> tag.
   // Astro adds the script-src and style-src hashes for each page on top of these.
+  // Pages that need more (the booking embed, analytics) add directives themselves.
   security: {
     csp: {
       directives: [

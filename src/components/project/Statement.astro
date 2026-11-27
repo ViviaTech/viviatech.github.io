@@ -1,0 +1,28 @@
+---
+/**
+ * A project's statement: the claim in full white, its continuation stepping back. As the reader
+ * scrolls past, the continuation brightens word by word (scripts/main.ts, [data-read]); it is
+ * tied to the scroll position, so it never runs ahead of the reader. Without the script it simply
+ * stays two-tone.
+ */
+interface Props {
+  statement: [string, string];
+}
+
+const [claim, rest] = Astro.props.statement;
+const words = rest.split(/\s+/);
+---
+
+<p class="statement" data-read>
+  {claim}{' '}
+  <span>
+    {
+      words.map((word, i) => (
+        <>
+          <span class="w">{word}</span>
+          {i < words.length - 1 && ' '}
+        </>
+      ))
+    }
+  </span>
+</p>

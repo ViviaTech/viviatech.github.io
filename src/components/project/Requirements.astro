@@ -1,0 +1,114 @@
+---
+/** Requirements as a two-column table, then what has been tested and what doesn't work. */
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<dl class="reqs">
+  {
+    project.requirements.map((g) => (
+      <div>
+        <dt>{g.label}</dt>
+        <dd>
+          <ul>
+            {g.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<div class="notes">
+  <div>
+    <h3><span class="badge badge--ok">Tested</span></h3>
+    <ul>{project.tested.map((t) => <li>{t}</li>)}</ul>
+  </div>
+  <div>
+    <h3><span class="badge badge--warn">Known limitations</span></h3>
+    <ul>{project.limitations.map((t) => <li>{t}</li>)}</ul>
+  </div>
+</div>
+
+<style>
+  .reqs {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .reqs > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .reqs dt {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .reqs dd {
+    margin: 0;
+  }
+
+  .reqs ul {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .reqs li {
+    font-size: 0.9375rem;
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-8) clamp(2rem, 5vw, 4rem);
+    margin-top: var(--s-12);
+  }
+
+  .notes h3 {
+    margin-bottom: var(--s-4);
+  }
+
+  .notes ul {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .notes li {
+    position: relative;
+    padding-left: var(--s-5);
+    font-size: 0.9375rem;
+  }
+
+  .notes li::before {
+    content: '';
+    position: absolute;
+    top: 0.68em;
+    left: 0;
+    width: 8px;
+    height: 1px;
+    background: var(--text-3);
+  }
+
+  @media (max-width: 760px) {
+    .reqs > div,
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reqs > div {
+      gap: var(--s-2);
+    }
+  }
+</style>

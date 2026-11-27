@@ -1,0 +1,80 @@
+---
+title: How our homepage routes its own circuit
+description: The board behind our homepage is a real two-layer autorouter running in your browser. How it searches, why its state includes heading and layer, and how it stays inside a frame budget.
+category: engineering
+date: 2026-11-27
+resources:
+  - label: The router's source (router.ts)
+    href: https://github.com/ViviaTech/viviatech.github.io/blob/main/src/scripts/circuit/router.ts
+  - label: The board renderer (board.ts)
+    href: https://github.com/ViviaTech/viviatech.github.io/blob/main/src/scripts/circuit/board.ts
+  - label: A* search algorithm (Wikipedia)
+    href: https://en.wikipedia.org/wiki/A*_search_algorithm
+---
+
+import RouterLab from '../../components/journal/RouterLab.astro';
+
+The circuit board behind our homepage is not an illustration. Every time the page loads, a small autorouter (the kind of program that lays out copper traces on a printed circuit board) measures the page, plans a set of connections and routes them around the text in real time. No two visits draw the same board.
+
+This article explains how it works, and the handful of decisions that keep it smooth on a laptop.
+
+## A grid, and a search
+
+The board is a grid of points, roughly one every 20 to 34 pixels depending on the screen. Each connection, or *net*, needs a path from a start point to an end point that doesn't touch anything already placed.
+
+Finding that path is a classic search problem. We use **A\***, which explores the most promising options first: at every step it adds the distance travelled so far to an estimate of the distance left, and always expands the cheapest total. The estimate uses *octile distance*, the exact shortest path on a grid that allows diagonal moves, so the search heads for the goal without wandering.
+
+## Why the state is more than a position
+
+A plain grid search finds a path, but not one that looks like a circuit. Real traces run straight, turn at 45° and rarely zig-zag. So the router does not search over positions. It searches over **(position, heading, layer)**.
+
+- **Heading** is one of eight directions. From any state the router may continue straight or turn 45° left or right, never more. Each turn adds a small cost, which is what produces long, confident straight runs.
+- **Layer** is top or bottom copper. On a single layer, one trace running edge to edge cuts the board in two and blocks everything after it. With two layers, a net can drop through a *via* and pass underneath. Vias cost enough that they stay the exception, and the bottom layer costs slightly more than the top, so nets prefer the surface.
+
+Each grid point therefore has sixteen possible states (eight headings on two layers), packed into a single integer so the search can use flat typed arrays instead of objects.
+
+## Small rules that make it read as a board
+
+A few details separate "lines on a grid" from "a PCB":
+
+- **Hugging.** A step beside an existing trace on the same layer is slightly cheaper. Nets drift together into parallel buses, the way a designer would group them.
+- **No crossing diagonals.** Two diagonals can cross in the middle of a grid square without sharing a point. The router remembers which diagonal each square already holds and refuses the other one on that layer.
+- **A free edge.** The outermost ring of the grid is reserved for entry points, so a trace can't run along the border and steal the starting positions of the nets after it.
+- **Bundles.** Nets are planned in small groups of up to four that start side by side and end side by side, which is what makes the result read as a design rather than noise.
+
+## Try it
+
+The lab below runs the same router in your browser on a small 32 × 16 board with ten nets. Draw obstacles and watch the nets find their way around them, dropping to the bottom layer where they have to cross. *Show search* replays every state A\* expanded, which makes it easy to see how little of the board the search needs to look at when its estimate is good.
+
+<RouterLab />
+
+Some boards can't be fully routed. When that happens, the router reports the nets it couldn't place instead of drawing through an obstacle; on the homepage, those nets are simply left out.
+
+## Routing around the page
+
+The board treats the page itself as an obstacle. Any element marked as a keep-out, such as the headline, the buttons and the play control, is measured and blocked on the grid with a small margin. Our logo is the target: its outer ring has five gaps, and dedicated nets enter through each one.
+
+Because the keep-outs are measured from real text, routing waits for the web font to load (or 700 ms, whichever comes first). Otherwise the board would be planned around fallback text that is a slightly different size.
+
+## Staying inside a frame
+
+Animation has a budget of about 16 milliseconds per frame at 60 Hz, and routing a full board can take longer than that. So routing is spread across frames: each frame routes nets for at most 4 ms and continues on the next one. Each net also has a search limit of 40,000 expansions, so a single impossible connection can never stall the page.
+
+Drawing follows the same principle. Finished traces are painted once into offscreen canvases. Each frame only copies that image and draws the moving signals, which are pre-rendered glow sprites. The cost per frame stays flat no matter how many traces exist.
+
+A few more guards:
+
+- The canvas resolution is capped at about six million pixels, because a 4K screen at double density would otherwise mean more than thirty million.
+- If frames take longer than 24 ms for a sustained stretch, the board quietly drops some of its signals.
+- Boards that are off screen, or in a background tab, stop drawing entirely.
+- We tried fading the canvas edges with a CSS mask. On a 1440p screen it doubled the frame time, from 16.6 ms to 31.4 ms, because the browser had to re-composite the mask on every frame. A static gradient laid on top gives the same look for free.
+
+## Calm by default, and respectful
+
+The board grows outward from the logo in one slow wave, each trace starting from its end nearest the logo, so the eye has a single movement to follow. If your system asks for reduced motion, the board appears already complete and stays still. The button in the corner of the hero lets anyone choose for themselves, and the browser remembers that choice.
+
+## The same code, at build time
+
+The router has no dependency on the browser. When the site is built, the same code runs in Node to generate cover art for Journal articles that don't have a photo. Each cover is seeded from the article's address, so a given article always gets the same board, and the result ships as a static image with no JavaScript at all.
+
+It is a small piece of the site, but it reflects how we like to work: real techniques, measured decisions, and an honest account of the trade-offs.

@@ -1,0 +1,265 @@
+---
+/**
+ * Git Visualizer's concept illustration: an example repository's history drawn as an octilinear
+ * timeline (src/lib/dag.ts). It is an illustration of the idea, never the extension's interface.
+ *
+ * - `draw`: the history draws itself in order ('load' as the page opens, 'view' when scrolled to),
+ *   then slow signals travel the branches (scripts/git-graph.ts). Motion-safe, JavaScript only;
+ *   otherwise the graph is simply complete.
+ * - `interactive`: hovering, focusing or tapping a commit lights its lineage back to the first
+ *   commit and dims the rest.
+ */
+import { EXAMPLE, layout } from '../lib/dag';
+import { uid } from '../lib/uid';
+import InlineStyle from './InlineStyle.astro';
+
+interface Props {
+  class?: string;
+  /** Branch and tag labels. */
+  labels?: boolean;
+  /** Slow signals: 'always', after the draw ('after-draw'), only while hovered ('hover'), or never. */
+  signals?: 'always' | 'after-draw' | 'hover' | false;
+  draw?: 'load' | 'view' | false;
+  interactive?: boolean;
+  /** Show only commits `from`..`to` (indices), larger, with the history running off both edges. */
+  window?: [number, number];
+}
+
+const { class: className, labels = true, signals = 'always', draw = false, interactive = false, window: range } = Astro.props;
+const graph = layout(EXAMPLE, { laneGap: range ? 36 : 34 });
+const x0 = range ? graph.nodes[range[0]].x - 40 : 0;
+const x1 = range ? graph.nodes[range[1]].x + 40 : graph.width;
+const LANES = ['#5fd3ff', '#b49cff', '#f58fe0'];
+const id = uid('gg');
+// In a window, only label commits whose label fits inside it.
+const labelled = (x: number) => !range || (x > x0 + 60 && x < x1 - 110);
+
+// What each example commit is, in words, for the caption and screen readers.
+const byId = new Map(EXAMPLE.map((c) => [c.id, c]));
+const branchOf = new Map<string, string>();
+for (const c of EXAMPLE) branchOf.set(c.id, c.branch ?? branchOf.get(c.parents?.[0] ?? '') ?? 'main');
+const describe = (cid: string) => {
+  const c = byId.get(cid)!;
+  const parts = [`Example commit ${cid.slice(1)}`];
+  if ((c.parents?.length ?? 0) > 1) parts.push(`merges ${branchOf.get(c.parents![1])} into ${branchOf.get(cid)}`);
+  else if (c.branch && c.parents) parts.push(`starts ${c.branch} from ${branchOf.get(c.parents[0])}`);
+  else parts.push(`on ${branchOf.get(cid)}`);
+  if (c.tag) parts.push(`tagged ${c.tag}`);
+  return parts.join(' · ');
+};
+
+// Draw timing: each edge starts when the history reaches its parent, in calm, overlapping strokes.
+const SPAN = 1.6; // seconds from the first commit to the last
+const first = graph.nodes[0].x;
+const last = graph.nodes[graph.nodes.length - 1].x;
+const at = (x: number) => ((x - first) / (last - first)) * SPAN;
+const xOf = new Map(graph.nodes.map((n) => [n.id, n.x]));
+const css = draw
+  ? [
+      ...graph.edges.map((e, i) => `.${id} .gge-${i}{--gg-delay:${(at(xOf.get(e.from)!) + e.lane * 0.12).toFixed(2)}s}`),
+      ...graph.nodes.map((n, i) => `.${id} .ggn-${i}{--gg-delay:${(at(n.x) + n.lane * 0.12 + 0.35).toFixed(2)}s}`),
+    ].join('')
+  : '';
+---
+
+<InlineStyle css={css} />
+
+<svg
+  class:list={['git-graph', id, className, { 'git-graph--window': range, 'git-graph--draw': draw, 'git-graph--interactive': interactive }]}
+  viewBox={`${x0} 0 ${x1 - x0} ${graph.height}`}
+  role={interactive ? 'group' : 'img'}
+  aria-label="Concept illustration: an example repository's commits on a timeline, with branches leaving and merging back into main"
+  data-git-graph={draw || interactive ? '' : undefined}
+  data-draw={draw || undefined}
+  data-signals={signals || undefined}
+  data-span={SPAN + 1}
+>
+  <g class="git-graph__lanes">
+    {graph.lanes.map(({ y }) => <path d={`M${x0} ${y}H${x1}`} />)}
+  </g>
+  <g fill="none" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    {graph.edges.map((e, i) => <path class={`gg-edge gge-${i}`} d={e.d} stroke={LANES[e.lane]} pathLength="100" data-from={e.from} data-to={e.to} />)}
+  </g>
+  {
+    signals && (
+      <g class="git-graph__signals" fill="none" stroke-linecap="round" aria-hidden="true">
+        {graph.edges.map((e, i) => (
+          <path d={e.d} stroke={LANES[e.lane]} pathLength="100" class={`signal signal--${i % 5}`} />
+        ))}
+      </g>
+    )
+  }
+  <g>
+    {
+      graph.nodes.map((node, i) => (
+        <g
+          class={`gg-node ggn-${i}`}
+          data-id={node.id}
+          tabindex={interactive ? 0 : undefined}
+          role={interactive ? 'button' : undefined}
+          aria-label={interactive ? describe(node.id) : undefined}
+          data-describe={interactive ? describe(node.id) : undefined}
+        >
+          {interactive && <circle cx={node.x} cy={node.y} r="18" fill="transparent" />}
+          {node.merge ? (
+            <>
+              <circle cx={node.x} cy={node.y} r="8" fill="#05070d" stroke={LANES[node.lane]} stroke-width="2" />
+              <circle cx={node.x} cy={node.y} r="3" fill={LANES[node.lane]} />
+            </>
+          ) : (
+            <circle cx={node.x} cy={node.y} r="5" fill="#05070d" stroke={LANES[node.lane]} stroke-width="2.25" />
+          )}
+        </g>
+      ))
+    }
+  </g>
+  {
+    labels && (
+      <g class="git-graph__labels" aria-hidden="true">
+        {graph.nodes
+          .filter((n) => n.tag && labelled(n.x))
+          .map((n) => (
+            <g>
+              <path d={`M${n.x} ${n.y - 10}V${n.y - 24}`} stroke="rgb(255 255 255 / 0.3)" />
+              <text x={n.x} y={n.y - 30} text-anchor="middle" class="tag">
+                {n.tag}
+              </text>
+            </g>
+          ))}
+        {graph.nodes
+          .filter((n) => n.branch && n.lane > 0 && labelled(n.x))
+          .map((n) => (
+            <text x={n.x + 12} y={n.y + 22} class="branch">
+              {n.branch}
+            </text>
+          ))}
+        {graph.nodes
+          .filter((n) => n.branch && n.lane === 0 && labelled(n.x))
+          .map((n) => (
+            <text x={n.x - 4} y={n.y + 26} class="branch">
+              {n.branch}
+            </text>
+          ))}
+      </g>
+    )
+  }
+</svg>
+
+<script src="../scripts/git-graph.ts"></script>
+
+<style>
+  .git-graph {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .git-graph--window {
+    overflow: hidden;
+  }
+
+  .git-graph__lanes path {
+    stroke: rgb(255 255 255 / 0.06);
+    stroke-dasharray: 2 6;
+  }
+
+  .git-graph__labels text {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .git-graph__labels .tag {
+    fill: var(--text);
+    font-weight: 500;
+  }
+
+  .git-graph__labels .branch {
+    fill: var(--text-3);
+  }
+
+  .gg-edge,
+  .gg-node {
+    transition: opacity 380ms var(--ease);
+  }
+
+  /* Lineage: the focused commit's ancestors stay lit, the rest of the history steps back. */
+  .git-graph:global([data-focus]) .gg-edge:not(:global(.is-lineage)),
+  .git-graph:global([data-focus]) .gg-node:not(:global(.is-lineage)) {
+    opacity: 0.22;
+  }
+
+  .git-graph--interactive .gg-node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .git-graph--interactive .gg-node:focus-visible circle:not([fill='transparent']) {
+    stroke: #fff;
+  }
+
+  .signal {
+    opacity: 0;
+    stroke-width: 3.5;
+    stroke-dasharray: 6 94;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The draw: strokes from parent to child, commits settling in as their edge arrives. */
+    :global(html.js) .git-graph--draw:not(:global(.is-drawn)) .gg-edge {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    :global(html.js) .git-graph--draw:not(:global(.is-drawn)) .gg-node,
+    :global(html.js) .git-graph--draw:not(:global(.is-drawn)) .git-graph__labels {
+      opacity: 0;
+    }
+
+    .git-graph--draw:global(.is-playing) .gg-edge {
+      animation: gg-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--gg-delay, 0s) forwards;
+    }
+
+    .git-graph--draw:global(.is-playing) .gg-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gg-node 380ms var(--ease) var(--gg-delay, 0s) forwards;
+    }
+
+    .git-graph--draw:global(.is-playing) .git-graph__labels {
+      animation: gg-fade 600ms ease 1.9s forwards;
+    }
+
+    /* A short bright dash travels each branch, slowly and out of step, then rests. */
+    .git-graph[data-signals='always'] .signal,
+    .git-graph[data-signals='after-draw']:global(.is-drawn) .signal,
+    :global(.pcard:hover) .git-graph[data-signals='hover'] .signal,
+    :global(.pcard:focus-within) .git-graph[data-signals='hover'] .signal {
+      animation: travel var(--sdur, 8s) linear var(--sdelay, 0s) infinite;
+    }
+
+    .signal--1 { --sdelay: -1.6s; --sdur: 9s; }
+    .signal--2 { --sdelay: -3.4s; --sdur: 10s; }
+    .signal--3 { --sdelay: -5.2s; --sdur: 8.5s; }
+    .signal--4 { --sdelay: -6.8s; --sdur: 9.5s; }
+  }
+
+  @keyframes gg-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes gg-node {
+    from { opacity: 0; scale: 0.85; }
+    to { opacity: 1; scale: 1; }
+  }
+
+  @keyframes gg-fade {
+    to { opacity: 1; }
+  }
+
+  @keyframes travel {
+    0% { opacity: 0; stroke-dashoffset: 100; }
+    8% { opacity: 1; }
+    45% { opacity: 1; stroke-dashoffset: 0; }
+    52%, 100% { opacity: 0; stroke-dashoffset: 0; }
+  }
+</style>

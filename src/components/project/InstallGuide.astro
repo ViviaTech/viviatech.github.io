@@ -1,0 +1,155 @@
+---
+import { withCode, type InstallMethod } from '../../lib/projects';
+
+interface Props {
+  methods: InstallMethod[];
+}
+
+const { methods } = Astro.props;
+let n = 0;
+const cmdId = () => `cmd-${++n}`;
+---
+
+<div class="install" data-tabs>
+  <div class="install__tabs" role="tablist" aria-label="Installation method">
+    {
+      methods.map((m, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${m.id}`}
+          aria-controls={`panel-${m.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={m.id}
+        >
+          {m.label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    methods.map((m, i) => (
+      <div class="install__panel" role="tabpanel" id={`panel-${m.id}`} aria-labelledby={`tab-${m.id}`} hidden={i !== 0}>
+        <p class="install__intro" set:html={withCode(m.intro)} />
+        <ol class="install__steps">
+          {m.steps.map((step) => (
+            <li>
+              <h4>{step.title}</h4>
+              {step.text && <p set:html={withCode(step.text)} />}
+              {step.commands?.map((command) => {
+                const id = cmdId();
+                return (
+                  <div class="cmd">
+                    <code id={id} tabindex="0">{command}</code>
+                    <button class="copy" type="button" data-copy-from={id} data-track="install_copy" aria-label={`Copy command: ${command}`}>
+                      Copy
+                    </button>
+                  </div>
+                );
+              })}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .install__tabs {
+    display: inline-flex;
+    gap: 2px;
+    margin-bottom: var(--s-6);
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .install__tabs button {
+    min-height: 38px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    transition: background-color var(--dur-1), color var(--dur-1);
+  }
+
+  .install__tabs button[aria-selected='true'] {
+    background: var(--surface-3);
+    color: var(--text);
+    box-shadow: inset 0 -1.5px 0 var(--tint);
+  }
+
+  /* Without JavaScript both methods are listed, one after the other. */
+  :global(html:not(.js)) .install__tabs {
+    display: none;
+  }
+
+  :global(html:not(.js)) .install__panel[hidden] {
+    display: block !important;
+    margin-top: var(--s-10);
+  }
+
+  .install__intro {
+    max-width: 44rem;
+  }
+
+  .install__steps {
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-8);
+    counter-reset: step;
+  }
+
+  .install__steps li {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding-left: 3rem;
+    counter-increment: step;
+  }
+
+  .install__steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    top: 0.15rem;
+    left: 0;
+    color: var(--tint-ink);
+    font: 400 var(--fs-label) / 1.6 var(--mono);
+  }
+
+  .install__steps li::after {
+    content: '';
+    position: absolute;
+    top: 1.75rem;
+    bottom: calc(var(--s-6) * -1 + 0.25rem);
+    left: 0.6rem;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .install__steps li:last-child::after {
+    display: none;
+  }
+
+  .install__steps h4 {
+    font-size: 1.0625rem;
+  }
+
+  .install__steps p {
+    max-width: 44rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 480px) {
+    .install__steps li {
+      padding-left: 2.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,216 @@
+---
+/**
+ * An interactive exhibit for the autorouter article. The live lab (scripts/router-lab.ts) runs the
+ * site's real Router in the browser; without JavaScript the same board, routed at build time, is
+ * shown as a static drawing.
+ */
+import { COLS, NETS, PRESETS, ROWS, routeLab, tone } from '../../lib/lab';
+
+const CELL = 24;
+const start = 'wall';
+const result = routeLab(PRESETS[start].cells);
+const blocked = new Set(PRESETS[start].cells);
+const STOPS = ['#00f5eb', '#2a8cff', '#8a6cf0', '#f56edb'];
+const colour = (t: number) => STOPS[Math.min(STOPS.length - 1, Math.round(t * (STOPS.length - 1)))];
+const pt = (v: number) => v * CELL + CELL / 2;
+
+// Static drawing: one path per run of cells on the same layer.
+const runs: { d: string; layer: number; colour: string }[] = [];
+result.nets.forEach((net, i) => {
+  if (!net) return;
+  let run = [net[0]];
+  const flush = () => {
+    if (run.length > 1) runs.push({ d: `M${run.map((c) => `${pt(c.x)} ${pt(c.y)}`).join('L')}`, layer: run[0].layer, colour: colour(tone(i)) });
+  };
+  for (const cell of net.slice(1)) {
+    if (cell.layer !== run[0].layer) {
+      flush();
+      run = [cell];
+    } else run.push(cell);
+  }
+  flush();
+});
+const routed = result.nets.filter(Boolean).length;
+---
+
+<figure class="lab" data-router-lab data-start={start}>
+  <div class="lab__bar">
+    <div class="lab__group" role="group" aria-label="Obstacle presets">
+      {
+        Object.entries(PRESETS).map(([id, preset]) => (
+          <button type="button" class="lab__chip" data-preset={id} aria-pressed={id === start ? 'true' : 'false'} disabled>
+            {preset.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="lab__group">
+      <button type="button" class="lab__chip" data-search disabled>Show search</button>
+      <button type="button" class="lab__chip" data-clear disabled>Clear obstacles</button>
+    </div>
+  </div>
+
+  <div class="lab__stage">
+    <svg class="lab__static" viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} role="img" aria-label={`A routed board: ${routed} of ${NETS.length} nets routed around a wall of obstacles, using both copper layers`}>
+      <rect width={COLS * CELL} height={ROWS * CELL} fill="#070a11"></rect>
+      {[...blocked].map((cell) => <rect x={(cell % COLS) * CELL + 2} y={Math.floor(cell / COLS) * CELL + 2} width={CELL - 4} height={CELL - 4} rx="3" fill="#1b2130" />)}
+      <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        {runs.map((r) => <path d={r.d} stroke={r.colour} stroke-opacity={r.layer ? 0.5 : 1} stroke-dasharray={r.layer ? '5 5' : undefined} />)}
+      </g>
+      {result.vias.map((v) => <circle cx={pt(v.x)} cy={pt(v.y)} r="5" fill="#070a11" stroke="#f0f3f9" stroke-width="2" />)}
+    </svg>
+    <canvas class="lab__canvas" width="768" height="384" aria-hidden="true"></canvas>
+  </div>
+
+  <p class="lab__stats" data-stats aria-live="polite">
+    {routed} of {NETS.length} nets routed · {result.vias.length} vias · {result.expansions.toLocaleString('en-US')} states explored
+  </p>
+
+  <figcaption>
+    <span class="lab__live-hint">Drag across the grid to draw obstacles (start on one to erase), or pick a preset. Every change reroutes the board with the same code that draws our homepage.</span>
+    <span class="lab__legend"><i class="lab__key lab__key--top"></i>Top layer <i class="lab__key lab__key--bottom"></i>Bottom layer <i class="lab__key lab__key--via"></i>Via</span>
+  </figcaption>
+</figure>
+
+<script src="../../scripts/router-lab.ts"></script>
+
+<style>
+  .lab {
+    margin-block: var(--s-10);
+    padding: var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  @media (min-width: 1100px) {
+    .lab {
+      margin-inline: -6rem;
+    }
+  }
+
+  .lab__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-3);
+  }
+
+  .lab__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .lab__chip {
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text-2);
+    font: 500 var(--fs-label) / 1 var(--mono);
+    transition: border-color var(--dur-1), color var(--dur-1), background-color var(--dur-1);
+  }
+
+  .lab__chip:hover:not(:disabled) {
+    border-color: var(--line-3);
+    color: var(--text);
+  }
+
+  .lab__chip[aria-pressed='true'] {
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  .lab__chip:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .lab__stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--line);
+  }
+
+  .lab__static,
+  .lab__canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .lab__canvas {
+    display: none;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .lab:global(.is-live) .lab__static {
+    display: none;
+  }
+
+  .lab:global(.is-live) .lab__canvas {
+    display: block;
+  }
+
+  .lab__stats {
+    margin-top: var(--s-3);
+    color: var(--text);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lab figcaption {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  .lab__live-hint {
+    display: none;
+  }
+
+  .lab:global(.is-live) .lab__live-hint {
+    display: block;
+  }
+
+  .lab__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+  }
+
+  .lab__key {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    margin-left: var(--s-2);
+    border-top: 3px solid var(--azure);
+  }
+
+  .lab__key:first-child {
+    margin-left: 0;
+  }
+
+  .lab__key--bottom {
+    border-top-style: dashed;
+    opacity: 0.6;
+  }
+
+  .lab__key--via {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+  }
+</style>

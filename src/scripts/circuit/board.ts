@@ -86,6 +86,7 @@ const SPRITES = 12;
 const SPRITE_SIZE = 64;
 const REVEAL_RADIUS = 170;
 const ROUTE_BUDGET_MS = 4;
+const SETTLE_SLICE_MS = 6;
 const SLOW_FRAME_MS = 24;
 
 const DIM: TraceStyle = { top: 0.34, bottom: 0.14, width: 1 };
@@ -105,7 +106,7 @@ const TUNING: Record<Mode, Tuning> = {
   calm: {
     pitch: [22, 36],
     density: 150,
-    pulses: 0.5,
+    pulses: 0.8,
     speed: [150, 340],
     rest: [0.4, 3],
     tail: 110,
@@ -192,7 +193,9 @@ export class Board {
   private still: boolean;
   private readonly sprites = makeSprites();
   private readonly target: HTMLElement | null;
-  private readonly seed = Math.floor(Math.random() * 2 ** 32);
+  /** `?seed=N` in the address pins the layout, for repeatable screenshots. */
+  private readonly seed = Number(new URLSearchParams(location.search).get('seed')) || Math.floor(Math.random() * 2 ** 32);
+  private settling = 0;
 
   private width = 0;
   private height = 0;
@@ -245,16 +248,15 @@ export class Board {
     this.pulses = [];
 
     if (still) {
-      if (this.queue.length > 0) {
-        this.routeNext(Infinity);
-        if (this.animated) this.scheduleIntro();
-      }
+      // Mid-intro, the traces routed so far haven't started growing: bake them as they are.
+      if (this.animated && this.queue.length > 0) for (const trace of this.traces) this.commit(trace);
       this.animated = false;
       for (const { trace } of this.growing) this.commit(trace);
       this.growing = [];
       this.flashes = [];
       this.pointer = null;
       if (this.width > 0) this.draw(0);
+      if (this.queue.length > 0) this.settle();
     } else {
       for (const trace of this.traces) this.addSignal(trace);
     }
@@ -309,10 +311,22 @@ export class Board {
       ...planNets(this.router, random, Math.max(0, budget - targetNets.length) + 6).slice(0, budget),
     ];
 
-    if (this.still) {
-      this.routeNext(Infinity);
-      this.draw(0);
-    }
+    if (this.still) this.settle();
+  }
+
+  /**
+   * A still board is routed in short slices between tasks rather than in one go, so a slow phone
+   * never stalls the page for the length of the whole board. It's drawn once, when complete.
+   */
+  private settle() {
+    const token = ++this.settling;
+    const step = () => {
+      if (token !== this.settling || !this.still) return;
+      this.routeNext(SETTLE_SLICE_MS);
+      if (this.queue.length > 0) setTimeout(step, 0);
+      else if (this.width > 0) this.draw(0);
+    };
+    step();
   }
 
   /** Advance one animation frame. */

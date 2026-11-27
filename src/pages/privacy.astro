@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import { ANALYTICS, BOOKING, SITE } from '../lib/site';
+
+const UPDATED = '27 November 2026';
+const analyticsOn = Boolean(ANALYTICS.websiteId);
+const bookingLive = Boolean(BOOKING.api);
+const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
+---
+
+<Base
+  title="Privacy"
+  description="How the ViVia Technologies website handles your data: no cookies, privacy-friendly analytics, and booking through Google Calendar only when you choose it."
+  breadcrumbs={[{ name: 'Privacy', path: '/privacy/' }]}
+>
+  <article class="container privacy">
+    <header>
+      <p class="eyebrow"><b>Privacy</b> Updated {UPDATED}</p>
+      <h1>Privacy, in plain language.</h1>
+      <p class="privacy__lead">
+        This website is built to collect as little as possible. Here is exactly what happens to your data, and why.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Who we are</h2>
+      <p>
+        {SITE.name}, based in {SITE.location}. For anything about your data, write to
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+
+      <h2>No cookies</h2>
+      <p>
+        This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts
+        all come from this site. Your browser may remember one preference locally, whether the homepage animation is
+        paused, and that never leaves your device.
+      </p>
+
+      <h2>Analytics</h2>
+      {
+        analyticsOn ? (
+          <p>
+            We use Umami, a privacy-focused analytics service, to understand which pages are visited and which buttons are
+            used (for example “Book a Meeting”). It uses no cookies and collects no personal information. If your browser
+            sends Global Privacy Control or Do Not Track, nothing is recorded at all.
+          </p>
+        ) : (
+          <p>
+            The site currently runs no analytics. If we add them, we will use a privacy-focused service without cookies or
+            personal information, respect Global Privacy Control and Do Not Track, and update this page first.
+          </p>
+        )
+      }
+
+      <h2>Booking a meeting</h2>
+      <p>
+        {
+          bookingLive
+            ? 'Meetings are booked on this site. When you book, the details you enter (your name, email, company if you give one, what the meeting is about and your message) go to our booking service, which runs on Cloudflare Workers and adds the meeting to our Google Calendar. Google then emails you the invitation with the Google Meet link, and Google’s own privacy policy applies to that invitation. Before a booking is accepted, Cloudflare Turnstile checks that it comes from a person; it loads only once you have picked a time, and Cloudflare’s privacy policy applies to it. Your details are not stored anywhere else, and the calendar event is used only to hold and run the meeting.'
+            : bookingOn
+            ? 'Meetings are booked through a Google Calendar appointment schedule. The schedule only loads when you choose to see available times. The details you enter there (your name, email and the purpose of the meeting) go to Google, which creates the calendar event and the Google Meet link and emails you the confirmation. Google’s own privacy policy applies to that step.'
+            : 'For now, meetings are arranged by email. When online booking is added, it will run through Google Calendar and only load when you choose it; this page will be updated first.'
+        }
+      </p>
+
+      <h2>Contacting us</h2>
+      <p>
+        Nothing is sent from the contact page itself: it puts your message together and opens it in your own email (or
+        copies it), so you decide when to send it. We use what you send us only to reply and to follow up on your enquiry,
+        and delete it when it’s no longer needed.
+      </p>
+
+      <h2>Hosting</h2>
+      <p>
+        The site is hosted on GitHub Pages. Like most web hosts, GitHub may log technical data such as IP addresses to keep
+        the service secure. See GitHub’s privacy statement for details.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>
+        Under the GDPR you can ask what we hold about you, have it corrected, or have it deleted. Write to
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we’ll respond. You can also contact the Portuguese data
+        protection authority, the CNPD.
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .privacy {
+    max-width: calc(var(--measure) + var(--gutter) * 2);
+    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+  }
+
+  .privacy h1 {
+    font-size: clamp(2.375rem, 1.4rem + 3.8vw, 4rem);
+  }
+
+  .privacy__lead {
+    margin-top: var(--s-6);
+    font-size: var(--fs-lead);
+  }
+
+  .prose {
+    margin-top: var(--s-12);
+    color: #cfd5e1;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .prose h2 {
+    margin: var(--s-10) 0 var(--s-3);
+    font-size: var(--fs-h4);
+  }
+
+  .prose h2:first-child {
+    margin-top: 0;
+  }
+
+  .prose a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--azure);
+    text-underline-offset: 3px;
+  }
+</style>

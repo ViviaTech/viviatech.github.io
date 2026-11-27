@@ -1,0 +1,575 @@
+---
+/**
+ * ViVia's own booking flow (scripts/booking-flow.ts), backed by the booking Worker (worker/):
+ * pick a day, pick a time (shown in the visitor's time zone), add a few details, done. Google
+ * then emails the invitation with the Meet link. If the Worker can't be reached, the flow steps
+ * aside for email (and Google's booking page, if one is set).
+ */
+import { LIMITS, SCHEDULE } from '../../worker/src/config';
+import { ENQUIRY_TYPES, SITE } from '../lib/site';
+
+interface Props {
+  api: string;
+  siteKey: string;
+  /** Google's booking page, offered if the Worker is unreachable. */
+  fallbackUrl?: string;
+  mailto: string;
+}
+
+const { api, siteKey, fallbackUrl, mailto } = Astro.props;
+---
+
+<div class="bk" data-bk data-api={api} data-sitekey={siteKey} data-zone={SCHEDULE.timeZone} data-duration={SCHEDULE.duration}>
+  <section class="bk__step" data-bk-pick aria-labelledby="bk-pick-title">
+    <header class="bk__head">
+      <h2 class="bk__title" id="bk-pick-title">Choose a time</h2>
+      <p class="bk__meta"><span>{SCHEDULE.duration} min</span><span>Google Meet</span><span data-bk-zone>Your time zone</span></p>
+    </header>
+
+    <div class="bk__loading" data-bk-loading aria-live="polite">
+      <span class="sr-only">Loading available times…</span>
+      <div class="bk__skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="bk__picker" data-bk-picker hidden>
+      <div class="bk__days" role="group" aria-label="Day" data-bk-days></div>
+      <div class="bk__times" role="group" aria-labelledby="bk-times-label">
+        <p class="bk__label" id="bk-times-label" data-bk-day-label></p>
+        <div class="bk__grid" data-bk-times></div>
+      </div>
+    </div>
+
+    <p class="bk__notice" data-bk-notice role="status" hidden></p>
+
+    <p class="bk__empty" data-bk-empty hidden>
+      No times are open in the next few weeks. <a href={mailto}>Email us</a> and we’ll find one together.
+    </p>
+  </section>
+
+  <form class="bk__step bk__form" data-bk-form hidden novalidate aria-labelledby="bk-form-title">
+    <header class="bk__head">
+      <h2 class="bk__title" id="bk-form-title" tabindex="-1">Your details</h2>
+      <p class="bk__chosen">
+        <span data-bk-chosen></span>
+        <button class="bk__change" type="button" data-bk-change>Change</button>
+      </p>
+    </header>
+
+    <fieldset class="bk__topics">
+      <legend>What is it about?</legend>
+      <div class="bk__options">
+        {
+          ENQUIRY_TYPES.map((t, i) => (
+            <label>
+              <input type="radio" name="topic" value={t.id} checked={i === 0} />
+              <span>{t.label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="bk__row">
+      <div class="bk__field">
+        <label for="bk-name">Name</label>
+        <input id="bk-name" name="name" autocomplete="name" maxlength={LIMITS.name} required />
+      </div>
+      <div class="bk__field">
+        <label for="bk-email">Email</label>
+        <input id="bk-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="bk-email-hint" />
+        <p class="bk__hint" id="bk-email-hint">The invitation goes here.</p>
+      </div>
+    </div>
+    <div class="bk__field">
+      <label for="bk-company">Company <span>optional</span></label>
+      <input id="bk-company" name="company" autocomplete="organization" maxlength={LIMITS.company} />
+    </div>
+    <div class="bk__field">
+      <label for="bk-message">What would you like to discuss?</label>
+      <textarea id="bk-message" name="message" rows="4" maxlength={LIMITS.message} required></textarea>
+    </div>
+    <!-- People never see this field; bots fill it in. -->
+    <div class="bk__hp" aria-hidden="true">
+      <label for="bk-website">Website</label>
+      <input id="bk-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="bk__check" data-bk-turnstile></div>
+    <p class="bk__error" data-bk-error role="alert" hidden></p>
+
+    <div class="bk__actions">
+      <button class="btn btn--primary" type="submit" data-bk-submit>
+        Book the Meeting <span class="btn__arrow" aria-hidden="true">→</span>
+      </button>
+      <p class="bk__fine">
+        Protected by Cloudflare Turnstile. See our <a href="/privacy/">privacy notice</a>.
+      </p>
+    </div>
+  </form>
+
+  <section class="bk__step bk__done" data-bk-done hidden tabindex="-1" aria-labelledby="bk-done-title">
+    <span class="bk__tick" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    </span>
+    <h2 class="bk__title" id="bk-done-title">You’re booked.</h2>
+    <p class="bk__when" data-bk-summary></p>
+    <p>
+      The invitation is on its way to <b data-bk-email></b>, with the Google Meet link inside. Accept it to add the meeting to
+      your calendar. To change or cancel, reply to the invitation or write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+  </section>
+
+  <section class="bk__step" data-bk-down hidden aria-labelledby="bk-down-title">
+    <h2 class="bk__title" id="bk-down-title">Booking is unavailable right now</h2>
+    <p>We couldn’t load our calendar. You can still arrange a meeting:</p>
+    <div class="bk__actions">
+      <a class="btn btn--primary" href={mailto} data-track="booking_email">Email to Arrange a Meeting</a>
+      {
+        fallbackUrl && (
+          <a class="btn btn--ghost" href={fallbackUrl} rel="noopener" target="_blank" data-track="booking_external">
+            Use Google’s Booking Page ↗
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <noscript>
+    <section class="bk__step">
+      <h2 class="bk__title">Arrange it by email</h2>
+      <p>
+        Choosing a time here needs JavaScript. Email <a href={mailto}>{SITE.email}</a> with a couple of times that suit you, or
+        call <a href={SITE.phoneHref}>{SITE.phone}</a>.
+      </p>
+    </section>
+  </noscript>
+</div>
+
+<script src="../scripts/booking-flow.ts"></script>
+
+<style>
+  .bk {
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  :global(html:not(.js)) .bk > .bk__step {
+    display: none;
+  }
+
+  .bk__step {
+    display: grid;
+    gap: var(--s-5);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .bk__step[hidden] {
+    display: none;
+  }
+
+  .bk__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+  }
+
+  .bk__title:focus {
+    outline: none;
+  }
+
+  .bk__title {
+    color: var(--text);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .bk__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
+  }
+
+  .bk__meta span + span::before {
+    content: '·';
+    margin-right: var(--s-4);
+    opacity: 0.6;
+  }
+
+  /* Loading: the shape of the picker, still. */
+  .bk__skeleton {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .bk__skeleton i {
+    height: 4.25rem;
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bk__skeleton i {
+      animation: bk-breathe 1.6s ease-in-out infinite alternate;
+    }
+
+    .bk__skeleton i:nth-child(even) {
+      animation-delay: 0.4s;
+    }
+  }
+
+  @keyframes bk-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .bk__picker {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .bk__picker[hidden] {
+    display: none;
+  }
+
+  /* Days: a strip that scrolls sideways when it runs out of room. */
+  .bk__days {
+    display: flex;
+    gap: var(--s-2);
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    /* The strip runs on past the edge: let it fade rather than cut off. */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+  }
+
+  .bk__days :global(button) {
+    display: grid;
+    flex: none;
+    justify-items: center;
+    gap: 2px;
+    min-width: 4.5rem;
+    padding: var(--s-3) var(--s-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    scroll-snap-align: start;
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
+  }
+
+  .bk__days :global(button b) {
+    color: var(--text);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .bk__days :global(button small) {
+    color: var(--text-3);
+    font: 400 0.6875rem / 1.4 var(--mono);
+  }
+
+  :is(.bk__days, .bk__grid) :global(button:hover) {
+    border-color: color-mix(in oklch, var(--tint) 45%, var(--line-3));
+    color: var(--text);
+  }
+
+  :is(.bk__days, .bk__grid) :global(button[aria-pressed='true']) {
+    border-color: var(--tint);
+    background: color-mix(in oklch, var(--tint) 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--tint) 40%, transparent), 0 0 22px -8px var(--tint);
+    color: var(--text);
+  }
+
+  .bk__days :global(button[aria-pressed='true'] small) {
+    color: var(--tint-ink);
+  }
+
+  .bk__label {
+    margin-bottom: var(--s-3);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  .bk__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+    gap: var(--s-2);
+  }
+
+  .bk__grid :global(button) {
+    min-height: 44px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text);
+    font: 500 0.9375rem / 1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--dur-1), background-color var(--dur-1);
+  }
+
+  .bk__notice {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid color-mix(in oklch, var(--warn) 45%, transparent);
+    border-radius: var(--radius-s);
+    background: color-mix(in oklch, var(--warn) 8%, transparent);
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+
+  .bk__empty a,
+  .bk__fine a,
+  .bk__done a,
+  .bk [data-bk-down] p a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* The form */
+  .bk__chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    color: var(--tint-ink);
+    font: 500 var(--fs-sm) / 1.4 var(--mono);
+  }
+
+  .bk__change {
+    padding: var(--s-1) var(--s-2);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    background: none;
+    color: var(--text-2);
+    font: 400 var(--fs-label) / 1.2 var(--mono);
+  }
+
+  .bk__change:hover {
+    border-color: var(--line-3);
+    color: var(--text);
+  }
+
+  .bk__topics {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .bk__topics legend,
+  .bk__field label {
+    display: block;
+    margin-bottom: var(--s-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .bk__field label span {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .bk__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .bk__options label {
+    position: relative;
+  }
+
+  .bk__options input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .bk__options span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
+  }
+
+  .bk__options input:checked + span {
+    border-color: var(--tint);
+    background: color-mix(in oklch, var(--tint) 12%, transparent);
+    color: var(--text);
+  }
+
+  .bk__options input:focus-visible + span {
+    outline: 2px solid rgb(255 255 255 / 0.85);
+    outline-offset: 2px;
+  }
+
+  .bk__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+
+  .bk__field input,
+  .bk__field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: #070a11;
+    color: var(--text);
+    line-height: 1.5;
+    transition: border-color var(--dur-1);
+  }
+
+  .bk__field textarea {
+    resize: vertical;
+  }
+
+  .bk__field input:hover,
+  .bk__field textarea:hover {
+    border-color: var(--line-3);
+  }
+
+  .bk__field input:focus,
+  .bk__field textarea:focus {
+    border-color: color-mix(in oklch, var(--tint) 70%, white);
+    outline: none;
+  }
+
+  .bk__field [aria-invalid='true'] {
+    border-color: #ff8a8a;
+  }
+
+  .bk__hint {
+    margin-top: var(--s-2);
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+
+  .bk__hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bk__check:empty {
+    display: none;
+  }
+
+  .bk__error {
+    color: #ff9a9a;
+    font-size: var(--fs-sm);
+  }
+
+  .bk__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+  }
+
+  .bk__actions .btn[aria-busy='true'] {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .bk__fine {
+    color: var(--text-3);
+    font-size: var(--fs-label);
+  }
+
+  /* Done */
+  .bk__done {
+    justify-items: start;
+  }
+
+  .bk__done:focus {
+    outline: none;
+  }
+
+  .bk__tick {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid color-mix(in oklch, var(--ok) 55%, transparent);
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--ok) 12%, transparent);
+    box-shadow: 0 0 30px -8px var(--ok);
+    color: var(--ok);
+  }
+
+  .bk__tick svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bk__tick path {
+      stroke-dasharray: 22;
+      stroke-dashoffset: 22;
+    }
+
+    .bk__done:not([hidden]) .bk__tick path {
+      animation: bk-draw 700ms var(--ease) 200ms forwards;
+    }
+  }
+
+  @keyframes bk-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .bk__when {
+    color: var(--tint-ink);
+    font: 500 var(--fs-lead) / 1.4 var(--sans);
+  }
+
+  .bk__done p:last-child {
+    max-width: 40rem;
+  }
+
+  @media (max-width: 640px) {
+    /* Wrapped onto two lines here: no separator left dangling at a line's start. */
+    .bk__meta span + span::before {
+      display: none;
+    }
+
+    .bk__skeleton {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .bk__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bk__actions .btn {
+      width: 100%;
+    }
+  }
+</style>

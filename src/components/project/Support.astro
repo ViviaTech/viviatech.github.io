@@ -1,0 +1,127 @@
+---
+/** Feedback routes and project links, as open rows rather than cards. */
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<ul class="routes">
+  {
+    project.feedback.map((f) => (
+      <li>
+        <a href={f.href} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track} data-spot="pool">
+          <strong>{f.label}</strong>
+          <span>{f.text}</span>
+          <i aria-hidden="true">{f.href.startsWith('http') ? '↗' : '→'}</i>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+{
+  project.links.length > 0 && (
+    <ul class="links">
+      {project.links.map((l) => (
+        <li>
+          <a href={l.href} rel="noopener" data-track={l.track}>
+            {l.label} <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    border-top: 1px solid var(--line);
+  }
+
+  .routes li + li {
+    border-left: 1px solid var(--line);
+  }
+
+  .routes a {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    height: 100%;
+    padding: var(--s-6) var(--s-8) var(--s-6) var(--s-5);
+    transition: background-color var(--dur-2);
+  }
+
+  .routes li:first-child a {
+    padding-left: 0;
+  }
+
+  .routes a:hover {
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .routes strong {
+    color: var(--text);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .routes span {
+    color: var(--text-3);
+    font-size: 0.9375rem;
+  }
+
+  .routes i {
+    position: absolute;
+    top: var(--s-6);
+    right: var(--s-5);
+    color: var(--text-3);
+    font-style: normal;
+    transition: color var(--dur-1), translate var(--dur-2) var(--ease);
+  }
+
+  .routes a:hover i {
+    color: var(--tint-ink);
+    translate: 2px -2px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .links a {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line-3);
+    text-underline-offset: 4px;
+    transition: color var(--dur-1), text-decoration-color var(--dur-1);
+  }
+
+  .links a:hover {
+    color: var(--text);
+    text-decoration-color: var(--accent, #fff);
+  }
+
+  @media (max-width: 760px) {
+    .routes li + li {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+
+    .routes a,
+    .routes li:first-child a {
+      padding-left: 0;
+    }
+  }
+</style>
