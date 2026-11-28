@@ -77,6 +77,26 @@ const layers = [
     visibility: hidden;
   }
 
+  /* Before any module runs (a reload), the visitors who will get the live logo never see the SVG ring
+     flash: the same conditions as the loader's, from the classes the early inline script sets. If the
+     live logo can't run, html.aperture-still brings the ring back. */
+  @media (min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html.js:not([data-motion='paused']):not(.aperture-still) .hero .mark .ring) {
+      visibility: hidden;
+    }
+
+    /* Failsafe: if the loader never runs (or ?aperture=off), the ring comes back after 4 s. */
+    :global(html.js:not([data-motion='paused']):not(.aperture-still):not(.logo-gl) .hero .mark .ring) {
+      animation: ring-back 0s 4s forwards;
+    }
+  }
+
+  @keyframes ring-back {
+    to {
+      visibility: visible;
+    }
+  }
+
   :global(html.logo-gl .hero .mark)::before,
   :global(html.logo-gl .hero .circuit) {
     opacity: var(--hero-fade, 1);

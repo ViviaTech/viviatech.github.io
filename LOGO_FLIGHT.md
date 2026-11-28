@@ -56,7 +56,15 @@ limit churn.
 - **Framing, less zoomed:** About = the ring tilted back (−64°) into an orbit around the photos; Projects = a
   tilted (−52°) ring around the cards; Why's horizon smaller; Services opens the ring only.
 
-## Files
+## Round 3 (owner feedback, 2026-11-28)
+
+- **At rest in the hero the logo is the flat mark in full light** (pose `flat: 1`); the cinematic material
+  and lower exposure come in as the page starts to move (springs blend `flat` → 0).
+- **Reloads:** the logo jumps to its place on the first progress after layout (no fly-in mid-page), jumps on
+  layout changes while in the hero, re-measures once web fonts are in, and CSS hides the SVG ring before
+  any module runs for visitors who'll get the live logo (same conditions as the loader; a 4 s failsafe
+  brings it back if the loader never runs).
+
 
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff

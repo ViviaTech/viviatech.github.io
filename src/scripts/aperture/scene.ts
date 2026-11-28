@@ -291,8 +291,10 @@ export interface Pose {
   vr: number;
   vFree: number;
   vBack: number;
+  /** 1: the flat, full-light mark (at rest in the hero); 0: the cinematic material. */
+  flat: number;
 }
-const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vcx', 'vcy', 'vr', 'vFree', 'vBack'];
+const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vcx', 'vcy', 'vr', 'vFree', 'vBack', 'flat'];
 const SPIN = KEYS.indexOf('spin');
 
 /** What the page tells the scene: the viewport, each anchor's scroll position and the rects to frame (viewport px at that anchor). */
@@ -308,7 +310,7 @@ export interface Layout {
 const mid = (r: Rect): P2 => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 /** A pose with the V in the ring. */
 const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose => ({
-  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vFree: 0, vBack: 0, ...p, vcx: p.cx, vcy: p.cy, vr: p.r,
+  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vFree: 0, vBack: 0, flat: 0, ...p, vcx: p.cx, vcy: p.cy, vr: p.r,
 });
 
 /** Each anchor's pose and how much it follows the page while that section is read (pin). */
@@ -320,7 +322,8 @@ function poseFor(name: string, { W, H, rects, letter }: Layout): { p: Pose; pin:
       // Where the hero's mark is (the SVG ring's viewBox is 744 wide, its band's radius 297).
       const m = rects.top ?? [W * 0.6, H * 0.3, W * 0.9, H * 0.7];
       const [cx, cy] = mid(m);
-      return { p: pose({ cx, cy, r: ((m[2] - m[0]) * 297) / 744, cap: 0, exposure: 1.2 }), pin: 1 };
+      // At rest it is the mark in full light; the cinematic look comes in as the page starts to move.
+      return { p: pose({ cx, cy, r: ((m[2] - m[0]) * 297) / 744, cap: 0, flat: 1 }), pin: 1 };
     }
     case 'deep':
       return { p: pose({ cx: W * 0.5, cy: H * 0.55, r: Math.max(H * 0.4, W * 0.22), tilt: -18, yaw: 12, spin: -24, zsep: 0.8, exposure: 0.8 }), pin: 0 };
@@ -453,7 +456,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   let width = 0, height = 0, dpr = 1;
   let layout: Layout = { W: 1, H: 1, marks: anchors.map(() => 0), rects: {} };
   let built = anchors.map((name) => poseFor(name, layout));
-  let laidOut = false;
+  // Until the first progress after the first layout, the logo jumps to its place instead of flying there.
+  let fresh = true;
   let blocks: Rect[] = [];
   const rects = new Float32Array(64);
   let rectCount = 0;
@@ -561,7 +565,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       gl!.colorMask(shown, shown, shown, shown);
       gl!.uniformMatrix4fv(u.uModel, false, m);
       gl!.uniform1i(u.uKind, part.kind);
-      gl!.uniform1f(u.uFlat, isV ? vf : 0);
+      gl!.uniform1f(u.uFlat, Math.max(0, Math.min(1, isV ? Math.max(p.flat, vf) : p.flat)));
       // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.
       gl!.uniform1f(u.uExposure, isV ? p.exposure + (1 - p.exposure) * vf : p.exposure);
       gl!.uniform1f(u.uCapMix, Math.max(0, Math.min(1, p.cap)) * (isV ? 1 - vf : 1));
@@ -645,14 +649,18 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   return {
     setProgress(p) {
       progress = p;
+      if (fresh && layout.W > 1) {
+        fresh = false;
+        snap();
+        draw();
+      }
       wake();
     },
     setLayout(l) {
       layout = l;
       built = anchors.map((name) => poseFor(name, l));
-      // The first layout: appear in place (the canvas fades in), never fly in from a default pose.
-      if (!laidOut) {
-        laidOut = true;
+      // A new layout (fonts arriving, a resize) while in the hero: jump, don't drift there.
+      if (progress < 0.05) {
         snap();
         draw();
       }

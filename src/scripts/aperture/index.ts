@@ -122,6 +122,11 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
   measure();
   progress();
   addEventListener('scroll', progress, { passive: true });
+  // Web fonts move the headings (and the letter the V lands on): measure again once they're in.
+  document.fonts?.ready.then(() => {
+    measure();
+    progress();
+  });
   new ResizeObserver(() => {
     scene.resize();
     measure();
