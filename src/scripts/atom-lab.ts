@@ -133,6 +133,7 @@ if (lab) {
       root.style.setProperty(`--atom-${i + 1}`, liftForDark(hex));
       root.style.setProperty(`--raw-${i + 1}`, hex);
       const [L, C, H] = toOklch(hex);
+      root.style.setProperty(`--hue-${i + 1}`, `${Math.round(H)}deg`);
       lab!.querySelectorAll<HTMLElement>(`[data-hex="${i}"]`).forEach((el) => (el.textContent = hex.toUpperCase()));
       lab!.querySelectorAll<HTMLElement>(`[data-oklch="${i}"]`).forEach((el) => (el.textContent = `${L.toFixed(2)} / ${C.toFixed(2)} / ${Math.round(H)}°`));
     });
@@ -400,6 +401,17 @@ if (lab) {
       paintCustom();
       glass?.resize();
     }, 120);
+  });
+
+  // ---- Interactive release channel selector in #install (updates the channel command live).
+  const channelCard = document.querySelector<HTMLElement>('[data-channel-card]');
+  const channelOut = channelCard?.querySelector<HTMLElement>('[data-channel-out]');
+  const channelButtons = [...(channelCard?.querySelectorAll<HTMLButtonElement>('[data-channel]') ?? [])];
+  channelButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      channelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (channelOut && btn.dataset.channelCmd) channelOut.textContent = btn.dataset.channelCmd;
+    });
   });
 
   // Initial sync (don't overwrite URL unless parameters already exist).

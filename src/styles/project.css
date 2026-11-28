@@ -119,6 +119,11 @@ html:has(.product--git-visualizer) {
   overflow-x: clip;
 }
 
+.product--atomplasma > :not(.atom-bg) {
+  position: relative;
+  z-index: 1;
+}
+
 .phero {
   padding-block: calc(var(--header) + clamp(1.5rem, 3.5vw, 2.5rem)) clamp(3rem, 6vw, 5rem);
 }

@@ -1,19 +1,18 @@
 ---
+import AtomBackdrop from '../components/project/AtomBackdrop.astro';
 import AtomLab from '../components/project/AtomLab.astro';
 import AtomStage from '../components/project/AtomStage.astro';
 import FeatureList from '../components/project/FeatureList.astro';
 import InstallGuide from '../components/project/InstallGuide.astro';
 import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
-import Requirements from '../components/project/Requirements.astro';
 import Spotlights from '../components/project/Spotlights.astro';
 import Statement from '../components/project/Statement.astro';
-import Support from '../components/project/Support.astro';
 import { LOOKS } from '../data/projects/atomplasma-looks';
 import { localeOf, localize, tr } from '../i18n';
 import ProjectPage from '../layouts/ProjectPage.astro';
 import { lookCss } from '../lib/atom-palettes';
-import { getProject, withCode } from '../lib/projects';
+import { formatDay, getProject, withCode } from '../lib/projects';
 import { BOOK_HREF } from '../lib/site';
 
 const locale = localeOf(Astro.currentLocale);
@@ -22,6 +21,12 @@ const L = (href: string) => localize(href, locale);
 const project = getProject('atomplasma', locale);
 const oneLine = project.install[0].steps[0].commands![0];
 const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
+const doctorCmd = project.troubleshooting[0]?.command ?? '~/.config/plasma-rice/rice.py doctor';
+const CHANNELS = [
+  ['stable', t({ en: 'Stable', pt: 'Estável' }), oneLine],
+  ['beta', 'Beta', oneLine.replace('| sh', '| ATOM_CHANNEL=beta sh')],
+  ['alpha', 'Alpha', oneLine.replace('| sh', '| ATOM_CHANNEL=alpha sh')],
+] as const;
 ---
 
 <ProjectPage
@@ -45,6 +50,8 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     ],
   }}
 >
+  <AtomBackdrop />
+
   <section class="phero" id="top">
     <div class="container">
       <Intro project={project}>
@@ -145,48 +152,114 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
 
   <section class="psec" id="install" data-atom-accent="3" aria-labelledby="install-title">
     <div class="container">
-      <div class="psec__head">
-        <p class="eyebrow">{t({ en: 'Installation', pt: 'Instalação' })}</p>
-        <h2 id="install-title">
-          {
-            locale === 'pt' ? (
-              <>
-                Vamos <span class="hl">começar.</span>
-              </>
-            ) : (
-              <>
-                Get <span class="hl">started.</span>
-              </>
-            )
-          }
-        </h2>
-        <p>
-          {
-            t({
-              en: 'The one-line installer, or read everything first and install by hand.',
-              pt: 'O instalador numa só linha, ou leia tudo primeiro e instale manualmente.',
-            })
-          }
-        </p>
+      <div class="install-layout">
+        <div class="install-aside">
+          <div class="psec__head">
+            <p class="eyebrow">{t({ en: 'Installation', pt: 'Instalação' })}</p>
+            <h2 id="install-title">
+              {
+                locale === 'pt' ? (
+                  <>
+                    Vamos <span class="hl">começar.</span>
+                  </>
+                ) : (
+                  <>
+                    Get <span class="hl">started.</span>
+                  </>
+                )
+              }
+            </h2>
+            <p>
+              {
+                t({
+                  en: 'The one-line installer, or read everything first and install by hand.',
+                  pt: 'O instalador numa só linha, ou leia tudo primeiro e instale manualmente.',
+                })
+              }
+            </p>
+          </div>
+
+          <div class="arch-card channel-card" data-channel-card>
+            <div class="arch-card__head">
+              <span class="arch-label">{t({ en: 'Release channel', pt: 'Canal de versões' })}</span>
+              <span class="arch-tag">v{project.version}</span>
+            </div>
+            <div class="channel-seg" role="group" aria-label={t({ en: 'Select release channel', pt: 'Selecionar canal de versões' })}>
+              {
+                CHANNELS.map(([id, label, cmd], i) => (
+                  <button type="button" data-channel={id} data-channel-cmd={cmd} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    {label}
+                  </button>
+                ))
+              }
+            </div>
+            <div class="cmd channel-cmd">
+              <code id="channel-command" tabindex="0" data-channel-out>{oneLine}</code>
+              <button class="copy" type="button" data-copy-from="channel-command" data-track="install_copy" data-track-where="install-channel">{t({ en: 'Copy', pt: 'Copiar' })}</button>
+            </div>
+          </div>
+
+          <div class="arch-card rollback-card">
+            <div class="arch-card__head">
+              <span class="arch-label">{t({ en: 'Safe update path', pt: 'Atualização segura' })}</span>
+              <span class="arch-tag">{t({ en: 'Auto-rollback', pt: 'Reversão auto' })}</span>
+            </div>
+            <svg class="rollback-svg" viewBox="0 0 360 92" fill="none" aria-hidden="true">
+              <path class="rb-line" d="M 38 30 H 322"></path>
+              <path class="rb-return" d="M 322 30 C 322 68, 255 72, 180 72 C 105 72, 38 68, 38 40" stroke-dasharray="3 4"></path>
+              <path class="rb-arrow" d="M 34 45 L 38 38 L 42 45"></path>
+              <circle class="rb-node rb-node--1" cx="38" cy="30" r="6"></circle>
+              <circle class="rb-node rb-node--2" cx="180" cy="30" r="6"></circle>
+              <circle class="rb-node rb-node--3" cx="322" cy="30" r="6"></circle>
+            </svg>
+            <ol class="rollback-steps">
+              <li><span>01</span>{t({ en: 'Backup branch saved', pt: 'Branch de cópia guardada' })}</li>
+              <li><span>02</span>{t({ en: 'Build & restart shell', pt: 'Compilar e reiniciar shell' })}</li>
+              <li><span>03</span>{t({ en: 'Verify or roll back', pt: 'Verificar ou reverter' })}</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="arch-card install-main">
+          <InstallGuide methods={project.install} />
+        </div>
       </div>
-      <InstallGuide methods={project.install} />
-      <div class="trouble">
-        <h3>{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
-        {
-          project.troubleshooting.map((item) => (
-            <details>
-              <summary>{item.q}</summary>
-              <div>
-                <p set:html={withCode(item.a)} />
-                {item.command && (
-                  <div class="cmd">
-                    <code tabindex="0">{item.command}</code>
-                  </div>
-                )}
-              </div>
-            </details>
-          ))
-        }
+
+      <div class="trouble-layout">
+        <div class="trouble-aside">
+          <p class="arch-label">{t({ en: 'Diagnostics', pt: 'Diagnóstico' })}</p>
+          <h3>{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
+          <p class="trouble-aside__lead">
+            {
+              t({
+                en: 'Start with the built-in health check. It inspects every dependency, display profile, and shell service and tells you what to fix first.',
+                pt: 'Comece pelo diagnóstico integrado. Verifica cada dependência, perfil de ecrã e serviço da shell e indica o que corrigir primeiro.',
+              })
+            }
+          </p>
+          <div class="cmd">
+            <code id="doctor-command" tabindex="0">{doctorCmd}</code>
+            <button class="copy" type="button" data-copy-from="doctor-command" data-track="install_copy" data-track-where="troubleshooting">{t({ en: 'Copy', pt: 'Copiar' })}</button>
+          </div>
+        </div>
+
+        <div class="arch-card trouble-panel">
+          {
+            project.troubleshooting.map((item) => (
+              <details>
+                <summary>{item.q}</summary>
+                <div>
+                  <p set:html={withCode(item.a)} />
+                  {item.command && (
+                    <div class="cmd">
+                      <code tabindex="0">{item.command}</code>
+                    </div>
+                  )}
+                </div>
+              </details>
+            ))
+          }
+        </div>
       </div>
     </div>
   </section>
@@ -208,38 +281,179 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
             )
           }
         </h2>
+        <p>
+          {
+            t({
+              en: 'Built specifically for KDE Plasma 6.8 on Wayland. Every dependency and boundary, stated upfront.',
+              pt: 'Construído especificamente para o KDE Plasma 6.8 em Wayland. Cada dependência e limitação, apresentada de forma direta.',
+            })
+          }
+        </p>
       </div>
-      <Requirements project={project} />
+
+      <div class="spec-grid">
+        {
+          project.requirements.map((group, i) => (
+            <article class="arch-card spec-card" data-spot>
+              <div class="spec-card__head">
+                <span class="spec-card__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{group.label}</h3>
+                <span class="spec-card__icon" aria-hidden="true">
+                  {i === 0 && (
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="15" height="10" rx="2" /><path d="M7 16.5h6M10 13.5v3" /></svg>
+                  )}
+                  {i === 1 && (
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2.5L17 6.2v7.6L10 17.5 3 13.8V6.2L10 2.5z" /><path d="M3 6.2L10 10l7-3.8M10 10v7.5" /></svg>
+                  )}
+                  {i === 2 && (
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="10" height="10" rx="1.5" /><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3" /></svg>
+                  )}
+                  {i >= 3 && (
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h12M4 10h12M4 14h12" /><circle cx="7.5" cy="6" r="1.5" fill="var(--surface)" /><circle cx="13" cy="10" r="1.5" fill="var(--surface)" /><circle cx="9" cy="14" r="1.5" fill="var(--surface)" /></svg>
+                  )}
+                </span>
+              </div>
+              <ul class="spec-card__list">
+                {group.items.map((item) => (
+                  <li set:html={withCode(item)} />
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="verify-grid">
+        <div class="arch-card verify-card" data-spot>
+          <div class="verify-card__head">
+            <h3><span class="badge badge--ok">{t({ en: 'Tested', pt: 'Testado' })}</span></h3>
+            <span class="arch-tag">CachyOS · Plasma 6.8 · Wayland</span>
+          </div>
+          <!-- Hardware topology schematic illustrating the daily tested 3-screen EDID rig -->
+          <div class="edid-rig" aria-hidden="true">
+            <svg viewBox="0 0 420 96" fill="none">
+              <path class="rig-link" d="M 122 50 H 158 M 262 50 H 298" stroke-dasharray="3 3"></path>
+              <rect class="rig-screen rig-screen--ext" x="18" y="16" width="104" height="62" rx="6"></rect>
+              <line class="rig-stand" x1="56" y1="84" x2="84" y2="84"></line>
+              <rect class="rig-screen rig-screen--main" x="158" y="24" width="104" height="54" rx="5"></rect>
+              <path class="rig-base" d="M 148 82 H 272"></path>
+              <rect class="rig-screen rig-screen--ext2" x="298" y="16" width="104" height="62" rx="6"></rect>
+              <line class="rig-stand" x1="336" y1="84" x2="364" y2="84"></line>
+              <circle class="rig-dot rig-dot--1" cx="70" cy="47" r="3"></circle>
+              <circle class="rig-dot rig-dot--2" cx="210" cy="51" r="3"></circle>
+              <circle class="rig-dot rig-dot--3" cx="350" cy="47" r="3"></circle>
+              <text class="rig-lbl" x="70" y="34" text-anchor="middle">DP-1 · EDID</text>
+              <text class="rig-lbl" x="210" y="40" text-anchor="middle">eDP-1 · Laptop</text>
+              <text class="rig-lbl" x="350" y="34" text-anchor="middle">HDMI · EDID</text>
+            </svg>
+          </div>
+          <ul class="verify-list">
+            {project.tested.map((item) => <li set:html={withCode(item)} />)}
+          </ul>
+        </div>
+
+        <div class="arch-card verify-card" data-spot>
+          <div class="verify-card__head">
+            <h3><span class="badge badge--warn">{t({ en: 'Known limitations', pt: 'Limitações conhecidas' })}</span></h3>
+            <span class="arch-tag">{t({ en: 'Honest scope', pt: 'Âmbito real' })}</span>
+          </div>
+          <div class="boundary-pills" aria-hidden="true">
+            <span>Plasma 6.8</span>
+            <span>{t({ en: 'Wayland only', pt: 'Só Wayland' })}</span>
+            <span>ASUS / Razer LED</span>
+            <span>{t({ en: 'Arch / CachyOS tested', pt: 'Arch / CachyOS' })}</span>
+          </div>
+          <ul class="verify-list">
+            {project.limitations.map((item) => <li set:html={withCode(item)} />)}
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="psec" id="support" data-atom-accent="1" aria-labelledby="support-title">
     <div class="container">
-      <div class="psec__head">
-        <p class="eyebrow">{t({ en: 'Support', pt: 'Suporte' })}</p>
-        <h2 id="support-title">
+      <div class="support-layout">
+        <div class="support-aside">
+          <div class="psec__head">
+            <p class="eyebrow">{t({ en: 'Support', pt: 'Suporte' })}</p>
+            <h2 id="support-title">
+              {
+                locale === 'pt' ? (
+                  <>
+                    Encontrou um erro? <span class="hl">Tem uma ideia?</span>
+                  </>
+                ) : (
+                  <>
+                    Found a bug? <span class="hl">Have an idea?</span>
+                  </>
+                )
+              }
+            </h2>
+            <p>
+              {
+                t({
+                  en: 'Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.',
+                  pt: 'Os problemas e ideias são acompanhados abertamente no GitHub, junto ao código-fonte e ao registo de alterações completo.',
+                })
+              }
+            </p>
+          </div>
+
+          <div class="arch-card repo-dossier">
+            <div class="repo-dossier__head">
+              <span class="repo-dossier__slug">ViviaTech/Atom-Plasma</span>
+              <span class="repo-dossier__meta">
+                <span>v{project.version}</span>
+                {project.released && <span>{formatDay(project.released, locale)}</span>}
+              </span>
+            </div>
+            <ul class="repo-links">
+              {
+                project.links.map((l) => (
+                  <li>
+                    <a href={L(l.href)} rel="noopener" data-track={l.track}>
+                      <span>{l.label}</span>
+                      <i aria-hidden="true">↗</i>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <ul class="action-grid">
           {
-            locale === 'pt' ? (
-              <>
-                Encontrou um erro? <span class="hl">Tem uma ideia?</span>
-              </>
-            ) : (
-              <>
-                Found a bug? <span class="hl">Have an idea?</span>
-              </>
-            )
+            project.feedback.map((f, i) => (
+              <li>
+                <a class="arch-card action-card" href={L(f.href)} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track} data-spot>
+                  <div class="action-card__top">
+                    <span class="action-card__icon" aria-hidden="true">
+                      {i === 0 && (
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6.5" width="8" height="9" rx="4" /><path d="M8 6.5V5a2 2 0 0 1 4 0v1.5M3.5 9.5H6M14 9.5h2.5M4 13.5l2-.8M16 13.5l-2-.8M6 10h8" /></svg>
+                      )}
+                      {i === 1 && (
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3v1.5M10 15.5V17M4.9 4.9l1.1 1.1M14 14l1.1 1.1M3 10h1.5M15.5 10H17M4.9 15.1L6 14M14 6l1.1-1.1" /><circle cx="10" cy="10" r="3" /></svg>
+                      )}
+                      {i === 2 && (
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7" /><path d="M8 8.2a2.1 2.1 0 1 1 3 1.9c-.7.4-1 .8-1 1.6M10 14.3h.01" stroke-linecap="round" /></svg>
+                      )}
+                      {i >= 3 && (
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.2" /></svg>
+                      )}
+                    </span>
+                    <i class="action-card__arrow" aria-hidden="true">{f.href.startsWith('http') ? '↗' : '→'}</i>
+                  </div>
+                  <strong>{f.label}</strong>
+                  <p>{f.text}</p>
+                  <span class="action-card__foot">GitHub · Atom-Plasma</span>
+                </a>
+              </li>
+            ))
           }
-        </h2>
-        <p>
-          {
-            t({
-              en: 'Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.',
-              pt: 'Os problemas e ideias são acompanhados abertamente no GitHub, junto ao código-fonte e ao registo de alterações completo.',
-            })
-          }
-        </p>
+        </ul>
       </div>
-      <Support project={project} />
     </div>
   </section>
 </ProjectPage>
