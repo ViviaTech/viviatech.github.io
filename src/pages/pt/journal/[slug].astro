@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { journalPostPaths } from '../../../lib/journal';
+import Page from '../../journal/[slug].astro';
+
+export const getStaticPaths = journalPostPaths;
+type Props = ComponentProps<typeof Page>;
+---
+
+<Page {...Astro.props} />

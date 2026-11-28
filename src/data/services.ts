@@ -5,7 +5,9 @@
  * Never add prices, packages, client names, areas, timelines or anything else from those docs that
  * isn't a public description of the service (see REDESIGN_PLAN.md §4).
  */
+import { merge, type Locale } from '../i18n/index';
 import { getProject, projectUrl } from '../lib/projects';
+import { PRESENCE_PT, TECH_PT } from './services-pt';
 
 export interface TechService {
   name: string;
@@ -167,3 +169,9 @@ export const PRESENCE = {
     },
   ] satisfies PresenceService[],
 };
+
+const MERGED_TECH_PT = merge(TECH, TECH_PT);
+const MERGED_PRESENCE_PT = merge(PRESENCE, PRESENCE_PT);
+
+export const getServices = (locale: Locale = 'en') =>
+  locale === 'pt' ? { tech: MERGED_TECH_PT, presence: MERGED_PRESENCE_PT } : { tech: TECH, presence: PRESENCE };

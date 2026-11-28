@@ -9,6 +9,7 @@
  * - `interactive`: hovering, focusing or tapping a commit lights its lineage back to the first
  *   commit and dims the rest.
  */
+import { localeOf, tr } from '../i18n';
 import { EXAMPLE, layout } from '../lib/dag';
 import { uid } from '../lib/uid';
 import InlineStyle from './InlineStyle.astro';
@@ -26,6 +27,7 @@ interface Props {
 }
 
 const { class: className, labels = true, signals = 'always', draw = false, interactive = false, window: range } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 const graph = layout(EXAMPLE, { laneGap: range ? 36 : 34 });
 const x0 = range ? graph.nodes[range[0]].x - 40 : 0;
 const x1 = range ? graph.nodes[range[1]].x + 40 : graph.width;
@@ -40,11 +42,13 @@ const branchOf = new Map<string, string>();
 for (const c of EXAMPLE) branchOf.set(c.id, c.branch ?? branchOf.get(c.parents?.[0] ?? '') ?? 'main');
 const describe = (cid: string) => {
   const c = byId.get(cid)!;
-  const parts = [`Example commit ${cid.slice(1)}`];
-  if ((c.parents?.length ?? 0) > 1) parts.push(`merges ${branchOf.get(c.parents![1])} into ${branchOf.get(cid)}`);
-  else if (c.branch && c.parents) parts.push(`starts ${c.branch} from ${branchOf.get(c.parents[0])}`);
-  else parts.push(`on ${branchOf.get(cid)}`);
-  if (c.tag) parts.push(`tagged ${c.tag}`);
+  const parts = [t({ en: `Example commit ${cid.slice(1)}`, pt: `Commit de exemplo ${cid.slice(1)}` })];
+  if ((c.parents?.length ?? 0) > 1)
+    parts.push(t({ en: `merges ${branchOf.get(c.parents![1])} into ${branchOf.get(cid)}`, pt: `funde ${branchOf.get(c.parents![1])} em ${branchOf.get(cid)}` }));
+  else if (c.branch && c.parents)
+    parts.push(t({ en: `starts ${c.branch} from ${branchOf.get(c.parents[0])}`, pt: `inicia ${c.branch} a partir de ${branchOf.get(c.parents[0])}` }));
+  else parts.push(t({ en: `on ${branchOf.get(cid)}`, pt: `em ${branchOf.get(cid)}` }));
+  if (c.tag) parts.push(t({ en: `tagged ${c.tag}`, pt: `com tag ${c.tag}` }));
   return parts.join(' · ');
 };
 
@@ -68,7 +72,10 @@ const css = draw
   class:list={['git-graph', id, className, { 'git-graph--window': range, 'git-graph--draw': draw, 'git-graph--interactive': interactive }]}
   viewBox={`${x0} 0 ${x1 - x0} ${graph.height}`}
   role={interactive ? 'group' : 'img'}
-  aria-label="Concept illustration: an example repository's commits on a timeline, with branches leaving and merging back into main"
+  aria-label={t({
+    en: "Concept illustration: an example repository's commits on a timeline, with branches leaving and merging back into main",
+    pt: 'Ilustração conceptual: commits de um repositório de exemplo numa linha temporal, com branches a sair e a voltar a main',
+  })}
   data-git-graph={draw || interactive ? '' : undefined}
   data-draw={draw || undefined}
   data-signals={signals || undefined}

@@ -4,6 +4,7 @@
  * takes Atom's palette from its own engine (lib/atom-engine.ts, ported from atom/palette.py).
  * Choices are remembered, and kept in the address (?look=…&mood=…) so a look can be shared.
  */
+import { t } from '../i18n/client';
 import { analysePixels, buildScheme, liftForDark, schemeVars, type Analysis, type Mood } from '../lib/atom-engine';
 import { track } from './track';
 
@@ -128,7 +129,7 @@ if (desk) {
 
     document.querySelectorAll<HTMLElement>('[data-mood-name]').forEach((el) => (el.textContent = scheme.mood));
     document.querySelectorAll<HTMLElement>('[data-auto-mood]').forEach((el) => (el.textContent = scheme.auto));
-    document.querySelectorAll<HTMLElement>('[data-credit]').forEach((el) => (el.textContent = look.id === 'custom' ? 'your own image (never uploaded)' : `${look.label}, ${look.credit}`));
+    document.querySelectorAll<HTMLElement>('[data-credit]').forEach((el) => (el.textContent = look.id === 'custom' ? t('your own image (never uploaded)', 'a sua imagem (nunca enviada)') : `${look.label}, ${look.credit}`));
     const a = look.analysis;
     const meters: Record<string, [number, string]> = {
       L: [a.L, a.L.toFixed(2)],
@@ -137,11 +138,11 @@ if (desk) {
     };
     for (const [k, [v, text]] of Object.entries(meters)) {
       document.querySelector<SVGElement>(`[data-meter="${k}"]`)?.style.setProperty('--v', Math.max(2, v * 100).toFixed(1));
-      const t = document.querySelector(`[data-meter-text="${k}"]`);
-      if (t) t.textContent = text;
+      const el = document.querySelector(`[data-meter-text="${k}"]`);
+      if (el) el.textContent = text;
     }
     const why = document.querySelector<HTMLElement>('[data-why]');
-    if (why) why.textContent = `Lightness ${a.L.toFixed(2)} · chroma ${a.C.toFixed(3)} · ${Math.round(a.vivid * 100)}% vivid`;
+    if (why) why.textContent = `${t('Lightness', 'Luminosidade')} ${a.L.toFixed(2)} · ${t('chroma', 'croma')} ${a.C.toFixed(3)} · ${Math.round(a.vivid * 100)}% ${t('vivid', 'vívido')}`;
     [scheme.primary, scheme.secondary, scheme.tertiary].forEach((hex, i) =>
       document.querySelector<HTMLElement>(`[data-why-dot="${i}"]`)?.style.setProperty('background', hex),
     );
@@ -227,7 +228,7 @@ if (desk) {
     }
     customBitmap?.close();
     customBitmap = bitmap;
-    customLook = { id: 'custom', label: 'Your image', credit: '', analysis };
+    customLook = { id: 'custom', label: t('Your image', 'A sua imagem'), credit: '', analysis };
     paintCustom();
     state.look = 'custom';
     apply({ look: true });

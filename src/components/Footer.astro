@@ -1,8 +1,14 @@
 ---
-import { PROJECTS, projectUrl } from '../lib/projects';
-import { BOOK_HREF, NAV, SITE, SOCIAL } from '../lib/site';
+import { localeOf, localize, tr } from '../i18n';
+import { getProjects, projectUrl } from '../lib/projects';
+import { BOOK_HREF, getSite, NAV, SITE, SOCIAL } from '../lib/site';
 import Wordmark from './Wordmark.astro';
 
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const site = getSite(locale);
+const projects = getProjects(locale);
 const year = new Date().getFullYear();
 ---
 
@@ -10,52 +16,52 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer__main">
       <div class="footer__brand">
-        <a href="/" aria-label={`${SITE.name}, home`}><Wordmark class="footer__wordmark" /></a>
-        <p>{SITE.summary}</p>
-        <p class="footer__slogan">{SITE.slogan}</p>
+        <a href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}><Wordmark class="footer__wordmark" /></a>
+        <p>{site.summary}</p>
+        <p class="footer__slogan">{site.slogan}</p>
       </div>
 
-      <nav aria-label="Footer">
-        <p class="footer__label">Explore</p>
+      <nav aria-label={t({ en: 'Footer', pt: 'Rodapé' })}>
+        <p class="footer__label">{t({ en: 'Explore', pt: 'Explorar' })}</p>
         <ul>
-          {NAV.map(({ label, href }) => <li><a class="draw" href={href}>{label}</a></li>)}
+          {NAV.map(({ label, pt, href }) => <li><a class="draw" href={L(href)}>{t({ en: label, pt })}</a></li>)}
         </ul>
       </nav>
 
       <div>
-        <p class="footer__label">Projects</p>
+        <p class="footer__label">{t({ en: 'Projects', pt: 'Projetos' })}</p>
         <ul>
           {
-            PROJECTS.map((project) => (
+            projects.map((project) => (
               <li>
-                <a class="draw" href={projectUrl(project)}>{project.name}</a>
+                <a class="draw" href={L(projectUrl(project))}>{project.name}</a>
                 <span class="footer__status">{project.version ? `v${project.version}` : project.statusLabel}</span>
               </li>
             ))
           }
-          <li><a class="draw" href="/journal/">ViVia Journal</a></li>
+          <li><a class="draw" href={L('/journal/')}>{t({ en: 'ViVia Journal', pt: 'Diário ViVia' })}</a></li>
         </ul>
       </div>
 
       <div>
-        <p class="footer__label">Contact</p>
+        <p class="footer__label">{t({ en: 'Contact', pt: 'Contacto' })}</p>
         <ul>
           <li><a class="draw" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
           <li><a class="draw" href={SITE.phoneHref}>{SITE.phone}</a></li>
-          <li><a class="draw" href={BOOK_HREF} data-track="book_click" data-track-where="footer-list">Book a Meeting</a></li>
+          <li><a class="draw" href={L(BOOK_HREF)} data-track="book_click" data-track-where="footer-list">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a></li>
           {SOCIAL.map(({ label, href }) => <li><a class="draw" href={href} rel="noopener" data-track="outbound_github">{label}</a></li>)}
-          <li><a class="draw" href="/rss.xml">RSS feed</a></li>
+          <li><a class="draw" href="/rss.xml">{t({ en: 'RSS feed', pt: 'Feed RSS' })}</a></li>
         </ul>
       </div>
     </div>
 
     <div class="footer__bottom">
-      <span>© {year} {SITE.name}. All rights reserved.</span>
-      <span>{SITE.location} · Est. {SITE.founded}</span>
-      <a href="/privacy/">Privacy</a>
+      <span>© {year} {SITE.name}. {t({ en: 'All rights reserved.', pt: 'Todos os direitos reservados.' })}</span>
+      <span>{site.location} · {t({ en: `Est. ${SITE.founded}`, pt: `Desde ${SITE.founded}` })}</span>
+      <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
       <button class="footer__motion" type="button" data-motion-toggle hidden>
         <span class="footer__motion-dot" aria-hidden="true"></span>
-        <span class="footer__motion-on">Motion on</span><span class="footer__motion-off">Motion paused</span>
+        <span class="footer__motion-on">{t({ en: 'Motion on', pt: 'Animação ligada' })}</span><span class="footer__motion-off">{t({ en: 'Motion paused', pt: 'Animação em pausa' })}</span>
       </button>
     </div>
   </div>

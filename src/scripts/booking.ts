@@ -1,4 +1,5 @@
 /** Loads Google's appointment schedule only when the visitor asks for it. */
+import { t } from '../i18n/client';
 import { track } from './track';
 
 const root = document.querySelector<HTMLElement>('[data-booking]');
@@ -9,7 +10,7 @@ button?.addEventListener('click', () => {
   if (!root || !sheet || sheet.querySelector('iframe')) return;
   const frame = document.createElement('iframe');
   frame.src = root.dataset.src ?? '';
-  frame.title = 'Google Calendar appointment schedule for ViVia Technologies';
+  frame.title = t('Google Calendar appointment schedule for ViVia Technologies', 'Agenda de marcações do Google Calendar da ViVia Technologies');
   frame.loading = 'eager';
   sheet.append(frame);
   sheet.hidden = false;

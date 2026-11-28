@@ -3,6 +3,8 @@
  * An unreleased project's road to release, drawn as a branch that leaves main and merges back at
  * the first release. No dates: only the stages, and which one is now.
  */
+import { localeOf, tr } from '../../i18n';
+
 interface Props {
   /** Index of the current stage. */
   current: number;
@@ -10,6 +12,7 @@ interface Props {
 }
 
 const { current, stages } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 // Geometry: main runs along the top; the branch drops at 45°, carries the stages, and rises back.
 const W = 960;
 const MAIN = 28;
@@ -41,7 +44,7 @@ const branch = `M40 ${MAIN}L${40 + rise} ${LANE}H${xs[2] - rise}L${xs[2]} ${MAIN
     {
       stages.map((s, i) => (
         <li class:list={{ 'is-now': i === current }} aria-current={i === current ? 'step' : undefined}>
-          <p class="roadmap__state">{i < current ? 'Done' : i === current ? 'Now' : 'Planned'}</p>
+          <p class="roadmap__state">{i < current ? t({ en: 'Done', pt: 'Concluído' }) : i === current ? t({ en: 'Now', pt: 'Agora' }) : t({ en: 'Planned', pt: 'Planeado' })}</p>
           <h3>{s.title}</h3>
           <p>{s.text}</p>
         </li>

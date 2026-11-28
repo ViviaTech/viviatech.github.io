@@ -4,8 +4,11 @@
  * site's real Router in the browser; without JavaScript the same board, routed at build time, is
  * shown as a static drawing.
  */
+import { localeOf, tr } from '../../i18n';
 import { COLS, NETS, PRESETS, ROWS, routeLab, tone } from '../../lib/lab';
 
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
 const CELL = 24;
 const start = 'wall';
 const result = routeLab(PRESETS[start].cells);
@@ -35,23 +38,23 @@ const routed = result.nets.filter(Boolean).length;
 
 <figure class="lab" data-router-lab data-start={start}>
   <div class="lab__bar">
-    <div class="lab__group" role="group" aria-label="Obstacle presets">
+    <div class="lab__group" role="group" aria-label={t({ en: 'Obstacle presets', pt: 'Predefinições de obstáculos' })}>
       {
         Object.entries(PRESETS).map(([id, preset]) => (
           <button type="button" class="lab__chip" data-preset={id} aria-pressed={id === start ? 'true' : 'false'} disabled>
-            {preset.label}
+            {t({ en: preset.label, pt: preset.pt })}
           </button>
         ))
       }
     </div>
     <div class="lab__group">
-      <button type="button" class="lab__chip" data-search disabled>Show search</button>
-      <button type="button" class="lab__chip" data-clear disabled>Clear obstacles</button>
+      <button type="button" class="lab__chip" data-search disabled>{t({ en: 'Show search', pt: 'Mostrar pesquisa' })}</button>
+      <button type="button" class="lab__chip" data-clear disabled>{t({ en: 'Clear obstacles', pt: 'Limpar obstáculos' })}</button>
     </div>
   </div>
 
   <div class="lab__stage">
-    <svg class="lab__static" viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} role="img" aria-label={`A routed board: ${routed} of ${NETS.length} nets routed around a wall of obstacles, using both copper layers`}>
+    <svg class="lab__static" viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} role="img" aria-label={t({ en: `A routed board: ${routed} of ${NETS.length} nets routed around a wall of obstacles, using both copper layers`, pt: `Placa encaminhada: ${routed} de ${NETS.length} ligações contornam uma parede de obstáculos, usando ambas as camadas de cobre` })}>
       <rect width={COLS * CELL} height={ROWS * CELL} fill="#070a11"></rect>
       {[...blocked].map((cell) => <rect x={(cell % COLS) * CELL + 2} y={Math.floor(cell / COLS) * CELL + 2} width={CELL - 4} height={CELL - 4} rx="3" fill="#1b2130" />)}
       <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
@@ -63,12 +66,28 @@ const routed = result.nets.filter(Boolean).length;
   </div>
 
   <p class="lab__stats" data-stats aria-live="polite">
-    {routed} of {NETS.length} nets routed · {result.vias.length} vias · {result.expansions.toLocaleString('en-US')} states explored
+    {
+      t({
+        en: `${routed} of ${NETS.length} nets routed · ${result.vias.length} vias · ${result.expansions.toLocaleString('en-US')} states explored`,
+        pt: `${routed} de ${NETS.length} ligações encaminhadas · ${result.vias.length} vias · ${result.expansions.toLocaleString('pt-PT')} estados explorados`,
+      })
+    }
   </p>
 
   <figcaption>
-    <span class="lab__live-hint">Drag across the grid to draw obstacles (start on one to erase), or pick a preset. Every change reroutes the board with the same code that draws our homepage.</span>
-    <span class="lab__legend"><i class="lab__key lab__key--top"></i>Top layer <i class="lab__key lab__key--bottom"></i>Bottom layer <i class="lab__key lab__key--via"></i>Via</span>
+    <span class="lab__live-hint">
+      {
+        t({
+          en: 'Drag across the grid to draw obstacles (start on one to erase), or pick a preset. Every change reroutes the board with the same code that draws our homepage.',
+          pt: 'Arraste na grelha para desenhar obstáculos (comece num para apagar) ou escolha uma predefinição. Cada alteração reencaminha a placa com o mesmo código que desenha a nossa página inicial.',
+        })
+      }
+    </span>
+    <span class="lab__legend">
+      <i class="lab__key lab__key--top"></i>{t({ en: 'Top layer', pt: 'Camada superior' })}{' '}
+      <i class="lab__key lab__key--bottom"></i>{t({ en: 'Bottom layer', pt: 'Camada inferior' })}{' '}
+      <i class="lab__key lab__key--via"></i>Via
+    </span>
   </figcaption>
 </figure>
 

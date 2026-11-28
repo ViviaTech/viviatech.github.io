@@ -56,30 +56,6 @@ function spy(links: HTMLAnchorElement[]) {
 }
 spy([...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')]);
 
-// Copy buttons, announced to screen readers.
-const live = document.createElement('p');
-live.className = 'sr-only';
-live.setAttribute('aria-live', 'polite');
-document.body.append(live);
-
-document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-from]').forEach((button) => {
-  const label = button.textContent;
-  let timer = 0;
-  button.addEventListener('click', async () => {
-    clearTimeout(timer);
-    const source = button.dataset.copyFrom ? document.getElementById(button.dataset.copyFrom) : null;
-    const text = source ? (source.textContent ?? '').trim() : (button.dataset.copy ?? '');
-    try {
-      await navigator.clipboard.writeText(text);
-      button.textContent = 'Copied';
-      live.textContent = 'Copied to the clipboard';
-    } catch {
-      button.textContent = 'Press Ctrl+C';
-    }
-    timer = window.setTimeout(() => (button.textContent = label), 1600);
-  });
-});
-
 // Tabs: [data-tabs] holds role=tab buttons and role=tabpanel panels. Arrow keys move between tabs.
 document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
   const tabs = [...group.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

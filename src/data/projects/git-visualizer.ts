@@ -19,7 +19,9 @@ import searchShot from '../../assets/projects/git-visualizer/search.jpg';
 import themeDark from '../../assets/projects/git-visualizer/theme-dark.jpg';
 import themeLight from '../../assets/projects/git-visualizer/theme-light.jpg';
 import type { ImageMetadata } from 'astro';
+import { merge, type Locale } from '../../i18n/index';
 import type { Project } from '../../lib/projects';
+import { STAGE_VIEWS_PT } from './git-visualizer-pt';
 
 export const REPO = 'https://github.com/ViviaTech/git-visualizer';
 const issue = (title: string) => `${REPO}/issues/new?title=${encodeURIComponent(title)}`;
@@ -67,6 +69,9 @@ export const STAGE_VIEWS: GitStageView[] = [
     altLight: 'Git Visualizer comparing two commits in light mode with the Compare panel listing From and To commits, time span and 28 changed files with addition and deletion bars',
   },
 ];
+
+const MERGED_STAGE_VIEWS_PT = merge(STAGE_VIEWS, STAGE_VIEWS_PT);
+export const getStageViews = (locale: Locale = 'en'): GitStageView[] => (locale === 'pt' ? MERGED_STAGE_VIEWS_PT : STAGE_VIEWS);
 
 const project: Project = {
   slug: 'git-visualizer',

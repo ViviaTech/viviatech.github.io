@@ -8,11 +8,16 @@ import Services from '../components/Services.astro';
 import Team from '../components/Team.astro';
 import WhyVivia from '../components/WhyVivia.astro';
 import Base from '../layouts/Base.astro';
+import { localeOf, localize, tr } from '../i18n';
 import { getPosts, leadPost } from '../lib/journal';
-import { PROJECTS } from '../lib/projects';
+import { getProjects } from '../lib/projects';
 
 // The brief's order: welcome, team, projects, why, services, journal, contact, footer. Each section
 // takes the next hue of the logo's gradient (data-tint), so scrolling travels it.
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const projects = getProjects(locale);
 const posts = await getPosts();
 const lead = leadPost(posts);
 const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [];
@@ -26,12 +31,28 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     <div class="container" id="team">
       <div class="section-head section-head--split">
         <div>
-          <p class="eyebrow"><b>02</b> About us</p>
-          <h2 id="team-title">The <span class="hl">People</span> Behind ViVia</h2>
+          <p class="eyebrow"><b>02</b> {t({ en: 'About us', pt: 'Sobre nós' })}</p>
+          <h2 id="team-title">
+            {
+              locale === 'pt' ? (
+                <>
+                  As <span class="hl">pessoas</span> por trás da ViVia
+                </>
+              ) : (
+                <>
+                  The <span class="hl">People</span> Behind ViVia
+                </>
+              )
+            }
+          </h2>
         </div>
         <p class="team-intro">
-          Behind every solution is a team driven by curiosity, creativity, and a desire to make technology more
-          accessible. We bring different skills and perspectives together to turn ideas into practical results.
+          {
+            t({
+              en: 'Behind every solution is a team driven by curiosity, creativity, and a desire to make technology more accessible. We bring different skills and perspectives together to turn ideas into practical results.',
+              pt: 'Por trás de cada solução há uma equipa movida pela curiosidade, pela criatividade e pela vontade de tornar a tecnologia mais acessível. Juntamos competências e perspetivas diferentes para transformar ideias em resultados práticos.',
+            })
+          }
         </p>
       </div>
       <Team />
@@ -42,15 +63,32 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     <div class="container">
       <div class="section-head section-head--split">
         <div>
-          <p class="eyebrow"><b>03</b> Projects</p>
-          <h2 id="projects-title">Featured <span class="hl">Projects</span></h2>
+          <p class="eyebrow"><b>03</b> {t({ en: 'Projects', pt: 'Projetos' })}</p>
+          <h2 id="projects-title">
+            {
+              locale === 'pt' ? (
+                <>
+                  <span class="hl">Projetos</span> em destaque
+                </>
+              ) : (
+                <>
+                  Featured <span class="hl">Projects</span>
+                </>
+              )
+            }
+          </h2>
         </div>
         <p class="team-intro">
-          Two projects, each with its own page: what it does, what it needs, and exactly where it stands today.
+          {
+            t({
+              en: 'Two projects, each with its own page: what it does, what it needs, and exactly where it stands today.',
+              pt: 'Dois projetos, cada um com a sua própria página: o que faz, o que precisa e exatamente em que ponto se encontra hoje.',
+            })
+          }
         </p>
       </div>
       <div class="projects">
-        {PROJECTS.map((project, i) => <div data-reveal={String(i + 1)}><ProjectCard project={project} /></div>)}
+        {projects.map((project, i) => <div data-reveal={String(i + 1)}><ProjectCard project={project} /></div>)}
       </div>
     </div>
   </section>
@@ -63,15 +101,32 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     <div class="container">
       <div class="section-head section-head--split">
         <div>
-          <p class="eyebrow"><b>06</b> Journal</p>
-          <h2 id="journal-title">The ViVia <span class="hl">Journal</span></h2>
+          <p class="eyebrow"><b>06</b> {t({ en: 'Journal', pt: 'Diário' })}</p>
+          <h2 id="journal-title">
+            {
+              locale === 'pt' ? (
+                <>
+                  O <span class="hl">Diário</span> ViVia
+                </>
+              ) : (
+                <>
+                  The ViVia <span class="hl">Journal</span>
+                </>
+              )
+            }
+          </h2>
           <p>
-            Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings
-            together our project updates, technical discoveries, company milestones, and involvement in the wider
-            technology community.
+            {
+              t({
+                en: 'Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together our project updates, technical discoveries, company milestones, and involvement in the wider technology community.',
+                pt: 'As ideias evoluem através da experimentação, da colaboração e da partilha do que aprendemos. O Diário ViVia reúne atualizações de projetos, descobertas técnicas, marcos da empresa e participação na comunidade tecnológica.',
+              })
+            }
           </p>
         </div>
-        <a class="btn btn--ghost" href="/journal/">Explore the Journal <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href={L('/journal/')}>
+          {t({ en: 'Explore the Journal', pt: 'Explorar o Diário' })} <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
       </div>
       <div class="posts" data-count={recent.length}>
         {recent.map((post, i) => <div data-reveal={String(i + 1)}><PostCard post={post} /></div>)}

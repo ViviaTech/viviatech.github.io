@@ -1,7 +1,13 @@
 ---
 import BookingFlow from '../components/BookingFlow.astro';
+import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { BOOKING, EMBED_PREFIX, ENQUIRY_TYPES, SITE } from '../lib/site';
+import { BOOKING, EMBED_PREFIX, getEnquiryTypes, SITE } from '../lib/site';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const enquiryTypes = getEnquiryTypes(locale);
 
 // Four states, so a half-finished setup never shows a broken frame:
 // live   - ViVia's own flow, booking through the Worker (worker/);
@@ -23,27 +29,39 @@ if (state === 'live') {
   }
 }
 
-const mailSubject = encodeURIComponent('Meeting request');
+const mailSubject = encodeURIComponent(t({ en: 'Meeting request', pt: 'Pedido de reunião' }));
 const mailBody = encodeURIComponent(
-  'Hello ViVia,\n\nI’d like to book a meeting about:\n\n\nTimes that suit me (with time zone):\n\n\nName:\nCompany (optional):\n',
+  t({
+    en: 'Hello ViVia,\n\nI’d like to book a meeting about:\n\n\nTimes that suit me (with time zone):\n\n\nName:\nCompany (optional):\n',
+    pt: 'Olá ViVia,\n\nGostaria de marcar uma reunião sobre:\n\n\nHorários que me convêm (com fuso horário):\n\n\nNome:\nEmpresa (opcional):\n',
+  }),
 );
 const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
 ---
 
 <Base
-  title="Book a Meeting"
-  description="Book a meeting with ViVia Technologies. Choose a time, tell us what you’d like to discuss, and get a Google Meet link by email."
-  breadcrumbs={[{ name: 'Book a Meeting', path: '/book/' }]}
+  title={t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
+  description={t({
+    en: 'Book a meeting with ViVia Technologies. Choose a time, tell us what you’d like to discuss, and get a Google Meet link by email.',
+    pt: 'Marque uma reunião com a ViVia Technologies. Escolha um horário, diga-nos o que gostaria de discutir e receba um link do Google Meet por email.',
+  })}
+  breadcrumbs={[{ name: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), path: L('/book/') }]}
 >
   <div class="container book">
     <header class="book__head">
-      <p class="eyebrow"><b>Book a Meeting</b> Online, via Google Meet</p>
-      <h1>Let’s find a time to talk.</h1>
+      <p class="eyebrow"><b>{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</b> {t({ en: 'Online, via Google Meet', pt: 'Online, por Google Meet' })}</p>
+      <h1>{t({ en: 'Let’s find a time to talk.', pt: 'Vamos encontrar um horário para falar.' })}</h1>
       <p>
         {
           state === 'email'
-            ? 'Tell us a couple of times that suit you and briefly what you’d like to discuss. We’ll send a calendar invitation with a Google Meet link.'
-            : 'Choose a time that suits you and tell us briefly what you’d like to discuss. You’ll receive a calendar invitation with a Google Meet link.'
+            ? t({
+                en: 'Tell us a couple of times that suit you and briefly what you’d like to discuss. We’ll send a calendar invitation with a Google Meet link.',
+                pt: 'Indique alguns horários que lhe convenham e diga-nos brevemente o que gostaria de discutir. Enviaremos um convite de calendário com link do Google Meet.',
+              })
+            : t({
+                en: 'Choose a time that suits you and tell us briefly what you’d like to discuss. You’ll receive a calendar invitation with a Google Meet link.',
+                pt: 'Escolha um horário que lhe convenha e diga-nos brevemente o que gostaria de discutir. Receberá um convite de calendário com link do Google Meet.',
+              })
         }
       </p>
     </header>
@@ -52,14 +70,50 @@ const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
       {
         (state === 'email'
           ? [
-              ['Write to us', 'A few times that suit you, with your time zone. We’re based in Lisbon.'],
-              ['Say what it’s about', 'Your name and a line about what you’d like to discuss.'],
-              ['Get the invitation', 'We reply with a calendar invitation and its Google Meet link.'],
+              [
+                t({ en: 'Write to us', pt: 'Escreva-nos' }),
+                t({
+                  en: 'A few times that suit you, with your time zone. We’re based in Lisbon.',
+                  pt: 'Alguns horários que lhe convenham, com o seu fuso horário. Estamos baseados em Lisboa.',
+                }),
+              ],
+              [
+                t({ en: 'Say what it’s about', pt: 'Diga sobre o que é' }),
+                t({
+                  en: 'Your name and a line about what you’d like to discuss.',
+                  pt: 'O seu nome e uma linha sobre o que gostaria de discutir.',
+                }),
+              ],
+              [
+                t({ en: 'Get the invitation', pt: 'Receba o convite' }),
+                t({
+                  en: 'We reply with a calendar invitation and its Google Meet link.',
+                  pt: 'Respondemos com um convite de calendário e o respetivo link do Google Meet.',
+                }),
+              ],
             ]
           : [
-              ['Choose a date and time', 'Available times are shown in your own time zone. We’re based in Lisbon.'],
-              ['Add your details', 'Your name, your email and a line about what you’d like to discuss.'],
-              ['Get the invitation', 'The confirmation email holds the date, the time and the Google Meet link.'],
+              [
+                t({ en: 'Choose a date and time', pt: 'Escolha data e horário' }),
+                t({
+                  en: 'Available times are shown in your own time zone. We’re based in Lisbon.',
+                  pt: 'Os horários disponíveis aparecem no seu fuso horário. Estamos baseados em Lisboa.',
+                }),
+              ],
+              [
+                t({ en: 'Add your details', pt: 'Adicione os seus dados' }),
+                t({
+                  en: 'Your name, your email and a line about what you’d like to discuss.',
+                  pt: 'O seu nome, email e uma linha sobre o que gostaria de discutir.',
+                }),
+              ],
+              [
+                t({ en: 'Get the invitation', pt: 'Receba o convite' }),
+                t({
+                  en: 'The confirmation email holds the date, the time and the Google Meet link.',
+                  pt: 'O email de confirmação traz a data, a hora e o link do Google Meet.',
+                }),
+              ],
             ]
         ).map(([title, text], i) => (
           <li class:list={{ 'is-current': state === 'live' && i === 0 }}>
@@ -72,34 +126,38 @@ const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
     </ol>
 
     <section class="schedule" aria-labelledby="schedule-title" data-state={state}>
-      <h2 id="schedule-title" class="sr-only">Available times</h2>
+      <h2 id="schedule-title" class="sr-only">{t({ en: 'Available times', pt: 'Horários disponíveis' })}</h2>
       {state === 'live' && <BookingFlow api={api} siteKey={siteKey} fallbackUrl={BOOKING.url || undefined} mailto={mailto} />}
       {
         state === 'embed' && (
           <div class="facade" data-booking data-src={BOOKING.embedUrl}>
             <div class="facade__cover">
-              <p class="facade__title">See available times</p>
+              <p class="facade__title">{t({ en: 'See available times', pt: 'Ver horários disponíveis' })}</p>
               <p>
-                The schedule is provided by Google Calendar and loads only when you ask for it, so Google receives nothing
-                from this page until then.
+                {
+                  t({
+                    en: 'The schedule is provided by Google Calendar and loads only when you ask for it, so Google receives nothing from this page until then.',
+                    pt: 'A agenda é fornecida pelo Google Calendar e só carrega quando pedir, pelo que a Google não recebe nada desta página até lá.',
+                  })
+                }
               </p>
               <div class="facade__actions">
                 <button class="btn btn--primary" type="button" data-booking-load>
-                  Show Available Times
+                  {t({ en: 'Show Available Times', pt: 'Mostrar horários disponíveis' })}
                 </button>
                 {BOOKING.url && (
                   <a class="btn btn--ghost" href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
-                    Open in Google Calendar ↗
+                    {t({ en: 'Open in Google Calendar ↗', pt: 'Abrir no Google Calendar ↗' })}
                   </a>
                 )}
               </div>
             </div>
             <div class="sheet" data-booking-sheet hidden>
               <div class="sheet__bar">
-                <span>Google Calendar · Appointment schedule</span>
+                <span>{t({ en: 'Google Calendar · Appointment schedule', pt: 'Google Calendar · Agenda de marcações' })}</span>
                 {BOOKING.url && (
                   <a href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
-                    Open in a new tab ↗
+                    {t({ en: 'Open in a new tab ↗', pt: 'Abrir num novo separador ↗' })}
                   </a>
                 )}
               </div>
@@ -111,11 +169,18 @@ const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
         state === 'link' && (
           <div class="facade">
             <div class="facade__cover">
-              <p class="facade__title">Choose a time on Google Calendar</p>
-              <p>Our booking page opens on Google Calendar, which checks availability and sends the invitation.</p>
+              <p class="facade__title">{t({ en: 'Choose a time on Google Calendar', pt: 'Escolher um horário no Google Calendar' })}</p>
+              <p>
+                {
+                  t({
+                    en: 'Our booking page opens on Google Calendar, which checks availability and sends the invitation.',
+                    pt: 'A nossa página de marcação abre no Google Calendar, que verifica a disponibilidade e envia o convite.',
+                  })
+                }
+              </p>
               <div class="facade__actions">
                 <a class="btn btn--primary" href={BOOKING.url} rel="noopener" target="_blank" data-track="booking_external">
-                  Choose a Time ↗
+                  {t({ en: 'Choose a Time ↗', pt: 'Escolher horário ↗' })}
                 </a>
               </div>
             </div>
@@ -126,17 +191,21 @@ const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
         state === 'email' && (
           <div class="facade">
             <div class="facade__cover">
-              <p class="facade__title">Arrange it by email</p>
+              <p class="facade__title">{t({ en: 'Arrange it by email', pt: 'Marcar por email' })}</p>
               <p>
-                Online booking is being set up. In the meantime, email us with a couple of times that suit you and we’ll
-                send an invitation with a Google Meet link.
+                {
+                  t({
+                    en: 'Online booking is being set up. In the meantime, email us with a couple of times that suit you and we’ll send an invitation with a Google Meet link.',
+                    pt: 'A marcação online está a ser preparada. Entretanto, envie-nos um email com alguns horários que lhe convenham e enviamos um convite com link do Google Meet.',
+                  })
+                }
               </p>
               <div class="facade__actions">
                 <a class="btn btn--primary" href={mailto} data-track="booking_email">
-                  Email to Arrange a Meeting
+                  {t({ en: 'Email to Arrange a Meeting', pt: 'Marcar reunião por email' })}
                 </a>
                 <a class="btn btn--ghost" href={SITE.phoneHref}>
-                  Call {SITE.phone}
+                  {t({ en: `Call ${SITE.phone}`, pt: `Ligar para ${SITE.phone}` })}
                 </a>
               </div>
             </div>
@@ -147,26 +216,39 @@ const mailto = `mailto:${SITE.email}?subject=${mailSubject}&body=${mailBody}`;
 
     <div class="book__more">
       <div>
-        <h2>What we can talk about</h2>
+        <h2>{t({ en: 'What we can talk about', pt: 'Sobre o que podemos falar' })}</h2>
         <ul>
-          {ENQUIRY_TYPES.map((t) => <li>{t.label === 'Something else' ? 'Anything else technical you’re weighing up' : t.label}</li>)}
+          {
+            enquiryTypes.map((item) => (
+              <li>
+                {item.id === 'business'
+                  ? t({ en: 'Anything else technical you’re weighing up', pt: 'Qualquer outra questão técnica que esteja a ponderar' })
+                  : item.label}
+              </li>
+            ))
+          }
         </ul>
       </div>
       <div>
-        <h2>Prefer to write?</h2>
+        <h2>{t({ en: 'Prefer to write?', pt: 'Prefere escrever?' })}</h2>
         <p>
-          Send us a message from the <a href="/contact/">contact page</a>, or email
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          {t({ en: 'Send us a message from the ', pt: 'Envie-nos uma mensagem na ' })}<a href={L('/contact/')}>{t({ en: 'contact page', pt: 'página de contacto' })}</a>{t({ en: ', or email ', pt: ', ou escreva para ' })}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
         </p>
         <p class="book__privacy">
           {
             state === 'email'
-              ? 'How we handle what you send us is in our '
+              ? t({ en: 'How we handle what you send us is in our ', pt: 'A forma como tratamos o que nos envia está descrita no nosso ' })
               : state === 'live'
-                ? 'Your booking goes into our Google Calendar through our booking service on Cloudflare, and Google sends the invitation. Read our '
-                : 'Bookings are handled by Google Calendar, which receives the details you enter there. Read our '
+                ? t({
+                    en: 'Your booking goes into our Google Calendar through our booking service on Cloudflare, and Google sends the invitation. Read our ',
+                    pt: 'A sua marcação entra no nosso Google Calendar através do nosso serviço em Cloudflare, e a Google envia o convite. Leia o nosso ',
+                  })
+                : t({
+                    en: 'Bookings are handled by Google Calendar, which receives the details you enter there. Read our ',
+                    pt: 'As marcações são geridas pelo Google Calendar, que recebe os dados que lá introduz. Leia o nosso ',
+                  })
           }
-          <a href="/privacy/">privacy notice</a>.
+          <a href={L('/privacy/')}>{t({ en: 'privacy notice', pt: 'aviso de privacidade' })}</a>.
         </p>
       </div>
     </div>

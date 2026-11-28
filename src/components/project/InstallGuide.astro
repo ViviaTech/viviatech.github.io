@@ -1,4 +1,5 @@
 ---
+import { localeOf, tr } from '../../i18n';
 import { withCode, type InstallMethod } from '../../lib/projects';
 
 interface Props {
@@ -6,12 +7,13 @@ interface Props {
 }
 
 const { methods } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 let n = 0;
 const cmdId = () => `cmd-${++n}`;
 ---
 
 <div class="install" data-tabs>
-  <div class="install__tabs" role="tablist" aria-label="Installation method">
+  <div class="install__tabs" role="tablist" aria-label={t({ en: 'Installation method', pt: 'Método de instalação' })}>
     {
       methods.map((m, i) => (
         <button
@@ -43,8 +45,8 @@ const cmdId = () => `cmd-${++n}`;
                 return (
                   <div class="cmd">
                     <code id={id} tabindex="0">{command}</code>
-                    <button class="copy" type="button" data-copy-from={id} data-track="install_copy" aria-label={`Copy command: ${command}`}>
-                      Copy
+                    <button class="copy" type="button" data-copy-from={id} data-track="install_copy" aria-label={t({ en: `Copy command: ${command}`, pt: `Copiar comando: ${command}` })}>
+                      {t({ en: 'Copy', pt: 'Copiar' })}
                     </button>
                   </div>
                 );

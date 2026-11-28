@@ -1,4 +1,5 @@
 /** Enhancements loaded once the page is idle (main.ts). Everything here is optional polish. */
+import { t } from '../i18n/client';
 
 // The nav's underline glides to the current item instead of jumping. Placed without animation
 // first, so it never slides in from the edge on load.
@@ -81,13 +82,36 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.addEventListener('pointerleave', () => card && reset(card));
 }
 
-// Copy buttons confirm with a colour change too (the text change already happens above).
-document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-from]').forEach((button) =>
-  button.addEventListener('click', () => {
-    button.dataset.done = '';
-    window.setTimeout(() => delete button.dataset.done, 1600);
-  }),
-);
+// Copy buttons, announced to screen readers, with a brief colour confirmation.
+const copyButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-from]')];
+if (copyButtons.length > 0) {
+  const live = document.createElement('p');
+  live.className = 'sr-only';
+  live.setAttribute('aria-live', 'polite');
+  document.body.append(live);
+
+  for (const button of copyButtons) {
+    const label = button.textContent;
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      const source = button.dataset.copyFrom ? document.getElementById(button.dataset.copyFrom) : null;
+      const text = source ? (source.textContent ?? '').trim() : (button.dataset.copy ?? '');
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = t('Copied', 'Copiado');
+        button.dataset.done = '';
+        live.textContent = t('Copied to the clipboard', 'Copiado para a área de transferência');
+      } catch {
+        button.textContent = t('Press Ctrl+C', 'Prima Ctrl+C');
+      }
+      timer = window.setTimeout(() => {
+        button.textContent = label;
+        delete button.dataset.done;
+      }, 1600);
+    });
+  }
+}
 
 
 

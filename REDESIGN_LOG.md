@@ -188,10 +188,47 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 - Not done: glass cross-fade between wallpapers (nice-to-have); Firefox can't animate the popover's
   close (it snaps shut there).
 
+### M7 follow-up + M8 + M9 start (2026-11-28)
+- Gemini's GV review: **the demo's data.json carried my git identity** (build read the global git
+  config for "Only my commits"): fixed (fictional "Marta Reis"), pushed straight to main as cc18b75.
+  Note for the owner: that address is the commit author email anyway, so nothing new was exposed.
+  Harness hardened (fetch errors, copy result, origin, Light Modern tokens, standalone bar).
+- M8: `npm audit fix` (astro, fast-xml-parser) → 0 vulnerabilities; outgoing morph half moved to
+  enhance.ts (JS budget); README updated (Projects, demo, captures, motion/Aperture).
+- M9 (Portuguese): architecture by me (astro i18n, `src/i18n/{index,client}.ts`, Header with language
+  switch, hreflang in Seo, `<html lang>`, NAV `pt` labels, `src/pages/pt/privacy.astro` wrapper). The
+  bulk (wrappers, every string, data getters, client strings, tests) is delegated to Gemini (thread
+  "Translate ViVia site to European Portuguese"), uncommitted in the working tree. **Resume: when it
+  reports, review `git diff --stat`, build, verify:ui, screenshot /pt/ pages, then commit + push.**
+- **Pending GV fixes (after the translation lands; they touch the same files):** hero CTA "See Inside"
+  → "Try it live" (scroll + launch); a Try-it-live pill on the stage's corner (dock is below the
+  fold); spine labels only when x ≥ 132; HEAD should follow branches and the next panel; HEAD chip
+  only after #top; spine contrast 40% / 11 px; log jumper: reopen must unhide all, ArrowUp from the
+  filter, Enter follows the first match; remove the useless same-origin sandbox, add
+  allow="clipboard-write"; double divider in live mode; git-stage tour should follow the motion switch;
+  clear the pre-decode timer.
+
+### M9 · Portuguese (2026-11-28)
+- Gemini did the bulk on my architecture (thread "Translate ViVia site to European Portuguese"):
+  wrappers under `src/pages/pt/`, every string via `t({ en, pt })`, data via `getSite/getProjects/
+  getProject/getLooks/getStageViews/getServices(locale)` deep-merging `*-pt.ts` overrides
+  (`merge()` in `src/i18n/index.ts`), client strings via `src/i18n/client.ts`, contact composer split
+  into `contact-composer.ts` (budget). Journal articles stay English (PT chrome + "Este artigo está
+  disponível apenas em inglês.", `lang="en"` on the article). I verified: build green (50 + 9 tests,
+  0 errors), verify:ui clean on 19 pages × 5 widths, no Portuguese on English pages, PT pages only
+  keep English in article summaries and quoted tool UI.
+- Found while checking: **every scroll-linked CSS animation was dead** (header and Journal reading
+  progress, the Aperture stills): the minifier folds `animation` + `animation-timeline` into one
+  shorthand that browsers reject. Written as longhands now (comment in place). The stills now fade in
+  past the hero as designed.
+
 ## Copy to review (for the owner)
 - Atom Plasma: the desk note ("A web recreation running Atom's own palette engine…"), the "Real
   desktop" section intro, the new spotlight titles/texts in `src/data/projects/atomplasma.ts`, the
   Theme sheet note, the privacy page's new paragraph.
+- Portuguese: all of it deserves a native read, especially Gemini's flagged choices: "Mood" →
+  "Estilo", "Real desktop" → "Ambiente real" (nav), "Est. 2026" → "Desde 2026", Git terms kept in
+  English (branches, commits, merge), "Research" → "Investigação"; overrides in `src/data/*-pt.ts`.
 - Services: `src/data/services.ts` (all Online presence copy, promises, steps, rules) and the
   homepage/`/services/` intros. Draft rationale: `~/Projects/vivia/redesign/SERVICES-COPY-DRAFT.md`.
 

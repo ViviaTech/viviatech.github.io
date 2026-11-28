@@ -6,6 +6,7 @@
  */
 import { Picture } from 'astro:assets';
 import { LOOKS } from '../data/projects/atomplasma-looks';
+import { localeOf, localize, tr } from '../i18n';
 import { projectUrl, type Project } from '../lib/projects';
 import GitGraph from './GitGraph.astro';
 import InlineStyle from './InlineStyle.astro';
@@ -16,6 +17,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
 const stable = project.status === 'stable';
 const isAtom = project.slug === 'atomplasma';
 const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((id) => LOOKS.find((l) => l.id === id)!) : [];
@@ -32,7 +35,7 @@ const css = looks
 <InlineStyle css={css} />
 
 <article class:list={['pcard', `pcard--${project.slug}`]} data-look={looks[0]?.id} data-card-cycle={isAtom ? '' : undefined} data-spot data-tilt>
-  <a class="pcard__link" href={projectUrl(project)} aria-labelledby={`pcard-${project.slug}`} data-morph>
+  <a class="pcard__link" href={localize(projectUrl(project), locale)} aria-labelledby={`pcard-${project.slug}`} data-morph>
     <div class="pcard__media" data-morph-source>
       {
         isAtom ? (
@@ -48,7 +51,7 @@ const css = looks
         ) : (
           <div class="pcard__graph">
             <GitGraph window={[3, 9]} labels={false} draw="view" signals="hover" />
-            <p class="pcard__caption">Concept illustration</p>
+            <p class="pcard__caption">{t({ en: 'Concept illustration', pt: 'Ilustração conceptual' })}</p>
           </div>
         )
       }
@@ -66,7 +69,7 @@ const css = looks
       <p class="pcard__text"><strong>{project.tagline}</strong> {project.card}</p>
       <p class="pcard__foot">
         <span>{project.compatibility}</span>
-        <span class="link-arrow">Explore</span>
+        <span class="link-arrow">{t({ en: 'Explore', pt: 'Explorar' })}</span>
       </p>
     </div>
   </a>

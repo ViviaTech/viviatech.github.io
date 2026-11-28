@@ -1,7 +1,12 @@
 ---
+import { localeOf, localize, tr } from '../i18n';
 import { BOOK_HREF } from '../lib/site';
 import Circuit from './Circuit.astro';
 import Logo from './Logo.astro';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
 ---
 
 <section class="hero" id="top">
@@ -10,20 +15,37 @@ import Logo from './Logo.astro';
   <div class="container hero__grid">
     <div class="hero__copy" data-keepout>
       <h1>
-        <span class="hero__welcome">Welcome to ViVia Technologies</span>
-        <span class="hero__slogan">Making technology <span class="gradient-text">affordable</span> for everyone.</span>
+        <span class="hero__welcome">{t({ en: 'Welcome to ViVia Technologies', pt: 'Bem-vindo à ViVia Technologies' })}</span>
+        <span class="hero__slogan">
+          {
+            locale === 'pt' ? (
+              <>
+                Tornar a tecnologia <span class="gradient-text">acessível</span> a todos.
+              </>
+            ) : (
+              <>
+                Making technology <span class="gradient-text">affordable</span> for everyone.
+              </>
+            )
+          }
+        </span>
       </h1>
 
       <p class="hero__lead">
-        We believe technology should be accessible to everyone, not limited by expensive solutions or unnecessary
-        complexity. From reinventing motion capture to developing innovative hardware and software solutions, we turn
-        ambitious ideas into practical, affordable technology.
+        {
+          t({
+            en: 'We believe technology should be accessible to everyone, not limited by expensive solutions or unnecessary complexity. From reinventing motion capture to developing innovative hardware and software solutions, we turn ambitious ideas into practical, affordable technology.',
+            pt: 'Acreditamos que a tecnologia deve estar ao alcance de todos, sem ficar limitada por soluções dispendiosas ou complexidade desnecessária. Da reinvenção da captura de movimento ao desenvolvimento de soluções inovadoras de hardware e software, transformamos ideias ambiciosas em tecnologia prática e acessível.',
+          })
+        }
       </p>
 
       <div class="hero__actions">
-        <a class="btn btn--primary" href={BOOK_HREF} data-track="book_click" data-track-where="hero">Book a Meeting <span class="btn__arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--ghost" href="#projects">Explore Our Projects</a>
-        <a class="link-arrow" href="#about">Discover ViVia</a>
+        <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
+          {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn--ghost" href="#projects">{t({ en: 'Explore Our Projects', pt: 'Explorar projetos' })}</a>
+        <a class="link-arrow" href="#about">{t({ en: 'Discover ViVia', pt: 'Descobrir a ViVia' })}</a>
       </div>
     </div>
 
@@ -40,7 +62,7 @@ import Logo from './Logo.astro';
       <svg class="motion__play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
         <path d="M3 1.5v9l7.5-4.5z"></path>
       </svg>
-      <span class="motion__label">Motion</span>
+      <span class="motion__label">{t({ en: 'Motion', pt: 'Animação' })}</span>
     </button>
   </div>
 </section>

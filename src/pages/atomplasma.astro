@@ -10,12 +10,16 @@ import Spotlights from '../components/project/Spotlights.astro';
 import Statement from '../components/project/Statement.astro';
 import Support from '../components/project/Support.astro';
 import { LOOKS } from '../data/projects/atomplasma-looks';
+import { localeOf, localize, tr } from '../i18n';
 import ProjectPage from '../layouts/ProjectPage.astro';
 import { lookCss } from '../lib/atom-palettes';
 import { getProject, withCode } from '../lib/projects';
 import { BOOK_HREF } from '../lib/site';
 
-const project = getProject('atomplasma');
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const project = getProject('atomplasma', locale);
 const oneLine = project.install[0].steps[0].commands![0];
 const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
 ---
@@ -25,26 +29,28 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   scene={LOOKS[0].id}
   sceneCss={lookCss()}
   sections={[
-    { id: 'real', label: 'Real desktop' },
-    { id: 'inside', label: 'Inside' },
-    { id: 'release', label: 'Release' },
-    { id: 'install', label: 'Install' },
-    { id: 'requirements', label: 'Requirements' },
-    { id: 'support', label: 'Support' },
+    { id: 'real', label: t({ en: 'Real desktop', pt: 'Ambiente real' }) },
+    { id: 'inside', label: t({ en: 'Inside', pt: 'Por dentro' }) },
+    { id: 'release', label: t({ en: 'Release', pt: 'Versão' }) },
+    { id: 'install', label: t({ en: 'Install', pt: 'Instalar' }) },
+    { id: 'requirements', label: t({ en: 'Requirements', pt: 'Requisitos' }) },
+    { id: 'support', label: t({ en: 'Support', pt: 'Suporte' }) },
   ]}
   cta={{
-    primary: { label: `Install ${project.name}`, href: '#install' },
-    secondary: { label: 'Book a Meeting', href: BOOK_HREF, track: 'book_click' },
+    primary: { label: t({ en: `Install ${project.name}`, pt: `Instalar ${project.name}` }), href: '#install' },
+    secondary: { label: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), href: L(BOOK_HREF), track: 'book_click' },
     extra: [
-      { label: `What’s new in ${project.version}`, href: '#release' },
-      { label: 'Back to ViVia', href: '/' },
+      { label: t({ en: `What’s new in ${project.version}`, pt: `Novidades na ${project.version}` }), href: '#release' },
+      { label: t({ en: 'Back to ViVia', pt: 'Voltar à ViVia' }), href: L('/') },
     ],
   }}
 >
   <AtomDesk>
     <Intro project={project}>
-      <a class="btn btn--primary" href="#install">Get Started <span class="btn__arrow" aria-hidden="true">→</span></a>
-      <a class="btn btn--ghost" href="#real">See the real desktop</a>
+      <a class="btn btn--primary" href="#install">
+        {t({ en: 'Get Started', pt: 'Começar' })} <span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="btn btn--ghost" href="#real">{t({ en: 'See the real desktop', pt: 'Ver o ambiente real' })}</a>
     </Intro>
   </AtomDesk>
   <div data-header-sentinel aria-hidden="true"></div>
@@ -52,28 +58,44 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   <section class="psec psec--real" id="real" aria-labelledby="real-title">
     <div class="container">
       <div class="psec__head">
-        <p class="eyebrow">The real desktop</p>
-        <h2 id="real-title">Same wallpaper, <span class="hl">real shell.</span></h2>
+        <p class="eyebrow">{t({ en: 'The real desktop', pt: 'O ambiente de trabalho real' })}</p>
+        <h2 id="real-title">
+          {
+            locale === 'pt' ? (
+              <>
+                O mesmo papel de parede, <span class="hl">a shell real.</span>
+              </>
+            ) : (
+              <>
+                Same wallpaper, <span class="hl">real shell.</span>
+              </>
+            )
+          }
+        </h2>
         <p>
-          Above is a web recreation. These are captures of Atom Plasma {project.version} itself, on the wallpaper you
-          picked: the desktop, and its launcher.
+          {
+            t({
+              en: `Above is a web recreation. These are captures of Atom Plasma ${project.version} itself, on the wallpaper you picked: the desktop, and its launcher.`,
+              pt: `Acima está uma recriação para a web. Estas são capturas do próprio Atom Plasma ${project.version}, no papel de parede que escolheu: o ambiente de trabalho e o seu lançador.`,
+            })
+          }
         </p>
       </div>
     </div>
     <AtomStage version={project.version!} />
   </section>
 
-  <section class="psec" id="overview" aria-label="Overview">
+  <section class="psec" id="overview" aria-label={t({ en: 'Overview', pt: 'Visão geral' })}>
     <div class="container">
-      <p class="eyebrow">Overview</p>
+      <p class="eyebrow">{t({ en: 'Overview', pt: 'Visão geral' })}</p>
       <Statement statement={project.statement} />
       <div class="oneline">
-        <p class="oneline__label">Install in one line</p>
+        <p class="oneline__label">{t({ en: 'Install in one line', pt: 'Instalar numa só linha' })}</p>
         <div class="cmd">
           <code id="oneline-command" tabindex="0">{oneLine}</code>
-          <button class="copy" type="button" data-copy-from="oneline-command" data-track="install_copy" data-track-where="overview">Copy</button>
+          <button class="copy" type="button" data-copy-from="oneline-command" data-track="install_copy" data-track-where="overview">{t({ en: 'Copy', pt: 'Copiar' })}</button>
         </div>
-        <a class="link-arrow" href="#install">Full installation guide</a>
+        <a class="link-arrow" href="#install">{t({ en: 'Full installation guide', pt: 'Guia completo de instalação' })}</a>
       </div>
     </div>
   </section>
@@ -81,19 +103,38 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   <section class="psec" id="inside" aria-labelledby="inside-title">
     <div class="container">
       <div class="psec__head">
-        <p class="eyebrow">Inside</p>
-        <h2 id="inside-title">Every surface follows the <span class="hl">wallpaper.</span></h2>
-        <p>Real screenshots of what ships in {project.version}. Select one to see it whole.</p>
+        <p class="eyebrow">{t({ en: 'Inside', pt: 'Por dentro' })}</p>
+        <h2 id="inside-title">
+          {
+            locale === 'pt' ? (
+              <>
+                Cada superfície acompanha o <span class="hl">papel de parede.</span>
+              </>
+            ) : (
+              <>
+                Every surface follows the <span class="hl">wallpaper.</span>
+              </>
+            )
+          }
+        </h2>
+        <p>
+          {
+            t({
+              en: `Real screenshots of what ships in ${project.version}. Select one to see it whole.`,
+              pt: `Capturas de ecrã reais do que sai na versão ${project.version}. Selecione uma para ver por inteiro.`,
+            })
+          }
+        </p>
       </div>
       <Spotlights spotlights={project.spotlights} />
-      <p class="subhead">Also in {project.version}</p>
+      <p class="subhead">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
       <FeatureList features={listed} />
     </div>
   </section>
 
   <section class="psec" id="release" aria-labelledby="release-title">
     <div class="container">
-      <p class="eyebrow">Release</p>
+      <p class="eyebrow">{t({ en: 'Release', pt: 'Versão' })}</p>
       <Release project={project} />
     </div>
   </section>
@@ -101,22 +142,41 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   <section class="psec" id="install" aria-labelledby="install-title">
     <div class="container">
       <div class="psec__head">
-        <p class="eyebrow">Installation</p>
-        <h2 id="install-title">Get <span class="hl">started.</span></h2>
-        <p>The one-line installer, or read everything first and install by hand.</p>
+        <p class="eyebrow">{t({ en: 'Installation', pt: 'Instalação' })}</p>
+        <h2 id="install-title">
+          {
+            locale === 'pt' ? (
+              <>
+                Vamos <span class="hl">começar.</span>
+              </>
+            ) : (
+              <>
+                Get <span class="hl">started.</span>
+              </>
+            )
+          }
+        </h2>
+        <p>
+          {
+            t({
+              en: 'The one-line installer, or read everything first and install by hand.',
+              pt: 'O instalador numa só linha, ou leia tudo primeiro e instale manualmente.',
+            })
+          }
+        </p>
       </div>
       <InstallGuide methods={project.install} />
       <div class="trouble">
-        <h3>Troubleshooting</h3>
+        <h3>{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
         {
-          project.troubleshooting.map((t) => (
+          project.troubleshooting.map((item) => (
             <details>
-              <summary>{t.q}</summary>
+              <summary>{item.q}</summary>
               <div>
-                <p set:html={withCode(t.a)} />
-                {t.command && (
+                <p set:html={withCode(item.a)} />
+                {item.command && (
                   <div class="cmd">
-                    <code tabindex="0">{t.command}</code>
+                    <code tabindex="0">{item.command}</code>
                   </div>
                 )}
               </div>
@@ -130,8 +190,20 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   <section class="psec" id="requirements" aria-labelledby="requirements-title">
     <div class="container">
       <div class="psec__head">
-        <p class="eyebrow">Requirements</p>
-        <h2 id="requirements-title">What it <span class="hl">needs.</span></h2>
+        <p class="eyebrow">{t({ en: 'Requirements', pt: 'Requisitos' })}</p>
+        <h2 id="requirements-title">
+          {
+            locale === 'pt' ? (
+              <>
+                O que <span class="hl">precisa.</span>
+              </>
+            ) : (
+              <>
+                What it <span class="hl">needs.</span>
+              </>
+            )
+          }
+        </h2>
       </div>
       <Requirements project={project} />
     </div>
@@ -140,9 +212,28 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   <section class="psec" id="support" aria-labelledby="support-title">
     <div class="container">
       <div class="psec__head">
-        <p class="eyebrow">Support</p>
-        <h2 id="support-title">Found a bug? <span class="hl">Have an idea?</span></h2>
-        <p>Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.</p>
+        <p class="eyebrow">{t({ en: 'Support', pt: 'Suporte' })}</p>
+        <h2 id="support-title">
+          {
+            locale === 'pt' ? (
+              <>
+                Encontrou um erro? <span class="hl">Tem uma ideia?</span>
+              </>
+            ) : (
+              <>
+                Found a bug? <span class="hl">Have an idea?</span>
+              </>
+            )
+          }
+        </h2>
+        <p>
+          {
+            t({
+              en: 'Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.',
+              pt: 'Os problemas e ideias são acompanhados abertamente no GitHub, junto ao código-fonte e ao registo de alterações completo.',
+            })
+          }
+        </p>
       </div>
       <Support project={project} />
     </div>

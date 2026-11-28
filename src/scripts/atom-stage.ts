@@ -4,6 +4,7 @@
  * between the desktop and the launcher, or open the capture full size. A frame is only shown once its
  * image has decoded, so a cross-fade never reveals a half-loaded picture.
  */
+import { t } from '../i18n/client';
 import { openLightbox } from './lightbox';
 import { track } from './track';
 
@@ -63,7 +64,10 @@ if (root) {
   const leadText = lead?.textContent ?? '';
   document.addEventListener('atom:look', ((e: CustomEvent<string>) => {
     const custom = !meta[e.detail];
-    if (lead) lead.textContent = custom ? 'Your image has no real capture, so this is the last wallpaper you picked' : leadText;
+    if (lead)
+      lead.textContent = custom
+        ? t('Your image has no real capture, so this is the last wallpaper you picked', 'A sua imagem não tem captura real, pelo que mostramos o último papel de parede escolhido')
+        : leadText;
     if (!custom) show(e.detail, view, 'look');
   }) as EventListener);
 
@@ -79,6 +83,6 @@ if (root) {
   root.querySelector('[data-stage-expand]')?.addEventListener('click', () => {
     const active = frames.find((f) => f.classList.contains('is-active'));
     const picture = active?.querySelector('picture');
-    if (picture) openLightbox([picture], `${meta[look]?.label} · ${view === 'desk' ? 'Desktop' : 'Launcher'}`);
+    if (picture) openLightbox([picture], `${meta[look]?.label} · ${view === 'desk' ? t('Desktop', 'Ambiente de trabalho') : t('Launcher', 'Lançador')}`);
   });
 }

@@ -1,5 +1,6 @@
 ---
 /** Feedback routes and project links, as open rows rather than cards. */
+import { localeOf, localize } from '../../i18n';
 import type { Project } from '../../lib/projects';
 
 interface Props {
@@ -7,13 +8,15 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const L = (href: string) => localize(href, locale);
 ---
 
 <ul class="routes">
   {
     project.feedback.map((f) => (
       <li>
-        <a href={f.href} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track} data-spot="pool">
+        <a href={L(f.href)} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track} data-spot="pool">
           <strong>{f.label}</strong>
           <span>{f.text}</span>
           <i aria-hidden="true">{f.href.startsWith('http') ? '↗' : '→'}</i>
@@ -28,7 +31,7 @@ const { project } = Astro.props;
     <ul class="links">
       {project.links.map((l) => (
         <li>
-          <a href={l.href} rel="noopener" data-track={l.track}>
+          <a href={L(l.href)} rel="noopener" data-track={l.track}>
             {l.label} <span aria-hidden="true">↗</span>
           </a>
         </li>

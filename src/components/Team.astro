@@ -3,29 +3,41 @@ import { Picture } from 'astro:assets';
 import miguel from '../assets/team/miguel.jpg';
 import rodrigo from '../assets/team/rodrigo.jpg';
 import samir from '../assets/team/samir.jpg';
+import { localeOf, tr } from '../i18n';
+
+const t = tr(localeOf(Astro.currentLocale));
 
 // Names, roles and bios as approved for the live site. Do not invent titles or biographies.
 const team = [
   {
     id: 'rodrigo',
     name: 'Rodrigo Lima',
-    role: 'CEO · Founder',
+    role: t({ en: 'CEO · Founder', pt: 'CEO · Fundador' }),
     photo: rodrigo,
-    bio: "Leads the studio's technical direction, bringing immersive world-building and dependable systems together.",
+    bio: t({
+      en: "Leads the studio's technical direction, bringing immersive world-building and dependable systems together.",
+      pt: 'Lidera a direção técnica do estúdio, unindo criação de mundos imersivos e sistemas fiáveis.',
+    }),
   },
   {
     id: 'miguel',
     name: 'Miguel Paulino',
-    role: 'Co-Founder · Lead Engineer',
+    role: t({ en: 'Co-Founder · Lead Engineer', pt: 'Cofundador · Engenheiro Principal' }),
     photo: miguel,
-    bio: 'A hands-on problem solver who balances clean engineering with creative thinking and practical outcomes.',
+    bio: t({
+      en: 'A hands-on problem solver who balances clean engineering with creative thinking and practical outcomes.',
+      pt: 'Um resolvedor de problemas prático que equilibra engenharia limpa, pensamento criativo e resultados concretos.',
+    }),
   },
   {
     id: 'samir',
     name: 'Samir Mercado',
-    role: 'Co-Founder · CTO',
+    role: t({ en: 'Co-Founder · CTO', pt: 'Cofundador · CTO' }),
     photo: samir,
-    bio: 'Software engineer and VFX editor focused on performance, polish, and fast iteration.',
+    bio: t({
+      en: 'Software engineer and VFX editor focused on performance, polish, and fast iteration.',
+      pt: 'Engenheiro de software e editor de VFX focado em desempenho, detalhe e iteração rápida.',
+    }),
   },
 ];
 ---
@@ -37,7 +49,7 @@ const team = [
         <div class="member__photo">
           <Picture
             src={photo}
-            alt={`Portrait of ${name}`}
+            alt={t({ en: `Portrait of ${name}`, pt: `Retrato de ${name}` })}
             formats={['avif', 'webp']}
             widths={[360, 540, 720]}
             sizes="(max-width: 700px) 100vw, (max-width: 1240px) 33vw, 400px"

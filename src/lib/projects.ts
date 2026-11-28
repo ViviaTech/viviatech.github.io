@@ -6,7 +6,10 @@
  */
 import type { ImageMetadata } from 'astro';
 import atomplasma from '../data/projects/atomplasma';
+import atomplasmaPt from '../data/projects/atomplasma-pt';
 import gitVisualizer from '../data/projects/git-visualizer';
+import gitVisualizerPt from '../data/projects/git-visualizer-pt';
+import { merge, type DeepPartial, type Locale } from '../i18n/index';
 
 export type ProjectStatus = 'stable' | 'beta' | 'in-development';
 
@@ -120,16 +123,28 @@ export interface Project {
 
 export const PROJECTS: Project[] = [atomplasma, gitVisualizer];
 
+const PROJECT_PT: Record<string, DeepPartial<Project>> = {
+  atomplasma: atomplasmaPt,
+  'git-visualizer': gitVisualizerPt,
+};
+
+const PROJECTS_PT: Project[] = PROJECTS.map((p) => merge(p, PROJECT_PT[p.slug]));
+
+export const getProjects = (locale: Locale = 'en'): Project[] => (locale === 'pt' ? PROJECTS_PT : PROJECTS);
+
 export const projectUrl = (project: Project) => `/${project.slug}/`;
 
-export const getProject = (slug: string) => {
-  const project = PROJECTS.find((p) => p.slug === slug);
+export const getProject = (slug: string, locale: Locale = 'en') => {
+  const project = getProjects(locale).find((p) => p.slug === slug);
   if (!project) throw new Error(`Unknown project: ${slug}`);
   return project;
 };
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-export const formatDay = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
+const dateFormats: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  pt: new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+};
+export const formatDay = (iso: string, locale: Locale = 'en') => dateFormats[locale].format(new Date(`${iso}T00:00:00Z`));
 
 const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 

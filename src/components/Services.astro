@@ -3,23 +3,47 @@
  * The homepage's Services: two groups, equal in weight. Technology is the company's core; Online
  * presence is for local businesses. Content lives in src/data/services.ts (shared with /services/).
  */
-import { PRESENCE, TECH } from '../data/services';
+import { getServices } from '../data/services';
+import { localeOf, localize, tr } from '../i18n';
 import { BOOK_HREF } from '../lib/site';
 import ServiceVisual from './ServiceVisual.astro';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const { tech: TECH, presence: PRESENCE } = getServices(locale);
 ---
 
 <section class="section" id="services" aria-labelledby="services-title" data-tint="pink">
   <div class="container">
     <div class="section-head section-head--split">
       <div>
-        <p class="eyebrow"><b>05</b> Services</p>
-        <h2 id="services-title">What we <span class="hl">do</span>.</h2>
+        <p class="eyebrow"><b>05</b> {t({ en: 'Services', pt: 'Serviços' })}</p>
+        <h2 id="services-title">
+          {
+            locale === 'pt' ? (
+              <>
+                O que <span class="hl">fazemos</span>.
+              </>
+            ) : (
+              <>
+                What we <span class="hl">do</span>.
+              </>
+            )
+          }
+        </h2>
         <p>
-          Two kinds of work: engineering for people building technology, and a solid online presence for local
-          businesses. Every engagement starts from the problem and is scoped in writing.
+          {
+            t({
+              en: 'Two kinds of work: engineering for people building technology, and a solid online presence for local businesses. Every engagement starts from the problem and is scoped in writing.',
+              pt: 'Dois tipos de trabalho: engenharia para quem cria tecnologia e uma presença online sólida para negócios locais. Cada colaboração parte do problema e fica definida por escrito.',
+            })
+          }
         </p>
       </div>
-      <a class="btn btn--ghost" href="/services/">Every service in detail <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href={L('/services/')}>
+        {t({ en: 'Every service in detail', pt: 'Todos os serviços em detalhe' })} <span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
     </div>
 
     <div class="sgroup" aria-labelledby="services-tech">
@@ -38,18 +62,18 @@ import ServiceVisual from './ServiceVisual.astro';
               <div class="service__proof">
                 {examples.length > 0 ? (
                   <>
-                    <span class="service__label">See it in</span>
+                    <span class="service__label">{t({ en: 'See it in', pt: 'Ver em' })}</span>
                     <ul>
                       {examples.map((e) => (
                         <li>
-                          <a href={e.href}>{e.label}</a>
+                          <a href={L(e.href)}>{e.label}</a>
                         </li>
                       ))}
                     </ul>
                   </>
                 ) : (
-                  <a class="service__ask" href={BOOK_HREF} data-track="book_click" data-track-where={`service-${i + 1}`}>
-                    Discuss your case
+                  <a class="service__ask" href={L(BOOK_HREF)} data-track="book_click" data-track-where={`service-${i + 1}`}>
+                    {t({ en: 'Discuss your case', pt: 'Falar do seu caso' })}
                   </a>
                 )}
               </div>
@@ -81,8 +105,8 @@ import ServiceVisual from './ServiceVisual.astro';
                   <li>{item}</li>
                 ))}
               </ul>
-              <a class="link-arrow offer__more" href={`/services/#${s.id}`} aria-label={`${s.name}: how it works`}>
-                How it works
+              <a class="link-arrow offer__more" href={L(`/services/#${s.id}`)} aria-label={t({ en: `${s.name}: how it works`, pt: `${s.name}: como funciona` })}>
+                {t({ en: 'How it works', pt: 'Como funciona' })}
               </a>
             </li>
           ))
@@ -91,23 +115,25 @@ import ServiceVisual from './ServiceVisual.astro';
 
       <div class="presence">
         <div class="presence__together">
-          <h4>Works together</h4>
+          <h4>{t({ en: 'Works together', pt: 'Funciona em conjunto' })}</h4>
           <p>{PRESENCE.together}</p>
           <div class="presence__actions">
-            <a class="btn btn--primary" href="/contact/?type=presence" data-track="contact_action" data-track-where="services">
-              Start a project <span class="btn__arrow" aria-hidden="true">→</span>
+            <a class="btn btn--primary" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
+              {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
-            <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="services-presence">Book a Meeting</a>
+            <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-presence">
+              {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
+            </a>
           </div>
         </div>
         <div class="presence__promise">
-          <h4>What we promise, and what we won’t</h4>
+          <h4>{t({ en: 'What we promise, and what we won’t', pt: 'O que prometemos, e o que não prometemos' })}</h4>
           <ul>
             {
               PRESENCE.promises.map((p) => (
                 <li class:list={['promise', `promise--${p.kind}`]}>
                   <span class="promise__mark" aria-hidden="true">{p.kind === 'will' ? '+' : '×'}</span>
-                  <span class="sr-only">{p.kind === 'will' ? 'We will: ' : 'We won’t: '}</span>
+                  <span class="sr-only">{p.kind === 'will' ? t({ en: 'We will: ', pt: 'Prometemos: ' }) : t({ en: 'We won’t: ', pt: 'Não prometemos: ' })}</span>
                   {p.text}
                 </li>
               ))
@@ -119,10 +145,17 @@ import ServiceVisual from './ServiceVisual.astro';
 
     <aside class="services__note" data-reveal data-spot>
       <p>
-        <strong>Not sure which fits?</strong> Every engagement is scoped case by case. Tell us what you’re working on and
-        we’ll say honestly whether it’s something we can deliver now.
+        <strong>{t({ en: 'Not sure which fits?', pt: 'Não tem a certeza do que precisa?' })}</strong>{' '}
+        {
+          t({
+            en: 'Every engagement is scoped case by case. Tell us what you’re working on and we’ll say honestly whether it’s something we can deliver now.',
+            pt: 'Cada projeto é definido caso a caso. Diga-nos em que está a trabalhar e diremos com honestidade se é algo que podemos entregar agora.',
+          })
+        }
       </p>
-      <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="services">Book a Meeting</a>
+      <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services">
+        {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
+      </a>
     </aside>
   </div>
 </section>

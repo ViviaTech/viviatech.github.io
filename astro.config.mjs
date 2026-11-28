@@ -12,7 +12,15 @@ export default defineConfig({
   // Stylesheets ship as files. Astro hashes the styles it inlines into most pages for the CSP, but
   // not those of components rendered inside MDX, so inlining would let the policy block them.
   build: { inlineStylesheets: 'never' },
-  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/og/') })],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/og/') && !page.includes('/demo/'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-PT' } },
+    }),
+  ],
+  // English at the root, European Portuguese under /pt/ (src/i18n/).
+  i18n: { defaultLocale: 'en', locales: ['en', 'pt'], routing: { prefixDefaultLocale: false } },
   // Shiki colours code with inline styles, which the CSP blocks. Code blocks stay plain.
   markdown: { syntaxHighlight: false },
   // Journal posts retired in the 2026 refactor. Their links were shared, so they land somewhere useful.

@@ -28,11 +28,12 @@ const column = (x: number, y0: number, y1: number, skip: number[] = []) =>
     .filter((y) => !skip.includes(y))
     .map((y) => [x, y] as [number, number]);
 
-export const PRESETS: Record<string, { label: string; cells: number[] }> = {
-  open: { label: 'Open board', cells: [] },
-  wall: { label: 'Center wall', cells: cells([...column(15, 4, 11), ...column(16, 4, 11)]) },
+export const PRESETS: Record<string, { label: string; pt: string; cells: number[] }> = {
+  open: { label: 'Open board', pt: 'Placa aberta', cells: [] },
+  wall: { label: 'Center wall', pt: 'Parede central', cells: cells([...column(15, 4, 11), ...column(16, 4, 11)]) },
   slots: {
     label: 'Slotted barriers',
+    pt: 'Barreiras com aberturas',
     cells: cells([...column(10, 1, 14, [3, 4, 5, 6]), ...column(21, 1, 14, [8, 9, 10, 11])]),
   },
 };

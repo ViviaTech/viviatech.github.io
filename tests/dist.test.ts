@@ -31,8 +31,27 @@ const route = (f: string) => `/${relative(DIST, f).replace(/index\.html$/, '')}`
 const csp = (page: string) => /<meta http-equiv="content-security-policy" content="([^"]+)"/i.exec(page)?.[1] ?? '';
 const sha = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 
+const baseRoute = (r: string) => r.replace(/^\/pt(?=\/)/, '');
+
 test('the build produced the pages the briefs ask for', () => {
-  for (const path of ['/', '/atomplasma/', '/git-visualizer/', '/journal/', '/contact/', '/book/', '/privacy/']) {
+  for (const path of [
+    '/',
+    '/atomplasma/',
+    '/git-visualizer/',
+    '/services/',
+    '/journal/',
+    '/contact/',
+    '/book/',
+    '/privacy/',
+    '/pt/',
+    '/pt/atomplasma/',
+    '/pt/git-visualizer/',
+    '/pt/services/',
+    '/pt/journal/',
+    '/pt/contact/',
+    '/pt/book/',
+    '/pt/privacy/',
+  ]) {
     assert.ok(existsSync(join(DIST, path, 'index.html')), `${path} exists`);
   }
 });
@@ -48,9 +67,10 @@ test('nothing points at the old github.io host', () => {
 test('every page can reach home, the main navigation and booking', () => {
   for (const f of pages) {
     const page = read(f);
-    assert.match(page, /<nav[^>]*aria-label="Main"/, `${route(f)}: main navigation`);
-    assert.match(page, /href="\/"/, `${route(f)}: a link home`);
-    assert.match(page, /href="\/book\/"/, `${route(f)}: a Book a Meeting link`);
+    const pt = route(f).startsWith('/pt/');
+    assert.match(page, pt ? /<nav[^>]*aria-label="Principal"/ : /<nav[^>]*aria-label="Main"/, `${route(f)}: main navigation`);
+    assert.match(page, pt ? /href="\/pt\/"/ : /href="\/"/, `${route(f)}: a link home`);
+    assert.match(page, pt ? /href="\/pt\/book\/"/ : /href="\/book\/"/, `${route(f)}: a Book a Meeting link`);
   }
 });
 
@@ -58,6 +78,7 @@ test('the content security policy covers every inline script and style', () => {
   for (const f of pages) {
     const page = read(f);
     const policy = csp(page);
+    const base = baseRoute(route(f));
     assert.ok(policy, `${route(f)}: has a CSP`);
     assert.ok(!policy.includes('unsafe-inline'), `${route(f)}: no unsafe-inline`);
     assert.ok(policy.includes("form-action 'none'"), `${route(f)}: forms can't post anywhere`);
@@ -70,8 +91,8 @@ test('the content security policy covers every inline script and style', () => {
       assert.ok(policy.includes(sha(body)), `${route(f)}: inline style is hashed (${body.slice(0, 40)}…)`);
     }
     const framed = policy.includes('frame-src');
-    if (framed) assert.ok(['/book/', '/git-visualizer/'].includes(route(f)), `${route(f)}: only booking and the Git Visualizer demo may frame anything`);
-    if (route(f) === '/git-visualizer/') assert.match(policy, /frame-src 'self'(;|\s*$)/, 'the demo frame is limited to this site');
+    if (framed) assert.ok(['/book/', '/git-visualizer/'].includes(base), `${route(f)}: only booking and the Git Visualizer demo may frame anything`);
+    if (base === '/git-visualizer/') assert.match(policy, /frame-src 'self'(;|\s*$)/, 'the demo frame is limited to this site');
   }
 });
 
@@ -146,9 +167,10 @@ test('pages stay inside their JavaScript budget', () => {
     for (const [, attrs, body] of page.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
       if (!attrs.includes('ld+json')) out.critical += gzipSync(body).length;
     }
-    const budget = heavy.includes(route(f)) ? 18_000 : 6_000;
+    const base = baseRoute(route(f));
+    const budget = heavy.includes(base) ? 18_000 : 6_000;
     assert.ok(out.critical <= budget, `${route(f)}: ${out.critical} B of JS (budget ${budget})`);
-    const later = deferredBudget[route(f)] ?? 4_000;
+    const later = deferredBudget[base] ?? 4_000;
     assert.ok(out.deferred <= later, `${route(f)}: ${out.deferred} B of deferred JS (budget ${later})`);
   }
 });

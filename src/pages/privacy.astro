@@ -1,87 +1,135 @@
 ---
+import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { ANALYTICS, BOOKING, SITE } from '../lib/site';
+import { ANALYTICS, BOOKING, getSite, SITE } from '../lib/site';
 
-const UPDATED = '28 November 2026';
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const site = getSite(locale);
+const UPDATED = t({ en: '28 November 2026', pt: '28 de novembro de 2026' });
 const analyticsOn = Boolean(ANALYTICS.websiteId);
 const bookingLive = Boolean(BOOKING.api);
 const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
 ---
 
 <Base
-  title="Privacy"
-  description="How the ViVia Technologies website handles your data: no cookies, privacy-friendly analytics, and booking through Google Calendar only when you choose it."
-  breadcrumbs={[{ name: 'Privacy', path: '/privacy/' }]}
+  title={t({ en: 'Privacy', pt: 'Privacidade' })}
+  description={t({
+    en: 'How the ViVia Technologies website handles your data: no cookies, privacy-friendly analytics, and booking through Google Calendar only when you choose it.',
+    pt: 'Como o site da ViVia Technologies trata os seus dados: sem cookies, analítica focada na privacidade e marcação pelo Google Calendar apenas quando escolhe.',
+  })}
+  breadcrumbs={[{ name: t({ en: 'Privacy', pt: 'Privacidade' }), path: L('/privacy/') }]}
 >
   <article class="container privacy">
     <header>
-      <p class="eyebrow"><b>Privacy</b> Updated {UPDATED}</p>
-      <h1>Privacy, in plain language.</h1>
+      <p class="eyebrow"><b>{t({ en: 'Privacy', pt: 'Privacidade' })}</b> {t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
+      <h1>{t({ en: 'Privacy, in plain language.', pt: 'Privacidade, em linguagem simples.' })}</h1>
       <p class="privacy__lead">
-        This website is built to collect as little as possible. Here is exactly what happens to your data, and why.
+        {
+          t({
+            en: 'This website is built to collect as little as possible. Here is exactly what happens to your data, and why.',
+            pt: 'Este site foi construído para recolher o mínimo possível. Eis exatamente o que acontece aos seus dados, e porquê.',
+          })
+        }
       </p>
     </header>
 
     <div class="prose">
-      <h2>Who we are</h2>
+      <h2>{t({ en: 'Who we are', pt: 'Quem somos' })}</h2>
       <p>
-        {SITE.name}, based in {SITE.location}. For anything about your data, write to
+        {SITE.name}, {t({ en: `based in ${site.location}. For anything about your data, write to `, pt: `com sede em ${site.location}. Para qualquer assunto sobre os seus dados, escreva para ` })}
         <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
       </p>
 
-      <h2>No cookies</h2>
+      <h2>{t({ en: 'No cookies', pt: 'Sem cookies' })}</h2>
       <p>
-        This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts
-        all come from this site. Your browser may remember two preferences locally: whether animations are
-        paused, and on the Atom Plasma page, the look you picked. Neither leaves your device. If you use one of your own
-        images as a wallpaper on the Atom Plasma page, it is analysed in your browser and never uploaded.
+        {
+          t({
+            en: 'This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts all come from this site. Your browser may remember two preferences locally: whether animations are paused, and on the Atom Plasma page, the look you picked. Neither leaves your device. If you use one of your own images as a wallpaper on the Atom Plasma page, it is analysed in your browser and never uploaded.',
+            pt: 'Este site não define cookies nem carrega recursos de outras empresas quando abre uma página: tipos de letra, imagens e scripts vêm todos deste site. O seu navegador pode guardar duas preferências localmente: se as animações estão em pausa e, na página do Atom Plasma, o aspeto que escolheu. Nenhuma sai do seu dispositivo. Se usar uma imagem sua como papel de parede na página do Atom Plasma, ela é analisada no seu navegador e nunca é enviada.',
+          })
+        }
       </p>
 
-      <h2>Analytics</h2>
+      <h2>{t({ en: 'Analytics', pt: 'Analítica' })}</h2>
       {
         analyticsOn ? (
           <p>
-            We use Umami, a privacy-focused analytics service, to understand which pages are visited and which buttons are
-            used (for example “Book a Meeting”). It uses no cookies and collects no personal information. If your browser
-            sends Global Privacy Control or Do Not Track, nothing is recorded at all.
+            {
+              t({
+                en: 'We use Umami, a privacy-focused analytics service, to understand which pages are visited and which buttons are used (for example “Book a Meeting”). It uses no cookies and collects no personal information. If your browser sends Global Privacy Control or Do Not Track, nothing is recorded at all.',
+                pt: 'Usamos Umami, um serviço de analítica focado na privacidade, para perceber que páginas são visitadas e que botões são usados (por exemplo, “Marcar reunião”). Não usa cookies nem recolhe informação pessoal. Se o seu navegador enviar Global Privacy Control ou Do Not Track, nada é registado.',
+              })
+            }
           </p>
         ) : (
           <p>
-            The site currently runs no analytics. If we add them, we will use a privacy-focused service without cookies or
-            personal information, respect Global Privacy Control and Do Not Track, and update this page first.
+            {
+              t({
+                en: 'The site currently runs no analytics. If we add them, we will use a privacy-focused service without cookies or personal information, respect Global Privacy Control and Do Not Track, and update this page first.',
+                pt: 'Atualmente este site não corre qualquer ferramenta de analítica. Se viermos a adicionar, usaremos um serviço focado na privacidade, sem cookies nem informação pessoal, respeitando Global Privacy Control e Do Not Track, e atualizaremos primeiro esta página.',
+              })
+            }
           </p>
         )
       }
 
-      <h2>Booking a meeting</h2>
+      <h2>{t({ en: 'Booking a meeting', pt: 'Marcar uma reunião' })}</h2>
       <p>
         {
           bookingLive
-            ? 'Meetings are booked on this site. When you book, the details you enter (your name, email, company if you give one, what the meeting is about and your message) go to our booking service, which runs on Cloudflare Workers and adds the meeting to our Google Calendar. Google then emails you the invitation with the Google Meet link, and Google’s own privacy policy applies to that invitation. Before a booking is accepted, Cloudflare Turnstile checks that it comes from a person; it loads only once you have picked a time, and Cloudflare’s privacy policy applies to it. Your details are not stored anywhere else, and the calendar event is used only to hold and run the meeting.'
+            ? t({
+                en: 'Meetings are booked on this site. When you book, the details you enter (your name, email, company if you give one, what the meeting is about and your message) go to our booking service, which runs on Cloudflare Workers and adds the meeting to our Google Calendar. Google then emails you the invitation with the Google Meet link, and Google’s own privacy policy applies to that invitation. Before a booking is accepted, Cloudflare Turnstile checks that it comes from a person; it loads only once you have picked a time, and Cloudflare’s privacy policy applies to it. Your details are not stored anywhere else, and the calendar event is used only to hold and run the meeting.',
+                pt: 'As reuniões são marcadas neste site. Quando marca, os dados que introduz (nome, email, empresa se indicar, assunto da reunião e mensagem) seguem para o nosso serviço de marcação em Cloudflare Workers, que adiciona a reunião ao nosso Google Calendar. A Google envia-lhe depois o convite por email com o link do Google Meet, aplicando-se a política de privacidade da Google a esse convite. Antes de a marcação ser aceite, o Cloudflare Turnstile verifica se provém de uma pessoa; só carrega depois de escolher um horário, aplicando-se a política de privacidade da Cloudflare. Os seus dados não são guardados noutro local, e o evento no calendário serve apenas para agendar e realizar a reunião.',
+              })
             : bookingOn
-            ? 'Meetings are booked through a Google Calendar appointment schedule. The schedule only loads when you choose to see available times. The details you enter there (your name, email and the purpose of the meeting) go to Google, which creates the calendar event and the Google Meet link and emails you the confirmation. Google’s own privacy policy applies to that step.'
-            : 'For now, meetings are arranged by email. When online booking is added, it will run through Google Calendar and only load when you choose it; this page will be updated first.'
+              ? t({
+                  en: 'Meetings are booked through a Google Calendar appointment schedule. The schedule only loads when you choose to see available times. The details you enter there (your name, email and the purpose of the meeting) go to Google, which creates the calendar event and the Google Meet link and emails you the confirmation. Google’s own privacy policy applies to that step.',
+                  pt: 'As reuniões são marcadas através de uma agenda do Google Calendar. A agenda só carrega quando escolhe ver os horários disponíveis. Os dados que aí introduz (nome, email e objetivo da reunião) seguem para a Google, que cria o evento no calendário e o link do Google Meet e lhe envia a confirmação por email. A política de privacidade da Google aplica-se a esse passo.',
+                })
+              : t({
+                  en: 'For now, meetings are arranged by email. When online booking is added, it will run through Google Calendar and only load when you choose it; this page will be updated first.',
+                  pt: 'Para já, as reuniões são combinadas por email. Quando a marcação online for adicionada, funcionará através do Google Calendar e só carregará quando escolher; esta página será atualizada primeiro.',
+                })
         }
       </p>
 
-      <h2>Contacting us</h2>
+      <h2>{t({ en: 'Contacting us', pt: 'Contactar-nos' })}</h2>
       <p>
-        Nothing is sent from the contact page itself: it puts your message together and opens it in your own email (or
-        copies it), so you decide when to send it. We use what you send us only to reply and to follow up on your enquiry,
-        and delete it when it’s no longer needed.
+        {
+          t({
+            en: 'Nothing is sent from the contact page itself: it puts your message together and opens it in your own email (or copies it), so you decide when to send it. We use what you send us only to reply and to follow up on your enquiry, and delete it when it’s no longer needed.',
+            pt: 'Nada é enviado diretamente a partir da página de contacto: esta apenas compõe a mensagem e abre-a no seu próprio email (ou copia-a), pelo que decide quando a enviar. Usamos o que nos envia apenas para responder e dar seguimento ao seu pedido, e apagamo-lo quando deixar de ser necessário.',
+          })
+        }
       </p>
 
-      <h2>Hosting</h2>
+      <h2>{t({ en: 'Hosting', pt: 'Alojamento' })}</h2>
       <p>
-        The site is hosted on GitHub Pages. Like most web hosts, GitHub may log technical data such as IP addresses to keep
-        the service secure. See GitHub’s privacy statement for details.
+        {
+          t({
+            en: 'The site is hosted on GitHub Pages. Like most web hosts, GitHub may log technical data such as IP addresses to keep the service secure. See GitHub’s privacy statement for details.',
+            pt: 'O site está alojado no GitHub Pages. Como a maioria dos serviços de alojamento web, o GitHub pode registar dados técnicos como endereços IP para manter a segurança do serviço. Consulte a declaração de privacidade do GitHub para mais detalhes.',
+          })
+        }
       </p>
 
-      <h2>Your rights</h2>
+      <h2>{t({ en: 'Your rights', pt: 'Os seus direitos' })}</h2>
       <p>
-        Under the GDPR you can ask what we hold about you, have it corrected, or have it deleted. Write to
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we’ll respond. You can also contact the Portuguese data
-        protection authority, the CNPD.
+        {
+          t({
+            en: 'Under the GDPR you can ask what we hold about you, have it corrected, or have it deleted. Write to ',
+            pt: 'Ao abrigo do RGPD, pode perguntar que dados guardamos sobre si, pedir a sua correção ou eliminação. Escreva para ',
+          })
+        }
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        {
+          t({
+            en: ' and we’ll respond. You can also contact the Portuguese data protection authority, the CNPD.',
+            pt: ' e responderemos. Pode também contactar a autoridade portuguesa de proteção de dados, a CNPD.',
+          })
+        }
       </p>
     </div>
   </article>

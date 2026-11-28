@@ -4,6 +4,7 @@
  * A tile crops its image toward the detail; selecting it shows the whole capture.
  */
 import { Picture } from 'astro:assets';
+import { localeOf, tr } from '../../i18n';
 import type { Spotlight } from '../../lib/projects';
 import InlineStyle from '../InlineStyle.astro';
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { spotlights } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 // Crops are classes, not style attributes: the CSP blocks inline styles.
 const css = spotlights
   .map((s, i) =>
@@ -29,7 +31,7 @@ const css = spotlights
   {
     spotlights.map((s, i) => (
       <li class:list={['tile', `tile--${s.span}`, `spot-${i}`]} data-reveal={String((i % 2) + 1)}>
-        <button class:list={['tile__media', { 'tile__media--stack': s.images.length > 1 }]} type="button" data-zoom={s.title} aria-label={`View “${s.title}” full size`}>
+        <button class:list={['tile__media', { 'tile__media--stack': s.images.length > 1 }]} type="button" data-zoom={s.title} aria-label={t({ en: `View “${s.title}” full size`, pt: `Ver “${s.title}” em tamanho real` })}>
           {s.images.map((img) => (
             <figure>
               <Picture

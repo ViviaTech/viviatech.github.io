@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import Header, { type HeaderProject } from '../components/Header.astro';
 import Seo, { type SeoProps } from '../components/Seo.astro';
 import { createHash } from 'node:crypto';
+import { HTML_LANG, localeOf, tr } from '../i18n';
 import { ANALYTICS } from '../lib/site';
 
 interface Props extends SeoProps {
@@ -19,6 +20,8 @@ interface Props extends SeoProps {
 }
 
 const { project, scene, ...seo } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
 
 // Marks the page before first paint: `js` switches components to their interactive layout, and
 // `js-reveal` lets content below the fold enter gently. If main.ts never confirms (it failed to
@@ -46,7 +49,7 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
 ---
 
 <!doctype html>
-<html lang="en" data-umami={analytics?.id} data-umami-host={analytics?.host} data-atom-scene={scene}>
+<html lang={HTML_LANG[locale]} data-umami={analytics?.id} data-umami-host={analytics?.host} data-atom-scene={scene}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -65,7 +68,7 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
     <script is:inline type="speculationrules" set:html={SPECULATION} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t({ en: 'Skip to content', pt: 'Saltar para o conteúdo' })}</a>
     <Header project={project} />
     <main id="main">
       <slot />

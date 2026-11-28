@@ -4,7 +4,8 @@
  * the start, and once the hero has scrolled away its centre slot cross-fades from the site links
  * to the page's own sections (main.ts). Book a Meeting never moves.
  */
-import { PROJECTS, projectUrl } from '../lib/projects';
+import { getProjects, projectUrl } from '../lib/projects';
+import { counterpart, LANG_NAMES, localeOf, localize, tr } from '../i18n';
 import { BOOK_HREF, NAV, SITE } from '../lib/site';
 import Logo from './Logo.astro';
 import ProjectMark from './ProjectMark.astro';
@@ -20,10 +21,19 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const other = locale === 'en' ? 'pt' : 'en';
 const path = Astro.url.pathname;
-const onHome = path === '/';
-const onJournal = path.startsWith('/journal/');
-const current = (href: string) => (href === '/' ? onHome : !href.includes('#') && path.startsWith(href));
+// Compare against the English path, so /pt/journal/… is "the Journal" too.
+const basePath = locale === 'pt' ? counterpart(path, 'pt') : path;
+// There is no /pt/404 page: from 404, the language switch goes straight to the Portuguese home.
+const langHref = /^\/404(\.html|\/)?$/.test(path) ? '/pt/' : counterpart(path, locale);
+const projects = getProjects(locale);
+const onHome = basePath === '/';
+const onJournal = basePath.startsWith('/journal/');
+const current = (href: string) => (href === '/' ? onHome : !href.includes('#') && basePath.startsWith(href));
 const isCurrent = (label: string, href: string) =>
   current(href) || (project && label === 'Projects') || (onJournal && label === 'ViVia Journal');
 ---
@@ -31,7 +41,7 @@ const isCurrent = (label: string, href: string) =>
 <header class:list={['header', { 'header--project': project }]} data-header data-mode="site">
   <div class="container header__row">
     <div class="header__left">
-      <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+      <a class="brand" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}>
         <Logo class="brand__mark" />
         <span class="brand__name">ViVia</span>
       </a>
@@ -39,7 +49,7 @@ const isCurrent = (label: string, href: string) =>
         project && (
           <>
             <span class="crumb__sep" aria-hidden="true">/</span>
-            <button class="crumb" type="button" popovertarget="project-switcher" aria-label={`${project.name}. Switch project`}>
+            <button class="crumb" type="button" popovertarget="project-switcher" aria-label={t({ en: `${project.name}. Switch project`, pt: `${project.name}. Mudar de projeto` })}>
               {project.name}
               <svg class="crumb__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4.75l3 3 3-3"></path></svg>
             </button>
@@ -49,11 +59,11 @@ const isCurrent = (label: string, href: string) =>
     </div>
 
     <div class="header__center">
-      <nav class="nav nav--site" aria-label="Main" data-nav-site>
+      <nav class="nav nav--site" aria-label={t({ en: 'Main', pt: 'Principal' })} data-nav-site>
         {
-          NAV.map(({ label, href }) => (
-            <a href={href} aria-current={isCurrent(label, href) ? 'page' : undefined} data-spy={onHome && href.includes('#') ? '' : undefined}>
-              {label}
+          NAV.map(({ label, pt, href }) => (
+            <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined} data-spy={onHome && href.includes('#') ? '' : undefined}>
+              {t({ en: label, pt })}
             </a>
           ))
         }
@@ -61,7 +71,7 @@ const isCurrent = (label: string, href: string) =>
       </nav>
       {
         project && (
-          <nav class="nav nav--sections" aria-label="On this page" data-nav-sections inert>
+          <nav class="nav nav--sections" aria-label={t({ en: 'On this page', pt: 'Nesta página' })} data-nav-sections inert>
             {project.sections.map((s) => (
               <a href={`#${s.id}`} data-spy>
                 {s.label}
@@ -70,16 +80,17 @@ const isCurrent = (label: string, href: string) =>
             <span class="nav__ink" aria-hidden="true" />
             <span class="nav__rule" aria-hidden="true" />
             <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog">
-              Menu
+              {t({ en: 'Menu', pt: 'Menu' })}
             </button>
           </nav>
         )
       }
     </div>
 
-    <a class="btn btn--primary btn--sm header__cta" href={BOOK_HREF} data-track="book_click" data-track-where="header">Book a Meeting</a>
+    <a class="lang" href={langHref} hreflang={other} lang={other} aria-label={LANG_NAMES[other]} title={LANG_NAMES[other]}>{other.toUpperCase()}</a>
+    <a class="btn btn--primary btn--sm header__cta" href={L(BOOK_HREF)} data-track="book_click" data-track-where="header">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
 
-    <button class="menu-button" type="button" data-menu-open aria-label="Open menu" aria-haspopup="dialog">
+    <button class="menu-button" type="button" data-menu-open aria-label={t({ en: 'Open menu', pt: 'Abrir menu' })} aria-haspopup="dialog">
       <span></span>
       <span></span>
     </button>
@@ -90,33 +101,33 @@ const isCurrent = (label: string, href: string) =>
 {
   project && (
     <div class="switcher" id="project-switcher" popover>
-      <p class="switcher__label">Projects by ViVia</p>
+      <p class="switcher__label">{t({ en: 'Projects by ViVia', pt: 'Projetos da ViVia' })}</p>
       <ul class="switcher__list">
-        {PROJECTS.map((p) => (
+        {projects.map((p) => (
           <li>
-            <a class="switcher__item" href={projectUrl(p)} aria-current={p.slug === project.slug ? 'page' : undefined}>
+            <a class="switcher__item" href={L(projectUrl(p))} aria-current={p.slug === project.slug ? 'page' : undefined}>
               <ProjectMark slug={p.slug} />
               <span class="switcher__text">
                 <b>{p.name}</b>
                 <small>{p.kind}</small>
               </span>
-              <span class="switcher__meta">{p.slug === project.slug ? 'You are here' : p.version ? `v${p.version}` : p.statusLabel}</span>
+              <span class="switcher__meta">{p.slug === project.slug ? t({ en: 'You are here', pt: 'Está aqui' }) : p.version ? `v${p.version}` : p.statusLabel}</span>
             </a>
           </li>
         ))}
       </ul>
-      <a class="switcher__all link-arrow" href="/#projects">All of ViVia’s work</a>
+      <a class="switcher__all link-arrow" href={L('/#projects')}>{t({ en: 'All of ViVia’s work', pt: 'Todo o trabalho da ViVia' })}</a>
     </div>
   )
 }
 
-<dialog class="menu" data-menu aria-label="Menu">
+<dialog class="menu" data-menu aria-label={t({ en: 'Menu', pt: 'Menu' })}>
   <div class="menu__top">
-    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+    <a class="brand" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}>
       <Logo class="brand__mark" />
       <span class="brand__name">ViVia</span>
     </a>
-    <button class="menu__close" type="button" data-menu-close aria-label="Close menu">
+    <button class="menu__close" type="button" data-menu-close aria-label={t({ en: 'Close menu', pt: 'Fechar menu' })}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M5 5l14 14M19 5L5 19"></path>
       </svg>
@@ -126,8 +137,8 @@ const isCurrent = (label: string, href: string) =>
     {
       project && (
         <section class="menu__group">
-          <p class="menu__label">On this page · {project.name}</p>
-          <nav aria-label={`${project.name} sections`} class="menu__sections">
+          <p class="menu__label">{t({ en: 'On this page', pt: 'Nesta página' })} · {project.name}</p>
+          <nav aria-label={t({ en: `${project.name} sections`, pt: `Secções de ${project.name}` })} class="menu__sections">
             {project.sections.map((s) => (
               <a href={`#${s.id}`}>{s.label}</a>
             ))}
@@ -138,10 +149,10 @@ const isCurrent = (label: string, href: string) =>
     {
       project && (
         <section class="menu__group">
-          <p class="menu__label">Projects</p>
-          <nav aria-label="Projects" class="menu__sections">
-            {PROJECTS.map((p) => (
-              <a href={projectUrl(p)} aria-current={p.slug === project.slug ? 'page' : undefined}>
+          <p class="menu__label">{t({ en: 'Projects', pt: 'Projetos' })}</p>
+          <nav aria-label={t({ en: 'Projects', pt: 'Projetos' })} class="menu__sections">
+            {projects.map((p) => (
+              <a href={L(projectUrl(p))} aria-current={p.slug === project.slug ? 'page' : undefined}>
                 {p.name}
               </a>
             ))}
@@ -152,11 +163,12 @@ const isCurrent = (label: string, href: string) =>
     <section class="menu__group">
       {project && <p class="menu__label">ViVia</p>}
       <nav aria-label="Menu" class="menu__site">
-        {NAV.map(({ label, href }, i) => <a href={href} aria-current={isCurrent(label, href) ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{label}</a>)}
+        {NAV.map(({ label, pt, href }, i) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{t({ en: label, pt })}</a>)}
+        <a href={langHref} hreflang={other} lang={other}><span>{other.toUpperCase()}</span>{LANG_NAMES[other]}</a>
       </nav>
     </section>
   </div>
-  <a class="btn btn--primary" href={BOOK_HREF} data-track="book_click" data-track-where="menu">Book a Meeting</a>
+  <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="menu">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
   <p class="menu__foot"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
 </dialog>
 
@@ -178,7 +190,7 @@ const isCurrent = (label: string, href: string) =>
 
   .header__row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
     align-items: center;
     gap: var(--s-6);
     height: var(--header);
@@ -484,7 +496,10 @@ const isCurrent = (label: string, href: string) =>
 
   @supports (animation-timeline: scroll()) {
     .header__progress {
-      animation: header-progress linear both;
+      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+      animation-name: header-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
   }
@@ -492,6 +507,25 @@ const isCurrent = (label: string, href: string) =>
   @keyframes header-progress {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
+  }
+
+  /* The other language, one quiet link beside Book a Meeting. */
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    color: var(--text-2);
+    font: 500 var(--fs-label) / 1 var(--mono);
+    letter-spacing: 0.06em;
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+
+  .lang:hover {
+    border-color: var(--line-3);
+    color: var(--text);
   }
 
   .menu-button {
@@ -638,7 +672,7 @@ const isCurrent = (label: string, href: string) =>
     }
 
     .header__row {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
       gap: var(--s-3);
     }
 
@@ -648,7 +682,8 @@ const isCurrent = (label: string, href: string) =>
   }
 
   @media (max-width: 479px) {
-    .header--project .brand__name {
+    .header--project .brand__name,
+    .lang {
       display: none;
     }
   }

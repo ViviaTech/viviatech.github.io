@@ -1,32 +1,58 @@
 ---
+import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { BOOK_HREF, BOOKING, ENQUIRY_TYPES, SITE } from '../lib/site';
+import { BOOK_HREF, BOOKING, getEnquiryTypes, getSite, SITE } from '../lib/site';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const site = getSite(locale);
+const enquiryTypes = getEnquiryTypes(locale);
 
 // Until the Google booking page is connected, /book/ arranges meetings by email.
 const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
 ---
 
 <Base
-  title="Contact"
-  description="Start a conversation with ViVia Technologies: projects, partnerships, investment or anything else. Book a meeting or write to us."
-  breadcrumbs={[{ name: 'Contact', path: '/contact/' }]}
+  title={t({ en: 'Contact', pt: 'Contacto' })}
+  description={t({
+    en: 'Start a conversation with ViVia Technologies: projects, partnerships, investment or anything else. Book a meeting or write to us.',
+    pt: 'Inicie uma conversa com a ViVia Technologies: projetos, parcerias, investimento ou outro assunto. Marque uma reunião ou escreva-nos.',
+  })}
+  breadcrumbs={[{ name: t({ en: 'Contact', pt: 'Contacto' }), path: L('/contact/') }]}
 >
   <div class="container contact">
     <header class="contact__head">
-      <p class="eyebrow"><b>Contact</b> Lisbon, Portugal</p>
-      <h1>Tell us what you’re working on.</h1>
+      <p class="eyebrow"><b>{t({ en: 'Contact', pt: 'Contacto' })}</b> {site.location}</p>
+      <h1>{t({ en: 'Tell us what you’re working on.', pt: 'Diga-nos em que está a trabalhar.' })}</h1>
       <p>
-        Project, partnership and investment enquiries all start here. The quickest route is a short meeting; if you’d
-        rather write, put your message together below and send it from your own email.
+        {
+          t({
+            en: 'Project, partnership and investment enquiries all start here. The quickest route is a short meeting; if you’d rather write, put your message together below and send it from your own email.',
+            pt: 'Pedidos sobre projetos, parcerias e investimento começam todos aqui. O caminho mais rápido é uma breve reunião; se preferir escrever, componha a mensagem abaixo e envie-a a partir do seu email.',
+          })
+        }
       </p>
     </header>
 
     <div class="contact__grid">
       <aside class="contact__side">
-        <a class="meet" href={BOOK_HREF} data-track="book_click" data-track-where="contact">
-          <span class="meet__label">Recommended</span>
-          <strong>Book a Meeting</strong>
-          <span>{bookingLive ? 'Pick a time that suits you and get a Google Meet link straight away.' : 'A short call over Google Meet: suggest a couple of times and we’ll send the invitation.'}</span>
+        <a class="meet" href={L(BOOK_HREF)} data-track="book_click" data-track-where="contact">
+          <span class="meet__label">{t({ en: 'Recommended', pt: 'Recomendado' })}</span>
+          <strong>{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</strong>
+          <span>
+            {
+              bookingLive
+                ? t({
+                    en: 'Pick a time that suits you and get a Google Meet link straight away.',
+                    pt: 'Escolha um horário que lhe convenha e receba logo um link do Google Meet.',
+                  })
+                : t({
+                    en: 'A short call over Google Meet: suggest a couple of times and we’ll send the invitation.',
+                    pt: 'Uma chamada breve no Google Meet: sugira alguns horários e enviamos o convite.',
+                  })
+            }
+          </span>
           <span class="meet__go" aria-hidden="true">→</span>
         </a>
 
@@ -35,45 +61,58 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
             <dt>Email</dt>
             <dd>
               <a href={`mailto:${SITE.email}`} data-track="contact_action" data-track-where="direct-email">{SITE.email}</a>
-              <button class="copy" type="button" data-copy={SITE.email} aria-label="Copy email address">Copy</button>
+              <button class="copy" type="button" data-copy={SITE.email} aria-label={t({ en: 'Copy email address', pt: 'Copiar endereço de email' })}>{t({ en: 'Copy', pt: 'Copiar' })}</button>
             </dd>
           </div>
           <div>
-            <dt>Phone</dt>
+            <dt>{t({ en: 'Phone', pt: 'Telefone' })}</dt>
             <dd>
               <a href={SITE.phoneHref} data-track="contact_action" data-track-where="direct-phone">{SITE.phone}</a>
-              <button class="copy" type="button" data-copy={SITE.phone} aria-label="Copy phone number">Copy</button>
+              <button class="copy" type="button" data-copy={SITE.phone} aria-label={t({ en: 'Copy phone number', pt: 'Copiar número de telefone' })}>{t({ en: 'Copy', pt: 'Copiar' })}</button>
             </dd>
           </div>
           <div>
-            <dt>Based in</dt>
-            <dd>{SITE.location}</dd>
+            <dt>{t({ en: 'Based in', pt: 'Baseada em' })}</dt>
+            <dd>{site.location}</dd>
           </div>
         </dl>
       </aside>
 
       <section class="composer" aria-labelledby="composer-title" data-composer data-email={SITE.email}>
-        <h2 id="composer-title">Write to us</h2>
+        <h2 id="composer-title">{t({ en: 'Write to us', pt: 'Escreva-nos' })}</h2>
         <p class="composer__note">
-          Nothing is sent from this page. Your message opens in your email, addressed to {SITE.email} and ready to send.
+          {
+            t({
+              en: `Nothing is sent from this page. Your message opens in your email, addressed to ${SITE.email} and ready to send.`,
+              pt: `Nada é enviado a partir desta página. A sua mensagem abre no seu email, endereçada a ${SITE.email} e pronta a enviar.`,
+            })
+          }
         </p>
 
         <noscript>
           <p class="composer__noscript">
-            Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={SITE.phoneHref}>{SITE.phone}</a>.
-            Tell us who you are, your company if you have one, and what you’d like to discuss.
+            {t({ en: 'Write to ', pt: 'Escreva para ' })}
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            {t({ en: ' or call ', pt: ' ou ligue para ' })}
+            <a href={SITE.phoneHref}>{SITE.phone}</a>.{' '}
+            {
+              t({
+                en: 'Tell us who you are, your company if you have one, and what you’d like to discuss.',
+                pt: 'Diga-nos quem é, a sua empresa se tiver uma, e o que gostaria de discutir.',
+              })
+            }
           </p>
         </noscript>
 
         <div class="composer__fields">
           <fieldset class="types">
-            <legend>What is it about?</legend>
+            <legend>{t({ en: 'What is it about?', pt: 'Sobre o que é?' })}</legend>
             <div class="types__options">
               {
-                ENQUIRY_TYPES.map((t, i) => (
+                enquiryTypes.map((item, i) => (
                   <label>
-                    <input type="radio" name="type" value={t.id} checked={i === 0} />
-                    <span>{t.label}</span>
+                    <input type="radio" name="type" value={item.id} checked={i === 0} />
+                    <span>{item.label}</span>
                   </label>
                 ))
               }
@@ -82,33 +121,41 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
 
           <div class="field-row">
             <div class="field">
-              <label for="c-name">Name</label>
+              <label for="c-name">{t({ en: 'Name', pt: 'Nome' })}</label>
               <input id="c-name" name="name" autocomplete="name" required aria-describedby="c-name-error" />
-              <p class="field__error" id="c-name-error" hidden>Add your name so we know who to reply to.</p>
+              <p class="field__error" id="c-name-error" hidden>
+                {t({ en: 'Add your name so we know who to reply to.', pt: 'Indique o seu nome para sabermos a quem responder.' })}
+              </p>
             </div>
             <div class="field">
               <label for="c-email">Email</label>
               <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-error" />
-              <p class="field__error" id="c-email-error" hidden>Add an email address we can reply to, like name@company.com.</p>
+              <p class="field__error" id="c-email-error" hidden>
+                {t({ en: 'Add an email address we can reply to, like name@company.com.', pt: 'Indique um endereço de email para resposta, como nome@empresa.pt.' })}
+              </p>
             </div>
           </div>
 
           <div class="field">
-            <label for="c-company">Company <span>optional</span></label>
+            <label for="c-company">{t({ en: 'Company', pt: 'Empresa' })} <span>{t({ en: 'optional', pt: 'opcional' })}</span></label>
             <input id="c-company" name="company" autocomplete="organization" />
           </div>
 
           <div class="field">
-            <label for="c-message">Message</label>
+            <label for="c-message">{t({ en: 'Message', pt: 'Mensagem' })}</label>
             <textarea id="c-message" name="message" rows="6" required aria-describedby="c-message-hint c-message-error"></textarea>
-            <p class="field__hint" id="c-message-hint">What you’re working on, what you need, and any timing that matters.</p>
-            <p class="field__error" id="c-message-error" hidden>Add a few words about what you’d like to discuss.</p>
+            <p class="field__hint" id="c-message-hint">
+              {t({ en: 'What you’re working on, what you need, and any timing that matters.', pt: 'Em que está a trabalhar, o que precisa e quaisquer prazos importantes.' })}
+            </p>
+            <p class="field__error" id="c-message-error" hidden>
+              {t({ en: 'Add a few words about what you’d like to discuss.', pt: 'Escreva algumas palavras sobre o que gostaria de discutir.' })}
+            </p>
           </div>
 
           <div class="composer__actions">
-            <button class="btn btn--primary" type="button" data-send="mailto">Open in Your Email App</button>
-            <button class="btn btn--ghost" type="button" data-send="gmail">Open in Gmail</button>
-            <button class="btn btn--ghost" type="button" data-send="copy">Copy Message</button>
+            <button class="btn btn--primary" type="button" data-send="mailto">{t({ en: 'Open in Your Email App', pt: 'Abrir na app de email' })}</button>
+            <button class="btn btn--ghost" type="button" data-send="gmail">{t({ en: 'Open in Gmail', pt: 'Abrir no Gmail' })}</button>
+            <button class="btn btn--ghost" type="button" data-send="copy">{t({ en: 'Copy Message', pt: 'Copiar mensagem' })}</button>
           </div>
           <p class="composer__status" data-status aria-live="polite"></p>
         </div>

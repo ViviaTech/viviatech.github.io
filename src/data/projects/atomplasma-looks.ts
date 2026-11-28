@@ -24,6 +24,7 @@ import wallJoshua from '../../assets/projects/atomplasma/wallpapers/joshua.jpg';
 import wallMilkyway from '../../assets/projects/atomplasma/wallpapers/milkyway.jpg';
 import wallSummit from '../../assets/projects/atomplasma/wallpapers/summit.jpg';
 import type { ImageMetadata } from 'astro';
+import { merge, type DeepPartial, type Locale } from '../../i18n/index';
 
 export interface Look {
   id: string;
@@ -48,3 +49,16 @@ export const LOOKS: Look[] = [
   { id: 'forest', wall: wallForest, label: 'Forest', mood: 'light', accents: ['#3b3d40', '#84868a', '#616367'], desk: forest, launcher: launcherForest, alt: 'Atom Plasma on a misty forest: a light interface with graphite accents', credit: 'Jacob W. Frank, NPS (public domain)' },
   { id: 'joshua', wall: wallJoshua, label: 'Sunset', mood: 'soft', accents: ['#deaccb', '#fdb6ac', '#b4a0cf'], desk: joshua, launcher: launcherJoshua, alt: 'Atom Plasma on a desert sunset with a Joshua tree: rose and lilac accents', credit: 'Alessandra Puig-Santana, NPS (public domain)' },
 ];
+
+const LOOKS_PT: DeepPartial<Look[]> = [
+  { label: 'Aurora', alt: 'Atom Plasma sobre a aurora boreal acima de uma cordilheira: tons verdes e rosa', credit: 'C. Adams, NPS (domínio público)' },
+  { label: 'Cume', alt: 'Atom Plasma num cume nevado acima das nuvens: tons azul-lavanda', credit: 'lumoplank (CC0)' },
+  { label: 'Dunas', alt: 'Atom Plasma em dunas de areia ao nascer do sol: tons rosa e pêssego', credit: 'Patrick Myers, NPS (domínio público)' },
+  { label: 'Céu noturno', alt: 'Atom Plasma na Via Láctea sobre arcos rochosos: tons prateados discretos', credit: 'Chris Wonderly, NPS (domínio público)' },
+  { label: 'Floresta', alt: 'Atom Plasma numa floresta com nevoeiro: interface clara com tons grafite', credit: 'Jacob W. Frank, NPS (domínio público)' },
+  { label: 'Pôr do sol', alt: 'Atom Plasma num pôr do sol no deserto com árvore de Josué: tons rosa e lilás', credit: 'Alessandra Puig-Santana, NPS (domínio público)' },
+];
+
+const MERGED_LOOKS_PT = merge(LOOKS, LOOKS_PT);
+
+export const getLooks = (locale: Locale = 'en'): Look[] => (locale === 'pt' ? MERGED_LOOKS_PT : LOOKS);

@@ -4,24 +4,26 @@ import CtaBand from '../../components/CtaBand.astro';
 import PostCard from '../../components/PostCard.astro';
 import PostCover from '../../components/PostCover.astro';
 import ProjectMark from '../../components/ProjectMark.astro';
+import { localeOf, localize, tr } from '../../i18n';
 import Base from '../../layouts/Base.astro';
-import { CATEGORIES, formatDate, getPosts, isoDay, readingTime, relatedPosts, STAGES, type Post } from '../../lib/journal';
+import { categoryLabel, formatDate, isoDay, journalPostPaths, readingTime, stageLabel, type Post } from '../../lib/journal';
 import { getProject, projectUrl } from '../../lib/projects';
 
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, related: relatedPosts(post, posts) } }));
-}
+export const getStaticPaths = journalPostPaths;
 
-interface Props {
+export interface Props {
   post: Post;
   related: Post[];
 }
 
 const { post, related } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const enLang = locale === 'pt' ? 'en' : undefined;
 const { title, description, category, date, updated, stage, projects, resources, cover, coverAlt } = post.data;
 const { Content } = await render(post);
-const linked = projects.map(getProject);
+const linked = projects.map((slug) => getProject(slug, locale));
 ---
 
 <Base
@@ -29,9 +31,9 @@ const linked = projects.map(getProject);
   description={description}
   image={cover}
   imageAlt={coverAlt}
-  article={{ published: date, modified: updated, section: CATEGORIES[category] }}
+  article={{ published: date, modified: updated, section: categoryLabel(category, locale) }}
   breadcrumbs={[
-    { name: 'ViVia Journal', path: '/journal/' },
+    { name: t({ en: 'ViVia Journal', pt: 'Diário ViVia' }), path: L('/journal/') },
     { name: title, path: Astro.url.pathname },
   ]}
 >
@@ -39,15 +41,16 @@ const linked = projects.map(getProject);
 
   <article class="article">
     <header class="container article__head">
-      <a class="back" href="/journal/"><span aria-hidden="true">←</span> ViVia Journal</a>
-      <h1>{title}</h1>
-      <p class="article__dek">{description}</p>
+      <a class="back" href={L('/journal/')}><span aria-hidden="true">←</span> {t({ en: 'ViVia Journal', pt: 'Diário ViVia' })}</a>
+      <h1 lang={enLang}>{title}</h1>
+      {locale === 'pt' && <p class="article__lang-note">Este artigo está disponível apenas em inglês.</p>}
+      <p class="article__dek" lang={enLang}>{description}</p>
       <p class="article__meta">
-        <span class="article__category">{CATEGORIES[category]}</span>
-        <time datetime={isoDay(date)}>{formatDate(date)}</time>
-        {updated && <span>Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time></span>}
-        <span>{readingTime(post)}</span>
-        {stage && <span class="badge badge--plain">{STAGES[stage]}</span>}
+        <span class="article__category">{categoryLabel(category, locale)}</span>
+        <time datetime={isoDay(date)}>{formatDate(date, locale)}</time>
+        {updated && <span>{t({ en: 'Updated', pt: 'Atualizado a' })} <time datetime={isoDay(updated)}>{formatDate(updated, locale)}</time></span>}
+        <span>{readingTime(post, locale)}</span>
+        {stage && <span class="badge badge--plain">{stageLabel(stage, locale)}</span>}
       </p>
     </header>
 
@@ -58,18 +61,18 @@ const linked = projects.map(getProject);
     </div>
 
     <div class="container">
-      <div class="prose">
+      <div class="prose" lang={enLang}>
         <Content />
       </div>
 
       {
         (linked.length > 0 || resources.length > 0) && (
-          <aside class="links" aria-label="Related project and resources">
+          <aside class="links" aria-label={t({ en: 'Related project and resources', pt: 'Projeto relacionado e recursos' })}>
             {linked.map((project) => (
-              <a class="links__project" href={projectUrl(project)}>
+              <a class="links__project" href={L(projectUrl(project))}>
                 <ProjectMark slug={project.slug} />
                 <span>
-                  <span class="links__label">Related project</span>
+                  <span class="links__label">{t({ en: 'Related project', pt: 'Projeto relacionado' })}</span>
                   <strong>{project.name}</strong>
                   <span class="links__status">{project.version ? `v${project.version} · ${project.statusLabel}` : project.statusLabel}</span>
                 </span>
@@ -78,7 +81,7 @@ const linked = projects.map(getProject);
             ))}
             {resources.length > 0 && (
               <div class="links__resources">
-                <p class="links__label">Resources</p>
+                <p class="links__label">{t({ en: 'Resources', pt: 'Recursos' })}</p>
                 <ul>
                   {resources.map((r) => (
                     <li>
@@ -101,8 +104,8 @@ const linked = projects.map(getProject);
       <section class="section related" aria-labelledby="related-title">
         <div class="container">
           <div class="related__head">
-            <h2 id="related-title">Related articles</h2>
-            <a class="link-arrow" href="/journal/">Back to the Journal</a>
+            <h2 id="related-title">{t({ en: 'Related articles', pt: 'Artigos relacionados' })}</h2>
+            <a class="link-arrow" href={L('/journal/')}>{t({ en: 'Back to the Journal', pt: 'Voltar ao Diário' })}</a>
           </div>
           <div class="related__grid" data-count={related.length}>
             {related.map((p) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} />)}
@@ -112,7 +115,7 @@ const linked = projects.map(getProject);
     )
   }
 
-  <CtaBand where="article" title="Let’s Make Something Happen." />
+  <CtaBand where="article" title={t({ en: 'Let’s Make Something Happen.', pt: 'Vamos fazer acontecer.' })} />
 </Base>
 
 <style>
@@ -130,7 +133,10 @@ const linked = projects.map(getProject);
 
   @supports (animation-timeline: scroll()) {
     .progress {
-      animation: progress linear both;
+      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+      animation-name: progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
   }
@@ -165,6 +171,18 @@ const linked = projects.map(getProject);
 
   h1 {
     font-size: clamp(2.375rem, 1.4rem + 3.8vw, 4rem);
+  }
+
+  .article__lang-note {
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--s-4);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
   }
 
   .article__dek {

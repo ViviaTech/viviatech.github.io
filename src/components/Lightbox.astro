@@ -1,11 +1,14 @@
 ---
 /** One full-size image viewer per page, filled by scripts/lightbox.ts from whatever was clicked. */
+import { localeOf, tr } from '../i18n';
+
+const t = tr(localeOf(Astro.currentLocale));
 ---
 
-<dialog class="lightbox" data-lightbox aria-label="Image viewer">
+<dialog class="lightbox" data-lightbox aria-label={t({ en: 'Image viewer', pt: 'Visualizador de imagens' })}>
   <div class="lightbox__top">
     <p class="lightbox__title" data-lightbox-title></p>
-    <button type="button" data-lightbox-close aria-label="Close viewer">✕</button>
+    <button type="button" data-lightbox-close aria-label={t({ en: 'Close viewer', pt: 'Fechar visualizador' })}>✕</button>
   </div>
   <div class="lightbox__body" data-lightbox-body></div>
 </dialog>

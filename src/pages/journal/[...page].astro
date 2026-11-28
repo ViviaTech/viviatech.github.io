@@ -1,19 +1,14 @@
 ---
-import type { GetStaticPaths, Page } from 'astro';
+import type { Page } from 'astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PostCard from '../../components/PostCard.astro';
+import { localeOf, localize, tr } from '../../i18n';
 import Base from '../../layouts/Base.astro';
-import { CATEGORIES, FILTER_THRESHOLD, getPosts, leadPost, PAGE_SIZE, type Category, type Post } from '../../lib/journal';
+import { CATEGORIES, categoryLabel, FILTER_THRESHOLD, journalListPaths, type Category, type Post } from '../../lib/journal';
 
-export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getPosts();
-  const lead = leadPost(posts);
-  // The lead article sits above the grid on the first page; the grid pages through the rest.
-  const rest = posts.filter((p) => p !== lead);
-  return paginate(rest, { pageSize: PAGE_SIZE, props: { lead, total: posts.length, all: posts } });
-}) satisfies GetStaticPaths;
+export const getStaticPaths = journalListPaths;
 
-interface Props {
+export interface Props {
   page: Page<Post>;
   lead?: Post;
   total: number;
@@ -21,34 +16,48 @@ interface Props {
 }
 
 const { page, lead, total, all } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
 const first = page.currentPage === 1;
 
 // Filters only once there is enough to filter: a row of buttons over two articles is noise.
 const counts = all.reduce<Partial<Record<Category, number>>>((acc, p) => ({ ...acc, [p.data.category]: (acc[p.data.category] ?? 0) + 1 }), {});
 const usedCategories = (Object.keys(CATEGORIES) as Category[]).filter((c) => counts[c]);
 const showFilters = first && total >= FILTER_THRESHOLD.posts && usedCategories.length >= FILTER_THRESHOLD.categories;
-const title = first ? 'The ViVia Journal' : `The ViVia Journal, page ${page.currentPage}`;
+const title = first
+  ? t({ en: 'The ViVia Journal', pt: 'O Diário ViVia' })
+  : t({ en: `The ViVia Journal, page ${page.currentPage}`, pt: `O Diário ViVia, página ${page.currentPage}` });
 ---
 
 <Base
-  title={first ? 'ViVia Journal' : `ViVia Journal, page ${page.currentPage}`}
-  description="Project updates, technical articles, company milestones and community work from ViVia Technologies."
-  breadcrumbs={[{ name: 'ViVia Journal', path: '/journal/' }]}
+  title={first ? t({ en: 'ViVia Journal', pt: 'Diário ViVia' }) : t({ en: `ViVia Journal, page ${page.currentPage}`, pt: `Diário ViVia, página ${page.currentPage}` })}
+  description={t({
+    en: 'Project updates, technical articles, company milestones and community work from ViVia Technologies.',
+    pt: 'Atualizações de projetos, artigos técnicos, marcos da empresa e trabalho na comunidade da ViVia Technologies.',
+  })}
+  breadcrumbs={[{ name: t({ en: 'ViVia Journal', pt: 'Diário ViVia' }), path: L('/journal/') }]}
 >
   <div class="container journal">
     <header class="journal__head">
-      <p class="eyebrow"><b>Journal</b> {total} {total === 1 ? 'article' : 'articles'} · <a href="/rss.xml">RSS</a></p>
+      <p class="eyebrow">
+        <b>{t({ en: 'Journal', pt: 'Diário' })}</b> {total} {total === 1 ? t({ en: 'article', pt: 'artigo' }) : t({ en: 'articles', pt: 'artigos' })} · <a href="/rss.xml">RSS</a>
+      </p>
       <h1>{title}</h1>
       <p>
-        Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together
-        our project updates, technical discoveries, company milestones, and involvement in the wider technology community.
+        {
+          t({
+            en: 'Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together our project updates, technical discoveries, company milestones, and involvement in the wider technology community.',
+            pt: 'As ideias evoluem através da experimentação, da colaboração e da partilha do que aprendemos. O Diário ViVia reúne atualizações de projetos, descobertas técnicas, marcos da empresa e participação na comunidade tecnológica.',
+          })
+        }
       </p>
     </header>
 
     {
       first && lead && (
         <section class="journal__lead" aria-labelledby="lead-title">
-          <h2 class="sr-only" id="lead-title">Featured article</h2>
+          <h2 class="sr-only" id="lead-title">{t({ en: 'Featured article', pt: 'Artigo em destaque' })}</h2>
           <PostCard post={lead} variant="feature" level="h3" />
         </section>
       )
@@ -58,15 +67,15 @@ const title = first ? 'The ViVia Journal' : `The ViVia Journal, page ${page.curr
       page.data.length > 0 && (
         <section aria-labelledby="recent-title" class="journal__recent">
           <div class="journal__bar">
-            <h2 id="recent-title">{first ? 'Recent articles' : 'More articles'}</h2>
+            <h2 id="recent-title">{first ? t({ en: 'Recent articles', pt: 'Artigos recentes' }) : t({ en: 'More articles', pt: 'Mais artigos' })}</h2>
             {showFilters && (
-              <div class="filters" role="group" aria-label="Filter articles by topic" data-filters>
+              <div class="filters" role="group" aria-label={t({ en: 'Filter articles by topic', pt: 'Filtrar artigos por tema' })} data-filters>
                 <button type="button" data-filter="all" aria-pressed="true">
-                  All <span>{total - (first && lead ? 1 : 0)}</span>
+                  {t({ en: 'All', pt: 'Todos' })} <span>{total - (first && lead ? 1 : 0)}</span>
                 </button>
                 {usedCategories.map((c) => (
                   <button type="button" data-filter={c} aria-pressed="false">
-                    {CATEGORIES[c]} <span>{counts[c]}</span>
+                    {categoryLabel(c, locale)} <span>{counts[c]}</span>
                   </button>
                 ))}
               </div>
@@ -81,12 +90,12 @@ const title = first ? 'The ViVia Journal' : `The ViVia Journal, page ${page.curr
 
     {
       page.lastPage > 1 && (
-        <nav class="pager" aria-label="Journal pages">
-          {page.url.prev ? <a href={page.url.prev}>← Newer</a> : <span />}
+        <nav class="pager" aria-label={t({ en: 'Journal pages', pt: 'Páginas do Diário' })}>
+          {page.url.prev ? <a href={page.url.prev}>{t({ en: '← Newer', pt: '← Mais recentes' })}</a> : <span />}
           <span>
-            Page {page.currentPage} of {page.lastPage}
+            {t({ en: `Page ${page.currentPage} of ${page.lastPage}`, pt: `Página ${page.currentPage} de ${page.lastPage}` })}
           </span>
-          {page.url.next ? <a href={page.url.next}>Older →</a> : <span />}
+          {page.url.next ? <a href={page.url.next}>{t({ en: 'Older →', pt: 'Mais antigos →' })}</a> : <span />}
         </nav>
       )
     }
@@ -94,8 +103,11 @@ const title = first ? 'The ViVia Journal' : `The ViVia Journal, page ${page.curr
 
   <CtaBand
     where="journal"
-    title="Working on something similar?"
-    text="If an article sparked an idea, or you’d like help with a technical challenge, tell us about it."
+    title={t({ en: 'Working on something similar?', pt: 'A trabalhar em algo semelhante?' })}
+    text={t({
+      en: 'If an article sparked an idea, or you’d like help with a technical challenge, tell us about it.',
+      pt: 'Se um artigo despertou uma ideia ou precisa de ajuda num desafio técnico, fale connosco.',
+    })}
   />
 
   {showFilters && <script src="../../scripts/journal-filter.ts"></script>}

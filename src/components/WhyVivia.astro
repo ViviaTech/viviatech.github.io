@@ -1,29 +1,49 @@
 ---
+import { localeOf, tr } from '../i18n';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+
 // The brief's five themes. Claims stay at what the company can stand behind.
 const reasons = [
   {
-    title: 'Affordable innovation',
-    text: 'We aim to make useful technology and technical expertise more accessible.',
+    title: t({ en: 'Affordable innovation', pt: 'Inovação acessível' }),
+    text: t({
+      en: 'We aim to make useful technology and technical expertise more accessible.',
+      pt: 'Procuramos tornar a tecnologia útil e o conhecimento técnico mais acessíveis.',
+    }),
     icon: 'M12 3a9 9 0 1 0 9 9M16 3h5v5M21 3l-7 7',
   },
   {
-    title: 'Practical solutions',
-    text: 'We focus on turning ideas and requirements into working outcomes.',
+    title: t({ en: 'Practical solutions', pt: 'Soluções práticas' }),
+    text: t({
+      en: 'We focus on turning ideas and requirements into working outcomes.',
+      pt: 'Focamo-nos em transformar ideias e requisitos em resultados funcionais.',
+    }),
     icon: 'M4 4h16v16H4zM8 12.5l2.5 2.5L16 9.5',
   },
   {
-    title: 'Technical versatility',
-    text: 'We work across software, hardware, prototyping and technology consultancy.',
+    title: t({ en: 'Technical versatility', pt: 'Versatilidade técnica' }),
+    text: t({
+      en: 'We work across software, hardware, prototyping and technology consultancy.',
+      pt: 'Trabalhamos em software, hardware, prototipagem e consultoria tecnológica.',
+    }),
     icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
   },
   {
-    title: 'Learning through building',
-    text: 'Our projects demonstrate experimentation, development and continuous improvement.',
+    title: t({ en: 'Learning through building', pt: 'Aprender a construir' }),
+    text: t({
+      en: 'Our projects demonstrate experimentation, development and continuous improvement.',
+      pt: 'Os nossos projetos refletem experimentação, desenvolvimento e melhoria contínua.',
+    }),
     icon: 'M3 20h5v-5h5v-5h5V5h3',
   },
   {
-    title: 'Community and industry presence',
-    text: 'Participation in relevant events and communities helps us learn, connect and share our work.',
+    title: t({ en: 'Community and industry presence', pt: 'Presença na comunidade e na indústria' }),
+    text: t({
+      en: 'Participation in relevant events and communities helps us learn, connect and share our work.',
+      pt: 'A participação em eventos e comunidades relevantes ajuda-nos a aprender, criar ligações e partilhar o nosso trabalho.',
+    }),
     icon: 'M12 5a2 2 0 1 0 0 .01M5 18a2 2 0 1 0 0 .01M19 18a2 2 0 1 0 0 .01M12 7v4l-6 5.5M12 11l6 5.5',
   },
 ];
@@ -32,12 +52,29 @@ const reasons = [
 <section class="section" id="why" aria-labelledby="why-title" data-tint="violet">
   <div class="container why">
     <div class="why__head">
-      <p class="eyebrow"><b>04</b> Why ViVia</p>
-      <h2 id="why-title">Why Choose <span class="hl">ViVia?</span></h2>
+      <p class="eyebrow"><b>04</b> {t({ en: 'Why ViVia', pt: 'Porquê a ViVia' })}</p>
+      <h2 id="why-title">
+        {
+          locale === 'pt' ? (
+            <>
+              Porquê escolher a <span class="hl">ViVia?</span>
+            </>
+          ) : (
+            <>
+              Why Choose <span class="hl">ViVia?</span>
+            </>
+          )
+        }
+      </h2>
       <p>
-        We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.
+        {
+          t({
+            en: 'We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.',
+            pt: 'Somos uma empresa jovem e preferimos mostrar em vez de prometer. Eis o que trazemos e o trabalho que o comprova.',
+          })
+        }
       </p>
-      <a class="link-arrow" href="#projects">See the work</a>
+      <a class="link-arrow" href="#projects">{t({ en: 'See the work', pt: 'Ver o trabalho' })}</a>
       <ol class="why__ticks" id="why-ticks" aria-hidden="true">
         {reasons.map(() => <li />)}
       </ol>

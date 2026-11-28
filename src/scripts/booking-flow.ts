@@ -4,6 +4,7 @@
  * zone and clock style; the spam check (Cloudflare Turnstile) loads only once someone has picked
  * a time, and stays invisible unless it needs them.
  */
+import { pt, t as tr } from '../i18n/client';
 import { track } from './track';
 
 interface Turnstile {
@@ -25,16 +26,17 @@ if (root) {
   const error = $('[data-bk-error]');
   const notice = $('[data-bk-notice]');
 
-  // The visitor's zone and clock (12 or 24 hour), in English like the rest of the page.
+  // The visitor's zone and clock (12 or 24 hour), in the page's language.
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const hour12 = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
-  const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', options);
+  const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(pt ? 'pt-PT' : 'en-GB', options);
   const dayKey = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
   const [weekday, dayNumber, month, longDay] = [fmt({ weekday: 'short' }), fmt({ day: 'numeric' }), fmt({ month: 'short' }), fmt({ weekday: 'long', day: 'numeric', month: 'long' })];
-  const time = new Intl.DateTimeFormat(hour12 ? 'en-US' : 'en-GB', { hour: 'numeric', minute: '2-digit', hour12 });
+  const time = new Intl.DateTimeFormat(pt ? 'pt-PT' : hour12 ? 'en-US' : 'en-GB', { hour: 'numeric', minute: '2-digit', hour12 });
   const span = (t: number) => `${longDay.format(t)}, ${time.format(t)}–${time.format(t + duration)}`;
 
-  $('[data-bk-zone]').textContent = zone === root.dataset.zone ? 'Lisbon time' : `Your time (${zone.replace(/_/g, ' ')})`;
+  const z = zone.replace(/_/g, ' ');
+  $('[data-bk-zone]').textContent = zone === root.dataset.zone ? tr('Lisbon time', 'Hora de Lisboa') : tr(`Your time (${z})`, `A sua hora (${z})`);
 
   let days = new Map<string, number[]>();
   let day = '';
@@ -103,7 +105,12 @@ if (root) {
         const parts = [weekday.format(times[0]), dayNumber.format(times[0]), month.format(times[0])];
         b.append(...parts.map((text, i) => Object.assign(document.createElement(i === 1 ? 'b' : 'small'), { textContent: text })));
         // Spoken as "Mon 30 Nov, 8 times": the visible words first (WCAG 2.5.3).
-        b.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `, ${times.length} ${times.length === 1 ? 'time' : 'times'}` }));
+        b.append(
+          Object.assign(document.createElement('span'), {
+            className: 'sr-only',
+            textContent: `, ${times.length} ${times.length === 1 ? tr('time', 'horário') : tr('times', 'horários')}`,
+          }),
+        );
         return b;
       }),
     );
@@ -111,7 +118,7 @@ if (root) {
     $('[data-bk-day-label]').textContent = times.length ? longDay.format(times[0]) : '';
     $('[data-bk-times]').replaceChildren(
       ...times.map((t) => {
-        const b = button(`${time.format(t)} to ${time.format(t + duration)}, ${longDay.format(t)}`, t === chosen, () => pick(t));
+        const b = button(tr(`${time.format(t)} to ${time.format(t + duration)}, ${longDay.format(t)}`, `${time.format(t)} às ${time.format(t + duration)}, ${longDay.format(t)}`), t === chosen, () => pick(t));
         b.textContent = time.format(t);
         return b;
       }),
@@ -183,7 +190,11 @@ if (root) {
     for (const [name, bad] of checks) (form.elements.namedItem(name) as HTMLElement).setAttribute('aria-invalid', String(bad));
     const firstBad = checks.find(([, bad]) => bad);
     if (firstBad) {
-      fail(firstBad[0] === 'email' ? 'Please enter a valid email address.' : 'Please fill in your name, email and what you’d like to discuss.');
+      fail(
+        firstBad[0] === 'email'
+          ? tr('Please enter a valid email address.', 'Indique um endereço de email válido.')
+          : tr('Please fill in your name, email and what you’d like to discuss.', 'Preencha o seu nome, email e o que gostaria de discutir.'),
+      );
       (form.elements.namedItem(firstBad[0]) as HTMLElement).focus();
       return;
     }
@@ -197,7 +208,7 @@ if (root) {
         body: JSON.stringify({ ...data, start: new Date(chosen).toISOString(), token: await humanToken() }),
       });
       if (response.ok) {
-        $('[data-bk-summary]').textContent = `${span(chosen)}${zone === root.dataset.zone ? '' : ', your time'}`;
+        $('[data-bk-summary]').textContent = `${span(chosen)}${zone === root.dataset.zone ? '' : tr(', your time', ', hora local')}`;
         $('[data-bk-email]').textContent = data.email.trim();
         show('done');
         reveal($('[data-bk-done]'));
@@ -206,19 +217,22 @@ if (root) {
       }
       if (response.status === 409) {
         taken.add(chosen);
-        return void load('That time was just taken. Please choose another.', true);
+        return void load(tr('That time was just taken. Please choose another.', 'Esse horário acabou de ser ocupado. Escolha outro.'), true);
       }
       fail(
         response.status === 429
-          ? 'You already have upcoming meetings with us. Reply to one of their invitations, or email us, to arrange another.'
+          ? tr(
+              'You already have upcoming meetings with us. Reply to one of their invitations, or email us, to arrange another.',
+              'Já tem reuniões agendadas connosco. Responda a um dos convites, ou envie-nos um email, para marcar outra.',
+            )
           : response.status === 403
-            ? 'We couldn’t confirm you’re not a bot. Please try again.'
+            ? tr('We couldn’t confirm you’re not a bot. Please try again.', 'Não foi possível confirmar que não é um bot. Tente novamente.')
             : response.status === 400
-              ? 'Please check your details and try again.'
-              : 'The booking didn’t go through. Please try again, or email us.',
+              ? tr('Please check your details and try again.', 'Verifique os seus dados e tente novamente.')
+              : tr('The booking didn’t go through. Please try again, or email us.', 'Não foi possível concluir a marcação. Tente novamente ou envie-nos um email.'),
       );
     } catch {
-      fail('We couldn’t reach our calendar. Please try again, or email us.');
+      fail(tr('We couldn’t reach our calendar. Please try again, or email us.', 'Não foi possível contactar o nosso calendário. Tente novamente ou envie-nos um email.'));
     } finally {
       submit.removeAttribute('aria-busy');
       // Each Turnstile token works once.

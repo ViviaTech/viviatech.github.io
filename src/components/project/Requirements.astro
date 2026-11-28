@@ -1,5 +1,6 @@
 ---
 /** Requirements as a two-column table, then what has been tested and what doesn't work. */
+import { localeOf, tr } from '../../i18n';
 import { withCode, type Project } from '../../lib/projects';
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 ---
 
 <dl class="reqs">
@@ -28,12 +30,12 @@ const { project } = Astro.props;
 
 <div class="notes">
   <div>
-    <h3><span class="badge badge--ok">Tested</span></h3>
-    <ul>{project.tested.map((t) => <li set:html={withCode(t)} />)}</ul>
+    <h3><span class="badge badge--ok">{t({ en: 'Tested', pt: 'Testado' })}</span></h3>
+    <ul>{project.tested.map((item) => <li set:html={withCode(item)} />)}</ul>
   </div>
   <div>
-    <h3><span class="badge badge--warn">Known limitations</span></h3>
-    <ul>{project.limitations.map((t) => <li set:html={withCode(t)} />)}</ul>
+    <h3><span class="badge badge--warn">{t({ en: 'Known limitations', pt: 'Limitações conhecidas' })}</span></h3>
+    <ul>{project.limitations.map((item) => <li set:html={withCode(item)} />)}</ul>
   </div>
 </div>
 

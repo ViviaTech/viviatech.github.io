@@ -6,26 +6,50 @@
  */
 import CtaBand from '../components/CtaBand.astro';
 import ServiceVisual from '../components/ServiceVisual.astro';
-import { PRESENCE, TECH } from '../data/services';
+import { getServices } from '../data/services';
+import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { BOOK_HREF } from '../lib/site';
 
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const { tech: TECH, presence: PRESENCE } = getServices(locale);
 const HUES = ['cyan', 'violet', 'pink'] as const;
 ---
 
 <Base
-  title="Services"
-  description="Engineering for teams building technology, and websites, short-form video and Google Business Profile care for local businesses. Scoped in writing, with no promises nobody can keep."
-  breadcrumbs={[{ name: 'Services', path: '/services/' }]}
+  title={t({ en: 'Services', pt: 'Serviços' })}
+  description={t({
+    en: 'Engineering for teams building technology, and websites, short-form video and Google Business Profile care for local businesses. Scoped in writing, with no promises nobody can keep.',
+    pt: 'Engenharia para equipas a criar tecnologia, e sites, vídeo de formato curto e gestão de Google Business Profile para negócios locais. Definido por escrito, sem promessas que ninguém pode cumprir.',
+  })}
+  breadcrumbs={[{ name: t({ en: 'Services', pt: 'Serviços' }), path: L('/services/') }]}
 >
   <header class="container shead">
-    <p class="eyebrow"><b>Services</b> What we do</p>
-    <h1>Two kinds of work, <span class="hl">one standard.</span></h1>
+    <p class="eyebrow"><b>{t({ en: 'Services', pt: 'Serviços' })}</b> {t({ en: 'What we do', pt: 'O que fazemos' })}</p>
+    <h1>
+      {
+        locale === 'pt' ? (
+          <>
+            Dois tipos de trabalho, <span class="hl">um só padrão.</span>
+          </>
+        ) : (
+          <>
+            Two kinds of work, <span class="hl">one standard.</span>
+          </>
+        )
+      }
+    </h1>
     <p class="shead__lead">
-      Engineering for people building technology, and a solid online presence for local businesses. Every engagement
-      starts from the problem, is scoped in writing, and promises only what we can stand behind.
+      {
+        t({
+          en: 'Engineering for people building technology, and a solid online presence for local businesses. Every engagement starts from the problem, is scoped in writing, and promises only what we can stand behind.',
+          pt: 'Engenharia para quem cria tecnologia e uma presença online sólida para negócios locais. Cada colaboração parte do problema, é definida por escrito e promete apenas aquilo que podemos cumprir.',
+        })
+      }
     </p>
-    <nav class="shead__jump" aria-label="Services on this page">
+    <nav class="shead__jump" aria-label={t({ en: 'Services on this page', pt: 'Serviços nesta página' })}>
       <a href="#technology">{TECH.title}</a>
       {PRESENCE.services.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}
     </nav>
@@ -36,7 +60,15 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
       <div class="section-head">
         <p class="eyebrow"><b>01</b> {TECH.status}</p>
         <h2 id="technology-title"><span class="hl">{TECH.title}</span></h2>
-        <p>{TECH.line} Each one starts from the problem it solves; where there’s public work to show, it’s linked.</p>
+        <p>
+          {TECH.line}{' '}
+          {
+            t({
+              en: 'Each one starts from the problem it solves; where there’s public work to show, it’s linked.',
+              pt: 'Cada um parte do problema que resolve; quando há trabalho público para mostrar, está ligado.',
+            })
+          }
+        </p>
       </div>
       <ol class="tech">
         {
@@ -47,9 +79,9 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
               <p>{problem}</p>
               {examples.length > 0 && (
                 <p class="tech__proof">
-                  <span>See it in</span>
+                  <span>{t({ en: 'See it in', pt: 'Ver em' })}</span>
                   {examples.map((e) => (
-                    <a href={e.href}>{e.label}</a>
+                    <a href={L(e.href)}>{e.label}</a>
                   ))}
                 </p>
               )}
@@ -58,8 +90,8 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
         }
       </ol>
       <p class="tech__cta">
-        <a class="btn btn--primary" href={BOOK_HREF} data-track="book_click" data-track-where="services-page-tech">
-          Discuss your case <span class="btn__arrow" aria-hidden="true">→</span>
+        <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-page-tech">
+          {t({ en: 'Discuss your case', pt: 'Falar do seu caso' })} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
       </p>
     </div>
@@ -80,22 +112,22 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
               <figcaption>{s.visual}</figcaption>
             </figure>
             <div class="offer-page__actions">
-              <a class="btn btn--primary" href="/contact/?type=presence" data-track="contact_action" data-track-where={`services-${s.id}`}>
-                Start a project <span class="btn__arrow" aria-hidden="true">→</span>
+              <a class="btn btn--primary" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where={`services-${s.id}`}>
+                {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
               </a>
-              <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where={`services-${s.id}`}>
-                Book a Meeting
+              <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where={`services-${s.id}`}>
+                {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
               </a>
             </div>
           </div>
 
           <div class="offer-page__body">
             <div class="block">
-              <h3>Who it’s for</h3>
+              <h3>{t({ en: 'Who it’s for', pt: 'Para quem é' })}</h3>
               <p>{s.forWho}</p>
             </div>
             <div class="block">
-              <h3>What you get</h3>
+              <h3>{t({ en: 'What you get', pt: 'O que inclui' })}</h3>
               {s.what.map((p) => (
                 <p>{p}</p>
               ))}
@@ -107,12 +139,12 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
             </div>
             {s.isnt && (
               <div class="block">
-                <h3>What it isn’t</h3>
+                <h3>{t({ en: 'What it isn’t', pt: 'O que não é' })}</h3>
                 <p>{s.isnt}</p>
               </div>
             )}
             <div class="block">
-              <h3>How it works</h3>
+              <h3>{t({ en: 'How it works', pt: 'Como funciona' })}</h3>
               <ol class="steps">
                 {s.steps.map((step) => (
                   <li>{step}</li>
@@ -121,12 +153,12 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
             </div>
             {s.needs && (
               <div class="block">
-                <h3>What we need from you</h3>
+                <h3>{t({ en: 'What we need from you', pt: 'O que precisamos da sua parte' })}</h3>
                 <p>{s.needs}</p>
               </div>
             )}
             <div class="block">
-              <h3>Our rules</h3>
+              <h3>{t({ en: 'Our rules', pt: 'As nossas regras' })}</h3>
               <dl class="rules">
                 {s.rules.map((r) => (
                   <div>
@@ -146,7 +178,19 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
     <div class="container promise-wrap">
       <div>
         <p class="eyebrow">{PRESENCE.title}</p>
-        <h2 id="promise-title">What we promise, and what <span class="hl">we won’t.</span></h2>
+        <h2 id="promise-title">
+          {
+            locale === 'pt' ? (
+              <>
+                O que prometemos, e o que <span class="hl">não prometemos.</span>
+              </>
+            ) : (
+              <>
+                What we promise, and what <span class="hl">we won’t.</span>
+              </>
+            )
+          }
+        </h2>
         <p class="promise-wrap__lead">{PRESENCE.together}</p>
       </div>
       <ul class="promises">
@@ -154,7 +198,7 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
           PRESENCE.promises.map((p) => (
             <li class:list={['promise', `promise--${p.kind}`]}>
               <span class="promise__mark" aria-hidden="true">{p.kind === 'will' ? '+' : '×'}</span>
-              <span class="sr-only">{p.kind === 'will' ? 'We will: ' : 'We won’t: '}</span>
+              <span class="sr-only">{p.kind === 'will' ? t({ en: 'We will: ', pt: 'Prometemos: ' }) : t({ en: 'We won’t: ', pt: 'Não prometemos: ' })}</span>
               {p.text}
             </li>
           ))

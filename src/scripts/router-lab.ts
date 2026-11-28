@@ -1,5 +1,6 @@
 /** The Journal's router lab: paint obstacles, reroute with the real Router, replay the search. */
 
+import { pt, t } from '../i18n/client';
 import { COLS, NETS, PRESETS, ROWS, routeLab, tone, type LabResult } from '../lib/lab';
 import { track } from './track';
 
@@ -131,10 +132,14 @@ function mount(root: HTMLElement) {
   function report() {
     const routed = result.nets.filter(Boolean).length;
     const failed = NETS.length - routed;
+    const exp = result.expansions.toLocaleString(pt ? 'pt-PT' : 'en-US');
+    const ms = result.ms.toFixed(1);
     stats.textContent =
-      `${routed} of ${NETS.length} nets routed · ${result.vias.length} vias · ` +
-      `${result.expansions.toLocaleString('en-US')} states explored in ${result.ms.toFixed(1)} ms` +
-      (failed ? ` · ${failed} had no path (shown as amber pads)` : '');
+      t(
+        `${routed} of ${NETS.length} nets routed · ${result.vias.length} vias · ${exp} states explored in ${ms} ms`,
+        `${routed} de ${NETS.length} ligações encaminhadas · ${result.vias.length} vias · ${exp} estados explorados em ${ms} ms`,
+      ) +
+      (failed ? t(` · ${failed} had no path (shown as amber pads)`, ` · ${failed} sem caminho (marcadas a âmbar)`) : '');
   }
 
   function reroute() {

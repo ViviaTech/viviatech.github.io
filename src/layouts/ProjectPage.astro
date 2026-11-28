@@ -9,6 +9,7 @@ import CtaBand from '../components/CtaBand.astro';
 import InlineStyle from '../components/InlineStyle.astro';
 import Lightbox from '../components/Lightbox.astro';
 import NextProject from '../components/project/NextProject.astro';
+import { localeOf, localize } from '../i18n';
 import type { Project } from '../lib/projects';
 import { SITE } from '../lib/site';
 import Base from './Base.astro';
@@ -27,13 +28,15 @@ interface Props {
 }
 
 const { project, sections, cta, ogImage, scene, sceneCss = '' } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const pagePath = localize(`/${project.slug}/`, locale);
 const released = project.status !== 'in-development';
 
 const schema = {
   '@type': 'SoftwareApplication',
   name: project.name,
   description: project.description,
-  url: new URL(`/${project.slug}/`, SITE.url).href,
+  url: new URL(pagePath, SITE.url).href,
   applicationCategory: project.schema.applicationCategory,
   operatingSystem: project.schema.operatingSystem,
   publisher: { '@id': `${SITE.url}/#organization` },
@@ -51,7 +54,7 @@ const schema = {
   imageAlt={project.cover?.alt}
   project={{ name: project.name, slug: project.slug, sections }}
   scene={scene}
-  breadcrumbs={[{ name: project.name, path: `/${project.slug}/` }]}
+  breadcrumbs={[{ name: project.name, path: pagePath }]}
   schema={[schema]}
 >
   <InlineStyle css={sceneCss} />

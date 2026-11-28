@@ -1,5 +1,6 @@
 ---
-import { CATEGORIES, formatDate, isoDay, postUrl, readingTime, STAGES, type Post } from '../lib/journal';
+import { localeOf, localize, tr } from '../i18n';
+import { categoryLabel, formatDate, isoDay, postUrl, readingTime, stageLabel, type Post } from '../lib/journal';
 import PostCover from './PostCover.astro';
 
 interface Props {
@@ -11,13 +12,16 @@ interface Props {
 }
 
 const { post, variant = 'card', level = 'h3' } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
 const { title, description, category, date, stage } = post.data;
 const Heading = level;
 const feature = variant === 'feature';
+const enLang = locale === 'pt' ? 'en' : undefined;
 ---
 
 <article class:list={['post', { 'post--feature': feature }]} data-category={category} data-spot data-tilt>
-  <a href={postUrl(post)} class="post__link" data-morph>
+  <a href={localize(postUrl(post), locale)} class="post__link" data-morph>
     <div class="post__cover" data-morph-source>
       <PostCover
         post={post}
@@ -27,14 +31,14 @@ const feature = variant === 'feature';
     </div>
     <div class="post__body">
       <p class="post__meta">
-        <span class="post__category">{CATEGORIES[category]}</span>
-        <time datetime={isoDay(date)}>{formatDate(date)}</time>
-        {feature && <span>{readingTime(post)}</span>}
-        {stage && <span class="badge badge--plain">{STAGES[stage]}</span>}
+        <span class="post__category">{categoryLabel(category, locale)}</span>
+        <time datetime={isoDay(date)}>{formatDate(date, locale)}</time>
+        {feature && <span>{readingTime(post, locale)}</span>}
+        {stage && <span class="badge badge--plain">{stageLabel(stage, locale)}</span>}
       </p>
-      <Heading class="post__title">{title}</Heading>
-      <p class="post__summary">{description}</p>
-      <span class="link-arrow post__cta">Read article</span>
+      <Heading class="post__title" lang={enLang}>{title}</Heading>
+      <p class="post__summary" lang={enLang}>{description}</p>
+      <span class="link-arrow post__cta">{t({ en: 'Read article', pt: 'Ler artigo' })}</span>
     </div>
   </a>
 </article>

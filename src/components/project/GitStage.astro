@@ -6,13 +6,17 @@
  * falls back to a clean static capture without JavaScript.
  */
 import { Picture } from 'astro:assets';
-import { STAGE_VIEWS } from '../../data/projects/git-visualizer';
+import { getStageViews } from '../../data/projects/git-visualizer';
+import { localeOf, tr } from '../../i18n';
 
 interface Props {
   version: string;
 }
 
 const { version } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const STAGE_VIEWS = getStageViews(locale);
 const first = STAGE_VIEWS[0];
 const sizes = '(max-width: 1420px) 94vw, 1340px';
 ---
@@ -50,12 +54,12 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
 
   <div class="gdock" data-gstage-dock>
     <button class="gdock__live" type="button" data-glive>
-      <span class="gdock__dot" aria-hidden="true"></span>Try it live
+      <span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
     </button>
-    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/"><span class="gdock__dot" aria-hidden="true"></span>Try it live</a>
-    <button class="gdock__back" type="button" data-glive-back>← Screenshots</button>
+    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/"><span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
+    <button class="gdock__back" type="button" data-glive-back>{t({ en: '← Screenshots', pt: '← Capturas' })}</button>
     <span class="gdock__rule gdock__rule--live" aria-hidden="true"></span>
-    <div class="gdock__views" role="group" aria-label="View">
+    <div class="gdock__views" role="group" aria-label={t({ en: 'View', pt: 'Vista' })}>
       {
         STAGE_VIEWS.map((view, i) => (
           <button class="gview" type="button" data-gview={view.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -67,15 +71,15 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
     </div>
     <span class="gdock__rule" aria-hidden="true"></span>
     <div class="gdock__controls">
-      <div class="gdock__themes" role="group" aria-label="VS Code theme">
-        <button type="button" data-gtheme="dark" aria-pressed="true">Dark</button>
-        <button type="button" data-gtheme="light" aria-pressed="false">Light</button>
+      <div class="gdock__themes" role="group" aria-label={t({ en: 'VS Code theme', pt: 'Tema do VS Code' })}>
+        <button type="button" data-gtheme="dark" aria-pressed="true">{t({ en: 'Dark', pt: 'Escuro' })}</button>
+        <button type="button" data-gtheme="light" aria-pressed="false">{t({ en: 'Light', pt: 'Claro' })}</button>
       </div>
-      <a class="gdock__full" href="/demo/git-visualizer/" target="_blank" rel="noopener">Open full screen</a>
-      <button class="gdock__icon" type="button" data-gstage-expand aria-label="View full size" title="View full size">
+      <a class="gdock__full" href="/demo/git-visualizer/" target="_blank" rel="noopener">{t({ en: 'Open full screen', pt: 'Abrir em ecrã inteiro' })}</a>
+      <button class="gdock__icon" type="button" data-gstage-expand aria-label={t({ en: 'View full size', pt: 'Ver em tamanho real' })} title={t({ en: 'View full size', pt: 'Ver em tamanho real' })}>
         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path></svg>
       </button>
-      <button class="gdock__play gdock__icon" type="button" data-gplay aria-label="Pause the view tour">
+      <button class="gdock__play gdock__icon" type="button" data-gplay aria-label={t({ en: 'Pause the view tour', pt: 'Pausar a apresentação de vistas' })}>
         <svg class="gdock__pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"></path></svg>
         <svg class="gdock__resume" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"></path></svg>
       </button>
@@ -83,13 +87,27 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
   </div>
 
   <p class="gstage__caption" aria-live="polite">
-    <span class="gcaption__lead gcaption__lead--shots">Captured from Git Visualizer {version} on a 45-branch sample repository</span>
-    <span class="gcaption__lead gcaption__lead--live">Live: the extension’s real interface, running in your browser on its fictional sample repository. Actions that need VS Code say what they would do.</span>
+    <span class="gcaption__lead gcaption__lead--shots">
+      {
+        t({
+          en: `Captured from Git Visualizer ${version} on a 45-branch sample repository`,
+          pt: `Capturado do Git Visualizer ${version} num repositório de exemplo com 45 branches`,
+        })
+      }
+    </span>
+    <span class="gcaption__lead gcaption__lead--live">
+      {
+        t({
+          en: 'Live: the extension’s real interface, running in your browser on its fictional sample repository. Actions that need VS Code say what they would do.',
+          pt: 'Ao vivo: a interface real da extensão, a correr no navegador sobre o repositório de exemplo fictício. As ações que precisam do VS Code indicam o que fariam.',
+        })
+      }
+    </span>
     <span class="gcaption__state">
       <span aria-hidden="true">·</span>
       <b data-gcaption-view>{first.label}</b>
       <span aria-hidden="true">·</span>
-      <span data-gcaption-theme>Dark theme</span>
+      <span data-gcaption-theme>{t({ en: 'Dark theme', pt: 'Tema escuro' })}</span>
     </span>
   </p>
 </div>

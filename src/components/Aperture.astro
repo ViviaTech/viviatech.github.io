@@ -116,12 +116,18 @@ const layers = [
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       :global(html:not([data-motion='paused'])) .aperture-still__layer--band img {
-        animation: still-band linear both;
+        /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+        animation-name: still-band;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
       }
 
       :global(html:not([data-motion='paused'])) .aperture-still__layer--arcs img {
-        animation: still-arcs linear both;
+        /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+        animation-name: still-arcs;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
       }
     }

@@ -4,35 +4,39 @@
  * carries its cover into that page's hero (a shared-element view transition; main.ts sets it up).
  */
 import { Picture } from 'astro:assets';
-import { PROJECTS, projectUrl, type Project } from '../../lib/projects';
+import { localeOf, localize, tr } from '../../i18n';
+import { getProjects, projectUrl, type Project } from '../../lib/projects';
 
 interface Props {
   current: Project;
 }
 
 const { current } = Astro.props;
-const at = PROJECTS.findIndex((p) => p.slug === current.slug);
-const nextAt = (at + 1) % PROJECTS.length;
-const next = PROJECTS[nextAt];
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const projects = getProjects(locale);
+const at = projects.findIndex((p) => p.slug === current.slug);
+const nextAt = (at + 1) % projects.length;
+const next = projects[nextAt];
 const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
 ---
 
 {
   next !== current && next.cover && (
-    <section class="next" id="next" aria-labelledby="next-title" data-tint={tint} data-commit={`Next: ${next.name}`} data-next>
+    <section class="next" id="next" aria-labelledby="next-title" data-tint={tint} data-commit={t({ en: `Next: ${next.name}`, pt: `Seguinte: ${next.name}` })} data-next>
       <div class="container">
-        <a class="next__card" href={projectUrl(next)} data-morph data-spot>
+        <a class="next__card" href={localize(projectUrl(next), locale)} data-morph data-spot>
           <div class="next__media" data-morph-source>
             <Picture src={next.cover.image} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 720px" loading="lazy" />
           </div>
           <div class="next__body">
             <p class="eyebrow">
-              <b>Next</b> Also by ViVia · {nextAt + 1} of {PROJECTS.length}
+              <b>{t({ en: 'Next', pt: 'Seguinte' })}</b> {t({ en: `Also by ViVia · ${nextAt + 1} of ${projects.length}`, pt: `Também da ViVia · ${nextAt + 1} de ${projects.length}` })}
             </p>
             <h2 id="next-title">{next.name}</h2>
             <p class="next__question">{next.question}</p>
             <p class="next__summary">{next.summary}</p>
-            <span class="link-arrow next__go">Explore {next.name}</span>
+            <span class="link-arrow next__go">{t({ en: `Explore ${next.name}`, pt: `Explorar ${next.name}` })}</span>
           </div>
         </a>
       </div>

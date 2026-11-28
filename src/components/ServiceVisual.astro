@@ -4,11 +4,14 @@
  * screen and with motion on (the parent toggles .is-live); with reduced motion they rest complete.
  * Abstract on purpose: no real business, footage or listing is shown.
  */
+import { localeOf, tr } from '../i18n';
+
 interface Props {
   id: 'websites' | 'video' | 'google-profile';
 }
 
 const { id } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 ---
 
 <svg class:list={['sv', `sv--${id}`]} viewBox="0 0 320 190" fill="none" aria-hidden="true">
@@ -21,9 +24,9 @@ const { id } = Astro.props;
         <rect class="sv__pill sv__pill--1" x="54" y="108" width="76" height="16" rx="8" />
         <rect class="sv__pill sv__pill--2" x="54" y="130" width="76" height="16" rx="8" />
         <rect class="sv__pill sv__pill--3" x="54" y="152" width="76" height="16" rx="8" />
-        <text class="sv__label" x="92" y="119">Call</text>
+        <text class="sv__label" x="92" y="119">{t({ en: 'Call', pt: 'Ligar' })}</text>
         <text class="sv__label" x="92" y="141">WhatsApp</text>
-        <text class="sv__label" x="92" y="163">Request a quote</text>
+        <text class="sv__label" x="92" y="163">{t({ en: 'Request a quote', pt: 'Pedir orçamento' })}</text>
         <path class="sv__wire sv__wire--1" d="M134 116c40 0 52-62 104-62" pathLength="1" />
         <path class="sv__wire sv__wire--2" d="M134 138c44 0 56-18 104-18" pathLength="1" />
         <path class="sv__wire sv__wire--3" d="M134 160c44 0 56 26 104 26" pathLength="1" />
@@ -48,7 +51,7 @@ const { id } = Astro.props;
         <rect class="sv__caption sv__caption--1" x="70" y="126" width="26" height="9" rx="2" />
         <rect class="sv__caption sv__caption--2" x="99" y="126" width="18" height="9" rx="2" />
         <rect class="sv__caption sv__caption--3" x="120" y="126" width="14" height="9" rx="2" />
-        <text class="sv__label sv__label--start" x="170" y="34">9:16 · captions</text>
+        <text class="sv__label sv__label--start" x="170" y="34">{t({ en: '9:16 · captions', pt: '9:16 · legendas' })}</text>
         <path class="sv__dim" d="M170 46h96M170 58h70" />
         <rect class="sv__clip" x="18" y="174" width="56" height="10" rx="2" />
         <rect class="sv__clip" x="78" y="174" width="34" height="10" rx="2" />

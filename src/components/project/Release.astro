@@ -1,5 +1,6 @@
 ---
 /** Version and release information, with the changelog beside it. */
+import { localeOf, tr } from '../../i18n';
 import { formatDay, type Project } from '../../lib/projects';
 
 interface Props {
@@ -7,28 +8,30 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const changelog = project.links.find((l) => l.label.toLowerCase().includes('changelog'));
-const source = !changelog ? project.links.find((l) => l.label.toLowerCase().includes('source')) : undefined;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const changelog = project.links.find((l) => l.href.includes('CHANGELOG'));
+const source = !changelog ? project.links.find((l) => l.href === project.schema.codeRepository) : undefined;
 ---
 
 <div class="release">
   <div>
-    <h2 id="release-title">Version <span class="hl">{project.version}</span></h2>
+    <h2 id="release-title">{t({ en: 'Version', pt: 'Versão' })} <span class="hl">{project.version}</span></h2>
     <dl class="ledger">
-      <div><dt>Released</dt><dd>{project.released && formatDay(project.released)}</dd></div>
-      <div><dt>Channel</dt><dd>{project.channel}</dd></div>
-      {project.license && <div><dt>License</dt><dd>{project.license}</dd></div>}
+      <div><dt>{t({ en: 'Released', pt: 'Lançado' })}</dt><dd>{project.released && formatDay(project.released, locale)}</dd></div>
+      <div><dt>{t({ en: 'Channel', pt: 'Canal' })}</dt><dd>{project.channel}</dd></div>
+      {project.license && <div><dt>{t({ en: 'License', pt: 'Licença' })}</dt><dd>{project.license}</dd></div>}
     </dl>
   </div>
   <div>
-    <ol class="changelog" aria-label="Changelog">
+    <ol class="changelog" aria-label={t({ en: 'Changelog', pt: 'Registo de alterações' })}>
       {
         project.releases.map((r, i) => (
           <li>
             <p class="changelog__version">
               <strong>{r.version}</strong>
-              <time datetime={r.date}>{formatDay(r.date)}</time>
-              {i === 0 && <span class="badge badge--ok">Latest</span>}
+              <time datetime={r.date}>{formatDay(r.date, locale)}</time>
+              {i === 0 && <span class="badge badge--ok">{t({ en: 'Latest', pt: 'Mais recente' })}</span>}
             </p>
             <ul>
               {r.highlights.map((h) => (
@@ -39,8 +42,8 @@ const source = !changelog ? project.links.find((l) => l.label.toLowerCase().incl
         ))
       }
     </ol>
-    {changelog && <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">Full changelog and release history</a>}
-    {source && <a class="link-arrow" href={source.href} rel="noopener" data-track="outbound_github">Source and commit history on GitHub</a>}
+    {changelog && <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">{t({ en: 'Full changelog and release history', pt: 'Registo completo de alterações e versões' })}</a>}
+    {source && <a class="link-arrow" href={source.href} rel="noopener" data-track="outbound_github">{t({ en: 'Source and commit history on GitHub', pt: 'Código-fonte e histórico de commits no GitHub' })}</a>}
   </div>
 </div>
 

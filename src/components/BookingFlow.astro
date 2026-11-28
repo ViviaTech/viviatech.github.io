@@ -6,7 +6,8 @@
  * aside for email (and Google's booking page, if one is set).
  */
 import { LIMITS, SCHEDULE } from '../../worker/src/config';
-import { ENQUIRY_TYPES, SITE } from '../lib/site';
+import { localeOf, localize, tr } from '../i18n';
+import { getEnquiryTypes, SITE } from '../lib/site';
 
 interface Props {
   api: string;
@@ -17,22 +18,26 @@ interface Props {
 }
 
 const { api, siteKey, fallbackUrl, mailto } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const enquiryTypes = getEnquiryTypes(locale);
 ---
 
 <div class="bk" data-bk data-api={api} data-sitekey={siteKey} data-zone={SCHEDULE.timeZone} data-duration={SCHEDULE.duration}>
   <section class="bk__step" data-bk-pick aria-labelledby="bk-pick-title">
     <header class="bk__head">
-      <h2 class="bk__title" id="bk-pick-title">Choose a time</h2>
-      <p class="bk__meta"><span>{SCHEDULE.duration} min</span><span>Google Meet</span><span data-bk-zone>Your time zone</span></p>
+      <h2 class="bk__title" id="bk-pick-title">{t({ en: 'Choose a time', pt: 'Escolher horário' })}</h2>
+      <p class="bk__meta"><span>{SCHEDULE.duration} min</span><span>Google Meet</span><span data-bk-zone>{t({ en: 'Your time zone', pt: 'O seu fuso horário' })}</span></p>
     </header>
 
     <div class="bk__loading" data-bk-loading aria-live="polite">
-      <span class="sr-only">Loading available times…</span>
+      <span class="sr-only">{t({ en: 'Loading available times…', pt: 'A carregar horários disponíveis…' })}</span>
       <div class="bk__skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
 
     <div class="bk__picker" data-bk-picker hidden>
-      <div class="bk__days" role="group" aria-label="Day" data-bk-days></div>
+      <div class="bk__days" role="group" aria-label={t({ en: 'Day', pt: 'Dia' })} data-bk-days></div>
       <div class="bk__times" role="group" aria-labelledby="bk-times-label">
         <p class="bk__label" id="bk-times-label" data-bk-day-label></p>
         <div class="bk__grid" data-bk-times></div>
@@ -42,27 +47,29 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
     <p class="bk__notice" data-bk-notice role="status" hidden></p>
 
     <p class="bk__empty" data-bk-empty hidden>
-      No times are open in the next few weeks. <a href={mailto}>Email us</a> and we’ll find one together.
+      {t({ en: 'No times are open in the next few weeks. ', pt: 'Não há horários livres nas próximas semanas. ' })}
+      <a href={mailto}>{t({ en: 'Email us', pt: 'Envie-nos um email' })}</a>
+      {t({ en: ' and we’ll find one together.', pt: ' e encontramos um em conjunto.' })}
     </p>
   </section>
 
   <form class="bk__step bk__form" data-bk-form hidden novalidate aria-labelledby="bk-form-title">
     <header class="bk__head">
-      <h2 class="bk__title" id="bk-form-title" tabindex="-1">Your details</h2>
+      <h2 class="bk__title" id="bk-form-title" tabindex="-1">{t({ en: 'Your details', pt: 'Os seus dados' })}</h2>
       <p class="bk__chosen">
         <span data-bk-chosen></span>
-        <button class="bk__change" type="button" data-bk-change>Change</button>
+        <button class="bk__change" type="button" data-bk-change>{t({ en: 'Change', pt: 'Alterar' })}</button>
       </p>
     </header>
 
     <fieldset class="bk__topics">
-      <legend>What is it about?</legend>
+      <legend>{t({ en: 'What is it about?', pt: 'Sobre o que é?' })}</legend>
       <div class="bk__options">
         {
-          ENQUIRY_TYPES.map((t, i) => (
+          enquiryTypes.map((item, i) => (
             <label>
-              <input type="radio" name="topic" value={t.id} checked={i === 0} />
-              <span>{t.label}</span>
+              <input type="radio" name="topic" value={item.id} checked={i === 0} />
+              <span>{item.label}</span>
             </label>
           ))
         }
@@ -71,21 +78,21 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
 
     <div class="bk__row">
       <div class="bk__field">
-        <label for="bk-name">Name</label>
+        <label for="bk-name">{t({ en: 'Name', pt: 'Nome' })}</label>
         <input id="bk-name" name="name" autocomplete="name" maxlength={LIMITS.name} required />
       </div>
       <div class="bk__field">
         <label for="bk-email">Email</label>
         <input id="bk-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="bk-email-hint" />
-        <p class="bk__hint" id="bk-email-hint">The invitation goes here.</p>
+        <p class="bk__hint" id="bk-email-hint">{t({ en: 'The invitation goes here.', pt: 'O convite segue para este endereço.' })}</p>
       </div>
     </div>
     <div class="bk__field">
-      <label for="bk-company">Company <span>optional</span></label>
+      <label for="bk-company">{t({ en: 'Company', pt: 'Empresa' })} <span>{t({ en: 'optional', pt: 'opcional' })}</span></label>
       <input id="bk-company" name="company" autocomplete="organization" maxlength={LIMITS.company} />
     </div>
     <div class="bk__field">
-      <label for="bk-message">What would you like to discuss?</label>
+      <label for="bk-message">{t({ en: 'What would you like to discuss?', pt: 'O que gostaria de discutir?' })}</label>
       <textarea id="bk-message" name="message" rows="4" maxlength={LIMITS.message} required></textarea>
     </div>
     <!-- People never see this field; bots fill it in. -->
@@ -99,10 +106,11 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
 
     <div class="bk__actions">
       <button class="btn btn--primary" type="submit" data-bk-submit>
-        Book the Meeting <span class="btn__arrow" aria-hidden="true">→</span>
+        {t({ en: 'Book the Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
       </button>
       <p class="bk__fine">
-        Protected by Cloudflare Turnstile. See our <a href="/privacy/">privacy notice</a>.
+        {t({ en: 'Protected by Cloudflare Turnstile. See our ', pt: 'Protegido por Cloudflare Turnstile. Consulte o nosso ' })}
+        <a href={L('/privacy/')}>{t({ en: 'privacy notice', pt: 'aviso de privacidade' })}</a>.
       </p>
     </div>
   </form>
@@ -111,23 +119,25 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
     <span class="bk__tick" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
     </span>
-    <h2 class="bk__title" id="bk-done-title">You’re booked.</h2>
+    <h2 class="bk__title" id="bk-done-title">{t({ en: 'You’re booked.', pt: 'Reunião marcada.' })}</h2>
     <p class="bk__when" data-bk-summary></p>
     <p>
-      The invitation is on its way to <b data-bk-email></b>, with the Google Meet link inside. Accept it to add the meeting to
-      your calendar. To change or cancel, reply to the invitation or write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      {t({ en: 'The invitation is on its way to ', pt: 'O convite está a caminho de ' })}<b data-bk-email></b>{t({
+        en: ', with the Google Meet link inside. Accept it to add the meeting to your calendar. To change or cancel, reply to the invitation or write to ',
+        pt: ', com o link do Google Meet incluído. Aceite-o para adicionar a reunião ao seu calendário. Para alterar ou cancelar, responda ao convite ou escreva para ',
+      })}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
     </p>
   </section>
 
   <section class="bk__step" data-bk-down hidden aria-labelledby="bk-down-title">
-    <h2 class="bk__title" id="bk-down-title">Booking is unavailable right now</h2>
-    <p>We couldn’t load our calendar. You can still arrange a meeting:</p>
+    <h2 class="bk__title" id="bk-down-title">{t({ en: 'Booking is unavailable right now', pt: 'A marcação está indisponível de momento' })}</h2>
+    <p>{t({ en: 'We couldn’t load our calendar. You can still arrange a meeting:', pt: 'Não foi possível carregar o nosso calendário. Pode marcar na mesma:' })}</p>
     <div class="bk__actions">
-      <a class="btn btn--primary" href={mailto} data-track="booking_email">Email to Arrange a Meeting</a>
+      <a class="btn btn--primary" href={mailto} data-track="booking_email">{t({ en: 'Email to Arrange a Meeting', pt: 'Marcar reunião por email' })}</a>
       {
         fallbackUrl && (
           <a class="btn btn--ghost" href={fallbackUrl} rel="noopener" target="_blank" data-track="booking_external">
-            Use Google’s Booking Page ↗
+            {t({ en: 'Use Google’s Booking Page ↗', pt: 'Usar a página de marcação do Google ↗' })}
           </a>
         )
       }
@@ -136,10 +146,12 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
 
   <noscript>
     <section class="bk__step">
-      <h2 class="bk__title">Arrange it by email</h2>
+      <h2 class="bk__title">{t({ en: 'Arrange it by email', pt: 'Marcar por email' })}</h2>
       <p>
-        Choosing a time here needs JavaScript. Email <a href={mailto}>{SITE.email}</a> with a couple of times that suit you, or
-        call <a href={SITE.phoneHref}>{SITE.phone}</a>.
+        {t({ en: 'Choosing a time here needs JavaScript. Email ', pt: 'Escolher um horário aqui requer JavaScript. Escreva para ' })}
+        <a href={mailto}>{SITE.email}</a>
+        {t({ en: ' with a couple of times that suit you, or call ', pt: ' com alguns horários que lhe convenham, ou ligue para ' })}
+        <a href={SITE.phoneHref}>{SITE.phone}</a>.
       </p>
     </section>
   </noscript>

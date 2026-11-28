@@ -3,6 +3,7 @@
  * Dark and Light themes. Frames decode before cross-fading; the calm tour runs while in view and
  * stops once someone picks a view (or under reduced motion).
  */
+import { t } from '../i18n/client';
 import { openLightbox } from './lightbox';
 import { track } from './track';
 
@@ -63,7 +64,7 @@ if (root) {
     viewButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === viewIndex)));
     themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gtheme === theme)));
     viewCaption.textContent = labels[viewIndex];
-    themeCaption.textContent = theme === 'dark' ? 'Dark theme' : 'Light theme';
+    themeCaption.textContent = theme === 'dark' ? t('Dark theme', 'Tema escuro') : t('Light theme', 'Tema claro');
     schedule();
   }
 
@@ -84,7 +85,7 @@ if (root) {
   function setPlaying(value: boolean) {
     playing = value;
     play.dataset.paused = String(!playing);
-    play.setAttribute('aria-label', playing ? 'Pause the view tour' : 'Play the view tour');
+    play.setAttribute('aria-label', playing ? t('Pause the view tour', 'Pausar a apresentação de vistas') : t('Play the view tour', 'Retomar a apresentação de vistas'));
     schedule();
   }
 
@@ -135,7 +136,7 @@ if (root) {
   root.querySelector('[data-gstage-expand]')?.addEventListener('click', () => {
     const active = frames.find((f) => f.classList.contains('is-active'));
     const picture = active?.querySelector('picture');
-    if (picture) openLightbox([picture], `${labels[viewIndex]} · ${theme === 'dark' ? 'Dark' : 'Light'} theme`);
+    if (picture) openLightbox([picture], `${labels[viewIndex]} · ${theme === 'dark' ? t('Dark theme', 'Tema escuro') : t('Light theme', 'Tema claro')}`);
   });
 
   // Try it live: the extension's real webview on its sample repository (public/demo/git-visualizer/),
@@ -147,7 +148,7 @@ if (root) {
     if (!live) {
       live = document.createElement('iframe');
       live.className = 'glive';
-      live.title = 'Git Visualizer, live: the extension’s real interface on a sample repository';
+      live.title = t('Git Visualizer, live: the extension’s real interface on a sample repository', 'Git Visualizer ao vivo: a interface real da extensão num repositório de exemplo');
       live.src = `/demo/git-visualizer/?theme=${theme}`;
       live.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       live.addEventListener('load', () => live?.focus(), { once: true });

@@ -5,6 +5,8 @@
  * margin from the page's own [data-commit] and [data-branch] marks). The log jumper (press /) lists the
  * same history as links, and is the way to use it with a keyboard or a screen reader.
  */
+import { localeOf, tr } from '../../i18n';
+
 export interface LogEntry {
   /** The element to jump to. */
   id: string;
@@ -20,6 +22,7 @@ interface Props {
 }
 
 const { log } = Astro.props;
+const t = tr(localeOf(Astro.currentLocale));
 ---
 
 <div class="spine" data-spine aria-hidden="true">
@@ -39,8 +42,8 @@ const { log } = Astro.props;
 <dialog class="gitlog" data-gitlog aria-labelledby="gitlog-title">
   <div class="gitlog__head">
     <p id="gitlog-title"><code>git log --graph --oneline --reverse</code></p>
-    <label class="sr-only" for="gitlog-filter">Filter the history</label>
-    <input id="gitlog-filter" type="search" placeholder="Filter: commit or branch" autocomplete="off" data-gitlog-filter />
+    <label class="sr-only" for="gitlog-filter">{t({ en: 'Filter the history', pt: 'Filtrar o histórico' })}</label>
+    <input id="gitlog-filter" type="search" placeholder={t({ en: 'Filter: commit or branch', pt: 'Filtrar: commit ou branch' })} autocomplete="off" data-gitlog-filter />
   </div>
   <ol class="gitlog__list" data-gitlog-list>
     {
@@ -55,13 +58,15 @@ const { log } = Astro.props;
               {e.branch && <span class="gitlog__branch">{e.msg}</span>}
               {e.next && <span class="gitlog__branch">atom-plasma</span>}
             </span>
-            <span class="gitlog__msg">{e.branch ? 'side topic' : e.msg}</span>
+            <span class="gitlog__msg">{e.branch ? t({ en: 'side topic', pt: 'tema lateral' }) : e.msg}</span>
           </a>
         </li>
       ))
     }
   </ol>
-  <p class="gitlog__keys"><kbd>j</kbd> <kbd>k</kbd> move · <kbd>Enter</kbd> check out · <kbd>Esc</kbd> close</p>
+  <p class="gitlog__keys">
+    <kbd>j</kbd> <kbd>k</kbd> {t({ en: 'move', pt: 'mover' })} · <kbd>Enter</kbd> {t({ en: 'check out', pt: 'ir para' })} · <kbd>Esc</kbd> {t({ en: 'close', pt: 'fechar' })}
+  </p>
 </dialog>
 
 <script src="../../scripts/git-spine.ts"></script>

@@ -1,5 +1,6 @@
 ---
-import { BOOK_HREF, ENQUIRY_TYPES } from '../lib/site';
+import { localeOf, localize, tr } from '../i18n';
+import { BOOK_HREF, getEnquiryTypes } from '../lib/site';
 import Circuit from './Circuit.astro';
 
 interface Props {
@@ -22,16 +23,24 @@ interface Props {
   extra?: { label: string; href: string }[];
 }
 
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
+const enquiryTypes = getEnquiryTypes(locale);
+
 const {
   id,
-  title = 'Let’s Make Something Happen.',
-  text = 'Have a project in mind, need help with a technical challenge, or want to explore a partnership? Tell us what you’re working on. We’d be happy to discuss how technology could help.',
+  title = t({ en: 'Let’s Make Something Happen.', pt: 'Vamos fazer acontecer.' }),
+  text = t({
+    en: 'Have a project in mind, need help with a technical challenge, or want to explore a partnership? Tell us what you’re working on. We’d be happy to discuss how technology could help.',
+    pt: 'Tem um projeto em mente, precisa de ajuda num desafio técnico ou quer explorar uma parceria? Diga-nos em que está a trabalhar. Teremos todo o gosto em ver como a tecnologia pode ajudar.',
+  }),
   where,
   board = false,
   gradient = board,
   types = true,
-  primary = { label: 'Book a Meeting', href: BOOK_HREF, track: 'book_click' },
-  secondary = { label: 'Contact ViVia', href: '/contact/' },
+  primary = { label: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), href: BOOK_HREF, track: 'book_click' },
+  secondary = { label: t({ en: 'Contact ViVia', pt: 'Contactar a ViVia' }), href: '/contact/' },
   extra = [],
 } = Astro.props;
 // The closing word carries the highlight: the page's hue, or the brand gradient on the homepage,
@@ -51,16 +60,16 @@ const lead = words.join(' ');
       </h2>
       <p>{text}</p>
       <div class="cta__actions">
-        <a class="btn btn--primary" href={primary.href} data-track={primary.track} data-track-where={where}>
+        <a class="btn btn--primary" href={L(primary.href)} data-track={primary.track} data-track-where={where}>
           {primary.label} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn btn--ghost" href={secondary.href} data-track={secondary.track} data-track-where={where}>{secondary.label}</a>
+        <a class="btn btn--ghost" href={L(secondary.href)} data-track={secondary.track} data-track-where={where}>{secondary.label}</a>
       </div>
       {
         extra.length > 0 && (
           <p class="cta__extra">
             {extra.map((l) => (
-              <a class="link-arrow" href={l.href}>
+              <a class="link-arrow" href={L(l.href)}>
                 {l.label}
               </a>
             ))}
@@ -70,11 +79,11 @@ const lead = words.join(' ');
       {
         types && (
           <div class="cta__types">
-            <span>Or start with</span>
+            <span>{t({ en: 'Or start with', pt: 'Ou comece por' })}</span>
             <ul>
-              {ENQUIRY_TYPES.map((t) => (
+              {enquiryTypes.map((item) => (
                 <li>
-                  <a href={`/contact/?type=${t.id}`}>{t.label}</a>
+                  <a href={L(`/contact/?type=${item.id}`)}>{item.label}</a>
                 </li>
               ))}
             </ul>

@@ -7,6 +7,8 @@
  * toggle lets anyone choose for themselves.
  */
 
+import { t } from '../i18n/client';
+
 const KEY = 'vivia-motion';
 const query = window.matchMedia('(prefers-reduced-motion: reduce)');
 const listeners = new Set<(paused: boolean) => void>();
@@ -61,7 +63,9 @@ window.addEventListener('storage', (event) => {
 function render(paused: boolean) {
   document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach((toggle) => {
     // The accessible name starts with what the button shows ("Motion…"), then says what it does.
-    const label = paused ? 'Motion paused. Play animations' : 'Motion on. Pause animations';
+    const label = paused
+      ? t('Motion paused. Play animations', 'Animação em pausa. Retomar animações')
+      : t('Motion on. Pause animations', 'Animação ligada. Pausar animações');
     toggle.dataset.paused = String(paused);
     toggle.setAttribute('aria-label', label);
     toggle.title = label;

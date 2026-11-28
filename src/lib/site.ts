@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/index';
+
 /** Single source of truth for facts repeated across the site. */
 export const SITE = {
   name: 'ViVia Technologies',
@@ -17,14 +19,24 @@ export const SITE = {
   founded: 2026,
 } as const;
 
+const SITE_PT = {
+  slogan: 'Tornar a tecnologia acessível a todos.',
+  description:
+    'A ViVia Technologies é uma empresa de tecnologia em Lisboa. Da reinvenção da captura de movimento ao desenvolvimento de soluções tecnológicas acessíveis, transformamos ideias ambiciosas em inovações práticas.',
+  summary: 'Uma empresa de tecnologia em Lisboa que transforma ideias ambiciosas em tecnologia prática e acessível.',
+  location: 'Lisboa, Portugal',
+} as const;
+
+export const getSite = (locale: Locale = 'en') => (locale === 'pt' ? { ...SITE, ...SITE_PT } : SITE);
+
 /** The brief's navigation, identical on every page. */
 export const NAV = [
-  { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/#about' },
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Services', href: '/#services' },
-  { label: 'ViVia Journal', href: '/#journal' },
-  { label: 'Contact', href: '/contact/' },
+  { label: 'Home', pt: 'Início', href: '/' },
+  { label: 'About Us', pt: 'Sobre nós', href: '/#about' },
+  { label: 'Projects', pt: 'Projetos', href: '/#projects' },
+  { label: 'Services', pt: 'Serviços', href: '/#services' },
+  { label: 'ViVia Journal', pt: 'Diário ViVia', href: '/#journal' },
+  { label: 'Contact', pt: 'Contacto', href: '/contact/' },
 ] as const;
 
 export const BOOK_HREF = '/book/';
@@ -70,11 +82,14 @@ export const ANALYTICS: { websiteId: string; host: string } = {
 };
 
 export const ENQUIRY_TYPES = [
-  { id: 'project', label: 'A project' },
-  { id: 'presence', label: 'Online presence' },
-  { id: 'partnership', label: 'A partnership' },
-  { id: 'investment', label: 'Investment' },
-  { id: 'business', label: 'Something else' },
+  { id: 'project', label: 'A project', pt: 'Um projeto' },
+  { id: 'presence', label: 'Online presence', pt: 'Presença online' },
+  { id: 'partnership', label: 'A partnership', pt: 'Uma parceria' },
+  { id: 'investment', label: 'Investment', pt: 'Investimento' },
+  { id: 'business', label: 'Something else', pt: 'Outro assunto' },
 ] as const;
 
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number]['id'];
+
+export const getEnquiryTypes = (locale: Locale = 'en') =>
+  ENQUIRY_TYPES.map(({ id, label, pt }) => ({ id, label: locale === 'pt' ? pt : label }));
