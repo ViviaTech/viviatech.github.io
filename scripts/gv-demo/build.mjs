@@ -45,17 +45,16 @@ copyFileSync(join(gv, 'media/style.css'), join(out, 'style.css'));
 // 3. The history, read by the extension's own reader.
 const core = join(here, '.cache-core.cjs');
 await esbuild.build({
-  stdin: { contents: `export { readSnapshot, readMe } from './src/git/repoReader';`, resolveDir: gv, loader: 'ts' },
+  stdin: { contents: `export { readSnapshot } from './src/git/repoReader';`, resolveDir: gv, loader: 'ts' },
   bundle: true,
   platform: 'node',
   format: 'cjs',
   outfile: core,
   logLevel: 'warning',
 });
-const { readSnapshot, readMe } = createRequire(import.meta.url)(core);
+const { readSnapshot } = createRequire(import.meta.url)(core);
 const gitPath = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim() || 'git';
 const snapshot = await readSnapshot(gitPath, repo, { maxCommits: 3000, includeRemotes: true });
-const me = await readMe(gitPath, repo).catch(() => null);
 
 // 4. Every commit's changes against its first parent, and the file contents they point at.
 const trees = {};
@@ -88,7 +87,8 @@ const contents = ids.map((id) => git('cat-file', 'blob', id));
 // Changes in the snapshot's own commit order (the demo finds parents there).
 const changes = snapshot.commits.map((c) => (trees[c.hash] ?? []).map(([path, id]) => [path, id ? index[id] : 0]));
 
-const payload = { repoName: 'sample-app', snapshot, uncommitted: 0, me: me ?? { name: 'Marta Reis', email: 'marta@example.com' } };
+// "You" is one of the sample's fictional authors, never the git identity of whoever runs this script.
+const payload = { repoName: 'test-repo', snapshot, uncommitted: 0, me: { name: 'Marta Reis', email: 'marta@example.com' } };
 writeFileSync(join(out, 'data.json'), JSON.stringify({ payload, changes, blobs: contents, msgs }));
 for (const f of ['index.html', 'demo.js', 'demo.css']) copyFileSync(join(here, f), join(out, f));
 console.log(`demo: ${snapshot.commits.length} commits, ${contents.length} blobs → ${out}`);

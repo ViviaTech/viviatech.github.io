@@ -5,14 +5,18 @@
  * contents, the way git would. Anything that needs a real editor shows the extension's own kind of note.
  */
 (function () {
-  var toWebview = function (msg) { window.postMessage(msg, '*'); };
+  var toWebview = function (msg) { window.postMessage(msg, location.origin); };
   var data = null;
-  var ready = fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
+  var ready = fetch('data.json').then(function (r) {
+    if (!r.ok) throw new Error('The demo data could not be loaded (' + r.status + ').');
+    return r.json();
+  }).then(function (d) {
     data = d;
     var commits = d.payload.snapshot.commits;
     data.index = new Map(commits.map(function (c, i) { return [c.hash, i]; }));
     data.trees = new Map();
   });
+  var failed = ready.catch(function (e) { toWebview({ type: 'error', message: e.message || 'The demo data could not be loaded.' }); return Promise.reject(e); });
 
   // A commit's whole file tree: its first parent's, with its own changes applied (built iteratively).
   function tree(hash) {
@@ -82,14 +86,16 @@
   var params = new URLSearchParams(location.search);
   var state;
   try { state = JSON.parse(sessionStorage.getItem('gv-demo-state') || 'null'); } catch (e) { state = null; }
-  if (!state) state = { view: params.get('view') === 'list' ? 'list' : 'map' };
+  if (!state) state = {};
+  if (params.get('view') === 'list' || params.get('view') === 'map') state.view = params.get('view');
+  else if (!state.view) state.view = 'map';
 
   window.acquireVsCodeApi = function () {
     return {
       getState: function () { return state; },
       setState: function (s) { state = s; try { sessionStorage.setItem('gv-demo-state', JSON.stringify(s)); } catch (e) {} },
       postMessage: function (m) {
-        ready.then(function () {
+        failed.then(function () {
           if (m.type === 'ready') {
             toWebview({ type: 'repo', payload: data.payload, keepView: false });
             toWebview({ type: 'pulls', pulls: { state: 'none', items: [] } });
@@ -109,13 +115,14 @@
             (m.people || []).forEach(function (p) { urls[p.key] = null; });
             toWebview({ type: 'avatars', urls: urls });
           } else if (m.type === 'copy') {
-            if (navigator.clipboard) navigator.clipboard.writeText(m.text).catch(function () {});
-            toWebview({ type: 'toast', text: 'Copied ' + m.label });
+            var done = function () { toWebview({ type: 'toast', text: 'Copied ' + m.label }); };
+            var fail = function () { toWebview({ type: 'toast', text: 'Copying is blocked here: select the text instead' }); };
+            if (navigator.clipboard) navigator.clipboard.writeText(m.text).then(done, fail); else fail();
           } else if (notes[m.type]) {
             toWebview({ type: 'toast', text: notes[m.type](m) });
             if (m.type === 'refresh') toWebview({ type: 'repo', payload: data.payload, keepView: true });
           }
-        });
+        }).catch(function () {});
       },
     };
   };
@@ -123,15 +130,17 @@
   // Dark or light, like VS Code's own themes (the extension follows them live).
   var button = document.getElementById('demo-theme');
   var setTheme = function (dark) {
-    document.documentElement.className = document.body.className = dark ? 'vscode-dark' : 'vscode-light';
+    document.documentElement.classList.toggle('vscode-dark', dark);
+    document.documentElement.classList.toggle('vscode-light', !dark);
+    document.body.className = dark ? 'vscode-dark' : 'vscode-light';
     button.textContent = dark ? 'Light theme' : 'Dark theme';
   };
   button.addEventListener('click', function () { setTheme(document.body.classList.contains('vscode-light')); });
   if (params.get('theme') === 'light') setTheme(false);
-  // Embedded in the project page, the page offers the theme switch instead.
-  if (window.self !== window.top) button.hidden = true;
+  // Embedded in the project page, the page offers the theme switch and the way back.
+  if (window.self !== window.top) document.documentElement.classList.add('embedded');
   window.addEventListener('message', function (e) {
-    if (e.origin === location.origin && e.data && e.data.demoTheme) setTheme(e.data.demoTheme === 'dark');
+    if (e.origin === location.origin && e.source === window.parent && e.data && e.data.demoTheme) setTheme(e.data.demoTheme === 'dark');
   });
 
   var s = document.createElement('script');
