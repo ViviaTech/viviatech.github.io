@@ -103,6 +103,25 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 - Measured: 680M 0.83–1.0 ms/frame at 2560×1440; RTX 144 fps scrolling, also at 4× CPU throttle;
   Lighthouse home mobile 99/100/100/100 (LCP 2.0 s, 307 KB), desktop 100s; /services/ 100s.
 
+### M4 · Project navigation (2026-11-28)
+- Header breadcrumb → project switcher (native `popover`, light dismiss/Esc, `@starting-style` entry);
+  phone menu gets a Projects group. `components/project/NextProject.astro` before each project page's
+  closing CTA ("Also by ViVia · n of N"), its cover morphs into the next hero.
+
+### M6 · Atom Plasma, part 1: clean captures (2026-11-28)
+- Wallpapers (Gemini found 15; I verified licences via the Commons API): aurora (C. Adams, NPS, PD),
+  summit (lumoplank, CC0), dunes (Patrick Myers, NPS, PD), night sky (Chris Wonderly, NPS, PD), forest
+  (Jacob W. Frank, NPS, PD), sunset/Joshua tree (Alessandra Puig-Santana, NPS, PD). Originals +
+  LICENSES.md: `~/Projects/vivia/redesign/wallpapers/`; 16:9 crops in `wallpapers/final/`.
+- Captures: `tools/atom-showcase-clean.sh` (a copy of the rice's showcase.sh, rice repo untouched):
+  empty desktop folder (no ~/Desktop icons), curated `XDG_DATA_DIRS` (all of /usr/share but only
+  neutral apps: no games, game art or anime launcher icons), no copied activity history, only desk +
+  launcher Home. Calendar and control centre were NOT captured (they'd show personal calendar events,
+  Wi-Fi and Bluetooth names). Top 16 px band cropped.
+- Atom chose Soft for aurora, summit, dunes and sunset, Void for the night sky, Light for the forest.
+- All old captures and the repo-doc spotlight images (which showed the old wallpapers) are removed
+  from the site: stage, spotlights, homepage card, Journal cover.
+
 ## Copy to review (for the owner)
 - Services: `src/data/services.ts` (all Online presence copy, promises, steps, rules) and the
   homepage/`/services/` intros. Draft rationale: `~/Projects/vivia/redesign/SERVICES-COPY-DRAFT.md`.

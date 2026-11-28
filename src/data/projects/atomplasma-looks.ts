@@ -1,20 +1,22 @@
 /**
- * The same Atom Plasma desk on six wallpapers, rendered by Atom's own showcase tool
- * (tools/nested/showcase.sh, Atom Plasma 1.1.2, 2560×1440 at 1.15 scale) on 27 Nov 2026. Each
- * look's mood and accents are the ones Atom's theme engine computed for that wallpaper, as it
- * printed them during the capture. The desktop icons of the capture machine were painted back
- * from the wallpaper itself; nothing else is retouched.
+ * The same Atom Plasma desk on six copyright-free photographs (public domain NPS photos, and one CC0
+ * photo; credits in WALLPAPERS below), rendered by a sanitized copy of Atom's own showcase tool
+ * (Atom Plasma 1.1.2, 2560×1440 at 1.15 scale, 28 Nov 2026): an empty desktop, no personal
+ * launchers, games or history (REDESIGN_LOG.md). Each look's mood and accents are the ones Atom's
+ * theme engine computed for that wallpaper, as it printed them during the capture. Nothing is retouched.
  */
-import clouds from '../../assets/projects/atomplasma/desks/clouds.jpg';
-import dusk from '../../assets/projects/atomplasma/desks/dusk.jpg';
-import fuji from '../../assets/projects/atomplasma/desks/fuji.jpg';
-import night from '../../assets/projects/atomplasma/desks/night.jpg';
-import sunset from '../../assets/projects/atomplasma/desks/sunset.jpg';
-import launcherClouds from '../../assets/projects/atomplasma/launcher/clouds.jpg';
-import launcherDusk from '../../assets/projects/atomplasma/launcher/dusk.jpg';
-import launcherFuji from '../../assets/projects/atomplasma/launcher/fuji.jpg';
-import launcherNight from '../../assets/projects/atomplasma/launcher/night.jpg';
-import launcherSunset from '../../assets/projects/atomplasma/launcher/sunset.jpg';
+import aurora from '../../assets/projects/atomplasma/desks/aurora.jpg';
+import dunes from '../../assets/projects/atomplasma/desks/dunes.jpg';
+import forest from '../../assets/projects/atomplasma/desks/forest.jpg';
+import joshua from '../../assets/projects/atomplasma/desks/joshua.jpg';
+import milkyway from '../../assets/projects/atomplasma/desks/milkyway.jpg';
+import summit from '../../assets/projects/atomplasma/desks/summit.jpg';
+import launcherAurora from '../../assets/projects/atomplasma/launcher/aurora.jpg';
+import launcherDunes from '../../assets/projects/atomplasma/launcher/dunes.jpg';
+import launcherForest from '../../assets/projects/atomplasma/launcher/forest.jpg';
+import launcherJoshua from '../../assets/projects/atomplasma/launcher/joshua.jpg';
+import launcherMilkyway from '../../assets/projects/atomplasma/launcher/milkyway.jpg';
+import launcherSummit from '../../assets/projects/atomplasma/launcher/summit.jpg';
 import type { ImageMetadata } from 'astro';
 
 export interface Look {
@@ -27,12 +29,14 @@ export interface Look {
   desk: ImageMetadata;
   launcher: ImageMetadata;
   alt: string;
+  credit: string;
 }
 
 export const LOOKS: Look[] = [
-  { id: 'fuji', label: 'Lake', mood: 'soft', accents: ['#88c9e2', '#97d4f3', '#c5a670'], desk: fuji, launcher: launcherFuji, alt: 'Atom Plasma on a mountain lake at sunrise: pale blue and sand accents' },
-  { id: 'night', label: 'Night', mood: 'soft', accents: ['#60ccf9', '#8ad6fe', '#3bbcdc'], desk: night, launcher: launcherNight, alt: 'Atom Plasma on a lake town at blue hour: cyan accents' },
-  { id: 'sunset', label: 'Sunset', mood: 'neon', accents: ['#d26d1b', '#ea8421', '#c65116'], desk: sunset, launcher: launcherSunset, alt: 'Atom Plasma on a sunset with a tree silhouette: vivid orange accents' },
-  { id: 'dusk', label: 'Dusk', mood: 'soft', accents: ['#cdaef1', '#a9cdfd', '#d991b8'], desk: dusk, launcher: launcherDusk, alt: 'Atom Plasma on a starry pink dusk sky: lilac, periwinkle and rose accents' },
-  { id: 'clouds', label: 'Clouds', mood: 'light', accents: ['#1d78c2', '#4388d8', '#1e767d'], desk: clouds, launcher: launcherClouds, alt: 'Atom Plasma on a bright painted cloudscape: a light interface with deep blue accents' },
+  { id: 'aurora', label: 'Aurora', mood: 'soft', accents: ['#9cd06e', '#9ee083', '#db8ec1'], desk: aurora, launcher: launcherAurora, alt: 'Atom Plasma on the northern lights over a mountain range: green and rose accents', credit: 'C. Adams, NPS (public domain)' },
+  { id: 'summit', label: 'Summit', mood: 'soft', accents: ['#acbaf6', '#bfc6ff', '#8fabe2'], desk: summit, launcher: launcherSummit, alt: 'Atom Plasma on a snowy peak above the clouds: periwinkle accents', credit: 'lumoplank (CC0)' },
+  { id: 'dunes', label: 'Dunes', mood: 'soft', accents: ['#efa2d0', '#fdb6ad', '#b0a2d2'], desk: dunes, launcher: launcherDunes, alt: 'Atom Plasma on sand dunes at sunrise: pink and peach accents', credit: 'Patrick Myers, NPS (public domain)' },
+  { id: 'milkyway', label: 'Night sky', mood: 'void', accents: ['#b9bec6', '#81878d', '#d9dfe6'], desk: milkyway, launcher: launcherMilkyway, alt: 'Atom Plasma on the Milky Way over rock arches: quiet silver accents', credit: 'Chris Wonderly, NPS (public domain)' },
+  { id: 'forest', label: 'Forest', mood: 'light', accents: ['#3b3d40', '#84868a', '#616367'], desk: forest, launcher: launcherForest, alt: 'Atom Plasma on a misty forest: a light interface with graphite accents', credit: 'Jacob W. Frank, NPS (public domain)' },
+  { id: 'joshua', label: 'Sunset', mood: 'soft', accents: ['#deaccb', '#fdb6ac', '#b4a0cf'], desk: joshua, launcher: launcherJoshua, alt: 'Atom Plasma on a desert sunset with a Joshua tree: rose and lilac accents', credit: 'Alessandra Puig-Santana, NPS (public domain)' },
 ];

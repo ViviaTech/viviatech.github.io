@@ -1,12 +1,12 @@
 /* Shared by the project pages (layouts/ProjectPage.astro). */
 
 /* Atom Plasma's palette glides between wallpapers: registered colours can transition. */
-@property --atom-1 { syntax: '<color>'; inherits: true; initial-value: #88c9e2; }
-@property --atom-2 { syntax: '<color>'; inherits: true; initial-value: #97d4f3; }
-@property --atom-3 { syntax: '<color>'; inherits: true; initial-value: #d2b37c; }
-@property --raw-1 { syntax: '<color>'; inherits: true; initial-value: #88c9e2; }
-@property --raw-2 { syntax: '<color>'; inherits: true; initial-value: #97d4f3; }
-@property --raw-3 { syntax: '<color>'; inherits: true; initial-value: #c5a670; }
+@property --atom-1 { syntax: '<color>'; inherits: true; initial-value: #9cd06e; }
+@property --atom-2 { syntax: '<color>'; inherits: true; initial-value: #9ee083; }
+@property --atom-3 { syntax: '<color>'; inherits: true; initial-value: #db8ec1; }
+@property --raw-1 { syntax: '<color>'; inherits: true; initial-value: #9cd06e; }
+@property --raw-2 { syntax: '<color>'; inherits: true; initial-value: #9ee083; }
+@property --raw-3 { syntax: '<color>'; inherits: true; initial-value: #db8ec1; }
 
 html[data-atom-scene] {
   --accent: var(--atom-1);

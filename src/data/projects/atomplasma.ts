@@ -1,16 +1,17 @@
 /**
  * Atom Plasma. Every fact here comes from the project's README and CHANGELOG at v1.1.2
- * (github.com/ViviaTech/Atom-Plasma). Screenshots are the repository's own docs/showcase images.
+ * (github.com/ViviaTech/Atom-Plasma). Screenshots are clean captures of the real shell on copyright-free
+ * wallpapers (see atomplasma-looks.ts).
  * Update this file when a release ships; the page, homepage card and tests follow.
  */
-import controlCenter from '../../assets/projects/atomplasma/control-center.jpg';
-import fuji from '../../assets/projects/atomplasma/desks/fuji.jpg';
-import islandsClouds from '../../assets/projects/atomplasma/islands-clouds.jpg';
-import islandsNight from '../../assets/projects/atomplasma/islands-night.jpg';
-import launcherClouds from '../../assets/projects/atomplasma/launcher/clouds.jpg';
-import popup from '../../assets/projects/atomplasma/popup.jpg';
-import themeLauncher from '../../assets/projects/atomplasma/theme-launcher.jpg';
-import themeModules from '../../assets/projects/atomplasma/theme-modules.jpg';
+import deskClock from '../../assets/projects/atomplasma/desk-clock.jpg';
+import aurora from '../../assets/projects/atomplasma/desks/aurora.jpg';
+import milkyway from '../../assets/projects/atomplasma/desks/milkyway.jpg';
+import summit from '../../assets/projects/atomplasma/desks/summit.jpg';
+import islandsDark from '../../assets/projects/atomplasma/islands-dark.jpg';
+import islandsLight from '../../assets/projects/atomplasma/islands-light.jpg';
+import launcherAurora from '../../assets/projects/atomplasma/launcher/aurora.jpg';
+import launcherForest from '../../assets/projects/atomplasma/launcher/forest.jpg';
 import type { Project } from '../../lib/projects';
 
 const REPO = 'https://github.com/ViviaTech/Atom-Plasma';
@@ -41,55 +42,52 @@ const project: Project = {
   channel: 'Stable (beta and alpha channels available)',
   license: 'GPL-3.0-or-later',
   compatibility: 'KDE Plasma 6.8 on Wayland',
-  cover: { image: fuji, alt: 'An Atom Plasma desktop on a mountain lake wallpaper, with glass islands along the bottom edge' },
+  cover: { image: aurora, alt: 'An Atom Plasma desktop on the northern lights over a mountain range, with glass islands along the bottom edge' },
   spotlights: [
     {
       title: 'Atom’s launcher',
-      text: 'Apps on orbital rings around a glass core. On a light wallpaper, the whole interface turns light.',
-      images: [{ image: launcherClouds, alt: 'Atom’s launcher in light mode over a painted cloudscape: app icons on rings around a glass core' }],
+      text: 'Apps on orbital rings around a glass core, in the wallpaper’s colours.',
+      images: [{ image: launcherAurora, alt: 'Atom’s launcher over the aurora wallpaper: app icons on a ring around a glass core, green accents' }],
       span: 7,
       focus: '50% 50%',
     },
     {
-      title: 'Two launchers, seven materials',
-      text: 'Atom’s rings or Simplified rows, over Solid, Satin, Aurora, Sanded glass, Blur, Clear or Liquid glass.',
-      images: [{ image: themeLauncher, alt: 'The Theme page choosing a launcher style and one of seven backdrop materials' }],
+      title: 'Light wallpaper, light interface',
+      text: 'On a bright wallpaper the whole launcher turns light, glass and all.',
+      images: [{ image: launcherForest, alt: 'Atom’s launcher in light mode over a misty forest: a pale glass ring and core' }],
       span: 5,
-      focus: '88% 56%',
-      zoom: 1.12,
+      focus: '66% 50%',
+      zoom: 1.3,
     },
     {
       title: 'Glass islands',
       text: 'Notches on the screen’s edge that follow the wallpaper, dark or light, and dock under a maximized window.',
       images: [
-        { image: islandsNight, alt: 'The meters, status and clock islands in dark glass over a night wallpaper', label: 'Night · dark glass' },
-        { image: islandsClouds, alt: 'The same islands in light frosted glass over a bright wallpaper', label: 'Clouds · light glass' },
+        { image: islandsDark, alt: 'The meters, status and clock islands in dark glass over the aurora wallpaper', label: 'Aurora · dark glass' },
+        { image: islandsLight, alt: 'The same islands in light glass over the misty forest', label: 'Forest · light glass' },
       ],
       span: 5,
     },
     {
-      title: 'One morphing sheet',
-      text: 'Every popup grows out of the island you clicked. Here, the control center.',
-      images: [{ image: controlCenter, alt: 'The control center open above the status island, with network, audio and brightness controls' }],
+      title: 'A desk that matches',
+      text: 'The desk clock, date and weather in the wallpaper’s palette, with Clawd keeping Claude Code company.',
+      images: [{ image: deskClock, alt: 'The desk clock, date and weather over a snowy summit, with a small pixel-art creature on top' }],
       span: 7,
-      focus: '96% 96%',
-      zoom: 1.35,
+      focus: '70% 40%',
     },
     {
-      title: 'Frosted popups',
-      text: 'The calendar opens on the same sheet, frosted over a pale wallpaper.',
-      images: [{ image: popup, alt: 'A misty torii gate wallpaper with a frosted calendar popup in the corner' }],
+      title: 'Void, for night skies',
+      text: 'On a near-black wallpaper Atom picks Void: silver accents and quiet glass.',
+      images: [{ image: milkyway, alt: 'Atom Plasma on the Milky Way over rock arches, with silver-grey islands' }],
       span: 6,
-      focus: '84% 86%',
-      zoom: 1.35,
+      focus: '50% 80%',
     },
     {
-      title: 'Optional modules',
-      text: 'Claude and Gemini usage meters, or modules of your own, each switched on or off.',
-      images: [{ image: themeModules, alt: 'The Misc Modules page with toggles for the Claude and Gemini modules' }],
+      title: 'Soft, for pale skies',
+      text: 'A periwinkle palette from a snowy summit, carried into every island and the desk.',
+      images: [{ image: summit, alt: 'Atom Plasma on a snowy summit above the clouds, with periwinkle accents' }],
       span: 6,
-      focus: '96% 36%',
-      zoom: 1.08,
+      focus: '50% 70%',
     },
   ],
   features: [

@@ -12,8 +12,8 @@ resources:
     href: https://github.com/ViviaTech/Atom-Plasma/blob/main/CHANGELOG.md
   - label: Architecture notes
     href: https://github.com/ViviaTech/Atom-Plasma/blob/main/docs/ARCHITECTURE.md
-cover: ../../assets/projects/atomplasma/desks/dusk.jpg
-coverAlt: An Atom Plasma desktop on a starry pink dusk wallpaper, with glass islands along the bottom edge
+cover: ../../assets/projects/atomplasma/desks/dunes.jpg
+coverAlt: An Atom Plasma desktop on sand dunes at sunrise, with glass islands along the bottom edge
 ---
 
 A Linux desktop can look like anything. Getting it to look like *one thing* is the hard part. Colors, panels, window borders, the terminal, the editor, the browser and the login screen are all themed in different places, and the result tends to come apart the moment you change the wallpaper or plug in another monitor.

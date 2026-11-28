@@ -18,7 +18,7 @@ interface Props {
 const { project } = Astro.props;
 const stable = project.status === 'stable';
 const isAtom = project.slug === 'atomplasma';
-const looks = isAtom ? ['fuji', 'night', 'sunset', 'clouds'].map((id) => LOOKS.find((l) => l.id === id)!) : [];
+const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((id) => LOOKS.find((l) => l.id === id)!) : [];
 // Palette dots: one rule per look, keyed on the card's data-look (no inline styles under the CSP).
 const css = looks
   .map(
