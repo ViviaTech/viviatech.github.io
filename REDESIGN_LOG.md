@@ -200,7 +200,7 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
   bulk (wrappers, every string, data getters, client strings, tests) is delegated to Gemini (thread
   "Translate ViVia site to European Portuguese"), uncommitted in the working tree. **Resume: when it
   reports, review `git diff --stat`, build, verify:ui, screenshot /pt/ pages, then commit + push.**
-- **Pending GV fixes (after the translation lands; they touch the same files):** hero CTA "See Inside"
+- GV fixes, done after M9 (were pending): hero CTA "See Inside"
   → "Try it live" (scroll + launch); a Try-it-live pill on the stage's corner (dock is below the
   fold); spine labels only when x ≥ 132; HEAD should follow branches and the next panel; HEAD chip
   only after #top; spine contrast 40% / 11 px; log jumper: reopen must unhide all, ArrowUp from the
@@ -221,6 +221,16 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
   progress, the Aperture stills): the minifier folds `animation` + `animation-timeline` into one
   shorthand that browsers reject. Written as longhands now (comment in place). The stills now fade in
   past the hero as designed.
+
+### GV follow-up (2026-11-28)
+- Hero CTA "See Inside" → "Try it live" (scrolls to the stage and launches; phones: the demo page);
+  a "Try it live" pill on the stage's corner; HEAD follows side-topic branches and the branch to the
+  next project (ring + label move there); HEAD chip hidden while the hero is on screen; spine contrast
+  40 %, labels 11 px and only when there's room (x ≥ 132); log jumper reopens unfiltered, ArrowUp from
+  the filter goes to the last entry, Enter follows the first match (Esc first clears the search, a
+  second Esc closes: native search-field behaviour); no pointless same-origin sandbox, the frame gets
+  `allow="clipboard-write"`; the stage tour follows the site's motion switch; the pre-decode timer is
+  cleared; no double divider in live mode.
 
 ## Copy to review (for the owner)
 - Atom Plasma: the desk note ("A web recreation running Atom's own palette engine…"), the "Real

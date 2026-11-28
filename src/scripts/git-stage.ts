@@ -4,6 +4,7 @@
  * stops once someone picks a view (or under reduced motion).
  */
 import { t } from '../i18n/client';
+import { motionPaused, onMotionChange } from './motion';
 import { openLightbox } from './lightbox';
 import { track } from './track';
 
@@ -20,11 +21,11 @@ if (root) {
   const themeCaption = root.querySelector<HTMLElement>('[data-gcaption-theme]')!;
   const views = viewButtons.map((b) => b.dataset.gview!);
   const labels = viewButtons.map((b) => b.textContent!.trim());
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let viewIndex = 0;
   let theme: 'dark' | 'light' = 'dark';
-  let playing = !reduced.matches;
+  let playing = !motionPaused();
+  let warm = 0;
   let inView = false;
   let held = false;
   let timer = 0;
@@ -70,12 +71,14 @@ if (root) {
 
   function schedule() {
     window.clearTimeout(timer);
+    window.clearTimeout(warm);
     viewButtons.forEach((b) => b.classList.remove('is-timing'));
     if (!playing || !inView || document.hidden) return;
     const next = (viewIndex + 1) % views.length;
     void viewButtons[viewIndex].offsetWidth;
     viewButtons[viewIndex].classList.add('is-timing');
-    window.setTimeout(() => prepare(frameOf(next, theme)), TOUR_MS - 1800);
+    window.clearTimeout(warm);
+    warm = window.setTimeout(() => prepare(frameOf(next, theme)), TOUR_MS - 1800);
     timer = window.setTimeout(() => {
       if (held) return schedule();
       show(next, theme);
@@ -131,7 +134,8 @@ if (root) {
     { threshold: 0.35 },
   ).observe(stage);
   document.addEventListener('visibilitychange', schedule);
-  reduced.addEventListener('change', () => reduced.matches && setPlaying(false));
+  // The site's motion switch (and reduced motion, its default) stops the tour.
+  onMotionChange((paused) => paused && setPlaying(false));
 
   root.querySelector('[data-gstage-expand]')?.addEventListener('click', () => {
     const active = frames.find((f) => f.classList.contains('is-active'));
@@ -150,7 +154,8 @@ if (root) {
       live.className = 'glive';
       live.title = t('Git Visualizer, live: the extension’s real interface on a sample repository', 'Git Visualizer ao vivo: a interface real da extensão num repositório de exemplo');
       live.src = `/demo/git-visualizer/?theme=${theme}`;
-      live.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      // Same-origin, our own code: a sandbox would isolate nothing. Copying commit hashes needs this.
+      live.allow = 'clipboard-write';
       live.addEventListener('load', () => live?.focus(), { once: true });
       stage.append(live);
     } else live.focus();
@@ -161,6 +166,17 @@ if (root) {
     delete root.dataset.live;
     liveButton?.focus();
   });
+
+  // The hero's "Try it live" and the stage corner's pill: scroll to the stage and launch (wide screens;
+  // small ones follow the link to the demo page).
+  document.querySelectorAll<HTMLAnchorElement>('[data-glive-cta]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (window.innerWidth <= 900 || !liveButton) return;
+      e.preventDefault();
+      root.scrollIntoView({ behavior: motionPaused() ? 'auto' : 'smooth', block: 'center' });
+      liveButton.click();
+    }),
+  );
 
   setPlaying(playing);
 }

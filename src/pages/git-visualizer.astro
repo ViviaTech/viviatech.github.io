@@ -71,7 +71,7 @@ Astro.csp?.insertDirective("frame-src 'self'");
         <a class="btn btn--primary" href="#install">
           {t({ en: 'Get Started', pt: 'Começar' })} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn btn--ghost" href="#inside">{t({ en: 'See Inside', pt: 'Ver por dentro' })}</a>
+        <a class="btn btn--ghost" href="/demo/git-visualizer/" data-glive-cta><span class="live-dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
       </Intro>
     </div>
     <div class="phero__stage">
@@ -241,6 +241,14 @@ Astro.csp?.insertDirective("frame-src 'self'");
 </ProjectPage>
 
 <style>
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok) 25%, transparent);
+  }
+
   .oneline {
     display: grid;
     gap: var(--s-3);

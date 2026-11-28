@@ -18,11 +18,12 @@ interface SpineNode {
 
 if (product && svg) {
   let nodes: SpineNode[] = [];
-  let branches: { name: string; y0: number; y1: number }[] = [];
+  let branches: { id: string; name: string; y0: number; y1: number }[] = [];
   let x = 0;
   let show = false;
   let labels = false;
-  let head = -1;
+  let head = '';
+  let nextPoint: [number, number] | null = null;
   let lit: SVGPathElement | null = null;
   let litLength = 0;
   let mainEnd = 0;
@@ -44,7 +45,7 @@ if (product && svg) {
     const contentLeft = box.left + parseFloat(getComputedStyle(container).paddingLeft);
     x = Math.round(contentLeft - 26);
     show = window.innerWidth >= 1100 && x >= 18;
-    labels = x >= 104;
+    labels = x >= 132;
     nodes = [...document.querySelectorAll<HTMLElement>('[data-commit]')].map((section) => {
       const anchor = section.querySelector<HTMLElement>('.eyebrow, .intro__kicker') ?? section;
       const r = anchor.getBoundingClientRect();
@@ -52,7 +53,7 @@ if (product && svg) {
     });
     branches = [...document.querySelectorAll<HTMLElement>('[data-branch]')].map((b) => {
       const r = b.getBoundingClientRect();
-      return { name: b.dataset.branch ?? '', y0: Math.round(r.top + window.scrollY - top - 6), y1: Math.round(r.bottom + window.scrollY - top + 6) };
+      return { id: b.id, name: b.dataset.branch ?? '', y0: Math.round(r.top + window.scrollY - top - 6), y1: Math.round(r.bottom + window.scrollY - top + 6) };
     });
     draw();
   }
@@ -88,6 +89,7 @@ if (product && svg) {
       const cy = Math.round(r.top - top + r.height / 2);
       const cx = Math.round(r.left - product!.getBoundingClientRect().left);
       el('path', { class: 'spine__next', d: `M${x} ${mainEnd}V${cy - 30}C${x} ${cy - 8} ${x + 8} ${cy} ${cx} ${cy}` });
+      nextPoint = [cx, cy];
       el('circle', { class: 'spine__node spine__node--branch', cx, cy, r: 4 });
       if (labels) el('text', { class: 'spine__label spine__label--branch', x: x - 14, y: cy - 34, 'text-anchor': 'end' }, 'atom-plasma');
     }
@@ -98,10 +100,11 @@ if (product && svg) {
     });
     el('circle', { class: 'spine__ring', cx: x, cy: first, r: 10, 'data-ring': '' });
     if (labels) el('text', { class: 'spine__label spine__label--head', x: x - 14, y: first + 4, 'text-anchor': 'end', 'data-head-label': '' }, 'HEAD → main');
-    head = -1;
+    head = '';
     update();
   }
 
+  /** HEAD: the section being read, a side topic's branch while reading it, or the way to the next project. */
   function update() {
     const main = nodes.filter((n) => !n.next);
     if (!main.length) return;
@@ -109,25 +112,35 @@ if (product && svg) {
     const at = window.scrollY + window.innerHeight * 0.45 - top;
     let i = 0;
     while (i < main.length - 1 && main[i + 1].y <= at) i++;
-    if (i === head) return;
-    head = i;
-    if (headMsg) headMsg.textContent = main[i].msg;
-    document.querySelectorAll('[data-gitlog-list] li').forEach((li) => li.classList.toggle('is-head', (li as HTMLElement).dataset.entry === main[i].el.id));
+    const branch = branches.find((b) => at >= b.y0 && at <= b.y1);
+    const next = nodes.find((n) => n.next);
+    const onNext = Boolean(next && at >= next.y - window.innerHeight * 0.25);
+    const ref = onNext ? 'atom-plasma' : branch ? branch.name : 'main';
+    const key = `${i}:${ref}`;
+    if (key === head) return;
+    head = key;
+    if (headMsg) headMsg.textContent = onNext ? next!.msg : branch ? branch.name : main[i].msg;
+    const entry = onNext ? 'next' : branch ? branch.id : main[i].el.id;
+    document.querySelectorAll('[data-gitlog-list] li').forEach((li) => li.classList.toggle('is-head', (li as HTMLElement).dataset.entry === entry));
     if (!show) return;
     const y = main[i].y;
     lit?.setAttribute('stroke-dashoffset', String(litLength - (y - main[0].y)));
     svg!.querySelectorAll<SVGCircleElement>('.spine__node[data-i]').forEach((c) => {
       const k = Number(c.dataset.i);
-      c.classList.toggle('is-past', k < i);
-      c.classList.toggle('is-head', k === i);
+      c.classList.toggle('is-past', k < i || (k === i && ref !== 'main'));
+      c.classList.toggle('is-head', k === i && ref === 'main');
     });
+    // The ring sits on HEAD: a commit on main, the side topic's branch, or the branch to the next project.
+    const [rx, ry] = onNext && nextPoint ? nextPoint : branch ? [x + 14, branch.y0 + 34] : [x, y];
     const ring = svg!.querySelector<SVGCircleElement>('[data-ring]');
-    ring?.setAttribute('cy', String(y));
+    ring?.setAttribute('cx', String(rx));
+    ring?.setAttribute('cy', String(ry));
     const label = svg!.querySelector<SVGTextElement>('[data-head-label]');
     if (label) {
-      // HEAD and a tag on the same commit: HEAD goes just above.
-      const tagged = Boolean(main[i].tag);
-      label.setAttribute('y', String(y + (tagged ? -10 : 4)));
+      label.textContent = `HEAD → ${ref}`;
+      // HEAD and a tag (or a branch name) at the same height: HEAD goes just above.
+      const crowded = ref !== 'main' || Boolean(main[i].tag);
+      label.setAttribute('y', String(ry + (crowded ? -14 : 4)));
     }
   }
 
@@ -152,7 +165,10 @@ if (product && svg) {
   // Images and fonts settle the layout: measure again once everything has loaded.
   window.addEventListener('load', measure, { once: true });
   measure();
-  document.documentElement.classList.add('gitlog-ready');
+  // The HEAD chip appears once the reader has left the hero (it would sit on the stage there).
+  const hero = document.getElementById('top');
+  if (hero) new IntersectionObserver(([e]) => document.documentElement.classList.toggle('gitlog-ready', !e.isIntersecting)).observe(hero);
+  else document.documentElement.classList.add('gitlog-ready');
 }
 
 // ---- The log jumper: `/` opens it; j/k or the arrows move; Enter checks out (scrolls there).
@@ -163,7 +179,7 @@ if (dialog) {
   const open = () => {
     if (dialog.open) return;
     filter.value = '';
-    items().forEach((li) => (li.hidden = false));
+    dialog.querySelectorAll<HTMLLIElement>('[data-gitlog-list] li').forEach((li) => (li.hidden = false));
     dialog.showModal();
     filter.focus();
   };
@@ -182,10 +198,16 @@ if (dialog) {
     const list = items();
     const links = list.map((li) => li.querySelector('a')!);
     const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    // Enter in the filter checks out the first match.
+    if (e.key === 'Enter' && e.target === filter && links[0]) {
+      e.preventDefault();
+      links[0].click();
+      return;
+    }
     const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0;
     if (!step || (e.target === filter && (e.key === 'j' || e.key === 'k'))) return;
     e.preventDefault();
-    links[(at + step + links.length) % links.length]?.focus();
+    links[at < 0 ? (step > 0 ? 0 : links.length - 1) : (at + step + links.length) % links.length]?.focus();
   });
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || (e.target as Element).closest('a')) dialog.close();
