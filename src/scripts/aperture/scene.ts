@@ -210,8 +210,12 @@ interface Part {
   mesh: Mesh;
   /** 0: ring (band, arcs), 1: V. */
   kind: 0 | 1;
-  /** Which way it moves when the ring opens (unit, in the logo's plane). */
-  dir: P2;
+  /** Scatter offset in Services: x scales with p.ex * BAND_R, y with BAND_R, z in world units. */
+  scatterPos: Vec3;
+  /** Gentle 3D tumble angles (degrees) when scattered in Services. */
+  scatterRot: Vec3;
+  /** Unique phase offset for weightless floating in Services. */
+  phase: number;
   arc: boolean;
 }
 
@@ -219,25 +223,38 @@ function parts(): Part[] {
   const out: Part[] = [];
   const make = () => ({ pos: [], nor: [], idx: [] }) as Mesh;
   const bandProf = profile(BAND_W, BAND_D, 0.06, true);
-  // The band in two halves, so the ring can open.
-  for (const [a0, a1, dir] of [[-90, 90, [1, 0]], [90, 270, [-1, 0]]] as const) {
+  // The band in two halves, so the ring can open; at services (spin -180°) half 0 sits left, half 1 right.
+  const bandScatter: readonly [number, number, Vec3, Vec3, number][] = [
+    [-90, 90, [-0.82, 0.08, -0.3], [14, 22, -6], 0.4],
+    [90, 270, [0.82, -0.06, -0.3], [-12, -22, 8], 2.5],
+  ];
+  for (const [a0, a1, scatterPos, scatterRot, phase] of bandScatter) {
     const mesh = make();
     sweep(mesh, BAND_R, bandProf, a0, a1, 280);
-    out.push({ mesh, kind: 0, dir: [dir[0], dir[1]], arc: false });
+    out.push({ mesh, kind: 0, scatterPos, scatterRot, phase, arc: false });
   }
   const arcProf = profile(ARC_W, ARC_D, 0.045, false);
+  // Outer arcs (after -180° spin): upper-left, upper-right, lower-right, bottom, lower-left.
+  // Scattered outside the left/right edges & corners of the two Services banners so they float visibly.
+  const arcScatter: readonly [Vec3, Vec3, number][] = [
+    [[-0.78, 0.48, 0.6], [20, -16, 12], 1.1],
+    [[0.66, 0.56, 0.8], [-16, 18, -10], 3.4],
+    [[0.64, -0.22, 0.4], [12, -24, 8], 4.8],
+    [[0.74, 1.32, 0.3], [-18, -14, 16], 5.6],
+    [[-0.64, -0.26, 0.4], [-14, 24, -8], 2.0],
+  ];
   // SVG angles run clockwise (y down); the world's run counter-clockwise.
-  for (const gap of GAPS) {
+  GAPS.forEach((gap, idx) => {
     const mesh = make();
     const from = -(gap + 72 - HALF_GAP), to = -(gap + HALF_GAP);
     sweep(mesh, ARC_R, arcProf, from, to, 110);
-    const mid = (((from + to) / 2) * Math.PI) / 180;
-    out.push({ mesh, kind: 0, dir: [Math.cos(mid), Math.sin(mid)], arc: true });
-  }
+    const [scatterPos, scatterRot, phase] = arcScatter[idx];
+    out.push({ mesh, kind: 0, scatterPos, scatterRot, phase, arc: true });
+  });
   // The V is one piece: both strokes in one mesh.
   const v = make();
   for (const poly of V_SVG) prism(v, poly, 0.07);
-  out.push({ mesh: v, kind: 1, dir: [0, 0], arc: false });
+  out.push({ mesh: v, kind: 1, scatterPos: [0, 0, 0], scatterRot: [-8, -14, 4], phase: 4.1, arc: false });
   return out;
 }
 
@@ -362,15 +379,21 @@ export interface Pose {
   ex: number;
   ey: number;
   zsep: number;
+  /** 0: closed ring; 1: pieces scattered around the sides with zero-gravity floating (Services). */
+  scatter: number;
   exposure: number;
   cap: number;
   vBack: number;
-  /** 1: the flat, full-light mark (at rest in the hero); 0: the cinematic material. */
+  vcx: number;
+  vcy: number;
+  vr: number;
+  /** 1: the flat, full-light mark (at rest in the hero); 0: the dark metallic material. */
   flat: number;
 }
-const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vBack', 'flat'];
+const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'scatter', 'exposure', 'cap', 'vBack', 'vcx', 'vcy', 'vr', 'flat'];
 const SPIN = KEYS.indexOf('spin');
 const FLAT = KEYS.indexOf('flat');
+const SCATTER = KEYS.indexOf('scatter');
 
 /** What the page tells the scene: the viewport, each anchor's scroll position and the rects to frame (viewport px at that anchor). */
 export interface Layout {
@@ -386,11 +409,12 @@ export interface Layout {
 
 const mid = (r: Rect): P2 => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose => ({
-  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vBack: 0, flat: 0, ...p,
+  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, scatter: 0, exposure: 1, cap: 1, vBack: 0, flat: 0,
+  vcx: p.cx, vcy: p.cy, vr: p.r, ...p,
 });
 
 /** Each anchor's pose and how much it follows the page while that section is read (pin). */
-function poseFor(name: string, { W, H, rects }: Layout): { p: Pose; pin: number } {
+function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Pose; pin: number } {
   const s = Math.min(W, H);
   const fallback: Rect = [W * 0.2, H * 0.3, W * 0.8, H * 0.7];
   switch (name) {
@@ -398,7 +422,7 @@ function poseFor(name: string, { W, H, rects }: Layout): { p: Pose; pin: number 
       // Where the hero's mark is (the SVG ring's viewBox is 744 wide, its band's radius 297).
       const m = rects.top ?? [W * 0.6, H * 0.3, W * 0.9, H * 0.7];
       const [cx, cy] = mid(m);
-      // At rest it is the mark in full light; the cinematic look comes in as the page starts to move.
+      // At rest it is the mark in full light; the metallic look comes in as the page starts to move.
       return { p: pose({ cx, cy, r: ((m[2] - m[0]) * 297) / 744, cap: 0, flat: 1 }), pin: 1 };
     }
     case 'deep':
@@ -411,27 +435,59 @@ function poseFor(name: string, { W, H, rects }: Layout): { p: Pose; pin: number 
       return { p: pose({ cx: W * 0.5, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: 0, spin: -72, zsep: 0.3, exposure: 0.9 }), pin: 1 };
     }
     case 'projects': {
+      // Large ring encircling and framing both project cards.
       const g = rects.projects ?? fallback;
       const [cx, cy] = mid(g);
-      return { p: pose({ cx, cy, r: (g[2] - g[0]) * 0.55, tilt: -52, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
+      const r = Math.max((g[2] - g[0]) * 0.66, 0.56 * Math.hypot(g[2] - g[0], g[3] - g[1]));
+      return { p: pose({ cx, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
     }
-    case 'why':
-      return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: W * 0.5, tilt: -82, spin: -144, exposure: 0.88, vBack: 4 }), pin: 0.35 };
+    case 'why': {
+      // Colossal ring framing the left heading, its right rim sweeping down the gutter beside the list.
+      const h = rects.why ?? [W * 0.08, H * 0.25, W * 0.4, H * 0.75];
+      const r = Math.min(Math.max(H * 0.56, (h[2] - h[0]) * 1.15), H * 0.68);
+      const cx = h[2] - r + Math.min(W * 0.055, 72);
+      return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -144, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0.25 };
+    }
     case 'services': {
-      // The ring opens around the two panels; the V waits behind, in one piece.
+      // Pieces scatter around the outer sides and corners of the two service banners and float gently.
       const g = rects.services ?? fallback;
-      const [cx, cy] = mid(g);
-      return { p: pose({ cx, cy, r: Math.min((g[2] - g[0]) * 0.34, H * 0.48), tilt: -6, spin: -180, ex: 1.4, ey: 0.5, zsep: 1.2, exposure: 0.9, vBack: 5 }), pin: 1 };
+      const cx = (g[0] + g[2]) / 2;
+      const cy = g[1] + Math.min((g[3] - g[1]) * 0.34, H * 0.32);
+      const r = Math.min((g[2] - g[0]) * 0.24, H * 0.32);
+      const ex = ((g[2] - g[0]) * 0.5) / Math.max(r, 1);
+      const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] - (g[2] - g[0]) * 0.13);
+      const vcy = Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.23, 195));
+      return {
+        p: pose({
+          cx, cy, r, tilt: -6, spin: -180, ex, ey: 0.4, zsep: 0.8, scatter: 1,
+          vcx, vcy, vr: Math.min(s * 0.16, 145), vBack: 0, exposure: 0.96,
+        }),
+        pin: 1,
+      };
     }
     case 'journal':
-      return { p: pose({ cx: W * 0.8, cy: H * 0.3, r: s * 0.2, tilt: -35, yaw: -25, spin: -216, exposure: 0.72 }), pin: 0.2 };
+      // Reassembled and lying down into a sleek metallic horizon beneath the Journal.
+      return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: Math.min(W * 0.52, H * 0.86), tilt: -82, yaw: 0, spin: -216, exposure: 0.88, vBack: 4 }), pin: 0.35 };
     case 'contact':
     case 'end': {
-      // Whole again, the ring around the invitation's copy; arcs back in register (a multiple of 72°).
-      const c = rects.contact ?? fallback;
-      const [cx, cy] = mid(c);
-      const r = Math.max(0.56 * Math.hypot(c[2] - c[0], c[3] - c[1]), s * 0.3);
-      return { p: pose({ cx, cy, r, spin: -288, vBack: 7, exposure: name === 'end' ? 0.55 : 0.92 }), pin: 1 };
+      // Three-quarters of the ring frame the invitation from the lower-left (the rest tucked behind
+      // the left border and footer); the V rests in the open space to the right.
+      const c = (name === 'end' ? rects.end : rects.contact) ?? rects.contact ?? fallback;
+      const r = Math.min(Math.max(0.46 * Math.hypot(c[2] - c[0], c[3] - c[1]), s * 0.38), H * 0.43);
+      const cx = Math.min(c[0] + (c[2] - c[0]) * 0.26, r * 0.72);
+      const cy = Math.max(c[3] + r * 0.12, (layoutTop ?? 64) + r * 0.84);
+      const rightEdge = Math.max(c[2] + 180, W - c[0]);
+      const vcx = Math.min(W - Math.max(115, s * 0.14), c[2] + (rightEdge - c[2]) * 0.62);
+      const vr = Math.min(s * 0.25, Math.max(115, (W - c[2]) * 0.34));
+      const vcy = Math.max((c[1] + c[3]) * 0.5, (layoutTop ?? 64) + vr * 0.78);
+      return {
+        p: pose({
+          cx, cy, r, tilt: -10, yaw: 14, spin: -288, zsep: 0.3,
+          vcx, vcy, vr, vBack: 0,
+          exposure: name === 'end' ? 0.88 : 0.94,
+        }),
+        pin: 1,
+      };
     }
     default:
       return { p: pose({ cx: W / 2, cy: H / 2, r: s * 0.3, exposure: 0.6 }), pin: 0 };
@@ -563,13 +619,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   let accent: Vec3 = [1, 1, 1];
   let frame = 0;
   let last = 0;
+  let floatT = 0;
   let vHook: ((v: number) => void) | null = null;
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
     const { p, pin } = built[i];
     const dy = (window.scrollY - (layout.marks[i] ?? 0)) * pin;
-    return flatten({ ...p, cy: p.cy - dy });
+    return flatten({ ...p, cy: p.cy - dy, vcy: p.vcy - dy });
   }
 
   function target() {
@@ -592,7 +649,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
    */
   function vPlace(p: Pose): [number, number, number, number] {
     const L = layout.letter;
-    if (!L || still || override) return [0, p.cx, p.cy, p.r];
+    if (!L || still || override) return [0, p.vcx, p.vcy, p.vr];
     const y = window.scrollY;
     const ly = L[1] - y;
     const top = layout.top ?? 64;
@@ -600,12 +657,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const leave = smooth((ly - top + 10) / 50);
     // Never out of the ring at rest at the top (tall screens show the heading at load).
     const f = arrive * leave * smooth(y / 160);
-    if (f <= 0) return [0, p.cx, p.cy, p.r];
+    if (f <= 0) return [0, p.vcx, p.vcy, p.vr];
     const lr = L[2] / V_H;
     const tx = L[0] - V_CX * lr, ty = ly - V_CY * lr;
     // Scale in log space, so the size change reads as travelling in depth.
-    const r = Math.exp(Math.log(Math.max(p.r, 1)) + (Math.log(lr) - Math.log(Math.max(p.r, 1))) * f);
-    return [f, p.cx + (tx - p.cx) * f, p.cy + (ty - p.cy) * f, r];
+    const r = Math.exp(Math.log(Math.max(p.vr, 1)) + (Math.log(lr) - Math.log(Math.max(p.vr, 1))) * f);
+    return [f, p.vcx + (tx - p.vcx) * f, p.vcy + (ty - p.vcy) * f, r];
   }
 
   /** Screen space to the camera: a radius in px sets the depth. */
@@ -631,11 +688,22 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const yawScale = Math.min(1, 500 / Math.max(p.r, 1));
     const yaw = deg(p.yaw + focus[0]) + look[0] * deg(3 * yawScale);
     const logo = multiply(translate(...centre), multiply(rotY(yaw), rotX(tilt)));
-    // The V: in the ring, or on its letter (straight from the scroll, so it sticks to the text).
+    // The V: in the ring, off to the side (Services / Contact), or docked on its heading letter.
     const [vf, vcx, vcy, vr] = vPlace(p);
     const vAt = place(vcx, vcy, vr);
-    const vDist = Math.hypot(vAt[0], vAt[1], vAt[2] - p.vBack - EYE_Z);
-    const vee = multiply(translate(vAt[0], vAt[1], vAt[2] - p.vBack), multiply(rotY(yaw * (1 - vf)), rotX(tilt * (1 - vf))));
+    const vReach = Math.hypot(vAt[0], vAt[1], vAt[2] - EYE_Z);
+    const sc = Math.max(0, Math.min(1, p.scatter));
+    const vPart = meshes[meshes.length - 1];
+    const vBobX = sc * Math.sin(floatT * 0.52 + vPart.phase) * 0.42;
+    const vBobY = sc * Math.cos(floatT * 0.41 + vPart.phase * 1.2) * 0.52;
+    const vBobZ = sc * Math.sin(floatT * 0.34 + vPart.phase * 0.8) * 0.35;
+    const vRotX = tilt * (1 - vf) + sc * (deg(vPart.scatterRot[0]) + Math.sin(floatT * 0.36 + vPart.phase) * deg(4.5));
+    const vRotY = yaw * (1 - vf) + sc * (deg(vPart.scatterRot[1]) + Math.cos(floatT * 0.29 + vPart.phase) * deg(6));
+    const vRotZ = sc * (deg(vPart.scatterRot[2]) + Math.sin(floatT * 0.25 + vPart.phase * 1.4) * deg(3.5));
+    const vee = multiply(
+      translate(vAt[0] + vBobX, vAt[1] + vBobY, vAt[2] - p.vBack + vBobZ),
+      multiply(rotY(vRotY), multiply(rotX(vRotX), rotZ(vRotZ))),
+    );
     // The key light leans toward the pointer: glints slide along the chamfers as it moves.
     const light: Vec3 = [0.45 + look[0] * 0.8, 0.7 - look[1] * 0.6, 0.55];
     const reach = Math.hypot(centre[0], centre[1], centre[2] - EYE_Z);
@@ -656,6 +724,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
 
     const flat = Math.max(0, Math.min(1, p.flat));
     const fogNear = Math.max(4, reach - 6 * (1 - flat)) + 2 * flat;
+    const vFlat = Math.max(flat, vf);
+    const vFogNear = Math.max(4, vReach - 6 * (1 - vFlat)) + 2 * vFlat;
     for (const part of meshes) {
       const isV = part.kind === 1;
       const shown = isV ? showV : showRing;
@@ -667,16 +737,26 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       } else {
         const spin = deg((part.arc ? arcSpin : p.spin) + focus[1]);
         const oz = part.arc ? -p.zsep : -p.zsep * 0.5;
-        m = multiply(logo, multiply(translate(part.dir[0] * p.ex * BAND_R, part.dir[1] * p.ey * BAND_R, oz), rotZ(spin)));
+        const fx = sc * Math.sin(floatT * 0.54 + part.phase) * 0.55;
+        const fy = sc * Math.cos(floatT * 0.43 + part.phase * 1.3) * 0.65;
+        const fz = sc * Math.sin(floatT * 0.35 + part.phase * 0.7) * 0.45;
+        const sx = part.scatterPos[0] * p.ex * BAND_R * sc + fx;
+        const sy = part.scatterPos[1] * BAND_R * sc + fy;
+        const sz = oz + part.scatterPos[2] * sc + fz;
+        const srx = sc * (deg(part.scatterRot[0]) + Math.sin(floatT * 0.37 + part.phase) * deg(5));
+        const sry = sc * (deg(part.scatterRot[1]) + Math.cos(floatT * 0.31 + part.phase * 1.1) * deg(6));
+        const srz = sc * (deg(part.scatterRot[2]) + Math.sin(floatT * 0.27 + part.phase * 1.4) * deg(4));
+        const local = sc > 1e-4 ? multiply(rotY(sry), multiply(rotX(srx), rotZ(spin + srz))) : rotZ(spin);
+        m = multiply(logo, multiply(translate(sx, sy, sz), local));
       }
       gl!.colorMask(shown, shown, shown, shown);
       gl!.uniformMatrix4fv(u.uModel, false, m);
       gl!.uniform1i(u.uKind, part.kind);
-      gl!.uniform1f(u.uFlat, isV ? Math.max(flat, vf) : flat);
+      gl!.uniform1f(u.uFlat, isV ? vFlat : flat);
       // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.
       gl!.uniform1f(u.uExposure, isV ? p.exposure + (1 - p.exposure) * vf : p.exposure);
       gl!.uniform1f(u.uCapMix, Math.max(0, Math.min(1, p.cap)) * (isV ? 1 - vf : 1));
-      gl!.uniform1f(u.uFogNear, isV ? fogNear + vf * Math.max(0, vDist + 2 - fogNear) : fogNear);
+      gl!.uniform1f(u.uFogNear, isV ? vFogNear : fogNear);
       gl!.bindVertexArray(part.vao);
       gl!.drawElements(gl!.TRIANGLES, part.count, gl!.UNSIGNED_INT, 0);
     }
@@ -714,8 +794,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     const moving = step(dt);
+    const floating = current[SCATTER] > 0.01 && !paused && !still;
+    if (floating) floatT += dt;
     draw();
-    if (moving && !paused && !document.hidden) frame = requestAnimationFrame(tick);
+    if ((moving || floating) && !paused && !document.hidden) frame = requestAnimationFrame(tick);
     else last = 0;
   }
 
@@ -795,7 +877,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     },
     resize,
     pose(p) {
-      override = { ...built[Math.min(1, built.length - 1)].p, ...p };
+      const base = built[Math.min(1, built.length - 1)].p;
+      override = {
+        ...base,
+        ...p,
+        vcx: p.vcx ?? p.cx ?? base.vcx,
+        vcy: p.vcy ?? p.cy ?? base.vcy,
+        vr: p.vr ?? p.r ?? base.vr,
+      };
       current = flatten(override);
       velocity = current.map(() => 0);
       arcSpin = current[SPIN];

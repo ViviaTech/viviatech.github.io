@@ -1,5 +1,5 @@
 /** Site-wide behaviour. Everything here is an enhancement: every page works without it. */
-import { wireMotionToggles } from './motion';
+import { motionPaused, onMotionChange, wireMotionToggles } from './motion';
 
 const header = document.querySelector<HTMLElement>('[data-header]');
 
@@ -143,23 +143,53 @@ if (header && tinted.length > 1) {
   tinted.forEach((section) => observer.observe(section));
 }
 
-// Lists that follow the reader (data-follow="<id of its ticks>"): the item crossing the middle of
-// the screen is lit, and so is its tick. Nothing is hidden: the others simply rest.
+// Interactive auto-cycling spotlight (data-follow="<id of its ticks>"): cycles smoothly while in
+// view and motion is on; hovering, focusing or clicking any item or pill selects it and pauses.
 document.querySelectorAll<HTMLElement>('[data-follow]').forEach((list) => {
   const items = [...list.children] as HTMLElement[];
-  const ticks = [...(document.getElementById(list.dataset.follow ?? '')?.children ?? [])];
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const at = items.indexOf(entry.target as HTMLElement);
-        items.forEach((item, i) => item.classList.toggle('is-focus', i === at));
-        ticks.forEach((tick, i) => tick.classList.toggle('is-focus', i === at));
-      }
-    },
-    { rootMargin: '-42% 0px -42% 0px' },
-  );
-  items.forEach((item) => observer.observe(item));
+  const tickWrap = document.getElementById(list.dataset.follow ?? '');
+  const ticks = [...(tickWrap?.children ?? [])] as HTMLElement[];
+  if (items.length === 0) return;
+  let at = 0;
+  let visible = false;
+  let held = false;
+  let timer = 0;
+
+  const show = (index: number) => {
+    at = ((index % items.length) + items.length) % items.length;
+    items.forEach((item, i) => item.classList.toggle('is-focus', i === at));
+    ticks.forEach((tick, i) => {
+      const on = i === at;
+      tick.classList.toggle('is-focus', on);
+      if (tick.tagName === 'BUTTON') tick.setAttribute('aria-pressed', String(on));
+    });
+  };
+  const sync = () => {
+    clearInterval(timer);
+    timer = 0;
+    const playing = visible && !held && !document.hidden && !motionPaused();
+    list.dataset.playing = playing ? '1' : '0';
+    if (tickWrap) tickWrap.dataset.playing = playing ? '1' : '0';
+    if (playing) timer = window.setInterval(() => show(at + 1), 3800);
+  };
+
+  items.forEach((item, i) => {
+    item.addEventListener('pointerenter', () => { held = true; show(i); sync(); });
+    item.addEventListener('click', () => { show(i); sync(); });
+  });
+  list.addEventListener('pointerleave', () => { held = false; sync(); });
+  ticks.forEach((tick, i) => {
+    tick.addEventListener('click', () => { show(i); sync(); });
+    tick.addEventListener('focus', () => { held = true; show(i); sync(); });
+    tick.addEventListener('blur', () => { held = false; sync(); });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 }).observe(list);
+  } else visible = true;
+  document.addEventListener('visibilitychange', sync);
+  onMotionChange(sync);
+  show(0);
+  sync();
 });
 
 // Statements that read themselves in ([data-read], components/project/Statement.astro): the words

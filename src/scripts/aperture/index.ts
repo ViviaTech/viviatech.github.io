@@ -9,9 +9,17 @@ import { motionPaused, onMotionChange } from '../motion';
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
 const ANCHORS = ['top', 'deep', 'about', 'projects', 'why', 'services', 'journal', 'contact', 'end'];
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
-const FRAMES: Record<string, string> = { top: '.hero .mark', about: '.member__photo', projects: '#projects .projects', services: '.sgroups', contact: '.cta__copy' };
+const FRAMES: Record<string, string> = {
+  top: '.hero .mark',
+  about: '.member__photo',
+  projects: '#projects .projects',
+  why: '.why__head',
+  services: '.sgroups',
+  contact: '.cta__copy',
+  end: '.cta__copy',
+};
 // Coarse blocks (at most 16 on screen at once): headings, the team's names and bios, lists, rows.
-const TEXT = '.hero__copy, .section-head, .member__body, .why__head, .why__list, .services__note, .cta__copy';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .member__body, .why__head, .why__list, .services__note, .cta__copy';
 
 type Connection = { saveData?: boolean };
 const lite =
@@ -73,8 +81,10 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       const el = id === 'end' ? document.querySelector('footer')! : document.getElementById(id)!;
       const box = el.getBoundingClientRect();
       // A section's pose is reached while it's being read, not as its heading arrives.
-      return id === 'end' ? box.top + y - vh : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
+      return id === 'end' ? Math.max(0, box.bottom + y - vh) : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
     });
+    const ic = anchors.indexOf('contact'), ie = anchors.indexOf('end');
+    if (ic >= 0 && ie > ic) marks[ie] = Math.max(marks[ic] + 1, marks[ie]);
     // Half-way between the hero and the team: the logo far back, before it frames the team.
     const d = anchors.indexOf('deep');
     if (d > 0) marks[d] = marks[d + 1] / 2;

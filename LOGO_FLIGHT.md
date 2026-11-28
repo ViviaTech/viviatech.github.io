@@ -78,6 +78,21 @@ limit churn.
   `spin = -72°` for symmetric outer arcs, with damped pointer yaw on wide close-ups), and depth is cleared
   before drawing the V while lifting out so the background ring never occludes the docked heading letter.
 
+## Round 5 (owner feedback, 2026-11-28)
+
+- **Projects:** larger, rounder ring (`tilt = -30°`, wider radius) encircling both project cards cleanly.
+- **Why Choose ViVia:** colossal ring framing the left heading with its right rim sweeping down the gutter
+  beside the list; mild section rework in `WhyVivia.astro` + `main.ts` with higher-contrast reason cards
+  (no dimmed inactive copy) and an in-view auto-cycling spotlight + clickable indicator pills that pause on
+  hover, focus or when Motion is paused (replacing the narrow scroll-sliver observer).
+- **Services:** ring pieces scatter around the outer left/right sides and corners of the two banners with
+  a weightless floating animation (`scatter` + per-part phase, sleeping outside Services and when Motion is
+  paused), and the V floats in the open upper-right.
+- **Journal:** reassembled into the lying-down metallic horizon (`tilt = -82°`).
+- **Contact / end:** three-quarters of the ring frame "Let's Make Something Happen." from the lower-left
+  (tucked behind the left viewport edge and opaque footer), while the V rests independently in the empty
+  space on the right.
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).
