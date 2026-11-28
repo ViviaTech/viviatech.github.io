@@ -6,7 +6,6 @@
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
 import { BOOK_HREF } from '../lib/site';
-import ServiceVisual from './ServiceVisual.astro';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
@@ -46,344 +45,248 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
       </a>
     </div>
 
-    <div class="sgroup" aria-labelledby="services-tech">
-      <header class="sgroup__head">
-        <h3 id="services-tech">{TECH.title}</h3>
-        <span class="badge badge--ok">{TECH.status}</span>
-        <p>{TECH.line}</p>
-      </header>
-      <ol class="services">
-        {
-          TECH.services.map(({ name, problem, examples }, i) => (
-            <li class="service" data-reveal={String((i % 3) + 1)} data-spot="pool">
-              <span class="service__index">{String(i + 1).padStart(2, '0')}</span>
-              <h4>{name}</h4>
-              <p class="service__problem">{problem}</p>
-              <div class="service__proof">
-                {examples.length > 0 ? (
-                  <>
-                    <span class="service__label">{t({ en: 'See it in', pt: 'Ver em' })}</span>
-                    <ul>
+    <!-- Two panels side by side, equal in weight, each in its own hue. The detail (drawings,
+         what's included, promises) lives on /services/; here, the names and one line each. -->
+    <div class="sgroups">
+      <article class="sgroup" aria-labelledby="services-tech" data-tint="cyan" data-spot data-lit>
+        <span class="sgroup__signal" aria-hidden="true"></span>
+        <header class="sgroup__head">
+          <p class="sgroup__meta"><span class="sgroup__n">A</span><span class="badge badge--ok">{TECH.status}</span></p>
+          <h3 id="services-tech"><span class="hl">{TECH.title}</span></h3>
+          <p>{TECH.line}</p>
+        </header>
+        <ol class="srows">
+          {
+            TECH.services.map(({ name, problem, examples }, i) => (
+              <li class="srow">
+                <span class="srow__i">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h4>{name}</h4>
+                  <p>{problem}</p>
+                  {examples.length > 0 && (
+                    <p class="srow__proof">
+                      <span>{t({ en: 'See it in', pt: 'Ver em' })}</span>
                       {examples.map((e) => (
-                        <li>
-                          <a href={L(e.href)}>{e.label}</a>
-                        </li>
+                        <a href={L(e.href)}>{e.label}</a>
                       ))}
-                    </ul>
-                  </>
-                ) : (
-                  <a class="service__ask" href={L(BOOK_HREF)} data-track="book_click" data-track-where={`service-${i + 1}`}>
-                    {t({ en: 'Discuss your case', pt: 'Falar do seu caso' })}
-                  </a>
-                )}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <footer class="sgroup__foot">
+          <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
+            {t({ en: 'Discuss your case', pt: 'Falar do seu caso' })} <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </footer>
+      </article>
+
+      <article class="sgroup" id="online-presence" aria-labelledby="services-presence" data-tint="pink" data-spot data-lit>
+        <span class="sgroup__signal" aria-hidden="true"></span>
+        <header class="sgroup__head">
+          <p class="sgroup__meta"><span class="sgroup__n">B</span><span class="badge badge--ok">{PRESENCE.status}</span></p>
+          <h3 id="services-presence"><span class="hl">{PRESENCE.title}</span></h3>
+          <p>{PRESENCE.line}</p>
+        </header>
+        <ol class="srows">
+          {
+            PRESENCE.services.map((s, i) => (
+              <li class="srow">
+                <span class="srow__i">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h4>
+                    <a href={L(`/services/#${s.id}`)}>{s.name}</a>
+                  </h4>
+                  <p>{s.promise}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="sgroup__together">{PRESENCE.together}</p>
+        <footer class="sgroup__foot">
+          <a class="btn btn--ghost" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
+            {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="link-arrow" href={L('/services/#websites')}>{t({ en: 'How it works', pt: 'Como funciona' })}</a>
+        </footer>
+      </article>
     </div>
 
-    <div class="sgroup sgroup--presence" id="online-presence" aria-labelledby="services-presence" data-live>
-      <header class="sgroup__head">
-        <h3 id="services-presence">{PRESENCE.title}</h3>
-        <span class="badge badge--ok">{PRESENCE.status}</span>
-        <p>{PRESENCE.line}</p>
-      </header>
-
-      <ul class="offers">
-        {
-          PRESENCE.services.map((s, i) => (
-            <li class="offer" data-reveal={String(i + 1)} data-spot>
-              <figure class="offer__visual">
-                <ServiceVisual id={s.id} />
-                <figcaption>{s.visual}</figcaption>
-              </figure>
-              <h4>{s.name}</h4>
-              <p class="offer__promise">{s.promise}</p>
-              <ul class="offer__includes">
-                {s.includes.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-              <a class="link-arrow offer__more" href={L(`/services/#${s.id}`)} aria-label={t({ en: `${s.name}: how it works`, pt: `${s.name}: como funciona` })}>
-                {t({ en: 'How it works', pt: 'Como funciona' })}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-
-      <div class="presence">
-        <div class="presence__together">
-          <h4>{t({ en: 'Works together', pt: 'Funciona em conjunto' })}</h4>
-          <p>{PRESENCE.together}</p>
-          <div class="presence__actions">
-            <a class="btn btn--primary" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
-              {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-presence">
-              {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
-            </a>
-          </div>
-        </div>
-        <div class="presence__promise">
-          <h4>{t({ en: 'What we promise, and what we won’t', pt: 'O que prometemos, e o que não prometemos' })}</h4>
-          <ul>
-            {
-              PRESENCE.promises.map((p) => (
-                <li class:list={['promise', `promise--${p.kind}`]}>
-                  <span class="promise__mark" aria-hidden="true">{p.kind === 'will' ? '+' : '×'}</span>
-                  <span class="sr-only">{p.kind === 'will' ? t({ en: 'We will: ', pt: 'Prometemos: ' }) : t({ en: 'We won’t: ', pt: 'Não prometemos: ' })}</span>
-                  {p.text}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <aside class="services__note" data-reveal data-spot>
-      <p>
-        <strong>{t({ en: 'Not sure which fits?', pt: 'Não tem a certeza do que precisa?' })}</strong>{' '}
-        {
-          t({
-            en: 'Every engagement is scoped case by case. Tell us what you’re working on and we’ll say honestly whether it’s something we can deliver now.',
-            pt: 'Cada projeto é definido caso a caso. Diga-nos em que está a trabalhar e diremos com honestidade se é algo que podemos entregar agora.',
-          })
-        }
-      </p>
-      <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services">
-        {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}
-      </a>
-    </aside>
+    <p class="services__note">
+      <strong>{t({ en: 'Not sure which fits?', pt: 'Não tem a certeza do que precisa?' })}</strong>{' '}
+      {
+        t({
+          en: 'Tell us what you’re working on and we’ll say honestly whether we can deliver it now.',
+          pt: 'Diga-nos em que está a trabalhar e diremos com honestidade se o podemos entregar agora.',
+        })
+      }{' '}
+      <a href={L(BOOK_HREF)} data-track="book_click" data-track-where="services">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
+    </p>
   </div>
 </section>
 
 
 <style>
-  .sgroup + .sgroup {
-    margin-top: clamp(4rem, 8vw, 6.5rem);
+  .sgroups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
   }
 
-  .sgroup__head {
+  .sgroup {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    padding: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    overflow: hidden;
+  }
+
+  /* The panel's hue: a signal line along the top edge that draws in when the panel arrives. */
+  .sgroup__signal {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint) 0%, transparent) 85%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-soft) 0.1s;
+  }
+
+  .sgroup.is-lit .sgroup__signal,
+  html:not([data-reveal-ready]) .sgroup__signal {
+    transform: none;
+  }
+
+  .sgroup__meta {
+    display: flex;
     align-items: center;
-    gap: var(--s-3) var(--s-4);
-    margin-bottom: var(--s-6);
+    gap: var(--s-3);
+  }
+
+  .sgroup__n {
+    color: var(--tint-ink);
+    font: 500 var(--fs-label) / 1 var(--mono);
   }
 
   .sgroup__head h3 {
-    font-size: var(--fs-h3);
+    margin-top: var(--s-5);
+    font-size: clamp(2.125rem, 1.4rem + 2.2vw, 3.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
   }
 
-  .sgroup__head p {
-    flex-basis: 100%;
-    margin-top: calc(var(--s-1) * -1);
+  .sgroup__head > p:last-child {
+    margin-top: var(--s-3);
+    color: var(--text-2);
   }
 
-  .services {
+  .srows {
+    margin-top: var(--s-8);
     border-top: 1px solid var(--line);
   }
 
-  .service {
+  .srow {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: var(--s-4) var(--s-8);
-    align-items: baseline;
-    padding-block: var(--s-8);
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: var(--s-2);
+    padding-block: var(--s-4);
     border-bottom: 1px solid var(--line);
-    transition: background-color var(--dur-2);
   }
 
-  .service__index {
+  .srow__i {
+    padding-top: 0.3em;
     color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1 var(--mono);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
   }
 
-  .service h4 {
-    font-size: var(--fs-h4);
+  .srow h4 {
+    font-size: 1.0625rem;
+    font-weight: 550;
     transition: color 300ms ease, translate 500ms var(--ease);
   }
 
-  /* The row under the pointer: its name takes the hue and steps in a touch. */
+  .srow h4 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .srow h4 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .srows .srow {
+    position: relative;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .service:hover h4 {
+    .srow:hover h4 {
       color: var(--tint-ink);
-      translate: 4px 0;
+      translate: 3px 0;
     }
   }
 
-  .service__problem {
-    max-width: 34rem;
+  .srow p {
+    margin-top: var(--s-1);
+    color: var(--text-3);
+    font-size: var(--fs-sm);
   }
 
-  .service__proof {
-    display: grid;
-    gap: var(--s-2);
-    justify-items: start;
+  .srow .srow__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-3);
+    align-items: baseline;
+    margin-top: var(--s-2);
   }
 
-  .service__label {
+  .srow__proof span {
     color: var(--text-3);
     font: 500 0.6875rem / 1.4 var(--mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .service__proof ul {
-    display: grid;
-    gap: var(--s-1);
-  }
-
-  .service__proof a {
+  .srow__proof a {
+    position: relative;
+    z-index: 1;
     color: var(--text);
-    font-size: 0.9375rem;
     text-decoration: underline;
     text-decoration-color: color-mix(in oklch, var(--tint) 55%, transparent);
     text-underline-offset: 4px;
-    transition: text-decoration-color var(--dur-1), color var(--dur-1);
   }
 
-  .service__proof a:hover {
+  .srow__proof a:hover {
     color: #fff;
     text-decoration-color: var(--tint);
   }
 
-  .service__proof .service__ask {
+  .sgroup__together {
+    margin-top: var(--s-6);
     color: var(--text-2);
-  }
-
-  /* Online presence: three offers, each with its drawing. */
-  .offers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
-  .offer {
-    display: flex;
-    flex-direction: column;
-    padding: var(--s-6);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  }
-
-  .offer__visual {
-    margin: calc(var(--s-6) * -1) calc(var(--s-6) * -1) var(--s-6);
-    padding: var(--s-6) var(--s-6) var(--s-3);
-    border-bottom: 1px solid var(--line);
-    border-radius: var(--radius-l) var(--radius-l) 0 0;
-    background: radial-gradient(80% 90% at 50% 40%, color-mix(in oklch, var(--tint) 7%, transparent), transparent 75%), var(--sunk);
-  }
-
-  .offer__visual figcaption {
-    margin-top: var(--s-2);
-    color: var(--text-3);
-    font: 400 0.6875rem / 1.4 var(--mono);
-    text-align: right;
-  }
-
-  .offer h4 {
-    font-size: var(--fs-h4);
-  }
-
-  .offer__promise {
-    margin-top: var(--s-3);
-    color: var(--text-2);
-  }
-
-  .offer__includes {
-    display: grid;
-    gap: var(--s-2);
-    margin-block: var(--s-5) var(--s-6);
     font-size: var(--fs-sm);
   }
 
-  .offer__includes li {
-    display: flex;
-    gap: var(--s-3);
-  }
-
-  .offer__includes li::before {
-    content: '';
-    flex: none;
-    width: 5px;
-    height: 5px;
-    margin-top: 0.55em;
-    border-radius: 1px;
-    background: var(--tint);
-  }
-
-  .offer__more {
-    margin-top: auto;
-    font-size: 0.9375rem;
-  }
-
-  .presence {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: var(--s-8) clamp(2rem, 6vw, 5rem);
-    margin-top: var(--s-10);
-    padding-top: var(--s-10);
-    border-top: 1px solid var(--line);
-  }
-
-  .presence h4 {
-    margin-bottom: var(--s-4);
-    font-size: var(--fs-h4);
-  }
-
-  .presence__together p {
-    max-width: 30rem;
-  }
-
-  .presence__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-6);
-  }
-
-  .presence__promise ul {
-    display: grid;
-    gap: var(--s-4);
-  }
-
-  .promise {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    gap: var(--s-2);
-    font-size: 0.9375rem;
-  }
-
-  .promise__mark {
-    color: var(--ok);
-    font: 500 1rem / 1.5 var(--mono);
-  }
-
-  .promise--wont .promise__mark {
-    color: var(--tint-ink);
-  }
-
-  .services__note {
+  .sgroup__foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--s-5) var(--s-8);
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-    padding: var(--s-6) var(--s-8);
-    border: 1px solid color-mix(in oklch, var(--tint) 22%, var(--line));
-    border-radius: var(--radius-l);
-    background: linear-gradient(100deg, color-mix(in oklch, var(--tint) 7%, var(--surface)), var(--surface) 60%);
+    gap: var(--s-3) var(--s-6);
+    margin-top: auto;
+    padding-top: var(--s-8);
   }
 
-  .services__note p {
-    max-width: 40rem;
+  .services__note {
+    margin-top: var(--s-8);
+    color: var(--text-2);
+    text-align: center;
   }
 
   .services__note strong {
@@ -391,51 +294,16 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
     font-weight: 600;
   }
 
-  @media (max-width: 1000px) {
-    .service {
-      grid-template-columns: 2.5rem minmax(0, 1fr);
-    }
-
-    .service__problem,
-    .service__proof {
-      grid-column: 2;
-    }
-
-    .offers {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 34rem;
-    }
-
-    .presence {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .services__note a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--tint) 55%, transparent);
+    text-underline-offset: 4px;
   }
 
-  @media (max-width: 480px) {
-    .service {
+  @media (max-width: 1000px) {
+    .sgroups {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .service__index {
-      display: none;
-    }
-
-    .service__problem,
-    .service__proof {
-      grid-column: 1;
-    }
-
-    .offer {
-      padding: var(--s-5);
-    }
-
-    .offer__visual {
-      margin: calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-5);
-      padding: var(--s-5) var(--s-5) var(--s-3);
-    }
-
-    .services__note {
-      padding: var(--s-5);
     }
   }
 </style>

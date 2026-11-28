@@ -9,7 +9,7 @@ import { motionPaused, onMotionChange } from '../motion';
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
 const ANCHORS = ['top', 'about', 'projects', 'why', 'services', 'journal', 'contact', 'end'];
 // Coarse blocks (at most 16 on screen at once): headings, the team's names and bios, lists, rows.
-const TEXT = '.hero__copy, .section-head, .member__body, .why__head, .why__list, .sgroup__head, .service, .presence, .services__note, .cta__copy';
+const TEXT = '.hero__copy, .section-head, .member__body, .why__head, .why__list, .services__note, .cta__copy';
 
 type Connection = { saveData?: boolean };
 const lite =
