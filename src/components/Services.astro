@@ -12,7 +12,7 @@ const services = [
     problem: 'You need an application, a tool or an extension built, or an existing one taken further.',
     examples: [
       { label: `${atom.name} · v${atom.version}`, href: projectUrl(atom) },
-      { label: `${gv.name} · ${gv.statusLabel}`, href: projectUrl(gv) },
+      { label: `${gv.name} · ${gv.version ? `v${gv.version}` : gv.statusLabel}`, href: projectUrl(gv) },
     ],
   },
   {

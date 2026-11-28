@@ -62,7 +62,7 @@ Events: `book_click` (with where), `booking_time` and `booking_done` (topic) in 
 Each project is one typed file in `src/data/projects/`. That file feeds the homepage card, the project page (`/atomplasma/`, `/git-visualizer/`), the footer, the structured data and the tests. The pages themselves (`src/pages/atomplasma.astro`, `git-visualizer.astro`) compose sections from `src/components/project/` inside `src/layouts/ProjectPage.astro`, which adds the header's section links, the closing call to action and a full-size image viewer.
 
 - Only features marked `implemented` are shown as available; the tests fail if a project without a release claims one or shows screenshots.
-- Git Visualizer has no screenshots yet: its page shows a labeled concept illustration (an example repository drawn by `src/lib/dag.ts`), a roadmap and what's still to come. When it ships, fill in its data file and give it the sections Atom Plasma uses.
+- Git Visualizer (`v0.4.0`, beta) pulls its facts and real webview captures from [`ViviaTech/git-visualizer`](https://github.com/ViviaTech/git-visualizer), showing its interactive Map/List/Details/Compare stage, feature spotlights, `.vsix` build guide and browser preview instructions.
 - A demo video can be added later as a stage view or a spotlight.
 
 ### Atom Plasma's captures

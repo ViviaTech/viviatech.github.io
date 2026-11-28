@@ -2,7 +2,7 @@
 /**
  * A homepage project card. Atom Plasma's media cross-fades between real desks on different
  * wallpapers (scripts/card-cycle.ts), with that wallpaper's palette as dots beside the status;
- * Git Visualizer's concept graph draws itself when it comes into view.
+ * other projects show their real cover capture.
  */
 import { Picture } from 'astro:assets';
 import { LOOKS } from '../data/projects/atomplasma-looks';
@@ -41,6 +41,10 @@ const css = looks
               <Picture src={look.desk} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 600px" loading="lazy" />
             </div>
           ))
+        ) : project.cover ? (
+          <div class="pcard__frame is-active">
+            <Picture src={project.cover.image} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 600px" loading="lazy" />
+          </div>
         ) : (
           <div class="pcard__graph">
             <GitGraph window={[3, 9]} labels={false} draw="view" signals="hover" />

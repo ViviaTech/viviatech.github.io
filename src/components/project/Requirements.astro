@@ -1,6 +1,6 @@
 ---
 /** Requirements as a two-column table, then what has been tested and what doesn't work. */
-import type { Project } from '../../lib/projects';
+import { withCode, type Project } from '../../lib/projects';
 
 interface Props {
   project: Project;
@@ -17,7 +17,7 @@ const { project } = Astro.props;
         <dd>
           <ul>
             {g.items.map((item) => (
-              <li>{item}</li>
+              <li set:html={withCode(item)} />
             ))}
           </ul>
         </dd>
@@ -29,11 +29,11 @@ const { project } = Astro.props;
 <div class="notes">
   <div>
     <h3><span class="badge badge--ok">Tested</span></h3>
-    <ul>{project.tested.map((t) => <li>{t}</li>)}</ul>
+    <ul>{project.tested.map((t) => <li set:html={withCode(t)} />)}</ul>
   </div>
   <div>
     <h3><span class="badge badge--warn">Known limitations</span></h3>
-    <ul>{project.limitations.map((t) => <li>{t}</li>)}</ul>
+    <ul>{project.limitations.map((t) => <li set:html={withCode(t)} />)}</ul>
   </div>
 </div>
 

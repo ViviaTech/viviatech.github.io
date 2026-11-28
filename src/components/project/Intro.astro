@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const released = project.status !== 'in-development';
+const stable = project.status === 'stable';
 // The question with its highlighted words split out (they ink in on load, in the page's accent).
 const at = project.highlight ? project.question.lastIndexOf(project.highlight) : -1;
 const [before, marked, after] =
@@ -25,7 +25,7 @@ const [before, marked, after] =
     <p class="intro__lead">{project.summary}</p>
     <div class="intro__actions"><slot /></div>
     <p class="intro__meta">
-      <span class:list={['badge', released ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
+      <span class:list={['badge', stable ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
       {project.version && <span>v{project.version}</span>}
       <span>{project.compatibility}</span>
     </p>

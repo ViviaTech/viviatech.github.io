@@ -8,6 +8,7 @@ interface Props {
 
 const { project } = Astro.props;
 const changelog = project.links.find((l) => l.label.toLowerCase().includes('changelog'));
+const source = !changelog ? project.links.find((l) => l.label.toLowerCase().includes('source')) : undefined;
 ---
 
 <div class="release">
@@ -39,6 +40,7 @@ const changelog = project.links.find((l) => l.label.toLowerCase().includes('chan
       }
     </ol>
     {changelog && <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">Full changelog and release history</a>}
+    {source && <a class="link-arrow" href={source.href} rel="noopener" data-track="outbound_github">Source and commit history on GitHub</a>}
   </div>
 </div>
 
