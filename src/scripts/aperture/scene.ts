@@ -69,9 +69,9 @@ const ARC_W = 17 / U;
 const ARC_D = 0.42;
 const V_D = 0.42;
 /** Light channel in the band's front face: gently drafted walls keep end-cap fans star-convex. */
-const GROOVE_TOP = 0.055;
-const GROOVE_BOT = 0.038;
-const GROOVE_D = 0.075;
+const GROOVE_TOP = 0.068;
+const GROOVE_BOT = 0.044;
+const GROOVE_D = 0.082;
 const GAPS = [18, 90, 162, 234, 306];
 const HALF_GAP = 7.6;
 /** The V's two strokes, in the ring's SVG coordinates (Logo.astro translates them by -156, -146). */
@@ -206,10 +206,44 @@ function prism(mesh: Mesh, poly: P2[], b: number) {
   }
 }
 
+/** A flat annular strip in front of the band's channel, rendered additively for optical bloom. */
+function halo(mesh: Mesh, radius: number, halfW: number, z: number, a0: number, a1: number, segs: number) {
+  const base = mesh.pos.length / 3;
+  for (let s = 0; s <= segs; s++) {
+    const a = ((a0 + ((a1 - a0) * s) / segs) * Math.PI) / 180;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (const r of [radius - halfW, radius + halfW]) {
+      mesh.pos.push(r * ca, r * sa, z);
+      mesh.nor.push(0, 0, 1);
+    }
+  }
+  for (let s = 0; s < segs; s++) {
+    const i = base + s * 2;
+    mesh.idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+  }
+}
+
+/** Orthogonal axial bloom veil rising off the glowing channel so steeply tilted rings bloom in 3D too. */
+function haloAxial(mesh: Mesh, radius: number, z0: number, z1: number, a0: number, a1: number, segs: number) {
+  const base = mesh.pos.length / 3;
+  for (let s = 0; s <= segs; s++) {
+    const a = ((a0 + ((a1 - a0) * s) / segs) * Math.PI) / 180;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (const z of [z0, z1]) {
+      mesh.pos.push(radius * ca, radius * sa, z);
+      mesh.nor.push(ca, sa, 0);
+    }
+  }
+  for (let s = 0; s < segs; s++) {
+    const i = base + s * 2;
+    mesh.idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+  }
+}
+
 interface Part {
   mesh: Mesh;
-  /** 0: ring (band, arcs), 1: V. */
-  kind: 0 | 1;
+  /** 0: ring (band, arcs), 1: V, 2: additive optical bloom ribbon along the band's light channel. */
+  kind: 0 | 1 | 2;
   /** Scatter offset in Services: x scales with p.ex * BAND_R, y with BAND_R, z in world units. */
   scatterPos: Vec3;
   /** Gentle 3D tumble angles (degrees) when scattered in Services. */
@@ -251,7 +285,14 @@ function parts(): Part[] {
     const [scatterPos, scatterRot, phase] = arcScatter[idx];
     out.push({ mesh, kind: 0, scatterPos, scatterRot, phase, arc: true });
   });
-  // The V is one piece: both strokes in one mesh.
+  // Additive 3D optical bloom ribbons (radial + axial) paired with each band half.
+  for (const [a0, a1, scatterPos, scatterRot, phase] of bandScatter) {
+    const mesh = make();
+    halo(mesh, BAND_R, 2.35, BAND_D / 2 + 0.032, a0, a1, 180);
+    haloAxial(mesh, BAND_R, BAND_D / 2 - 0.06, BAND_D / 2 + 1.65, a0, a1, 180);
+    out.push({ mesh, kind: 2, scatterPos, scatterRot, phase, arc: false });
+  }
+  // The V is one piece: both strokes in one mesh (last solid part, so docked V depth-clear stays clean).
   const v = make();
   for (const poly of V_SVG) prism(v, poly, 0.07);
   out.push({ mesh: v, kind: 1, scatterPos: [0, 0, 0], scatterRot: [-8, -14, 4], phase: 4.1, arc: false });
@@ -277,7 +318,7 @@ in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
 uniform mat4 uModel;
 uniform vec3 uCam,uBg,uAccent,uLight,uCentre;
-uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow;
+uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow,uScatter;
 uniform int uKind,uRectCount;
 uniform vec4 uRects[16];
 vec3 ring(float t){
@@ -310,17 +351,50 @@ void main(){
   float term=smoothstep(-8.,11.,dot(rel,Ldir));
   float lit=term*term;
   float r=length(vLocal.xy);
-  float ysvg=-vLocal.y*${U.toFixed(1)};
-  vec3 g=uKind==0?ring(clamp((ysvg+368.)/736.,0.,1.)):vee(clamp((ysvg+140.)/308.,0.,1.));
+  float hd=${(BAND_D / 2).toFixed(4)};
+  float ysvg=-vLocal.y*(uKind==2?${BAND_R.toFixed(2)}/max(r,1e-4):1.)*${U.toFixed(1)};
+  vec3 g=uKind==1?vee(clamp((ysvg+140.)/308.,0.,1.)):ring(clamp((ysvg+368.)/736.,0.,1.));
   vec3 ch=mix(g,uAccent,uAccentMix);
+  // Pass 2: 3D additive multi-scale optical bloom radiating from the band's inner light channel.
+  if(uKind==2){
+    float isAx=1.-step(.5,abs(vLocalNor.z));
+    float d=length(vec2(r-${BAND_R.toFixed(2)},vLocal.z-hd));
+    float maxD=mix(2.35,1.65,isAx);
+    float edge=smoothstep(maxD,maxD*.44,d);
+    float bCore=exp(-pow(d/.13,2.))*.44;
+    float bInner=exp(-pow(d/.34,2.))*.26;
+    float bMid=exp(-pow(d/.78,2.))*.135;
+    float bAura=exp(-pow(d/1.42,2.))*.055;
+    vec3 rich=pow(max(ch,vec3(1e-4)),vec3(1.22));
+    vec3 deep=pow(max(ch,vec3(1e-4)),vec3(1.38));
+    vec3 glow=(mix(ch,vec3(.92,.98,1.),.42)*bCore+ch*bInner+rich*bMid+deep*bAura)*edge;
+    float viewW=pow(ndv,1.5);
+    float cut=mix(1.,smoothstep(0.,.95,abs(vLocal.x)),uScatter);
+    glow*=cut*viewW*(1.-uFlat)*uExposure;
+    float dist=length(uCam-vPos);
+    glow*=exp(-max(dist-uFogNear,0.)*uFog);
+    vec2 f=gl_FragCoord.xy;float m=0.;
+    for(int i=0;i<16;i++){
+      if(i>=uRectCount)break;
+      vec4 rc=uRects[i];
+      vec2 dd=max(max(rc.xy-f,f-rc.zw),0.);
+      m=max(m,1.-smoothstep(0.,uFeather,length(dd)));
+    }
+    glow*=mix(1.,.08,m*uCapMix);
+    float pk=max(max(glow.r,glow.g),glow.b);
+    float dn=(fract(sin(dot(f,vec2(12.9898,78.233)))*43758.5453)+fract(sin(dot(f,vec2(39.3468,11.135)))*24634.6345)-1.)/255.;
+    glow=max(glow+dn*smoothstep(0.,.005,pk),0.);
+    o=vec4(glow,0.);
+    return;
+  }
   // Turned (lathe-brushed) metal on the ring; brushed along the stroke on the V.
   vec3 locT=uKind==0?vec3(-vLocal.y,vLocal.x,0.):vec3(.45,.89,0.);
   vec3 T=normalize(mat3(uModel)*locT);
   float th=dot(T,H),sinTH=sqrt(max(0.,1.-th*th));
   float nz=abs(vLocalNor.z);
   float isBand=float(uKind==0)*step(abs(r-${BAND_R.toFixed(2)}),.7);
-  float hd=${(BAND_D / 2).toFixed(4)};
-  float inGroove=isBand*step(abs(r-${BAND_R.toFixed(2)}),${(GROOVE_TOP + 0.004).toFixed(4)})*step(0.,vLocal.z)*step(vLocal.z,hd-.002);
+  float dr=abs(r-${BAND_R.toFixed(2)});
+  float inGroove=isBand*step(dr,${(GROOVE_TOP + 0.006).toFixed(4)})*step(0.,vLocal.z)*step(vLocal.z,hd-.0015);
   float outerBev=(1.-step(.92,nz))*step(.12,nz)*(1.-inGroove);
   // Deep obsidian shadow floor: most of the megastructure rests in darkness and emerges where light grazes it.
   vec3 col=vec3(.003,.004,.008);
@@ -335,28 +409,41 @@ void main(){
   col+=vec3(.62,.72,.92)*(spec+aniso);
   // Monumental grazing rim: carves the lit silhouette out of the dark, fading into shadow on the far flank.
   col+=pow(1.-ndv,4.)*(.08+.92*term)*mix(vec3(.32,.4,.58),ch,.32)*.48;
-  // Band-only: the thin gradient light channel recessed into the front face, plus subtle engraved ticks.
+  // Band-only: high-craft recessed optical channel (derivative-filtered incandescent core, lit walls, brushed bounce).
   float floorN=step(.9,vLocalNor.z);
   float depth=clamp((hd-vLocal.z)/${GROOVE_D.toFixed(4)},0.,1.);
-  float gain=.68;
-  col=mix(col,ch*gain,inGroove*floorN);
-  col+=inGroove*(1.-floorN)*ch*(.14+.46*depth)*gain;
-  float front=isBand*step(.9,vLocalNor.z)*(1.-inGroove);
-  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.15,2.))*.08*gain;
+  float wdr=max(fwidth(dr),.004);
+  float sig=max(.036,wdr*.85);
+  float core=exp(-pow(dr/sig,2.))*clamp(.036/sig,.55,1.);
+  vec3 hot=mix(ch,vec3(.95,.99,1.),core*.62);
+  col=mix(col,hot*(1.02+.48*core),inGroove*floorN);
+  col+=inGroove*(1.-floorN)*mix(ch,hot,.45)*(.38+.62*depth);
+  float frontWrap=isBand*smoothstep(-.08,.85,vLocalNor.z)*step(0.,vLocal.z)*(1.-inGroove);
+  vec3 lipCol=mix(ch,vec3(.9,.97,1.),.28);
+  col+=frontWrap*(lipCol*exp(-pow(dr/.11,2.))*.52+ch*exp(-pow(dr/.28,2.))*.24+pow(max(ch,vec3(1e-4)),vec3(1.2))*exp(-pow(dr/.54,2.))*.1);
+  // Secondary colored optical reflection catching the lathe-brushed face & machined inner/outer bevels of the band.
+  col+=isBand*(1.-inGroove)*ch*pow(sinTH,16.)*exp(-pow(dr/.48,2.))*.22*step(.2,vLocalNor.z);
+  col+=isBand*outerBev*ch*(.14+.24*pow(1.-ndv,2.2))*(.35+.65*smoothstep(-.2,.7,vLocalNor.z));
+  // Colored bounce light from the glowing inner ring catching the inner-facing walls & bevels of the 5 outer arcs.
+  float isArc=float(uKind==0)*(1.-isBand);
+  float faceIn=max(dot(vLocalNor.xy,-vLocal.xy/max(r,1e-4)),0.);
+  float innerArc=exp(-pow(max(r-${(ARC_R - ARC_W / 2).toFixed(3)},0.)/.3,2.));
+  col+=isArc*ch*(faceIn*.34+innerArc*smoothstep(.1,.8,vLocalNor.z)*.16);
   // Engraved ticks near the band's outer edge (every 2°, longer every 10°), and five registration
-  // marks aligned with the outer arcs' gaps. Catch light softly across the lit flank.
+  // marks aligned with the outer arcs' gaps. Catch both key light and the channel's colored bounce.
+  float front=isBand*step(.9,vLocalNor.z)*(1.-inGroove);
   float a=atan(vLocal.y,vLocal.x)*57.29578;
   float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float outer=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float outerLong=step(${(BAND_R + 0.16).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float tk=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
   float marks=ticks(a+18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
-  col+=front*(tk*(.012+pow(ndh,10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+marks*ch*.26);
+  col+=front*(tk*((.014+pow(ndh,10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+ch*.12)+marks*mix(ch,vec3(.9,.97,1.),.22)*.42);
   // V: subtle gradient edge catch in mid-page poses; luminous colored glow when solo in Contact/End.
   float vFace=step(.9,nz),vBev=step(.3,nz)*(1.-vFace),vSide=1.-vFace-vBev;
   float isV=float(uKind==1);
-  col+=isV*vBev*ch*(.08+.14*pow(ndh,6.))*gain;
-  col+=isV*uVGlow*(vFace*ch*.42+vBev*ch*.95+vSide*ch*.18+pow(1.-ndv,3.)*ch*.45);
+  col+=isV*vBev*ch*(.08+.14*pow(ndh,6.))*.68;
+  col+=isV*uVGlow*(vFace*ch*.42+vBev*mix(ch,vec3(.92,.97,1.),.18)*1.02+vSide*ch*.2+pow(1.-ndv,3.)*ch*.48);
   // At rest in the hero, and when the V docks as a letter in the heading: the flat, full-light mark.
   col=mix(col,g*(.96+.14*outerBev)+vec3(pow(ndh,24.)*.04),uFlat);
   col*=uExposure;
@@ -750,9 +837,26 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const vClear = Math.max(vFlat, vGlow);
     const vFogNear = Math.max(4, vReach - 7 * (1 - vClear)) + 2 * vClear;
     gl!.uniform1f(u.uVGlow, vGlow);
-    for (const part of meshes) {
+    gl!.uniform1f(u.uScatter, sc);
+    // Normally draw all solids (ring, arcs, V) before additive bloom; when V docks on the heading
+    // (vf > 0.2), draw V last after clearing depth so neither the ring nor its bloom occludes the letter.
+    const drawOrder =
+      vf > 0.2
+        ? [...meshes.filter((m) => m.kind === 0), ...meshes.filter((m) => m.kind === 2), ...meshes.filter((m) => m.kind === 1)]
+        : [...meshes.filter((m) => m.kind !== 2), ...meshes.filter((m) => m.kind === 2)];
+    for (const part of drawOrder) {
       const isV = part.kind === 1;
+      const isHalo = part.kind === 2;
       const shown = isV ? showV : showRing;
+      if (isHalo && (!shown || flat >= 0.99)) continue;
+      if (isHalo) {
+        gl!.enable(gl!.BLEND);
+        gl!.blendFunc(gl!.ONE, gl!.ONE);
+        gl!.depthMask(false);
+      } else {
+        gl!.disable(gl!.BLEND);
+        gl!.depthMask(true);
+      }
       let m: Mat4;
       if (isV) {
         // When lifting out toward the heading, clear depth so the background ring never occludes the docked V.
@@ -785,6 +889,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       gl!.bindVertexArray(part.vao);
       gl!.drawElements(gl!.TRIANGLES, part.count, gl!.UNSIGNED_INT, 0);
     }
+    gl!.disable(gl!.BLEND);
+    gl!.depthMask(true);
     gl!.colorMask(true, true, true, true);
     vHook?.(vf);
   }

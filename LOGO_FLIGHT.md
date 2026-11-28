@@ -105,6 +105,18 @@ limit churn.
   the footer across 1440×900, 1080p, and 1440p), with the solo right-hand V glowing in ViVia's gradient
   (`vGlow: 1`).
 
+## Round 7 (owner feedback, 2026-11-28)
+
+- **High-craft optical channel glow & 3D additive bloom:** upgraded the band's recessed light channel
+  (`GROOVE_TOP = 0.068`, `GROOVE_BOT = 0.044`, `GROOVE_D = 0.082`) with a derivative-filtered incandescent
+  core (`fwidth(dr)` anti-aliasing so steep tilts never alias or shimmer), luminous internal groove walls,
+  lathe-brushed metallic face/bevel reflections, and colored bounce illumination onto the inner-facing
+  walls and bevels of the five outer arcs. Added paired radial + axial additive optical bloom ribbons
+  (`kind: 2`, `ONE, ONE`, `depthMask(false)`, 4-scale Gaussian PSF with triangular-PDF dithering, view-angle
+  handoff for steep tilts like Journal, severed-tip taper in Services, and tightened behind-text dimming
+  including `.section-head--split > p`). Draw order keeps docked V (`vf > 0.2`) crisp on top after
+  restoring `depthMask(true)` before `DEPTH_BUFFER_BIT` clear.
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).

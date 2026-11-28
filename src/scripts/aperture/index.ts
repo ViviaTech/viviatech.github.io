@@ -18,8 +18,8 @@ const FRAMES: Record<string, string> = {
   contact: '.cta__copy',
   end: '.cta__copy',
 };
-// Coarse blocks (at most 16 on screen at once): headings, the team's names and bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .member__body, .why__head, .why__list, .services__note, .cta__copy';
+// Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .services__note, .cta__copy';
 
 type Connection = { saveData?: boolean };
 const lite =
