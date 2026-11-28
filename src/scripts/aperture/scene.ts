@@ -541,7 +541,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     const p = unflatten(current);
     const centre = place(p.cx, p.cy, p.r);
-    const proj = perspective(FOV, width / height, 0.3, 400);
+    // Far enough for the V as a letter: small things sit far back (a 40 px V is ~400 units away on a 1440p screen).
+    const proj = perspective(FOV, width / height, 0.5, 6000);
     const vp = multiply(proj, translate(0, 0, -EYE_Z));
     const tilt = deg(p.tilt) + look[1] * deg(2.5);
     const yaw = deg(p.yaw + focus[0]) + look[0] * deg(3);
@@ -549,6 +550,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     // The V: in the ring, or on its letter (straight from the scroll, so it sticks to the text).
     const [vf, vcx, vcy, vr] = vPlace(p);
     const vAt = place(vcx, vcy, vr);
+    const vDist = Math.hypot(vAt[0], vAt[1], vAt[2] - p.vBack - EYE_Z);
     const vee = multiply(translate(vAt[0], vAt[1], vAt[2] - p.vBack), multiply(rotY(yaw * (1 - vf)), rotX(tilt * (1 - vf))));
     // The key light leans toward the pointer: glints slide along the chamfers as it moves.
     const light: Vec3 = [0.45 + look[0] * 0.8, 0.7 - look[1] * 0.6, 0.55];
@@ -585,7 +587,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.
       gl!.uniform1f(u.uExposure, isV ? p.exposure + (1 - p.exposure) * vf : p.exposure);
       gl!.uniform1f(u.uCapMix, Math.max(0, Math.min(1, p.cap)) * (isV ? 1 - vf : 1));
-      gl!.uniform1f(u.uFogNear, isV ? reach + 2 + vf * 400 : reach + 2);
+      gl!.uniform1f(u.uFogNear, isV ? reach + 2 + vf * Math.max(0, vDist - reach) : reach + 2);
       gl!.bindVertexArray(part.vao);
       gl!.drawElements(gl!.TRIANGLES, part.count, gl!.UNSIGNED_INT, 0);
     }
