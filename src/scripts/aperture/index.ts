@@ -22,7 +22,11 @@ const forced = /aperture=[^&]*force/.test(location.search);
 const off = location.search.includes('aperture=off');
 
 /** The stand-in: two still layers of the same ring (Aperture.astro). */
-const useStill = () => document.documentElement.classList.add('aperture-still');
+const root = document.documentElement;
+const useStill = () => {
+  root.classList.remove('logo-gl');
+  root.classList.add('aperture-still');
+};
 
 if (canvas && !off) {
   if (lite && !forced) useStill();
@@ -31,31 +35,24 @@ if (canvas && !off) {
     const go = () => {
       if (started) return;
       started = true;
-      removeEventListener('scroll', go);
-      removeEventListener('pointerdown', go);
       const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1));
       idle(() => import('./scene').then(({ createScene }) => run(createScene, canvas)).catch(useStill), { timeout: 1500 });
     };
-    // After the hero's 3.5 s intro, or as soon as the reader moves on.
-    const wait = /aperture=[^&]*now/.test(location.search) ? 0 : 3600;
+    // The logo replaces the hero's SVG mark from the start (html.logo-gl hides it) and fades in where
+    // the mark sits, as soon as the scene is ready.
     const start = () => {
-      window.setTimeout(go, Math.max(0, wait - performance.now()));
-      addEventListener('scroll', go, { passive: true, once: true });
-      addEventListener('pointerdown', go, { passive: true, once: true });
+      root.classList.add('logo-gl');
+      go();
     };
-    const begin = () => {
-      // Motion off (reduced motion, or the visitor's switch): the still, until motion is turned on.
-      if (motionPaused() && !forced) {
-        useStill();
-        const stop = onMotionChange((paused) => {
-          if (paused) return;
-          stop();
-          start();
-        });
-      } else start();
-    };
-    if (document.readyState === 'complete') begin();
-    else addEventListener('load', begin, { once: true });
+    // Motion off (reduced motion, or the visitor's switch): the still and the SVG mark, until motion is turned on.
+    if (motionPaused() && !forced) {
+      useStill();
+      const stop = onMotionChange((paused) => {
+        if (paused) return;
+        stop();
+        start();
+      });
+    } else start();
   }
 }
 
@@ -63,7 +60,6 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
   const anchors = ANCHORS.filter((id) => id === 'deep' || (id === 'end' ? document.querySelector('footer') : document.getElementById(id)));
   const scene = createScene(canvas, anchors);
   if (!scene) return useStill();
-  const root = document.documentElement;
   root.classList.remove('aperture-still');
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -91,7 +87,15 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       const top = Math.min(...r.map((b) => b.top)) + y - marks[i];
       rects[id] = [Math.min(...r.map((b) => b.left)), top, Math.max(...r.map((b) => b.right)), Math.max(...r.map((b) => b.bottom)) + y - marks[i]];
     });
-    scene.setLayout({ W: window.innerWidth, H: vh, marks, rects });
+    // The letter's centre and cap height, where it sits at the team's anchor.
+    const ia = anchors.indexOf('about');
+    let at: [number, number, number] | undefined;
+    if (letter && ia >= 0) {
+      const b = letter.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(letter).fontSize);
+      at = [(b.left + b.right) / 2, b.top + b.height * 0.5 + y - marks[ia], size * 0.7];
+    }
+    scene.setLayout({ W: window.innerWidth, H: vh, marks, rects, letter: at });
     // Copy that sits on the open background (not inside opaque cards): the logo stays dim behind it.
     const blocks = [...document.querySelectorAll<HTMLElement>(TEXT)].map((el) => {
       const r = el.getBoundingClientRect();
@@ -100,22 +104,14 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
     scene.setBlocks(blocks);
   };
 
-  // The hero's SVG mark shows at rest at the top; the GL logo takes over as soon as the page moves,
-  // and hands back once it has settled at the top again.
-  let flying = false;
-  const fly = (on: boolean) => {
-    if (flying === on) return;
-    flying = on;
-    root.classList.toggle('logo-flight', on);
-    scene.setShown(on);
-  };
-  scene.onRest(() => {
-    if (window.scrollY <= 2) fly(false);
+  // The V lands on the first V of "ViVia" in the team's heading: the letter gives way as it arrives.
+  const letter = document.querySelector<HTMLElement>('#team-title .logo-v');
+  scene.onV((v) => {
+    if (letter) letter.style.opacity = String(1 - Math.max(0, Math.min(1, (v - 0.7) / 0.3)));
   });
 
   const progress = () => {
     const y = window.scrollY;
-    if (y > 2) fly(true);
     // The circuit fades as the logo leaves it (its traces point at where the logo was).
     if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
     let i = 0;

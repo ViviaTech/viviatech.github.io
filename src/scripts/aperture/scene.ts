@@ -1,17 +1,20 @@
 /**
- * Logo flight (LOGO_FLIGHT.md): the homepage's one object is the ViVia logo itself. It starts as the
- * hero's mark, exactly, then lifts off as you scroll and frames each section from behind: the V around
- * the team, the ring around the projects (turning toward the one you point at), an exploded view
- * around the services, and whole again around the closing invitation.
+ * Logo flight (LOGO_FLIGHT.md): the homepage's one object is the ViVia logo itself. It fades in where
+ * the hero's mark sits, then lifts off as you scroll and frames each section from behind: an orbit
+ * around the team while the V lands in the heading's "ViVia", the ring around the projects (turning
+ * toward the one you point at), the ring opened around the services, and whole again around the
+ * closing invitation. The V always moves as one piece.
  *
- * The parts are thin slabs with the SVG's proportions and gradients (Logo.astro), so at rest it is the
- * same flat mark; depth comes from the parts separating. Poses are written in screen space (centre and
- * band radius in CSS px) and converted to camera depth each frame. Raw WebGL2, no post-processing, and
- * it only renders while something is changing.
+ * Material: dark, glossy slabs with chamfered edges. The logo's gradient lives in the chamfers (thin
+ * lit edges) and glows faintly through the faces; a studio environment and a key light that follows
+ * the pointer give reflections and glints. Poses are written in screen space (centre and band radius
+ * in CSS px) and converted to camera depth each frame. Raw WebGL2, no post-processing, and it only
+ * renders while something is changing.
  */
 
 type Vec3 = [number, number, number];
 type Rect = [number, number, number, number];
+type P2 = [number, number];
 
 // ---- Small matrix helpers (column-major, like GL) ------------------------------------------------
 
@@ -71,10 +74,11 @@ const HALF_GAP = 7.6;
 const V_SVG = [
   [[4, 6], [57, 6], [99.5, 94], [46, 94]],
   [[254, 6], [305, 6], [156.5, 314], [131, 262]],
-].map((poly) => poly.map(([x, y]) => [(x - 156) / U, -(y - 146) / U] as [number, number]));
-/** The V's mouth (its widest span, at the top) and top edge, in band radii. */
-const V_MOUTH = (305 - 4) / 297;
-const V_TOP = 140 / 297;
+].map((poly) => poly.map(([x, y]) => [(x - 156) / U, -(y - 146) / U] as P2));
+/** The V's box, in band radii from the logo's centre (x right, y down): its centre and height. */
+const V_CX = ((4 + 305) / 2 - 156) / 297;
+const V_CY = ((6 + 314) / 2 - 146) / 297;
+const V_H = 308 / 297;
 
 interface Mesh {
   pos: number[];
@@ -82,69 +86,76 @@ interface Mesh {
   idx: number[];
 }
 
-/** A flat slab's cross-section in (radial, axial): four faces with their own normals. */
-function profile(w: number, d: number) {
-  const hw = w / 2, hd = d / 2;
-  const faces: [[number, number], [number, number], [number, number]][] = [
-    [[hw, -hd], [hw, hd], [1, 0]],
-    [[hw, hd], [-hw, hd], [0, 1]],
-    [[-hw, hd], [-hw, -hd], [-1, 0]],
-    [[-hw, -hd], [hw, -hd], [0, -1]],
-  ];
-  return faces.flatMap(([a, b, n]) => [{ p: a, n }, { p: b, n }]);
+const quad = (mesh: Mesh, pts: number[][], n: number[]) => {
+  const start = mesh.pos.length / 3;
+  for (const p of pts) {
+    mesh.pos.push(p[0], p[1], p[2]);
+    mesh.nor.push(n[0], n[1], n[2]);
+  }
+  for (let i = 1; i < pts.length - 1; i++) mesh.idx.push(start, start + i, start + i + 1);
+};
+
+/** A chamfered slab's cross-section in (radial, axial), as faces with their own normals. */
+function profile(w: number, d: number, b: number) {
+  const hw = w / 2, hd = d / 2, s = Math.SQRT1_2;
+  const outline: P2[] = [[hw, -hd + b], [hw, hd - b], [hw - b, hd], [-hw + b, hd], [-hw, hd - b], [-hw, -hd + b], [-hw + b, -hd], [hw - b, -hd]];
+  const normals: P2[] = [[1, 0], [s, s], [0, 1], [-s, s], [-1, 0], [-s, -s], [0, -1], [s, -s]];
+  return { outline, faces: outline.map((p, i) => ({ a: p, b: outline[(i + 1) % 8], n: normals[i] })) };
 }
 
 /** Sweep a profile around Z from a0 to a1 (world degrees, counter-clockwise), with end caps. */
 function sweep(mesh: Mesh, radius: number, w: number, a0: number, a1: number, segs: number) {
-  const prof = profile(w, DEPTH);
-  const ring = prof.length;
-  const base = mesh.pos.length / 3;
-  for (let s = 0; s <= segs; s++) {
-    const a = ((a0 + ((a1 - a0) * s) / segs) * Math.PI) / 180;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    for (const { p, n } of prof) {
-      const r = radius + p[0];
-      mesh.pos.push(r * ca, r * sa, p[1]);
-      mesh.nor.push(n[0] * ca, n[0] * sa, n[1]);
+  const { outline, faces } = profile(w, DEPTH, Math.min(0.09, w * 0.14));
+  const ang = (s: number) => ((a0 + ((a1 - a0) * s) / segs) * Math.PI) / 180;
+  for (const f of faces) {
+    const base = mesh.pos.length / 3;
+    for (let s = 0; s <= segs; s++) {
+      const a = ang(s), ca = Math.cos(a), sa = Math.sin(a);
+      for (const p of [f.a, f.b]) {
+        mesh.pos.push((radius + p[0]) * ca, (radius + p[0]) * sa, p[1]);
+        mesh.nor.push(f.n[0] * ca, f.n[0] * sa, f.n[1]);
+      }
+    }
+    for (let s = 0; s < segs; s++) {
+      const i = base + s * 2;
+      mesh.idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
     }
   }
-  for (let s = 0; s < segs; s++)
-    for (let i = 0; i < ring; i += 2) {
-      const a = base + s * ring + i, b = a + 1, c = a + ring, e = b + ring;
-      mesh.idx.push(a, c, b, b, c, e);
-    }
   for (const [angle, sign] of [[a0, -1], [a1, 1]] as const) {
     const a = (angle * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const start = mesh.pos.length / 3;
-    for (const [x, z] of [[-w / 2, -DEPTH / 2], [w / 2, -DEPTH / 2], [w / 2, DEPTH / 2], [-w / 2, DEPTH / 2]]) {
-      mesh.pos.push((radius + x) * ca, (radius + x) * sa, z);
-      mesh.nor.push(-sa * sign, ca * sign, 0);
-    }
-    mesh.idx.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    quad(mesh, outline.map(([x, z]) => [(radius + x) * ca, (radius + x) * sa, z]), [-sa * sign, ca * sign, 0]);
   }
 }
 
-/** A convex polygon extruded along Z: front, back and side faces. */
-function prism(mesh: Mesh, poly: [number, number][]) {
-  const hd = DEPTH / 2;
-  for (const [z, nz] of [[hd, 1], [-hd, -1]] as const) {
-    const start = mesh.pos.length / 3;
-    for (const [x, y] of poly) {
-      mesh.pos.push(x, y, z);
-      mesh.nor.push(0, 0, nz);
-    }
-    for (let i = 1; i < poly.length - 1; i++) mesh.idx.push(start, start + i, start + i + 1);
-  }
+/** A convex polygon (counter-clockwise) inset by b. */
+function inset(poly: P2[], b: number): P2[] {
+  const lines = poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
+    const n: P2 = [dy / l, -dx / l];
+    return { p: [p[0] - n[0] * b, p[1] - n[1] * b] as P2, d: [dx, dy] as P2 };
+  });
+  return lines.map((l1, i) => {
+    const l0 = lines[(i - 1 + lines.length) % lines.length];
+    const den = l0.d[0] * l1.d[1] - l0.d[1] * l1.d[0];
+    const t = ((l1.p[0] - l0.p[0]) * l1.d[1] - (l1.p[1] - l0.p[1]) * l1.d[0]) / (den || 1e-6);
+    return [l0.p[0] + l0.d[0] * t, l0.p[1] + l0.d[1] * t] as P2;
+  });
+}
+
+/** A convex polygon extruded along Z with chamfered front and back edges. */
+function prism(mesh: Mesh, poly: P2[], b: number) {
+  const hd = DEPTH / 2, inner = inset(poly, b), s = Math.SQRT1_2;
+  quad(mesh, inner.map(([x, y]) => [x, y, hd]), [0, 0, 1]);
+  quad(mesh, [...inner].reverse().map(([x, y]) => [x, y, -hd]), [0, 0, -1]);
   for (let i = 0; i < poly.length; i++) {
-    const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length];
+    const j = (i + 1) % poly.length;
+    const [x0, y0] = poly[i], [x1, y1] = poly[j];
     const l = Math.hypot(x1 - x0, y1 - y0) || 1;
     const n = [(y1 - y0) / l, -(x1 - x0) / l];
-    const start = mesh.pos.length / 3;
-    for (const [x, y, z] of [[x0, y0, -hd], [x1, y1, -hd], [x1, y1, hd], [x0, y0, hd]]) {
-      mesh.pos.push(x, y, z);
-      mesh.nor.push(n[0], n[1], 0);
-    }
-    mesh.idx.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    quad(mesh, [[x0, y0, -hd + b], [x1, y1, -hd + b], [x1, y1, hd - b], [x0, y0, hd - b]], [n[0], n[1], 0]);
+    quad(mesh, [[x0, y0, hd - b], [x1, y1, hd - b], [inner[j][0], inner[j][1], hd], [inner[i][0], inner[i][1], hd]], [n[0] * s, n[1] * s, s]);
+    quad(mesh, [[inner[i][0], inner[i][1], -hd], [inner[j][0], inner[j][1], -hd], [x1, y1, -hd + b], [x0, y0, -hd + b]], [n[0] * s, n[1] * s, -s]);
   }
 }
 
@@ -152,15 +163,15 @@ interface Part {
   mesh: Mesh;
   /** 0: ring (band, arcs), 1: V. */
   kind: 0 | 1;
-  /** Which way it moves in an exploded view (unit, in the logo's plane). */
-  dir: [number, number];
+  /** Which way it moves when the ring opens (unit, in the logo's plane). */
+  dir: P2;
   arc: boolean;
 }
 
 function parts(): Part[] {
   const out: Part[] = [];
   const make = () => ({ pos: [], nor: [], idx: [] }) as Mesh;
-  // The band in two halves, so an exploded view can open it.
+  // The band in two halves, so the ring can open.
   for (const [a0, a1, dir] of [[-90, 90, [1, 0]], [90, 270, [-1, 0]]] as const) {
     const mesh = make();
     sweep(mesh, BAND_R, BAND_W, a0, a1, 360);
@@ -174,12 +185,10 @@ function parts(): Part[] {
     const mid = (((from + to) / 2) * Math.PI) / 180;
     out.push({ mesh, kind: 0, dir: [Math.cos(mid), Math.sin(mid)], arc: true });
   }
-  for (const poly of V_SVG) {
-    const mesh = make();
-    prism(mesh, poly);
-    const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
-    out.push({ mesh, kind: 1, dir: [Math.sign(cx), 0.3], arc: false });
-  }
+  // The V is one piece: both strokes in one mesh.
+  const v = make();
+  for (const poly of V_SVG) prism(v, poly, 0.085);
+  out.push({ mesh: v, kind: 1, dir: [0, 0], arc: false });
   return out;
 }
 
@@ -196,13 +205,12 @@ void main(){
   gl_Position=uViewProj*w;
 }`;
 
-/** The SVG's own gradients (Logo.astro), by the part's local height. */
 const FRAG = /* glsl */ `#version 300 es
 precision highp float;
 in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
-uniform vec3 uCam,uBg,uAccent;
-uniform float uAccentMix,uExposure,uDim,uFog,uFogNear,uCap,uCapMix,uFeather;
+uniform vec3 uCam,uBg,uAccent,uLight;
+uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat;
 uniform int uKind,uRectCount;
 uniform vec4 uRects[16];
 vec3 ring(float t){
@@ -213,17 +221,35 @@ vec3 vee(float t){
   vec3 c0=vec3(0.,.894,.937),c1=vec3(.165,.549,1.),c2=vec3(.482,.431,.906),c3=vec3(.933,.447,.910);
   return t<.3?mix(c0,c1,t/.3):t<.6?mix(c1,c2,(t-.3)/.3):mix(c2,c3,(t-.6)/.4);
 }
+// A dark studio: a soft overhead, a tall softbox to the right, a low cool fill, and the key light.
+float env(vec3 R,vec3 L){
+  float e=.015+.22*smoothstep(-.1,.95,R.y);
+  e+=.55*exp(-pow((R.x-.62)/.1,2.))*smoothstep(-.3,.5,R.y)*smoothstep(1.,.6,R.y);
+  e+=.08*exp(-pow((R.y+.35)/.2,2.));
+  e+=1.4*pow(max(dot(R,L),0.),90.);
+  return e;
+}
 void main(){
-  vec3 N=normalize(vNor),V=normalize(uCam-vPos);
-  float ndv=abs(dot(N,V));
+  vec3 N=normalize(vNor),V=normalize(uCam-vPos),L=normalize(uLight);
+  if(dot(N,V)<0.)N=-N;
+  float ndv=max(dot(N,V),0.);
   float ysvg=-vLocal.y*${U.toFixed(1)};
   vec3 g=uKind==0?ring(clamp((ysvg+368.)/736.,0.,1.)):vee(clamp((ysvg+140.)/308.,0.,1.));
   g=mix(g,uAccent,uAccentMix);
-  // Painted faces (front and back, like the flat mark), darker sides, a cool rim at grazing angles.
-  float face=step(.9,abs(vLocalNor.z));
-  vec3 col=g*mix(.3,1.,face)*mix(.6,1.,sqrt(ndv));
-  col+=pow(1.-ndv,3.)*vec3(.5,.56,.7)*.22;
-  col*=uExposure*uDim;
+  float nz=abs(vLocalNor.z);
+  float face=step(.9,nz),bev=step(.3,nz)*(1.-face),side=1.-face-bev;
+  vec3 R=reflect(-V,N);
+  float e=env(R,L);
+  float F=.04+.96*pow(1.-ndv,5.);
+  // Smoked, glossy body; the gradient glows faintly through the faces and lights the chamfers.
+  vec3 col=vec3(.01,.012,.02);
+  col+=face*(g*.26+vec3(.75,.8,.95)*e*mix(.1,1.,F));
+  col+=bev*(g*(.55+.5*e)+vec3(.9,.93,1.)*e*.35);
+  col+=side*(g*.05+vec3(.7,.75,.9)*e*F*.6);
+  col+=pow(1.-ndv,4.)*g*.12;
+  // As a letter in a heading, the V is the flat mark again, with its lit edges.
+  col=mix(col,g*(.95+.3*bev)+vec3(e*.08),uFlat);
+  col*=uExposure;
   float dist=length(uCam-vPos);
   col=mix(uBg,col,exp(-max(dist-uFogNear,0.)*uFog));
   // Kept dim behind text blocks, so copy always sits on near-black.
@@ -245,7 +271,8 @@ void main(){
 
 /**
  * One pose, in screen space: the logo's centre and band radius in CSS px, its turn (degrees), how far
- * its parts fly apart (ex, ey in band radii; zsep and vBack in world units), and its light.
+ * the ring opens (ex, ey in band radii; zsep in world units), its light, and where the V is (its own
+ * centre and scale in px, and vFree: 0 = in the ring, 1 = on its own, upright and unfogged).
  */
 export interface Pose {
   cx: number;
@@ -257,12 +284,15 @@ export interface Pose {
   ex: number;
   ey: number;
   zsep: number;
-  vBack: number;
-  vDim: number;
   exposure: number;
   cap: number;
+  vcx: number;
+  vcy: number;
+  vr: number;
+  vFree: number;
+  vBack: number;
 }
-const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'vBack', 'vDim', 'exposure', 'cap'];
+const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vcx', 'vcy', 'vr', 'vFree', 'vBack'];
 const SPIN = KEYS.indexOf('spin');
 
 /** What the page tells the scene: the viewport, each anchor's scroll position and the rects to frame (viewport px at that anchor). */
@@ -271,54 +301,65 @@ export interface Layout {
   H: number;
   marks: number[];
   rects: Record<string, Rect | undefined>;
+  /** The letter the V lands on: its centre and cap height in px, at the team's anchor. */
+  letter?: [number, number, number];
 }
 
-const base: Pose = { cx: 0, cy: 0, r: 100, tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, vBack: 0, vDim: 1, exposure: 1, cap: 0 };
-const mid = (r: Rect): [number, number] => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
+const mid = (r: Rect): P2 => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
+/** A pose with the V in the ring. */
+const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose => ({
+  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vFree: 0, vBack: 0, ...p, vcx: p.cx, vcy: p.cy, vr: p.r,
+});
 
 /** Each anchor's pose and how much it follows the page while that section is read (pin). */
-function poseFor(name: string, { W, H, rects }: Layout): { p: Pose; pin: number } {
+function poseFor(name: string, { W, H, rects, letter }: Layout): { p: Pose; pin: number } {
   const s = Math.min(W, H);
   const fallback: Rect = [W * 0.2, H * 0.3, W * 0.8, H * 0.7];
   switch (name) {
     case 'top': {
-      // Exactly the hero's mark: the SVG ring's viewBox is 744 wide, its band's radius 297.
+      // Where the hero's mark is (the SVG ring's viewBox is 744 wide, its band's radius 297).
       const m = rects.top ?? [W * 0.6, H * 0.3, W * 0.9, H * 0.7];
       const [cx, cy] = mid(m);
-      return { p: { ...base, cx, cy, r: ((m[2] - m[0]) * 297) / 744 }, pin: 1 };
+      return { p: pose({ cx, cy, r: ((m[2] - m[0]) * 297) / 744, cap: 0, exposure: 1.2 }), pin: 1 };
     }
     case 'deep':
-      return { p: { ...base, cx: W * 0.5, cy: H * 0.55, r: Math.max(H * 0.42, W * 0.24), tilt: -18, yaw: 12, spin: -24, ex: 0.03, ey: 0.03, zsep: 1.2, exposure: 0.62, cap: 1 }, pin: 0 };
+      return { p: pose({ cx: W * 0.5, cy: H * 0.55, r: Math.max(H * 0.4, W * 0.22), tilt: -18, yaw: 12, spin: -24, zsep: 0.8, exposure: 0.8 }), pin: 0 };
     case 'about': {
-      // The V's mouth around the team's photos, its top just above them.
+      // The ring tilts back into an orbit around the team's photos; the V lands on the heading's V.
       const ph = rects.about ?? fallback;
-      const r = Math.min((1.18 * (ph[2] - ph[0])) / V_MOUTH, W * 1.1);
-      return { p: { ...base, cx: (ph[0] + ph[2]) / 2 + r * 0.005, cy: ph[1] - H * 0.05 + V_TOP * r, r, spin: -48, zsep: 0.8, exposure: 0.72, cap: 1 }, pin: 1 };
+      const [cx, cy] = mid(ph);
+      const p = pose({ cx, cy, r: Math.min((ph[2] - ph[0]) * 0.6, W * 0.62), tilt: -64, yaw: -4, spin: -48, zsep: 0.4, exposure: 0.85 });
+      if (letter) {
+        const vr = letter[2] / V_H;
+        Object.assign(p, { vcx: letter[0] - V_CX * vr, vcy: letter[1] - V_CY * vr, vr, vFree: 1 });
+      }
+      return { p, pin: 1 };
     }
     case 'projects': {
       const g = rects.projects ?? fallback;
       const [cx, cy] = mid(g);
-      return { p: { ...base, cx, cy, r: (g[2] - g[0]) * 0.52, tilt: -8, spin: -72, zsep: 0.6, exposure: 0.8, cap: 1 }, pin: 1 };
+      return { p: pose({ cx, cy, r: (g[2] - g[0]) * 0.55, tilt: -52, spin: -72, zsep: 0.4, exposure: 0.85 }), pin: 1 };
     }
     case 'why':
-      return { p: { ...base, cx: W * 0.5, cy: H * 0.8, r: W * 0.62, tilt: -83, spin: -110, vBack: 6, vDim: 0.25, exposure: 0.72, cap: 1 }, pin: 0.35 };
+      return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: W * 0.5, tilt: -82, spin: -110, exposure: 0.8, vBack: 4 }), pin: 0.35 };
     case 'services': {
+      // The ring opens around the two panels; the V waits behind, in one piece.
       const g = rects.services ?? fallback;
       const [cx, cy] = mid(g);
-      return { p: { ...base, cx, cy, r: Math.min((g[2] - g[0]) * 0.36, H * 0.5), tilt: -6, spin: -144, ex: 1.45, ey: 0.55, zsep: 1.4, exposure: 0.7, cap: 1 }, pin: 1 };
+      return { p: pose({ cx, cy, r: Math.min((g[2] - g[0]) * 0.34, H * 0.48), tilt: -6, spin: -144, ex: 1.4, ey: 0.5, zsep: 1.2, exposure: 0.8, vBack: 5 }), pin: 1 };
     }
     case 'journal':
-      return { p: { ...base, cx: W * 0.8, cy: H * 0.3, r: s * 0.2, tilt: -35, yaw: -25, spin: -180, ex: 0.12, ey: 0.12, zsep: 1.6, exposure: 0.45, cap: 1 }, pin: 0.2 };
+      return { p: pose({ cx: W * 0.8, cy: H * 0.3, r: s * 0.2, tilt: -35, yaw: -25, spin: -180, exposure: 0.6 }), pin: 0.2 };
     case 'contact':
     case 'end': {
       // Whole again, the ring around the invitation's copy; arcs back in register (a multiple of 72°).
       const c = rects.contact ?? fallback;
       const [cx, cy] = mid(c);
       const r = Math.max(0.56 * Math.hypot(c[2] - c[0], c[3] - c[1]), s * 0.3);
-      return { p: { ...base, cx, cy, r, spin: -216, vBack: 7, vDim: 0.45, exposure: name === 'end' ? 0.5 : 0.85, cap: 1 }, pin: 1 };
+      return { p: pose({ cx, cy, r, spin: -216, vBack: 7, exposure: name === 'end' ? 0.55 : 0.9 }), pin: 1 };
     }
     default:
-      return { p: { ...base, cx: W / 2, cy: H / 2, r: s * 0.3, exposure: 0.5, cap: 1 }, pin: 0 };
+      return { p: pose({ cx: W / 2, cy: H / 2, r: s * 0.3, exposure: 0.6 }), pin: 0 };
   }
 }
 
@@ -328,6 +369,10 @@ const unflatten = (v: number[]) => Object.fromEntries(KEYS.map((k, i) => [k, v[i
 /** Holds each pose while its section is being read, and moves between sections. */
 const dwell = (t: number) => {
   const x = Math.max(0, Math.min(1, (t - 0.18) / 0.64));
+  return x * x * (3 - 2 * x);
+};
+const smooth = (t: number) => {
+  const x = Math.max(0, Math.min(1, t));
   return x * x * (3 - 2 * x);
 };
 
@@ -345,18 +390,16 @@ export interface Scene {
   setPointer(x: number | null, y: number | null): void;
   /** A hovered project: which side it is on (-1, 1, or 0 for none) and its accent colour (0..1). */
   setFocus(side: number, accent?: Vec3): void;
-  /** Whether the GL logo is shown (the hero's SVG mark shows instead at rest at the top). */
-  setShown(shown: boolean): void;
-  /** Called whenever motion comes to rest. */
-  onRest(fn: () => void): void;
+  /** Called each frame with how far the V is out of the ring (0..1). */
+  onV(fn: (v: number) => void): void;
   /** Text blocks to keep dark behind, in document CSS px: [left, top, right, bottom]. */
   setBlocks(rects: Rect[]): void;
   setPaused(paused: boolean): void;
   resize(): void;
   /** Debug: render one exact pose. */
   pose(p: Partial<Pose>): void;
-  /** Debug: where the logo is now, and whether it is shown. */
-  state(): { pose: Pose; shown: boolean; progress: number; focus: number[]; accent: Vec3 };
+  /** Debug: where the logo is now. */
+  state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3 };
   /** Tools: which parts to draw (for the fallback stills): the ring, the V. */
   layers(ring: boolean, v: boolean): void;
   destroy(): void;
@@ -406,10 +449,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   // ?aperture=still (tools only): render the fallback stills, layer by layer, on black.
   const still = /aperture=[^&]*still/.test(location.search);
   const BG: Vec3 = still ? [0, 0, 0] : [5 / 255, 7 / 255, 13 / 255];
-  let showRing = true, showV = true, shown = false;
+  let showRing = true, showV = true;
   let width = 0, height = 0, dpr = 1;
   let layout: Layout = { W: 1, H: 1, marks: anchors.map(() => 0), rects: {} };
   let built = anchors.map((name) => poseFor(name, layout));
+  let laidOut = false;
   let blocks: Rect[] = [];
   const rects = new Float32Array(64);
   let rectCount = 0;
@@ -426,12 +470,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   }
   let progress = 0;
   let paused = false;
-  let pointer: [number, number] = [0, 0];
+  let pointer: P2 = [0, 0];
   let override: Pose | null = null;
   let current = flatten(built[0].p);
   let velocity = current.map(() => 0);
-  let look: [number, number] = [0, 0];
-  let lookVel: [number, number] = [0, 0];
+  let look = [0, 0];
+  let lookVel = [0, 0];
   // The arcs follow the ring's turn on a heavier spring: they lag while you scroll and settle back
   // into register when you stop, like an iris.
   let arcSpin = current[SPIN];
@@ -443,13 +487,13 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   let accent: Vec3 = [1, 1, 1];
   let frame = 0;
   let last = 0;
-  let rest: (() => void) | null = null;
+  let vHook: ((v: number) => void) | null = null;
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
     const { p, pin } = built[i];
     const dy = (window.scrollY - (layout.marks[i] ?? 0)) * pin;
-    return flatten({ ...p, cy: p.cy - dy });
+    return flatten({ ...p, cy: p.cy - dy, vcy: p.vcy - dy });
   }
 
   function target() {
@@ -457,9 +501,17 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const i = Math.max(0, Math.min(anchors.length - 1, Math.floor(progress)));
     const j = Math.min(anchors.length - 1, i + 1);
     // Out of the hero there's no hold: the logo lifts off as soon as the page moves.
-    const t = i === 0 ? smooth(Math.min(1, progress)) : dwell(progress - i);
+    const t = i === 0 ? smooth(progress) : dwell(progress - i);
     const a = at(i), b = at(j);
     return a.map((v, k) => v + (b[k] - v) * t);
+  }
+
+  /** Screen space to the camera: a radius in px sets the depth. */
+  function place(cx: number, cy: number, r: number): Vec3 {
+    const tanF = Math.tan(FOV / 2);
+    const d = (BAND_R * height) / (2 * tanF * Math.max(r, 1));
+    const k = (2 * d * tanF) / height;
+    return [(cx - width / 2) * k, -(cy - height / 2) * k, EYE_Z - d];
   }
 
   function draw() {
@@ -467,50 +519,58 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(BG[0], BG[1], BG[2], 1);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
-    if (!shown && !still && !override) return;
     const p = unflatten(current);
-    // Screen space to the camera: the band's radius in px sets the depth.
-    const tanF = Math.tan(FOV / 2);
-    const d = (BAND_R * height) / (2 * tanF * Math.max(p.r, 1));
-    const k = (2 * d * tanF) / height;
-    const centre: Vec3 = [(p.cx - width / 2) * k, -(p.cy - height / 2) * k, EYE_Z - d];
+    const centre = place(p.cx, p.cy, p.r);
     const proj = perspective(FOV, width / height, 0.3, 400);
     const vp = multiply(proj, translate(0, 0, -EYE_Z));
     const tilt = deg(p.tilt) + look[1] * deg(2.5);
     const yaw = deg(p.yaw + focus[0]) + look[0] * deg(3);
     const logo = multiply(translate(...centre), multiply(rotY(yaw), rotX(tilt)));
-    const reach = Math.hypot(...centre.map((c, i) => c - [0, 0, EYE_Z][i]));
+    // The V: its own place, turning with the ring until it's out on its own.
+    const vf = Math.max(0, Math.min(1, p.vFree));
+    const vAt = place(p.vcx, p.vcy, p.vr);
+    const vee = multiply(translate(vAt[0], vAt[1], vAt[2] - p.vBack), multiply(rotY(yaw * (1 - vf)), rotX(tilt * (1 - vf))));
+    // The key light leans toward the pointer: glints slide along the chamfers as it moves.
+    const light: Vec3 = [0.45 + look[0] * 0.8, 0.7 - look[1] * 0.6, 0.55];
+    const reach = Math.hypot(centre[0], centre[1], centre[2] - EYE_Z);
 
     gl!.enable(gl!.DEPTH_TEST);
     gl!.useProgram(prog);
     gl!.uniformMatrix4fv(u.uViewProj, false, vp);
     gl!.uniform3f(u.uCam, 0, 0, EYE_Z);
     gl!.uniform3fv(u.uBg, BG);
+    gl!.uniform3fv(u.uLight, light);
     gl!.uniform3fv(u.uAccent, accent);
     gl!.uniform1f(u.uAccentMix, focus[2] * 0.6);
-    gl!.uniform1f(u.uExposure, p.exposure);
     gl!.uniform1f(u.uFog, 0.03);
-    gl!.uniform1f(u.uFogNear, reach + 2);
     gl!.uniform1f(u.uCap, 0.16);
     gl!.uniform1f(u.uFeather, 130 * dpr);
-    gl!.uniform1f(u.uCapMix, Math.min(1, Math.max(0, p.cap)));
     gl!.uniform1i(u.uRectCount, still ? 0 : rectCount);
     if (rectCount) gl!.uniform4fv(u['uRects[0]'], rects);
 
     for (const part of meshes) {
-      const shownPart = part.kind === 0 ? showRing : showV;
-      const spin = part.kind === 1 ? 0 : deg((part.arc ? arcSpin : p.spin) + focus[1]);
-      const ox = part.dir[0] * p.ex * BAND_R, oy = part.dir[1] * p.ey * BAND_R;
-      const oz = part.kind === 1 ? -p.vBack : part.arc ? -p.zsep : -p.zsep * 0.5;
-      const m = multiply(logo, multiply(translate(ox, oy, oz), rotZ(spin)));
-      gl!.colorMask(shownPart, shownPart, shownPart, shownPart);
+      const isV = part.kind === 1;
+      const shown = isV ? showV : showRing;
+      let m: Mat4;
+      if (isV) m = vee;
+      else {
+        const spin = deg((part.arc ? arcSpin : p.spin) + focus[1]);
+        const oz = part.arc ? -p.zsep : -p.zsep * 0.5;
+        m = multiply(logo, multiply(translate(part.dir[0] * p.ex * BAND_R, part.dir[1] * p.ey * BAND_R, oz), rotZ(spin)));
+      }
+      gl!.colorMask(shown, shown, shown, shown);
       gl!.uniformMatrix4fv(u.uModel, false, m);
       gl!.uniform1i(u.uKind, part.kind);
-      gl!.uniform1f(u.uDim, part.kind === 1 ? p.vDim : 1);
+      gl!.uniform1f(u.uFlat, isV ? vf : 0);
+      // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.
+      gl!.uniform1f(u.uExposure, isV ? p.exposure + (1 - p.exposure) * vf : p.exposure);
+      gl!.uniform1f(u.uCapMix, Math.max(0, Math.min(1, p.cap)) * (isV ? 1 - vf : 1));
+      gl!.uniform1f(u.uFogNear, isV ? reach + 2 + vf * 400 : reach + 2);
       gl!.bindVertexArray(part.vao);
       gl!.drawElements(gl!.TRIANGLES, part.count, gl!.UNSIGNED_INT, 0);
     }
     gl!.colorMask(true, true, true, true);
+    vHook?.(vf);
   }
 
   /** A critically damped spring toward g, in place. Returns whether it is still moving. */
@@ -545,23 +605,23 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const moving = step(dt);
     draw();
     if (moving && !paused && !document.hidden) frame = requestAnimationFrame(tick);
-    else {
-      last = 0;
-      rest?.();
-    }
+    else last = 0;
+  }
+
+  /** Straight to where the logo should be, without moving there. */
+  function snap() {
+    current = target();
+    velocity = current.map(() => 0);
+    arcSpin = current[SPIN];
+    arcVel = 0;
+    focus = [...focusGoal];
   }
 
   function wake() {
     if (paused) {
-      // Paused: jump straight to where the logo should be and draw one still frame.
-      current = target();
-      velocity = current.map(() => 0);
+      snap();
       look = [0, 0];
-      arcSpin = current[SPIN];
-      arcVel = 0;
-      focus = [...focusGoal];
       draw();
-      rest?.();
       return;
     }
     if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
@@ -590,6 +650,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     setLayout(l) {
       layout = l;
       built = anchors.map((name) => poseFor(name, l));
+      // The first layout: appear in place (the canvas fades in), never fly in from a default pose.
+      if (!laidOut) {
+        laidOut = true;
+        snap();
+        draw();
+      }
       wake();
     },
     setPointer(x, y) {
@@ -601,14 +667,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       focusGoal = side ? [side * 10, side * 40, 1] : [0, 0, 0];
       wake();
     },
-    setShown(value) {
-      if (shown === value) return;
-      shown = value;
-      if (!frame) draw();
-      wake();
-    },
-    onRest(fn) {
-      rest = fn;
+    onV(fn) {
+      vHook = fn;
     },
     setBlocks(list) {
       blocks = list;
@@ -621,13 +681,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     resize,
     pose(p) {
       override = { ...built[Math.min(1, built.length - 1)].p, ...p };
+      if (!('vcx' in p)) Object.assign(override, { vcx: override.cx, vcy: override.cy, vr: override.r });
       current = flatten(override);
       velocity = current.map(() => 0);
       arcSpin = current[SPIN];
       draw();
     },
     state() {
-      return { pose: unflatten(current), shown, progress, focus, accent };
+      return { pose: unflatten(current), progress, focus, accent };
     },
     destroy() {
       cancelAnimationFrame(frame);
@@ -661,9 +722,4 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       });
     },
   };
-}
-
-function smooth(t: number) {
-  const x = Math.max(0, Math.min(1, t));
-  return x * x * (3 - 2 * x);
 }

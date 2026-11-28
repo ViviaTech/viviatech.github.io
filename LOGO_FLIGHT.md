@@ -41,6 +41,21 @@ limit churn.
    at the "deep" pose. Motion switch, pause off-screen/hidden, 2.6 MP cap all stay.
 8. **Budget**: ≤ 3 ms/frame at 1440p on the 680M; deferred JS ≤ 12 KB gzip.
 
+## Round 2 (owner feedback, 2026-11-28, supersedes the above where they differ)
+
+- **No handoff.** Where the live logo runs, `html.logo-gl` hides the hero's SVG ring from the start and the
+  GL logo fades in in its place (1.8 s); no 3.6 s wait any more. The first layout snaps the logo into place
+  (it used to fly in from a default pose when the scene started mid-scroll). Phones, reduced motion and
+  paused motion keep the SVG mark with its intro.
+- **Material:** dark, glossy, chamfered slabs. The gradient lights the chamfers (thin lit edges) and glows
+  faintly through the faces; a dark studio environment and a pointer-following key light give reflections
+  and glints. Hero exposure 1.2, sections 0.55–0.9.
+- **The V never comes apart** (one mesh) and never opens with the ring. In About it leaves the ring and lands
+  on the first V of "ViVia" in the heading (`#team-title .logo-v`, both languages), drawn as the flat mark
+  (`uFlat`), while the letter fades out under it.
+- **Framing, less zoomed:** About = the ring tilted back (−64°) into an orbit around the photos; Projects = a
+  tilted (−52°) ring around the cards; Why's horizon smaller; Services opens the ring only.
+
 ## Files
 
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.

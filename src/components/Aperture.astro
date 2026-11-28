@@ -66,24 +66,24 @@ const layers = [
 
   .aperture:global(.is-on) {
     opacity: 1;
-    transition: opacity 2.4s ease;
+    transition: opacity 1.8s ease;
   }
 
-  /* The handoff (scripts/aperture/index.ts): while the logo flies, the hero's SVG ring hides (the GL
-     logo is drawn exactly where it was), its glow fades, the hero's bottom fade goes and the circuit
-     fades with the scroll, since its traces point at where the logo was. */
-  :global(html.logo-flight .hero .mark .ring) {
+  /* Where the live logo runs (html.logo-gl, scripts/aperture/index.ts), it replaces the hero's SVG
+     mark from the first frame and fades in in its place. As it lifts off, the mark's glow and the
+     circuit fade with the scroll (the circuit's traces point at where the logo was), and the hero's
+     bottom fade goes so it never cuts across the logo. */
+  :global(html.logo-gl .hero .mark .ring) {
     visibility: hidden;
   }
 
-  :global(html.logo-flight .hero .mark)::before,
-  :global(html.logo-flight .hero)::after {
-    opacity: 0;
-    transition: opacity 0.8s ease;
+  :global(html.logo-gl .hero .mark)::before,
+  :global(html.logo-gl .hero .circuit) {
+    opacity: var(--hero-fade, 1);
   }
 
-  :global(html.logo-flight .hero .circuit) {
-    opacity: var(--hero-fade, 1);
+  :global(html.logo-gl .hero)::after {
+    opacity: 0;
   }
 
   /* The page's own background moves to <html>, so the ring can sit between it and the content. */
