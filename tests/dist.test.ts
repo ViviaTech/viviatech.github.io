@@ -112,30 +112,41 @@ test('one h1 per page', () => {
   for (const f of pages) assert.equal((read(f).match(/<h1[\s>]/g) ?? []).length, 1, `${route(f)}: one h1`);
 });
 
-/** A bundled script and every chunk it imports, gzipped. */
-function scriptBytes(src: string, seen = new Set<string>()): number {
-  if (seen.has(src)) return 0;
+/**
+ * A bundled script and every chunk it imports, gzipped: static imports count as critical (they load
+ * with the page), dynamic `import()` chunks as deferred (they load later, on idle or on demand).
+ */
+function scriptBytes(src: string, seen: Set<string>, out = { critical: 0, deferred: 0 }, deferred = false) {
+  if (seen.has(src)) return out;
   seen.add(src);
   const code = readFileSync(join(DIST, src), 'utf8');
-  let bytes = gzipSync(code).length;
+  out[deferred ? 'deferred' : 'critical'] += gzipSync(code).length;
   for (const [, chunk] of code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) {
-    bytes += scriptBytes(join(src, '..', chunk), seen);
+    scriptBytes(join(src, '..', chunk), seen, out, deferred);
   }
-  return bytes;
+  for (const [, chunk] of code.matchAll(/import\(\s*["']\.\/([^"']+\.js)["']\s*\)/g)) {
+    scriptBytes(join(src, '..', chunk), seen, out, true);
+  }
+  return out;
 }
 
 test('pages stay inside their JavaScript budget', () => {
-  // Gzipped JS per page: the homepage and product/lab pages carry the circuit and exhibits.
-  const heavy = ['/', '/atomplasma/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
+  // Gzipped JS per page. Critical: what loads with the page; the homepage and product/lab pages
+  // carry the circuit and exhibits. Deferred: what a page may load later (the Aperture, Atom's
+  // theme engine, Git Visualizer's log); budgets in REDESIGN_PLAN.md.
+  const heavy = ['/', '/atomplasma/', '/git-visualizer/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
+  const deferredBudget: Record<string, number> = { '/': 14_000, '/atomplasma/': 18_000, '/git-visualizer/': 8_000 };
   for (const f of pages) {
     const page = read(f);
-    let bytes = 0;
     const seen = new Set<string>();
-    for (const [, src] of page.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) bytes += scriptBytes(src, seen);
+    const out = { critical: 0, deferred: 0 };
+    for (const [, src] of page.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) scriptBytes(src, seen, out);
     for (const [, attrs, body] of page.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
-      if (!attrs.includes('ld+json')) bytes += gzipSync(body).length;
+      if (!attrs.includes('ld+json')) out.critical += gzipSync(body).length;
     }
     const budget = heavy.includes(route(f)) ? 18_000 : 6_000;
-    assert.ok(bytes <= budget, `${route(f)}: ${bytes} B of JS (budget ${budget})`);
+    assert.ok(out.critical <= budget, `${route(f)}: ${out.critical} B of JS (budget ${budget})`);
+    const later = deferredBudget[route(f)] ?? 4_000;
+    assert.ok(out.deferred <= later, `${route(f)}: ${out.deferred} B of deferred JS (budget ${later})`);
   }
 });

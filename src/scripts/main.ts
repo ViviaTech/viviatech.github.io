@@ -1,4 +1,5 @@
 /** Site-wide behaviour. Everything here is an enhancement: every page works without it. */
+import { wireMotionToggles } from './motion';
 
 const header = document.querySelector<HTMLElement>('[data-header]');
 
@@ -255,3 +256,48 @@ if (bars.length > 0 && !CSS.supports('animation-timeline: scroll()')) {
   window.addEventListener('scroll', update, { passive: true });
   update();
 }
+
+// ---------------------------------------------------------------------------------------------
+// The motion switch (footer, hero): one preference for everything that moves by itself.
+wireMotionToggles();
+
+// Shared-element morphs between pages (Chrome, Edge, Safari): the card you click carries its image
+// into the next page's hero. The name is given to that one element for that one navigation only,
+// so other navigations never morph something in from off screen.
+const MORPH_KEY = 'vivia-morph';
+let morphFrom: HTMLAnchorElement | null = null;
+document.addEventListener('click', (event) => {
+  morphFrom = (event.target as Element).closest<HTMLAnchorElement>('a[data-morph]');
+});
+window.addEventListener('pageswap', ((event: Event & { viewTransition?: ViewTransition; activation?: { entry?: { url: string } } }) => {
+  const to = event.activation?.entry?.url;
+  if (!event.viewTransition || !morphFrom || !to || new URL(to).pathname !== morphFrom.pathname) return;
+  const source = morphFrom.querySelector<HTMLElement>('[data-morph-source]') ?? morphFrom;
+  source.style.viewTransitionName = 'morph';
+  try {
+    sessionStorage.setItem(MORPH_KEY, morphFrom.pathname);
+  } catch {
+    // No morph on the other side; the page still cross-fades.
+  }
+}) as EventListener);
+window.addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTransition }) => {
+  let wanted: string | null = null;
+  try {
+    wanted = sessionStorage.getItem(MORPH_KEY);
+    sessionStorage.removeItem(MORPH_KEY);
+  } catch {
+    return;
+  }
+  const target = document.querySelector<HTMLElement>('[data-morph-target]');
+  if (!event.viewTransition || !target || wanted !== location.pathname) return;
+  target.style.viewTransitionName = 'morph';
+  event.viewTransition.finished.finally(() => (target.style.viewTransitionName = ''));
+}) as EventListener);
+
+// Enhancements that can wait until the browser is idle: the gliding nav underline, card tilt,
+// hover prefetch where speculation rules are missing, copy confirmations.
+const later = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+later(() => import('./enhance'));
+
+// ?perf shows a small frame-time readout (for checking the animation budget on a real device).
+if (new URLSearchParams(location.search).has('perf')) import('./perf-hud').then((m) => m.start());

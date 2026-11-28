@@ -29,6 +29,10 @@
     --surface: #0a0d15;
     --surface-2: #10141f;
     --surface-3: #161b28;
+    /* Below the page: wells for code and media frames. */
+    --sunk: #070a11;
+    /* The header and other bars over moving content: matte, not frosted. */
+    --veil: rgb(5 7 13 / 0.94);
     --line: rgb(255 255 255 / 0.08);
     --line-2: rgb(255 255 255 / 0.14);
     --line-3: rgb(255 255 255 / 0.26);
@@ -37,6 +41,12 @@
     --text: #f0f3f9;
     --text-2: #b4bdcd;
     --text-3: #8e99ae;
+
+    /* Primary buttons: machined near-white ink, and the text on it. */
+    --ink: #eef1f7;
+    --ink-hover: #fff;
+    --ink-press: #dfe4ee;
+    --on-ink: #05070d;
 
     /* Status, used for project and feature states */
     --ok: #5fd9c3;
@@ -91,5 +101,9 @@
     --dur-1: 180ms;
     --dur-2: 260ms;
     --dur-3: 650ms;
+    /* Asymmetric on purpose: things leave quickly and arrive calmly; colour glides slowly. */
+    --dur-exit: 180ms;
+    --dur-enter: 550ms;
+    --dur-glide: 1100ms;
   }
 }

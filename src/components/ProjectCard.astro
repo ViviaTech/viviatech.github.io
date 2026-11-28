@@ -31,9 +31,9 @@ const css = looks
 
 <InlineStyle css={css} />
 
-<article class:list={['pcard', `pcard--${project.slug}`]} data-look={looks[0]?.id} data-card-cycle={isAtom ? '' : undefined} data-spot>
-  <a class="pcard__link" href={projectUrl(project)} aria-labelledby={`pcard-${project.slug}`}>
-    <div class="pcard__media">
+<article class:list={['pcard', `pcard--${project.slug}`]} data-look={looks[0]?.id} data-card-cycle={isAtom ? '' : undefined} data-spot data-tilt>
+  <a class="pcard__link" href={projectUrl(project)} aria-labelledby={`pcard-${project.slug}`} data-morph>
+    <div class="pcard__media" data-morph-source>
       {
         isAtom ? (
           looks.map((look, i) => (
@@ -82,7 +82,7 @@ const css = looks
     border-radius: var(--radius-l);
     background: var(--surface);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-    transition: border-color var(--dur-2);
+    transition: border-color var(--dur-2), transform 700ms var(--ease);
   }
 
   .pcard:hover,
@@ -98,7 +98,6 @@ const css = looks
   /* The spotlight takes each project's own colour: Atom's current wallpaper, Git Visualizer's lanes. */
   .pcard--atomplasma {
     --tint: var(--pcard-accent, var(--cyan));
-    transition: border-color var(--dur-2);
   }
 
   .pcard--git-visualizer {
@@ -121,7 +120,7 @@ const css = looks
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-bottom: 1px solid var(--line);
-    background: #070a11;
+    background: var(--sunk);
   }
 
   .pcard__frame {

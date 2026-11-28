@@ -16,9 +16,9 @@ const Heading = level;
 const feature = variant === 'feature';
 ---
 
-<article class:list={['post', { 'post--feature': feature }]} data-category={category} data-spot>
-  <a href={postUrl(post)} class="post__link">
-    <div class="post__cover">
+<article class:list={['post', { 'post--feature': feature }]} data-category={category} data-spot data-tilt>
+  <a href={postUrl(post)} class="post__link" data-morph>
+    <div class="post__cover" data-morph-source>
       <PostCover
         post={post}
         widths={feature ? [640, 960, 1280] : [480, 800]}
@@ -47,7 +47,7 @@ const feature = variant === 'feature';
     background: var(--surface);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
     overflow: hidden;
-    transition: border-color var(--dur-2);
+    transition: border-color var(--dur-2), transform 700ms var(--ease);
   }
 
   .post:hover,

@@ -19,7 +19,7 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
 ---
 
 <div class="stage-wrap" data-stage data-moods={JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.id, l.mood])))}>
-  <div class="stage" data-stage-frames>
+  <div class="stage" data-stage-frames data-morph-target>
     {
       LOOKS.map((look, i) => (
         <>

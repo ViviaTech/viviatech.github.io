@@ -23,10 +23,22 @@ const { project, scene, ...seo } = Astro.props;
 // Marks the page before first paint: `js` switches components to their interactive layout, and
 // `js-reveal` lets content below the fold enter gently. If main.ts never confirms (it failed to
 // load), `js-reveal` is removed and everything simply shows.
+//
+// It also applies the visitor's motion choice before anything moves (scripts/motion.ts), and in
+// browsers without cross-document view transitions (Firefox) marks a navigation from another page of
+// the site, so that page can settle in (base.css `html.enter`).
 const PREPAINT =
-  "(d=>{d.classList.add('js','js-reveal');setTimeout(()=>{if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
+  "(d=>{d.classList.add('js','js-reveal');try{var m=localStorage.getItem('vivia-motion');if(m)d.dataset.motion=m==='paused'?'paused':'on'}catch(e){}" +
+  "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
+  "setTimeout(()=>{if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
+// Pages of the site are fetched when a link is hovered or pressed (Chromium), so the next page is
+// usually there before the click lands. Prefetch only: prerendering would run another page's
+// scripts (WebGL, analytics) in the background. Other browsers get a tiny hover prefetch (main.ts).
+const SPECULATION = JSON.stringify({
+  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-no-prefetch]' } }] }, eagerness: 'moderate' }],
+});
 // Astro hashes the scripts it bundles, not inline ones: add this one to the page's policy.
-Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(PREPAINT).digest('base64')}`);
+for (const inline of [PREPAINT, SPECULATION]) Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(inline).digest('base64')}`);
 
 // Analytics is off until it has a site id; only then does the page allow talking to its host.
 const analytics = ANALYTICS.websiteId ? { id: ANALYTICS.websiteId, host: new URL(ANALYTICS.host).origin } : null;
@@ -50,6 +62,7 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Seo {...seo} />
     <script is:inline set:html={PREPAINT} />
+    <script is:inline type="speculationrules" set:html={SPECULATION} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

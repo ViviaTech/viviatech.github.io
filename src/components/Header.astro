@@ -53,6 +53,7 @@ const isCurrent = (label: string, href: string) =>
             </a>
           ))
         }
+        <span class="nav__ink" aria-hidden="true"></span>
       </nav>
       {
         project && (
@@ -62,6 +63,7 @@ const isCurrent = (label: string, href: string) =>
                 {s.label}
               </a>
             ))}
+            <span class="nav__ink" aria-hidden="true" />
             <span class="nav__rule" aria-hidden="true" />
             <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog">
               Menu
@@ -130,7 +132,7 @@ const isCurrent = (label: string, href: string) =>
   /* Matte, not frosted: a blur over the animating circuit would recomposite every frame. */
   .header:global(.is-stuck) {
     border-bottom-color: var(--line);
-    background: rgb(5 7 13 / 0.94);
+    background: var(--veil);
   }
 
   .header__row {
@@ -231,20 +233,41 @@ const isCurrent = (label: string, href: string) =>
     color: var(--text-2);
   }
 
-  .nav:has(:global(.is-active)) a[aria-current]::after {
-    display: none;
+  /* One underline per nav that glides to the current item (scripts/main.ts writes --ink-x and
+     --ink-w), wearing the hue of the section being read (main.ts sets the header's data-tint).
+     Without the script, the current page's link keeps a plain underline. */
+  .nav {
+    position: relative;
   }
 
-  /* The underline wears the hue of the section being read (scripts/main.ts sets data-tint). */
-  .nav a[aria-current]::after,
-  .nav a:global(.is-active)::after {
+  .nav__ink {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0;
+    width: 100px;
+    height: 1px;
+    background: var(--tint);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
+    opacity: 0;
+    transform: translateX(var(--ink-x, 0px)) scaleX(var(--ink-w, 0));
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .nav:global([data-ink]) .nav__ink {
+    opacity: 1;
+  }
+
+  .nav:global([data-ink='glide']) .nav__ink {
+    transition: transform 520ms var(--ease), opacity 300ms ease, background-color 600ms ease, box-shadow 600ms ease;
+  }
+
+  :global(html:not(.js)) .nav a[aria-current]::after {
     content: '';
     position: absolute;
     inset: auto 0.75rem 0.25rem;
     height: 1px;
     background: var(--tint);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
-    transition: background-color 600ms ease, box-shadow 600ms ease;
   }
 
   .nav__rule {

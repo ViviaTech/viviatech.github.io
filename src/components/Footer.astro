@@ -18,7 +18,7 @@ const year = new Date().getFullYear();
       <nav aria-label="Footer">
         <p class="footer__label">Explore</p>
         <ul>
-          {NAV.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+          {NAV.map(({ label, href }) => <li><a class="draw" href={href}>{label}</a></li>)}
         </ul>
       </nav>
 
@@ -28,23 +28,23 @@ const year = new Date().getFullYear();
           {
             PROJECTS.map((project) => (
               <li>
-                <a href={projectUrl(project)}>{project.name}</a>
+                <a class="draw" href={projectUrl(project)}>{project.name}</a>
                 <span class="footer__status">{project.version ? `v${project.version}` : project.statusLabel}</span>
               </li>
             ))
           }
-          <li><a href="/journal/">ViVia Journal</a></li>
+          <li><a class="draw" href="/journal/">ViVia Journal</a></li>
         </ul>
       </div>
 
       <div>
         <p class="footer__label">Contact</p>
         <ul>
-          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-          <li><a href={SITE.phoneHref}>{SITE.phone}</a></li>
-          <li><a href={BOOK_HREF} data-track="book_click" data-track-where="footer-list">Book a Meeting</a></li>
-          {SOCIAL.map(({ label, href }) => <li><a href={href} rel="noopener" data-track="outbound_github">{label}</a></li>)}
-          <li><a href="/rss.xml">RSS feed</a></li>
+          <li><a class="draw" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><a class="draw" href={SITE.phoneHref}>{SITE.phone}</a></li>
+          <li><a class="draw" href={BOOK_HREF} data-track="book_click" data-track-where="footer-list">Book a Meeting</a></li>
+          {SOCIAL.map(({ label, href }) => <li><a class="draw" href={href} rel="noopener" data-track="outbound_github">{label}</a></li>)}
+          <li><a class="draw" href="/rss.xml">RSS feed</a></li>
         </ul>
       </div>
     </div>
@@ -53,6 +53,10 @@ const year = new Date().getFullYear();
       <span>© {year} {SITE.name}. All rights reserved.</span>
       <span>{SITE.location} · Est. {SITE.founded}</span>
       <a href="/privacy/">Privacy</a>
+      <button class="footer__motion" type="button" data-motion-toggle hidden>
+        <span class="footer__motion-dot" aria-hidden="true"></span>
+        <span class="footer__motion-on">Motion on</span><span class="footer__motion-off">Motion paused</span>
+      </button>
     </div>
   </div>
 </footer>
@@ -122,7 +126,7 @@ const year = new Date().getFullYear();
   .footer li a {
     font-size: 0.9375rem;
     overflow-wrap: anywhere;
-    transition: color var(--dur-1);
+    transition: color var(--dur-1), background-size 420ms var(--ease);
   }
 
   .footer li a:hover {
@@ -151,6 +155,41 @@ const year = new Date().getFullYear();
 
   .footer__bottom a:hover {
     color: var(--text);
+  }
+  /* The site-wide motion switch (scripts/motion.ts): it pauses the circuit, the Aperture and tours. */
+  .footer__motion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    margin: -6px 0;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-3);
+    font: inherit;
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+  .footer__motion:hover {
+    border-color: var(--line-3);
+    color: var(--text);
+  }
+  .footer__motion-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--ok) 70%, transparent);
+    transition: background-color var(--dur-2), box-shadow var(--dur-2);
+  }
+  .footer__motion[data-paused='true'] .footer__motion-dot {
+    background: var(--text-3);
+    box-shadow: none;
+  }
+  .footer__motion[data-paused='true'] .footer__motion-on,
+  .footer__motion:not([data-paused='true']) .footer__motion-off {
+    display: none;
   }
 
   @media (max-width: 900px) {
