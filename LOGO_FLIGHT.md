@@ -93,6 +93,15 @@ limit churn.
   (tucked behind the left viewport edge and opaque footer), while the V rests independently in the empty
   space on the right.
 
+## Round 6 (owner feedback, 2026-11-28)
+
+- **Pre-baked studio-ambient lighting:** replaced the harsh point-light specular spikes and wide pointer
+  light swing with smooth, dim hemisphere/wrap studio lighting and quiet satin bevel catchlights, so the
+  ring reads consistently like a pre-baked dark 3D object with zero jarring reflections.
+- **Contact / end alignment & glowing V:** centred and sized the closing ring around the entire
+  `.cta__copy` block (bottom tucked cleanly into the footer across 1440p, 1080p, and 1440×900), and gave
+  the solo right-hand V a luminous gradient glow (`vGlow: 1`) across its coloured faces and chamfers.
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).

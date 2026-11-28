@@ -277,7 +277,7 @@ in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
 uniform mat4 uModel;
 uniform vec3 uCam,uBg,uAccent,uLight;
-uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat;
+uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow;
 uniform int uKind,uRectCount;
 uniform vec4 uRects[16];
 vec3 ring(float t){
@@ -301,49 +301,52 @@ void main(){
   float ysvg=-vLocal.y*${U.toFixed(1)};
   vec3 g=uKind==0?ring(clamp((ysvg+368.)/736.,0.,1.)):vee(clamp((ysvg+140.)/308.,0.,1.));
   vec3 ch=mix(g,uAccent,uAccentMix);
-  // How fast the normal turns across this pixel: tight highlights widen instead of aliasing.
-  vec3 dn=fwidth(N);float sharp=1./(1.+dot(dn,dn)*220.);
   // Turned (lathe-brushed) metal on the ring; brushed along the stroke on the V.
   vec3 locT=uKind==0?vec3(-vLocal.y,vLocal.x,0.):vec3(.45,.89,0.);
   vec3 T=normalize(mat3(uModel)*locT);
   float th=dot(T,H),sinTH=sqrt(max(0.,1.-th*th));
   vec3 R=reflect(-V,N);float rl=max(dot(R,L),0.);
-  // Dark machined gunmetal body (original Aperture ring material, high-contrast obsidian titanium).
-  vec3 base=vec3(.014,.017,.025);
-  vec3 col=base*(.28+.85*ndl);
-  vec3 F=normalize(vec3(-L.x,.25,.55));
-  col+=vec3(.011,.015,.025)*max(dot(N,F),0.);
-  col+=vec3(.82,.87,.95)*(pow(rl,6.)*.045+pow(rl,mix(10.,70.,sharp))*.48*sharp+pow(sinTH,mix(24.,150.,sharp))*.34*smoothstep(0.,.25,ndl));
-  col+=vec3(.024,.032,.052)*smoothstep(-.15,.5,R.y)*(1.-smoothstep(.5,.95,R.y));
-  // Edges: a cool slate metallic rim with only a hint of the logo's gradient.
-  col+=pow(1.-ndv,4.)*mix(vec3(.36,.42,.54),ch,.38)*.36;
-  // Band-only: the thin gradient light channel recessed into the front face, plus engraved ticks.
+  // Dim, pre-baked studio-ambient satin titanium: smooth hemisphere illumination with quiet bevel catchlights (no harsh glare).
+  vec3 base=vec3(.012,.015,.023);
+  float hemi=.5+.5*N.y;
+  float wrap=.45+.55*max(dot(N,vec3(.25,.55,.8)),0.);
+  vec3 col=base*(.55+.75*hemi+.55*wrap+.35*ndl);
+  vec3 F=normalize(vec3(-L.x,.3,.55));
+  col+=vec3(.007,.01,.017)*max(dot(N,F),0.);
+  // Very soft, dim dome reflection and restrained satin sheen (no flashing specular spikes).
+  col+=vec3(.022,.028,.044)*smoothstep(-.2,.9,R.y);
+  col+=vec3(.65,.72,.85)*(pow(ndh,18.)*.06+pow(rl,14.)*.045+pow(sinTH,28.)*.04*smoothstep(0.,.3,ndl));
+  // Edges: a quiet cool-slate rim with a hint of the logo's gradient.
+  col+=pow(1.-ndv,3.6)*mix(vec3(.22,.26,.36),ch,.36)*.26;
+  // Band-only: the thin gradient light channel recessed into the front face, plus subtle engraved ticks.
   float isBand=float(uKind==0)*step(abs(r-${BAND_R.toFixed(2)}),.7);
   float hd=${(BAND_D / 2).toFixed(4)};
   float inGroove=isBand*step(abs(r-${BAND_R.toFixed(2)}),${(GROOVE_TOP + 0.004).toFixed(4)})*step(0.,vLocal.z)*step(vLocal.z,hd-.002);
   float floorN=step(.9,vLocalNor.z);
   float depth=clamp((hd-vLocal.z)/${GROOVE_D.toFixed(4)},0.,1.);
-  float gain=.72;
+  float gain=.62;
   col=mix(col,ch*gain,inGroove*floorN);
-  col+=inGroove*(1.-floorN)*ch*(.14+.46*depth)*gain;
+  col+=inGroove*(1.-floorN)*ch*(.12+.42*depth)*gain;
   float front=isBand*step(.9,vLocalNor.z)*(1.-inGroove);
-  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.15,2.))*.09*gain;
+  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.15,2.))*.065*gain;
   // Engraved ticks near the band's outer edge (every 2°, longer every 10°), and five registration
-  // marks aligned with the outer arcs' gaps. Visible only where light catches them.
+  // marks aligned with the outer arcs' gaps. Whisper-subtle so they never glare.
   float a=atan(vLocal.y,vLocal.x)*57.29578;
   float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float outer=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float outerLong=step(${(BAND_R + 0.16).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float tk=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
   float marks=ticks(a+18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
-  col+=front*(tk*(.015+pow(ndh,12.)*.38)*vec3(.8,.85,1.)+marks*ch*.28);
-  // On the dark metallic V, a restrained gradient glint catches its machined chamfers.
+  col+=front*(tk*(.014+pow(ndh,6.)*.06)*vec3(.7,.76,.9)+marks*ch*.24);
+  // V: subtle gradient edge catch in mid-page poses; luminous colored glow when solo in Contact/End.
   float nz=abs(vLocalNor.z);
-  float vBev=float(uKind==1)*step(.3,nz)*(1.-step(.9,nz));
-  col+=vBev*ch*(.08+.18*pow(ndh,6.))*gain;
+  float vFace=step(.9,nz),vBev=step(.3,nz)*(1.-vFace),vSide=1.-vFace-vBev;
+  float isV=float(uKind==1);
+  col+=isV*vBev*ch*(.07+.1*pow(ndh,4.))*gain;
+  col+=isV*uVGlow*(vFace*ch*.42+vBev*ch*.95+vSide*ch*.18+pow(1.-ndv,3.)*ch*.45);
   // At rest in the hero, and when the V docks as a letter in the heading: the flat, full-light mark.
   float outerBev=(1.-step(.92,nz))*step(.2,nz)*(1.-inGroove);
-  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(rl,16.)*.05),uFlat);
+  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(rl,16.)*.03),uFlat);
   col*=uExposure;
   float dist=length(uCam-vPos);
   col=mix(uBg,col,exp(-max(dist-uFogNear,0.)*uFog));
@@ -387,10 +390,12 @@ export interface Pose {
   vcx: number;
   vcy: number;
   vr: number;
+  /** 1: the V glows in the logo's gradient (Contact/End); 0: dark metallic. */
+  vGlow: number;
   /** 1: the flat, full-light mark (at rest in the hero); 0: the dark metallic material. */
   flat: number;
 }
-const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'scatter', 'exposure', 'cap', 'vBack', 'vcx', 'vcy', 'vr', 'flat'];
+const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'scatter', 'exposure', 'cap', 'vBack', 'vcx', 'vcy', 'vr', 'vGlow', 'flat'];
 const SPIN = KEYS.indexOf('spin');
 const FLAT = KEYS.indexOf('flat');
 const SCATTER = KEYS.indexOf('scatter');
@@ -409,7 +414,7 @@ export interface Layout {
 
 const mid = (r: Rect): P2 => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose => ({
-  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, scatter: 0, exposure: 1, cap: 1, vBack: 0, flat: 0,
+  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, scatter: 0, exposure: 1, cap: 1, vBack: 0, vGlow: 0, flat: 0,
   vcx: p.cx, vcy: p.cy, vr: p.r, ...p,
 });
 
@@ -470,21 +475,23 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: Math.min(W * 0.52, H * 0.86), tilt: -82, yaw: 0, spin: -216, exposure: 0.88, vBack: 4 }), pin: 0.35 };
     case 'contact':
     case 'end': {
-      // Three-quarters of the ring frame the invitation from the lower-left (the rest tucked behind
-      // the left border and footer); the V rests in the open space to the right.
+      // The ring wraps the entire closing block (bottom tucked behind the footer), while the V
+      // stands off to the right in the empty space with its colored gradient glowing.
       const c = (name === 'end' ? rects.end : rects.contact) ?? rects.contact ?? fallback;
-      const r = Math.min(Math.max(0.46 * Math.hypot(c[2] - c[0], c[3] - c[1]), s * 0.38), H * 0.43);
-      const cx = Math.min(c[0] + (c[2] - c[0]) * 0.26, r * 0.72);
-      const cy = Math.max(c[3] + r * 0.12, (layoutTop ?? 64) + r * 0.84);
-      const rightEdge = Math.max(c[2] + 180, W - c[0]);
-      const vcx = Math.min(W - Math.max(115, s * 0.14), c[2] + (rightEdge - c[2]) * 0.62);
-      const vr = Math.min(s * 0.25, Math.max(115, (W - c[2]) * 0.34));
-      const vcy = Math.max((c[1] + c[3]) * 0.5, (layoutTop ?? 64) + vr * 0.78);
+      const cw = c[2] - c[0], ch = c[3] - c[1];
+      const mcx = (c[0] + c[2]) * 0.5, mcy = (c[1] + c[3]) * 0.5;
+      const r = Math.max(0.58 * Math.hypot(cw, ch), cw * 0.6);
+      const cx = mcx - cw * 0.03;
+      const cy = mcy + ch * 0.18;
+      const ringOuterRight = cx + r * 1.21;
+      const vr = Math.min(s * 0.23, Math.max(115, (W - c[2]) * 0.28));
+      const vcx = Math.min(W - Math.max(120, vr * 0.95), Math.max(ringOuterRight + vr * 0.72, c[2] + (W - c[0] - c[2]) * 0.65));
+      const vcy = Math.max(mcy, (layoutTop ?? 64) + vr * 0.78);
       return {
         p: pose({
-          cx, cy, r, tilt: -10, yaw: 14, spin: -288, zsep: 0.3,
-          vcx, vcy, vr, vBack: 0,
-          exposure: name === 'end' ? 0.88 : 0.94,
+          cx, cy, r, tilt: -20, yaw: 6, spin: -288, zsep: 0.3,
+          vcx, vcy, vr, vBack: 0, vGlow: 1,
+          exposure: name === 'end' ? 0.9 : 0.94,
         }),
         pin: 1,
       };
@@ -704,8 +711,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       translate(vAt[0] + vBobX, vAt[1] + vBobY, vAt[2] - p.vBack + vBobZ),
       multiply(rotY(vRotY), multiply(rotX(vRotX), rotZ(vRotZ))),
     );
-    // The key light leans toward the pointer: glints slide along the chamfers as it moves.
-    const light: Vec3 = [0.45 + look[0] * 0.8, 0.7 - look[1] * 0.6, 0.55];
+    // Calm studio softbox direction: gentle pointer shift without harsh flashing reflections.
+    const light: Vec3 = [0.32 + look[0] * 0.22, 0.72 - look[1] * 0.18, 0.62];
     const reach = Math.hypot(centre[0], centre[1], centre[2] - EYE_Z);
 
     gl!.enable(gl!.DEPTH_TEST);
@@ -723,9 +730,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     if (rectCount) gl!.uniform4fv(u['uRects[0]'], rects);
 
     const flat = Math.max(0, Math.min(1, p.flat));
+    const vGlow = Math.max(0, Math.min(1, p.vGlow)) * (1 - vf);
     const fogNear = Math.max(4, reach - 6 * (1 - flat)) + 2 * flat;
     const vFlat = Math.max(flat, vf);
-    const vFogNear = Math.max(4, vReach - 6 * (1 - vFlat)) + 2 * vFlat;
+    const vClear = Math.max(vFlat, vGlow);
+    const vFogNear = Math.max(4, vReach - 6 * (1 - vClear)) + 2 * vClear;
+    gl!.uniform1f(u.uVGlow, vGlow);
     for (const part of meshes) {
       const isV = part.kind === 1;
       const shown = isV ? showV : showRing;
