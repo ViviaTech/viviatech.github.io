@@ -62,18 +62,30 @@ Events: `book_click` (with where), `booking_time` and `booking_done` (topic) in 
 Each project is one typed file in `src/data/projects/`. That file feeds the homepage card, the project page (`/atomplasma/`, `/git-visualizer/`), the footer, the structured data and the tests. The pages themselves (`src/pages/atomplasma.astro`, `git-visualizer.astro`) compose sections from `src/components/project/` inside `src/layouts/ProjectPage.astro`, which adds the header's section links, the closing call to action and a full-size image viewer.
 
 - Only features marked `implemented` are shown as available; the tests fail if a project without a release claims one or shows screenshots.
-- Git Visualizer (`v0.4.0`, beta) pulls its facts and real webview captures from [`ViviaTech/git-visualizer`](https://github.com/ViviaTech/git-visualizer), showing its interactive Map/List/Details/Compare stage, feature spotlights, `.vsix` build guide and browser preview instructions.
-- A demo video can be added later as a stage view or a spotlight.
+- **Atom Plasma** (`/atomplasma/`) is a live recreation: the hero is a desktop (`components/project/AtomDesk.astro`, `scripts/atom-live.ts`, `styles/atom-desk.css`) themed by a TypeScript port of Atom's own engine (`src/lib/atom-engine.ts`, from `atom/palette.py`; `tests/atom-engine.test.ts` compares it with Atom's Python output in `tests/fixtures/atom-golden.json`). Liquid glass and Aurora on the desk are Atom's shader ported to WebGL2 (`scripts/atom-glass.ts`). The real captures follow in "Real desktop" (`AtomStage`).
+- **Git Visualizer** (`/git-visualizer/`, `v0.4.0`, beta): "Try it live" frames the extension's real webview from `public/demo/git-visualizer/` (see below), and the page reads as a repository (`GitSpine.astro`, `scripts/git-spine.ts`: sections are commits, `data-branch` blocks are side topics, `/` opens the log).
+- Every project page ends with the next project (`components/project/NextProject.astro`); the header's breadcrumb opens a project switcher.
+
+### Git Visualizer's live demo
+
+`public/demo/git-visualizer/` is generated, and committed (the deploy has no copy of the extension):
+
+```sh
+git clone https://github.com/ViviaTech/git-visualizer && (cd git-visualizer && npm install)
+node scripts/gv-demo/build.mjs ./git-visualizer
+```
+
+It bundles the extension's webview from its source, copies its CSS, and stores its fictional sample repository (`dev/make-test-repo.mjs`) as `data.json`. `demo.js` stands in for VS Code and computes commit details, line stats and two-commit comparisons in the browser. The page has its own strict CSP and is the only thing `/git-visualizer/` may frame.
 
 ### Atom Plasma's captures
 
-The hero shows the same desk on five wallpapers, each themed by Atom itself, plus its launcher over each. They were made with Atom's own nested-session tool, which renders the real shell on a virtual screen without touching the live desktop:
+The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atomplasma-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
 
 ```sh
-cd ~/.config/plasma-rice && tools/nested/showcase.sh ~/Pictures/Wallpapers/<file> <outdir>
+atom-showcase-clean.sh wallpaper.jpg out/   # → out/desk.png, out/home.png (2560×1440)
 ```
 
-It writes `desk.png`, `home.png` (the launcher), `game.png` and `look.png` at 2560×1440 and prints the palette Atom computed. Before publishing: the desk shows the capture machine's `~/Desktop` icons top left, so paint that corner back from the wallpaper (it lines up pixel for pixel); crop the 16 px black band off the top; never publish `game.png` (a private game library) or `look.png` (the wallpaper collection). Then add the look to `src/data/projects/atomplasma-looks.ts` with Atom's printed accents. The bento's islands close-ups are crops of two desks.
+Crop the 16 px band off the top. Never capture the calendar or control centre (calendar events, Wi-Fi and Bluetooth names). Add the look to `atomplasma-looks.ts` with the accents Atom printed, and a 1920×1080 copy of the wallpaper to `src/assets/projects/atomplasma/wallpapers/` (the live desk); then regenerate `tests/fixtures/atom-golden.json` with Atom's Python (see the test's header).
 
 ## Add a Journal article
 
@@ -112,6 +124,13 @@ The Journal page, homepage, related articles, RSS feed and sitemap update themse
 | Homepage sections | `src/components/` and `src/pages/index.astro` |
 | Product page layout | `src/layouts/ProjectPage.astro` |
 | Retired URLs | `redirects` in `astro.config.mjs`, stubs in `public/` |
+
+## Motion, transitions and the Aperture
+
+- **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default, the visitor's choice (footer, hero) wins and is remembered. The circuit, the Aperture and the service drawings follow it.
+- **Page transitions**: cross-document view transitions (Chrome, Edge, Safari) with a card → hero morph (`data-morph`, `data-morph-source`, `data-morph-target`); Firefox gets a short entrance (`html.enter`). Links prefetch on hover (speculation rules, or `enhance.ts`).
+- **The Aperture** (`scripts/aperture/`, `components/Aperture.astro`): the homepage's colossal ring, raw WebGL2. Poses per section are in `scene.ts` (`POSES`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`), re-rendered with `?aperture=now,force,still` and the redesign tools' `stills.mjs`.
+- **Services** come from `src/data/services.ts` (homepage section and `/services/`).
 
 ## The circuit
 

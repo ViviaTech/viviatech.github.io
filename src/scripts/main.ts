@@ -265,21 +265,6 @@ wireMotionToggles();
 // into the next page's hero. The name is given to that one element for that one navigation only,
 // so other navigations never morph something in from off screen.
 const MORPH_KEY = 'vivia-morph';
-let morphFrom: HTMLAnchorElement | null = null;
-document.addEventListener('click', (event) => {
-  morphFrom = (event.target as Element).closest<HTMLAnchorElement>('a[data-morph]');
-});
-window.addEventListener('pageswap', ((event: Event & { viewTransition?: ViewTransition; activation?: { entry?: { url: string } } }) => {
-  const to = event.activation?.entry?.url;
-  if (!event.viewTransition || !morphFrom || !to || new URL(to).pathname !== morphFrom.pathname) return;
-  const source = morphFrom.querySelector<HTMLElement>('[data-morph-source]') ?? morphFrom;
-  source.style.viewTransitionName = 'morph';
-  try {
-    sessionStorage.setItem(MORPH_KEY, morphFrom.pathname);
-  } catch {
-    // No morph on the other side; the page still cross-fades.
-  }
-}) as EventListener);
 window.addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTransition }) => {
   let wanted: string | null = null;
   try {

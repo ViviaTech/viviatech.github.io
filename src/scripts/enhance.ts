@@ -90,4 +90,24 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-from]').fo
 );
 
 
+
+// The outgoing half of a card → hero morph (main.ts handles the incoming half, which must be ready
+// before the next page's first paint). Navigations happen well after this idle chunk has loaded.
+const MORPH_KEY = 'vivia-morph';
+let morphFrom: HTMLAnchorElement | null = null;
+document.addEventListener('click', (event) => {
+  morphFrom = (event.target as Element).closest<HTMLAnchorElement>('a[data-morph]');
+});
+window.addEventListener('pageswap', ((event: Event & { viewTransition?: ViewTransition; activation?: { entry?: { url: string } } }) => {
+  const to = event.activation?.entry?.url;
+  if (!event.viewTransition || !morphFrom || !to || new URL(to).pathname !== morphFrom.pathname) return;
+  const source = morphFrom.querySelector<HTMLElement>('[data-morph-source]') ?? morphFrom;
+  source.style.viewTransitionName = 'morph';
+  try {
+    sessionStorage.setItem(MORPH_KEY, morphFrom.pathname);
+  } catch {
+    // No morph on the other side; the page still cross-fades.
+  }
+}) as EventListener);
+
 export {};
