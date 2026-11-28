@@ -25,6 +25,7 @@ html:has(.product--git-visualizer) {
 }
 
 .product {
+  position: relative;
   overflow-x: clip;
 }
 

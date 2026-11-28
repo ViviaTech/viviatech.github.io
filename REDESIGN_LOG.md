@@ -149,6 +149,31 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
   never leaves the browser).
 - Lighthouse /atomplasma/: mobile 100/100/100/100 (LCP 1.2 s, 210 KB), desktop 100/100/100/100.
 
+### M7 · Git Visualizer: run it here, you are HEAD (2026-11-28)
+- Live demo: `public/demo/git-visualizer/` = the extension's real webview (bundled from its source with
+  its own esbuild), its CSS, a static copy of its fictional sample repo (1,105 commits, 45 branches;
+  fictional authors at example.com) and `demo.js`, a stand-in for the VS Code API that answers details,
+  line stats and two-commit compare in the browser from per-commit tree changes + file contents (LCS
+  line diff), and shows "In VS Code this would…" for editor actions. Own strict CSP (no inline anything).
+  Opens on the Map view. Sizes (gzip): webview 33 KB, data 55 KB, CSS 5 KB; fetched only on click.
+- Rebuild: `node scripts/gv-demo/build.mjs <git-visualizer checkout>` (needs `npm install` there). The
+  generated files are committed (GitHub Actions has no checkout of the extension).
+- **Upstream bug (owner: tell the coworker):** `ViviaTech/git-visualizer` at 4a4416a doesn't compile:
+  `src/core/layout.ts` line 36 has four stray copies of `const raw = [...snap.commits].reverse();`
+  inside `findMainRef`. Deleting them fixes it (type check + the repo's 27 tests pass). I patched only
+  my local clone (`~/Projects/vivia/redesign/gv`), never pushed there.
+- Page: the stage's dock has "Try it live" (desktop: swaps in the real webview in a sandboxed same-
+  origin frame; phones: opens the demo page), "← Screenshots", Dark/Light (forwarded to the frame),
+  "Open full screen". CSP: `frame-src 'self'` on /git-visualizer/ only; dist tests exempt `demo/` pages
+  and allow framing only on /book/ and /git-visualizer/.
+- Spine (`GitSpine.astro`, `git-spine.ts`): sections = commits on main (`data-commit`), two side
+  topics as branches (`data-branch`: feat/also-0.4.0, fix/troubleshoot), `tag: v0.4.0` on Release, HEAD
+  follows the reader (lit line + ring), last branch dashes into the next-project panel. Wide screens
+  only; the HEAD chip (bottom-left) and the `/` log jumper (j/k/Enter, filter) work everywhere.
+- Gotcha: a TS file without imports is a global script; `interface Node` there merged into the DOM's
+  Node and broke typing site-wide. git-spine.ts is a module now (`export {}`).
+- Lighthouse /git-visualizer/: mobile 99/100/100/100 (LCP 2.0 s, 252 KB), desktop 100s.
+
 ## Copy to review (for the owner)
 - Atom Plasma: the desk note ("A web recreation running Atom's own palette engine…"), the "Real
   desktop" section intro, the new spotlight titles/texts in `src/data/projects/atomplasma.ts`, the

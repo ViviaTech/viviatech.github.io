@@ -49,6 +49,12 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
   </div>
 
   <div class="gdock" data-gstage-dock>
+    <button class="gdock__live" type="button" data-glive>
+      <span class="gdock__dot" aria-hidden="true"></span>Try it live
+    </button>
+    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/"><span class="gdock__dot" aria-hidden="true"></span>Try it live</a>
+    <button class="gdock__back" type="button" data-glive-back>← Screenshots</button>
+    <span class="gdock__rule gdock__rule--live" aria-hidden="true"></span>
     <div class="gdock__views" role="group" aria-label="View">
       {
         STAGE_VIEWS.map((view, i) => (
@@ -65,6 +71,7 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
         <button type="button" data-gtheme="dark" aria-pressed="true">Dark</button>
         <button type="button" data-gtheme="light" aria-pressed="false">Light</button>
       </div>
+      <a class="gdock__full" href="/demo/git-visualizer/" target="_blank" rel="noopener">Open full screen</a>
       <button class="gdock__icon" type="button" data-gstage-expand aria-label="View full size" title="View full size">
         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path></svg>
       </button>
@@ -76,7 +83,8 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
   </div>
 
   <p class="gstage__caption" aria-live="polite">
-    <span class="gcaption__lead">Captured from Git Visualizer {version} on a 45-branch sample repository</span>
+    <span class="gcaption__lead gcaption__lead--shots">Captured from Git Visualizer {version} on a 45-branch sample repository</span>
+    <span class="gcaption__lead gcaption__lead--live">Live: the extension’s real interface, running in your browser on its fictional sample repository. Actions that need VS Code say what they would do.</span>
     <span class="gcaption__state">
       <span aria-hidden="true">·</span>
       <b data-gcaption-view>{first.label}</b>
@@ -89,6 +97,91 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
 <script src="../../scripts/git-stage.ts"></script>
 
 <style>
+  /* Try it live: the real webview takes the stage's place (scripts/git-stage.ts adds the frame). */
+  .gstage :global(.glive) {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #1f1f1f;
+  }
+
+  .gstage-wrap:not([data-live]) .gstage :global(.glive),
+  .gstage-wrap:not([data-live]) .gdock__back,
+  .gstage-wrap:not([data-live]) .gdock__full,
+  .gstage-wrap:not([data-live]) .gdock__rule--live,
+  .gstage-wrap:not([data-live]) .gcaption__lead--live,
+  .gstage-wrap[data-live] .gdock__live,
+  .gstage-wrap[data-live] .gdock__views,
+  .gstage-wrap[data-live] [data-gstage-expand],
+  .gstage-wrap[data-live] [data-gplay],
+  .gstage-wrap[data-live] .gcaption__lead--shots,
+  .gstage-wrap[data-live] .gcaption__state {
+    display: none;
+  }
+
+  .gdock__live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 34px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font: 600 0.8125rem / 1 var(--sans);
+    white-space: nowrap;
+  }
+
+  .gdock__live:hover {
+    background: var(--ink-hover);
+  }
+
+  .gdock__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok) 25%, transparent);
+  }
+
+  .gdock__live--link {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .gdock__live:not(.gdock__live--link) {
+      display: none;
+    }
+
+    .gdock__live--link {
+      display: inline-flex;
+    }
+  }
+
+  .gdock__back,
+  .gdock__full {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 var(--s-3);
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-2);
+    font: 500 0.8125rem / 1 var(--sans);
+    white-space: nowrap;
+  }
+
+  .gdock__back:hover,
+  .gdock__full:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--text);
+  }
+
   .gstage-wrap {
     position: relative;
     isolation: isolate;

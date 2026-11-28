@@ -19,7 +19,7 @@ const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
 
 {
   next !== current && next.cover && (
-    <section class="next" aria-labelledby="next-title" data-tint={tint}>
+    <section class="next" id="next" aria-labelledby="next-title" data-tint={tint} data-commit={`Next: ${next.name}`} data-next>
       <div class="container">
         <a class="next__card" href={projectUrl(next)} data-morph data-spot>
           <div class="next__media" data-morph-source>

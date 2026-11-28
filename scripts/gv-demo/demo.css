@@ -1,0 +1,21 @@
+/* The colours VS Code gives a webview (Dark Modern and Light Modern), for the demo outside VS Code. */
+html.vscode-dark {
+  --vscode-editor-background: #1f1f1f; --vscode-foreground: #cccccc; --vscode-descriptionForeground: #9d9d9d;
+  --vscode-widget-border: #3c3c3c; --vscode-editorWidget-background: #252526; --vscode-focusBorder: #0078d4;
+  --vscode-input-background: #313131; --vscode-input-foreground: #cccccc; --vscode-input-border: #3c3c3c;
+  --vscode-textLink-foreground: #4daafc; --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+  --vscode-font-family: "Segoe UI", system-ui, sans-serif; --vscode-font-size: 13px; --vscode-editor-font-family: Consolas, ui-monospace, monospace;
+}
+html.vscode-light {
+  --vscode-editor-background: #ffffff; --vscode-foreground: #3b3b3b; --vscode-descriptionForeground: #717171;
+  --vscode-widget-border: #e5e5e5; --vscode-editorWidget-background: #f8f8f8; --vscode-focusBorder: #005fb8;
+  --vscode-input-background: #ffffff; --vscode-input-foreground: #3b3b3b; --vscode-input-border: #cecece;
+  --vscode-textLink-foreground: #005fb8; --vscode-toolbar-hoverBackground: rgba(184, 184, 184, 0.31);
+  --vscode-font-family: "Segoe UI", system-ui, sans-serif; --vscode-font-size: 13px; --vscode-editor-font-family: Consolas, ui-monospace, monospace;
+}
+html, body { height: 100%; margin: 0; background: var(--vscode-editor-background); }
+.demo-theme {
+  position: fixed; right: 12px; bottom: 44px; z-index: 20; padding: 6px 10px; border: 1px solid var(--vscode-widget-border);
+  border-radius: 6px; background: var(--vscode-editorWidget-background); color: var(--vscode-foreground); font: 12px var(--vscode-font-family); opacity: 0.8; cursor: pointer;
+}
+.demo-theme:hover { opacity: 1; }

@@ -24,7 +24,8 @@ const html = files.filter((f) => f.endsWith('.html'));
 const read = (f: string) => readFileSync(f, 'utf8');
 /** Redirect stubs (legacy URLs and retired posts) are tiny pages with a meta refresh. */
 const isStub = (page: string) => /http-equiv="refresh"/i.test(page);
-const pages = html.filter((f) => !isStub(read(f)));
+// The live demo (public/demo/) is the extension's own page, framed by /git-visualizer/: not a site page.
+const pages = html.filter((f) => !isStub(read(f)) && !relative(DIST, f).startsWith('demo/'));
 const route = (f: string) => `/${relative(DIST, f).replace(/index\.html$/, '')}`;
 
 const csp = (page: string) => /<meta http-equiv="content-security-policy" content="([^"]+)"/i.exec(page)?.[1] ?? '';
@@ -69,7 +70,8 @@ test('the content security policy covers every inline script and style', () => {
       assert.ok(policy.includes(sha(body)), `${route(f)}: inline style is hashed (${body.slice(0, 40)}…)`);
     }
     const framed = policy.includes('frame-src');
-    if (framed) assert.equal(route(f), '/book/', `${route(f)}: only the booking page may frame anything`);
+    if (framed) assert.ok(['/book/', '/git-visualizer/'].includes(route(f)), `${route(f)}: only booking and the Git Visualizer demo may frame anything`);
+    if (route(f) === '/git-visualizer/') assert.match(policy, /frame-src 'self'(;|\s*$)/, 'the demo frame is limited to this site');
   }
 });
 

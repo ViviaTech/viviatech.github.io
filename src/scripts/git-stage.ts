@@ -102,6 +102,7 @@ if (root) {
   themeButtons.forEach((button) => {
     button.addEventListener('click', () => {
       show(viewIndex, button.dataset.gtheme as typeof theme);
+      live?.contentWindow?.postMessage({ demoTheme: button.dataset.gtheme }, location.origin);
       track('showcase_step', { look: button.dataset.gtheme! });
     });
     ['pointerenter', 'focus'].forEach((type) =>
@@ -135,6 +136,29 @@ if (root) {
     const active = frames.find((f) => f.classList.contains('is-active'));
     const picture = active?.querySelector('picture');
     if (picture) openLightbox([picture], `${labels[viewIndex]} · ${theme === 'dark' ? 'Dark' : 'Light'} theme`);
+  });
+
+  // Try it live: the extension's real webview on its sample repository (public/demo/git-visualizer/),
+  // fetched only when asked for.
+  let live: HTMLIFrameElement | null = null;
+  const liveButton = root.querySelector<HTMLButtonElement>('[data-glive]');
+  liveButton?.addEventListener('click', () => {
+    setPlaying(false);
+    if (!live) {
+      live = document.createElement('iframe');
+      live.className = 'glive';
+      live.title = 'Git Visualizer, live: the extension’s real interface on a sample repository';
+      live.src = `/demo/git-visualizer/?theme=${theme}`;
+      live.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      live.addEventListener('load', () => live?.focus(), { once: true });
+      stage.append(live);
+    } else live.focus();
+    root.dataset.live = '';
+    track('showcase_view', { view: 'live' });
+  });
+  root.querySelector('[data-glive-back]')?.addEventListener('click', () => {
+    delete root.dataset.live;
+    liveButton?.focus();
   });
 
   setPlaying(playing);

@@ -1,0 +1,195 @@
+/**
+ * The Git Visualizer page as a repository (components/project/GitSpine.astro). Each [data-commit]
+ * section is a commit on main, each [data-branch] block a side topic that forks and merges back, and
+ * the [data-next] panel is where a last branch leaves for the next project. HEAD is the section being
+ * read. The line is drawn in the left margin (wide screens); the log jumper works everywhere.
+ */
+const product = document.querySelector<HTMLElement>('.product--git-visualizer');
+const svg = document.querySelector<SVGSVGElement>('[data-spine-svg]');
+const NS = 'http://www.w3.org/2000/svg';
+
+interface SpineNode {
+  el: HTMLElement;
+  y: number;
+  msg: string;
+  tag?: string;
+  next: boolean;
+}
+
+if (product && svg) {
+  let nodes: SpineNode[] = [];
+  let branches: { name: string; y0: number; y1: number }[] = [];
+  let x = 0;
+  let show = false;
+  let labels = false;
+  let head = -1;
+  let lit: SVGPathElement | null = null;
+  let litLength = 0;
+  let mainEnd = 0;
+  const headMsg = document.querySelector<HTMLElement>('[data-head-msg]');
+
+  const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, text?: string) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text) e.textContent = text;
+    svg!.append(e);
+    return e;
+  };
+
+  function measure() {
+    const top = product!.getBoundingClientRect().top + window.scrollY;
+    const container = product!.querySelector<HTMLElement>('.psec .container');
+    if (!container) return;
+    const box = container.getBoundingClientRect();
+    const contentLeft = box.left + parseFloat(getComputedStyle(container).paddingLeft);
+    x = Math.round(contentLeft - 26);
+    show = window.innerWidth >= 1100 && x >= 18;
+    labels = x >= 104;
+    nodes = [...document.querySelectorAll<HTMLElement>('[data-commit]')].map((section) => {
+      const anchor = section.querySelector<HTMLElement>('.eyebrow, .intro__kicker') ?? section;
+      const r = anchor.getBoundingClientRect();
+      return { el: section, y: Math.round(r.top + window.scrollY - top + r.height / 2), msg: section.dataset.commit ?? '', tag: section.dataset.tag, next: section.hasAttribute('data-next') };
+    });
+    branches = [...document.querySelectorAll<HTMLElement>('[data-branch]')].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { name: b.dataset.branch ?? '', y0: Math.round(r.top + window.scrollY - top - 6), y1: Math.round(r.bottom + window.scrollY - top + 6) };
+    });
+    draw();
+  }
+
+  function draw() {
+    svg!.replaceChildren();
+    svg!.setAttribute('viewBox', `0 0 ${product!.clientWidth} ${product!.clientHeight}`);
+    if (!show || nodes.length < 2) return;
+    const main = nodes.filter((n) => !n.next);
+    const first = main[0].y;
+    mainEnd = main[main.length - 1].y;
+    el('path', { class: 'spine__main', d: `M${x} ${first}V${mainEnd}` });
+    lit = el('path', { class: 'spine__lit', d: `M${x} ${first}V${mainEnd}` });
+    litLength = mainEnd - first;
+    lit.setAttribute('stroke-dasharray', `${litLength} ${litLength}`);
+    lit.setAttribute('stroke-dashoffset', String(litLength));
+
+    // Side topics: a lane that forks right beside the block and merges back after it.
+    const lane = x + 14;
+    for (const b of branches) {
+      el('path', { class: 'spine__branch', d: `M${x} ${b.y0}C${x} ${b.y0 + 16} ${lane} ${b.y0 + 8} ${lane} ${b.y0 + 26}V${b.y1 - 26}C${lane} ${b.y1 - 8} ${x} ${b.y1 - 16} ${x} ${b.y1}` });
+      el('circle', { class: 'spine__node spine__node--branch', cx: lane, cy: b.y0 + 34, r: 3.5 });
+      el('circle', { class: 'spine__node', cx: x, cy: b.y1, r: 3.5 });
+      if (labels) el('text', { class: 'spine__label spine__label--branch', x: x - 14, y: b.y0 + 38, 'text-anchor': 'end' }, b.name);
+    }
+
+    // The last branch leaves main for the next project, into its panel's edge.
+    const next = nodes.find((n) => n.next);
+    if (next) {
+      const card = next.el.querySelector<HTMLElement>('.next__card') ?? next.el;
+      const r = card.getBoundingClientRect();
+      const top = product!.getBoundingClientRect().top;
+      const cy = Math.round(r.top - top + r.height / 2);
+      const cx = Math.round(r.left - product!.getBoundingClientRect().left);
+      el('path', { class: 'spine__next', d: `M${x} ${mainEnd}V${cy - 30}C${x} ${cy - 8} ${x + 8} ${cy} ${cx} ${cy}` });
+      el('circle', { class: 'spine__node spine__node--branch', cx, cy, r: 4 });
+      if (labels) el('text', { class: 'spine__label spine__label--branch', x: x - 14, y: cy - 34, 'text-anchor': 'end' }, 'atom-plasma');
+    }
+
+    main.forEach((n, i) => {
+      el('circle', { class: 'spine__node', cx: x, cy: n.y, r: 5, 'data-i': i });
+      if (labels && n.tag) el('text', { class: 'spine__label spine__label--tag', x: x - 14, y: n.y + 4, 'text-anchor': 'end', 'data-tag-label': i }, `tag: ${n.tag}`);
+    });
+    el('circle', { class: 'spine__ring', cx: x, cy: first, r: 10, 'data-ring': '' });
+    if (labels) el('text', { class: 'spine__label spine__label--head', x: x - 14, y: first + 4, 'text-anchor': 'end', 'data-head-label': '' }, 'HEAD → main');
+    head = -1;
+    update();
+  }
+
+  function update() {
+    const main = nodes.filter((n) => !n.next);
+    if (!main.length) return;
+    const top = product!.getBoundingClientRect().top + window.scrollY;
+    const at = window.scrollY + window.innerHeight * 0.45 - top;
+    let i = 0;
+    while (i < main.length - 1 && main[i + 1].y <= at) i++;
+    if (i === head) return;
+    head = i;
+    if (headMsg) headMsg.textContent = main[i].msg;
+    document.querySelectorAll('[data-gitlog-list] li').forEach((li) => li.classList.toggle('is-head', (li as HTMLElement).dataset.entry === main[i].el.id));
+    if (!show) return;
+    const y = main[i].y;
+    lit?.setAttribute('stroke-dashoffset', String(litLength - (y - main[0].y)));
+    svg!.querySelectorAll<SVGCircleElement>('.spine__node[data-i]').forEach((c) => {
+      const k = Number(c.dataset.i);
+      c.classList.toggle('is-past', k < i);
+      c.classList.toggle('is-head', k === i);
+    });
+    const ring = svg!.querySelector<SVGCircleElement>('[data-ring]');
+    ring?.setAttribute('cy', String(y));
+    const label = svg!.querySelector<SVGTextElement>('[data-head-label]');
+    if (label) {
+      // HEAD and a tag on the same commit: HEAD goes just above.
+      const tagged = Boolean(main[i].tag);
+      label.setAttribute('y', String(y + (tagged ? -10 : 4)));
+    }
+  }
+
+  let queued = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    },
+    { passive: true },
+  );
+  let timer = 0;
+  new ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = window.setTimeout(measure, 150);
+  }).observe(product);
+  // Images and fonts settle the layout: measure again once everything has loaded.
+  window.addEventListener('load', measure, { once: true });
+  measure();
+  document.documentElement.classList.add('gitlog-ready');
+}
+
+// ---- The log jumper: `/` opens it; j/k or the arrows move; Enter checks out (scrolls there).
+const dialog = document.querySelector<HTMLDialogElement>('[data-gitlog]');
+if (dialog) {
+  const filter = dialog.querySelector<HTMLInputElement>('[data-gitlog-filter]')!;
+  const items = () => [...dialog.querySelectorAll<HTMLLIElement>('[data-gitlog-list] li')].filter((li) => !li.hidden);
+  const open = () => {
+    if (dialog.open) return;
+    filter.value = '';
+    items().forEach((li) => (li.hidden = false));
+    dialog.showModal();
+    filter.focus();
+  };
+  document.querySelector('[data-gitlog-open]')?.addEventListener('click', open);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target as Element).closest('input, textarea, select, [contenteditable], iframe, dialog')) return;
+    e.preventDefault();
+    open();
+  });
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase();
+    dialog.querySelectorAll<HTMLLIElement>('[data-gitlog-list] li').forEach((li) => (li.hidden = Boolean(q) && !li.textContent!.toLowerCase().includes(q)));
+  });
+  dialog.addEventListener('keydown', (e) => {
+    const list = items();
+    const links = list.map((li) => li.querySelector('a')!);
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step || (e.target === filter && (e.key === 'j' || e.key === 'k'))) return;
+    e.preventDefault();
+    links[(at + step + links.length) % links.length]?.focus();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || (e.target as Element).closest('a')) dialog.close();
+  });
+}
+
+export {};

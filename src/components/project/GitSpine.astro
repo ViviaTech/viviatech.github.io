@@ -1,0 +1,371 @@
+---
+/**
+ * The Git Visualizer page read as a repository: each section is a commit on main, side topics branch
+ * off and merge back, and HEAD follows the reader (scripts/git-spine.ts draws the line in the left
+ * margin from the page's own [data-commit] and [data-branch] marks). The log jumper (press /) lists the
+ * same history as links, and is the way to use it with a keyboard or a screen reader.
+ */
+export interface LogEntry {
+  /** The element to jump to. */
+  id: string;
+  /** What the line says: the section's name, or a branch's name. */
+  msg: string;
+  tag?: string;
+  branch?: boolean;
+  next?: boolean;
+}
+
+interface Props {
+  log: LogEntry[];
+}
+
+const { log } = Astro.props;
+---
+
+<div class="spine" data-spine aria-hidden="true">
+  <svg class="spine__svg" data-spine-svg></svg>
+</div>
+
+<button class="gitlog-open" type="button" data-gitlog-open aria-haspopup="dialog">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+    <circle cx="4.5" cy="3.5" r="1.6"></circle><circle cx="4.5" cy="12.5" r="1.6"></circle><circle cx="11.5" cy="5.5" r="1.6"></circle>
+    <path d="M4.5 5.1v5.8M11.5 7.1c0 2.6-2.2 3.2-5.4 4.4"></path>
+  </svg>
+  <span class="gitlog-open__ref">HEAD → main</span>
+  <b data-head-msg>{log[0].msg}</b>
+  <kbd>/</kbd>
+</button>
+
+<dialog class="gitlog" data-gitlog aria-labelledby="gitlog-title">
+  <div class="gitlog__head">
+    <p id="gitlog-title"><code>git log --graph --oneline --reverse</code></p>
+    <label class="sr-only" for="gitlog-filter">Filter the history</label>
+    <input id="gitlog-filter" type="search" placeholder="Filter: commit or branch" autocomplete="off" data-gitlog-filter />
+  </div>
+  <ol class="gitlog__list" data-gitlog-list>
+    {
+      log.map((e) => (
+        <li data-entry={e.id} data-branch-entry={e.branch ? '' : undefined}>
+          <a href={`#${e.id}`}>
+            <span class="gitlog__graph" aria-hidden="true">
+              {e.branch ? '| * ' : e.next ? ' \\  ' : '*   '}
+            </span>
+            <span class="gitlog__refs" data-refs>
+              {e.tag && <span class="gitlog__tag">tag: {e.tag}</span>}
+              {e.branch && <span class="gitlog__branch">{e.msg}</span>}
+              {e.next && <span class="gitlog__branch">atom-plasma</span>}
+            </span>
+            <span class="gitlog__msg">{e.branch ? 'side topic' : e.msg}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="gitlog__keys"><kbd>j</kbd> <kbd>k</kbd> move · <kbd>Enter</kbd> check out · <kbd>Esc</kbd> close</p>
+</dialog>
+
+<script src="../../scripts/git-spine.ts"></script>
+
+<style>
+  .spine {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .spine__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .spine :global(.spine__main) {
+    fill: none;
+    stroke: color-mix(in oklch, var(--plan) 30%, transparent);
+    stroke-width: 1.5;
+  }
+
+  .spine :global(.spine__lit) {
+    fill: none;
+    stroke: var(--plan);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 4px color-mix(in oklch, var(--plan) 60%, transparent));
+    transition: stroke-dashoffset 700ms var(--ease);
+  }
+
+  .spine :global(.spine__branch) {
+    fill: none;
+    stroke: color-mix(in oklch, var(--cyan) 55%, transparent);
+    stroke-width: 1.5;
+  }
+
+  .spine :global(.spine__next) {
+    fill: none;
+    stroke: color-mix(in oklch, var(--cyan) 70%, transparent);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 4;
+  }
+
+  .spine :global(.spine__node) {
+    fill: var(--bg);
+    stroke: color-mix(in oklch, var(--plan) 55%, transparent);
+    stroke-width: 1.5;
+    transition: stroke 400ms, fill 400ms;
+  }
+
+  .spine :global(.spine__node.is-past) {
+    stroke: var(--plan);
+  }
+
+  .spine :global(.spine__node.is-head) {
+    fill: var(--plan);
+    stroke: var(--plan);
+  }
+
+  .spine :global(.spine__ring) {
+    fill: none;
+    stroke: var(--plan);
+    stroke-width: 1;
+    opacity: 0.5;
+    transition: transform 700ms var(--ease);
+  }
+
+  .spine :global(.spine__node--branch) {
+    stroke: var(--cyan);
+  }
+
+  .spine :global(.spine__label) {
+    fill: var(--text-3);
+    font: 500 10.5px / 1 var(--mono);
+    letter-spacing: 0.02em;
+  }
+
+  .spine :global(.spine__label--head) {
+    fill: var(--plan);
+  }
+
+  .spine :global(.spine__label--tag) {
+    fill: var(--warn);
+  }
+
+  .spine :global(.spine__label--branch) {
+    fill: color-mix(in oklch, var(--cyan-ink) 80%, var(--text-3));
+  }
+
+  .gitlog-open {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-width: calc(100vw - 2rem);
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--surface-2) 92%, transparent);
+    color: var(--text-2);
+    font: 400 var(--fs-label) / 1 var(--mono);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    translate: 0 8px;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease), translate 400ms var(--ease), border-color var(--dur-1);
+  }
+
+  :global(html.gitlog-ready) .gitlog-open {
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+  }
+
+  .gitlog-open:hover {
+    border-color: var(--line-3);
+    color: var(--text);
+  }
+
+  .gitlog-open svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--plan);
+  }
+
+  .gitlog-open__ref {
+    color: var(--plan);
+  }
+
+  .gitlog-open b {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  kbd {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    color: var(--text-3);
+    font: 400 0.6875rem / 1.2 var(--mono);
+  }
+
+  .gitlog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(32rem, 80svh);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.75);
+  }
+
+  .gitlog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gitlog::backdrop {
+    background: rgb(3 4 8 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gitlog[open] {
+      animation: gitlog-in 260ms var(--ease);
+    }
+  }
+
+  @keyframes gitlog-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  .gitlog__head {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-4) var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .gitlog__head p {
+    color: var(--text-3);
+    font-size: var(--fs-label);
+  }
+
+  .gitlog__head input {
+    min-height: 38px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: var(--sunk);
+    color: var(--text);
+    font: 400 var(--fs-sm) / 1 var(--mono);
+  }
+
+  .gitlog__list {
+    flex: 1;
+    padding: var(--s-2);
+    overflow-y: auto;
+  }
+
+  .gitlog__list a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--radius-s);
+    font: 400 var(--fs-sm) / 1.4 var(--mono);
+  }
+
+  .gitlog__list a:hover,
+  .gitlog__list a:focus-visible {
+    background: rgb(255 255 255 / 0.06);
+    outline-offset: -2px;
+  }
+
+  .gitlog__graph {
+    color: var(--plan);
+    white-space: pre;
+  }
+
+  .gitlog__refs {
+    display: inline-flex;
+    gap: var(--s-1);
+  }
+
+  .gitlog__refs:empty {
+    display: none;
+  }
+
+  .gitlog__list li:global(.is-head) .gitlog__refs {
+    display: inline-flex;
+  }
+
+  .gitlog__list li:global(.is-head) .gitlog__refs::before {
+    content: 'HEAD → main';
+    padding: 0 0.35rem;
+    border-radius: 4px;
+    background: var(--plan-bg);
+    color: var(--plan);
+    font-size: 0.75rem;
+  }
+
+  .gitlog__refs > span {
+    padding: 0 0.35rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+
+  .gitlog__tag {
+    color: var(--warn);
+    background: var(--warn-bg);
+  }
+
+  .gitlog__branch {
+    color: var(--cyan-ink);
+    background: color-mix(in oklch, var(--cyan) 12%, transparent);
+  }
+
+  .gitlog__list :global(.gitlog__head-ref) {
+    color: var(--plan);
+    background: var(--plan-bg);
+  }
+
+  .gitlog__msg {
+    color: var(--text);
+  }
+
+  .gitlog__list li[hidden] {
+    display: none;
+  }
+
+  .gitlog__keys {
+    padding: var(--s-3) var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: var(--fs-label);
+  }
+
+  @media (max-width: 600px) {
+    .gitlog-open__ref {
+      display: none;
+    }
+  }
+
+  @media (hover: none) {
+    .gitlog-open kbd {
+      display: none;
+    }
+  }
+</style>
