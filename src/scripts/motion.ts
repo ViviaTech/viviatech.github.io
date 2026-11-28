@@ -60,7 +60,8 @@ window.addEventListener('storage', (event) => {
 /** Wire every [data-motion-toggle] button on the page (aria-pressed = motion is paused). */
 function render(paused: boolean) {
   document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach((toggle) => {
-    const label = paused ? 'Play animations' : 'Pause animations';
+    // The accessible name starts with what the button shows ("Motion…"), then says what it does.
+    const label = paused ? 'Motion paused. Play animations' : 'Motion on. Pause animations';
     toggle.dataset.paused = String(paused);
     toggle.setAttribute('aria-label', label);
     toggle.title = label;

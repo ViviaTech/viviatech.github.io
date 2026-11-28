@@ -1,0 +1,232 @@
+---
+/**
+ * Atom Plasma's hero, as a desktop: the wallpaper fills it and a bar of Atom-style islands sits on its
+ * bottom edge. Pick a wallpaper (or drop your own), a mood, a material and a launcher, and the page
+ * themes itself with Atom's own engine (lib/atom-engine.ts, ported from atom/palette.py). It's a web
+ * recreation, and says so; the real captures follow right below (AtomStage). scripts/atom-live.ts
+ * runs it; without JavaScript it's the first wallpaper with the bar at rest.
+ */
+import { Picture } from 'astro:assets';
+import { join } from 'node:path';
+import { LOOKS } from '../../data/projects/atomplasma-looks';
+import { buildScheme, schemeVars } from '../../lib/atom-engine';
+import '../../styles/atom-desk.css';
+import { analyse } from '../../lib/palette';
+import InlineStyle from '../InlineStyle.astro';
+
+// Each wallpaper's analysis, done at build time with the same engine the browser runs.
+const dir = join(process.cwd(), 'src/assets/projects/atomplasma/wallpapers');
+const analyses = Object.fromEntries(await Promise.all(LOOKS.map(async (l) => [l.id, await analyse(join(dir, `${l.id}.jpg`))] as const)));
+const round = (v: unknown): unknown =>
+  typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : Array.isArray(v) ? v.map(round) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v;
+const data = JSON.stringify({
+  looks: LOOKS.map((l) => ({ id: l.id, label: l.label, credit: l.credit, analysis: round(analyses[l.id]) })),
+});
+
+const first = LOOKS[0];
+const firstScheme = buildScheme(analyses[first.id]);
+const css = `html{${schemeVars(firstScheme).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+
+const MATERIALS = [
+  ['solid', 'Solid'],
+  ['satin', 'Satin'],
+  ['aurora', 'Aurora'],
+  ['matte', 'Sanded glass'],
+  ['blur', 'Blur'],
+  ['clear', 'Clear'],
+  ['liquid', 'Liquid glass'],
+] as const;
+const MOODS = [
+  ['auto', 'Auto'],
+  ['neon', 'Neon'],
+  ['soft', 'Soft'],
+  ['light', 'Light'],
+  ['void', 'Void'],
+  ['graphite', 'Graphite'],
+] as const;
+---
+
+<InlineStyle css={css} />
+<section class="desk" id="top" data-desk data-atom={data} data-mood={firstScheme.mood} aria-labelledby="desk-title">
+  <div class="desk__wall" aria-hidden="true">
+    {
+      LOOKS.map((look, i) => (
+        <div class:list={['desk__img', { 'is-on': i === 0 }]} data-wall={look.id}>
+          <Picture
+            src={look.wall}
+            alt=""
+            formats={['avif', 'webp']}
+            widths={[960, 1440, 1920]}
+            sizes="100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+          />
+        </div>
+      ))
+    }
+    <canvas class="desk__img desk__custom" data-wall-custom></canvas>
+  </div>
+  <div class="desk__scrim" aria-hidden="true"></div>
+  <canvas class="desk__glass" data-glass aria-hidden="true"></canvas>
+
+  <div class="container desk__content">
+    <slot />
+  </div>
+
+  <p class="desk__note">
+    <span class="desk__live"><i aria-hidden="true"></i>Live</span>
+    <span>A web recreation running Atom’s own palette engine. The real desktop is right below.</span>
+    <span class="desk__credit">Wallpaper: <span data-credit>{first.label}, {first.credit}</span></span>
+  </p>
+
+</section>
+
+<nav class="bar" aria-label="Atom Plasma, live on this page" data-bar>
+  <button class="isl isl--jewel" type="button" data-open-launcher aria-haspopup="dialog" aria-label="Open the launcher: this page and ViVia’s other work">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <ellipse cx="24" cy="24" rx="15" ry="6"></ellipse>
+      <ellipse cx="24" cy="24" rx="15" ry="6" transform="rotate(60 24 24)"></ellipse>
+      <ellipse cx="24" cy="24" rx="15" ry="6" transform="rotate(-60 24 24)"></ellipse>
+      <circle cx="24" cy="24" r="3.6" fill="currentColor" stroke="none"></circle>
+    </svg>
+  </button>
+
+  <div class="isl isl--pins" role="group" aria-label="Wallpaper">
+    {
+      LOOKS.map((look, i) => (
+        <button class="pin" type="button" data-pick={look.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${look.label} wallpaper`} title={look.label}>
+          <Picture src={look.wall} alt="" formats={['avif', 'webp']} widths={[80, 160]} sizes="40px" />
+        </button>
+      ))
+    }
+    <button class="pin pin--own" type="button" data-own aria-label="Use your own image as the wallpaper" title="Your own image">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+    </button>
+    <input class="sr-only" type="file" accept="image/*" data-own-input tabindex="-1" aria-hidden="true" />
+  </div>
+
+  <div class="isl isl--meters" role="group" aria-label="Atom’s analysis of this wallpaper">
+    {
+      [
+        ['L', 'Lightness'],
+        ['C', 'Chroma'],
+        ['V', 'Vivid'],
+      ].map(([k, label]) => (
+        <span class="meter" title={label}>
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="meter__track" cx="18" cy="18" r="14"></circle>
+            <circle class="meter__fill" cx="18" cy="18" r="14" pathLength="100" data-meter={k}></circle>
+          </svg>
+          <span class="meter__k" aria-hidden="true">{k}</span>
+          <span class="sr-only">
+            {label}: <span data-meter-text={k}></span>
+          </span>
+        </span>
+      ))
+    }
+    <span class="meters__mood"><span class="sr-only">Mood: </span><b data-mood-name>{firstScheme.mood}</b></span>
+  </div>
+
+  <button class="isl isl--status" type="button" popovertarget="atom-theme" data-status aria-label="Theme: mood, material, launcher">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M8 1.75a6.25 6.25 0 1 0 0 12.5c.9 0 1.25-.6 1.25-1.2 0-.85-.75-1.1-.75-1.8s.55-1.25 1.4-1.25h1.6a2.75 2.75 0 0 0 2.75-2.75C14.25 4.3 11.45 1.75 8 1.75Z"></path>
+      <circle cx="4.75" cy="7.5" r=".9" fill="currentColor"></circle>
+      <circle cx="6.75" cy="4.75" r=".9" fill="currentColor"></circle>
+      <circle cx="10" cy="4.75" r=".9" fill="currentColor"></circle>
+    </svg>
+    <span>Theme</span>
+  </button>
+
+  <div class="isl isl--clock" aria-hidden="true"><time data-clock>--:--</time></div>
+</nav>
+
+<div class="sheet" id="atom-theme" popover data-sheet aria-label="Theme">
+  <div class="sheet__head">
+    <p class="sheet__title">Theme</p>
+    <p class="sheet__pick">Atom picked <b data-auto-mood>{firstScheme.mood}</b> for this wallpaper</p>
+  </div>
+
+  <fieldset class="sheet__group">
+    <legend>Mood</legend>
+    <div class="seg" data-choose="mood">
+      {MOODS.map(([id, label], i) => <button type="button" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+    </div>
+  </fieldset>
+
+  <fieldset class="sheet__group">
+    <legend>Material <span>for the islands, this sheet and the launcher</span></legend>
+    <div class="mats" data-choose="material">
+      {
+        MATERIALS.map(([id, label]) => (
+          <button type="button" class={`mat mat--${id}`} data-value={id} aria-pressed={id === 'liquid' ? 'true' : 'false'}>
+            <span class="mat__chip" aria-hidden="true"></span>
+            <span>{label}</span>
+          </button>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="sheet__group">
+    <legend>Launcher</legend>
+    <div class="seg" data-choose="launcher">
+      <button type="button" data-value="atom" aria-pressed="true">Atom’s rings</button>
+      <button type="button" data-value="simple" aria-pressed="false">Simplified</button>
+    </div>
+  </fieldset>
+
+  <div class="sheet__actions">
+    <button class="btn btn--ghost btn--sm" type="button" data-own>Your own image</button>
+    <button class="btn btn--ghost btn--sm" type="button" data-shuffle>Shuffle <kbd>R</kbd></button>
+    <button class="btn btn--ghost btn--sm" type="button" data-reset>Atom’s pick</button>
+  </div>
+  <p class="sheet__note">
+    Your image is analysed in this browser and never uploaded. Everything here is a web recreation; the screenshots
+    below are the real desktop.
+  </p>
+</div>
+
+<dialog class="launcher" data-launcher aria-label="Launcher">
+  <div class="launcher__stage">
+    <div class="launcher__core" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6">
+        <ellipse cx="24" cy="24" rx="15" ry="6"></ellipse>
+        <ellipse cx="24" cy="24" rx="15" ry="6" transform="rotate(60 24 24)"></ellipse>
+        <ellipse cx="24" cy="24" rx="15" ry="6" transform="rotate(-60 24 24)"></ellipse>
+        <circle cx="24" cy="24" r="3.2" fill="currentColor" stroke="none"></circle>
+      </svg>
+      <span data-launch-focus>Atom Plasma</span>
+    </div>
+    <ul class="launcher__items" data-launch-items>
+      {
+        [
+          ['#inside', 'Inside', 'What ships today'],
+          ['#real', 'The real desktop', 'Captures of 1.1.2'],
+          ['#release', 'Release', 'What’s new in 1.1.2'],
+          ['#install', 'Install', 'One line, or by hand'],
+          ['#requirements', 'Requirements', 'What it needs'],
+          ['#support', 'Support', 'Bugs and ideas'],
+          ['/git-visualizer/', 'Git Visualizer', 'Also by ViVia'],
+          ['/journal/introducing-atom-plasma/', 'Journal', 'Introducing Atom Plasma'],
+          ['/', 'ViVia', 'Home'],
+        ].map(([href, label, sub]) => (
+          <li>
+            <a href={href} data-launch-item>
+              <span class="launcher__dot" aria-hidden="true"></span>
+              <b>{label}</b>
+              <small>{sub}</small>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <button class="launcher__close" type="button" data-close-launcher aria-label="Close the launcher">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+  </button>
+</dialog>
+
+<div class="drop" data-drop aria-hidden="true"><p>Drop an image: Atom will theme this page from it</p></div>
+
+
+<script src="../../scripts/atom-live.ts"></script>

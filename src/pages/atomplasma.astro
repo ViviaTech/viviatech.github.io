@@ -1,6 +1,7 @@
 ---
 import FeatureList from '../components/project/FeatureList.astro';
 import InstallGuide from '../components/project/InstallGuide.astro';
+import AtomDesk from '../components/project/AtomDesk.astro';
 import AtomStage from '../components/project/AtomStage.astro';
 import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
@@ -24,6 +25,7 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   scene={LOOKS[0].id}
   sceneCss={lookCss()}
   sections={[
+    { id: 'real', label: 'Real desktop' },
     { id: 'inside', label: 'Inside' },
     { id: 'release', label: 'Release' },
     { id: 'install', label: 'Install' },
@@ -39,18 +41,27 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     ],
   }}
 >
-  <section class="phero" id="top">
-    <div class="container">
-      <Intro project={project}>
-        <a class="btn btn--primary" href="#install">Get Started <span class="btn__arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--ghost" href="#inside">See Inside</a>
-      </Intro>
-    </div>
-    <div class="phero__stage">
-      <AtomStage version={project.version!} />
-    </div>
-  </section>
+  <AtomDesk>
+    <Intro project={project}>
+      <a class="btn btn--primary" href="#install">Get Started <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#real">See the real desktop</a>
+    </Intro>
+  </AtomDesk>
   <div data-header-sentinel aria-hidden="true"></div>
+
+  <section class="psec psec--real" id="real" aria-labelledby="real-title">
+    <div class="container">
+      <div class="psec__head">
+        <p class="eyebrow">The real desktop</p>
+        <h2 id="real-title">Same wallpaper, <span class="hl">real shell.</span></h2>
+        <p>
+          Above is a web recreation. These are captures of Atom Plasma {project.version} itself, on the wallpaper you
+          picked: the desktop, and its launcher.
+        </p>
+      </div>
+    </div>
+    <AtomStage version={project.version!} />
+  </section>
 
   <section class="psec" id="overview" aria-label="Overview">
     <div class="container">

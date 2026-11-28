@@ -18,8 +18,8 @@ const first = LOOKS[0];
 const sizes = '(max-width: 1420px) 94vw, 1340px';
 ---
 
-<div class="stage-wrap" data-stage data-moods={JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.id, l.mood])))}>
-  <div class="stage" data-stage-frames data-morph-target>
+<div class="stage-wrap" data-stage data-looks={JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.id, { label: l.label, mood: l.mood }])))}>
+  <div class="stage" data-stage-frames data-morph-target data-window>
     {
       LOOKS.map((look, i) => (
         <>
@@ -50,17 +50,6 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
   </div>
 
   <div class="dock" data-stage-dock>
-    <div class="dock__chips" role="group" aria-label="Wallpaper">
-      {
-        LOOKS.map((look, i) => (
-          <button class="chip" type="button" data-chip={look.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${look.label} wallpaper`}>
-            <Picture src={look.desk} alt="" formats={['avif', 'webp']} widths={[112]} sizes="56px" />
-            <span class="chip__bar" aria-hidden="true"></span>
-          </button>
-        ))
-      }
-    </div>
-    <span class="dock__rule" aria-hidden="true"></span>
     <div class="dock__controls">
       <div class="dock__views" role="group" aria-label="View">
         <button type="button" data-view-button="desk" aria-pressed="true">Desktop</button>
@@ -69,15 +58,11 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
       <button class="dock__icon" type="button" data-stage-expand aria-label="View full size" title="View full size">
         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path></svg>
       </button>
-      <button class="dock__play dock__icon" type="button" data-play aria-label="Pause the wallpaper tour">
-        <svg class="dock__pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"></path></svg>
-        <svg class="dock__resume" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"></path></svg>
-      </button>
     </div>
   </div>
 
   <p class="stage__caption" aria-live="polite">
-    <span class="caption__lead">Captured from Atom Plasma {version} on each wallpaper</span>
+    <span class="caption__lead">The real desktop: Atom Plasma {version}, captured on the wallpaper picked above</span>
     <span class="caption__look">
       <span aria-hidden="true">·</span>
       <b data-caption-name>{first.label}</b>

@@ -122,11 +122,39 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 - All old captures and the repo-doc spotlight images (which showed the old wallpapers) are removed
   from the site: stage, spotlights, homepage card, Journal cover.
 
+### M6 · Atom Plasma, part 2: the page is a screen too (2026-11-28)
+- `src/lib/atom-engine.ts`: Atom's analyse / mood_of / _accent_hues / build_v2 ported (pure TS, shared
+  by build time and browser). `tests/atom-engine.test.ts` + `tests/fixtures/atom-golden.json` (Atom's
+  own Python output with its exact thumbnail pixels): every role in every mood within ΔE 0.004. File-
+  based check (sharp vs Pillow resizing) compares mood + primary only: the Joshua-tree sunset sits on
+  one of Atom's own decision boundaries (which cluster becomes the secondary flips between the 3840 px
+  and 1920 px copies in Atom itself).
+- `AtomDesk.astro` + `atom-live.ts` + `atom-desk.css`: hero = the wallpaper as a desktop with the intro on
+  it; a bar of islands fixed to the screen's bottom edge (jewel → launcher, wallpaper pins + your own,
+  meters = Atom's live L/C/vivid + mood, Theme → sheet, clock). Flush notches over the desk, floating
+  after it, fused full-width ("docked") while a full-width image (`[data-window]`: the real stage) is
+  under it. Theme sheet (popover) morphs out of the status island: Mood (Auto + 5), Material (7),
+  Launcher (Atom's rings / Simplified), your own image, Shuffle (R), Atom's pick. Light mood lights
+  Atom's surfaces only; the page base stays dark (owner). State in localStorage + `?look=&mood=&material=&launcher=`.
+- Your own image: createImageBitmap → 96 px thumbnail → analysePixels in the browser; painted on a
+  canvas (no `blob:` needed in the CSP). Drop, paste or pick.
+- `atom-glass.ts`: Atom's `liquid_glass.frag` ported to WebGL2 (Liquid glass + Aurora silk), drawn behind
+  the islands on the desk only, cover-fit sampling of the same wallpaper; CSS approximations elsewhere.
+- Bug found and fixed: the bar inside the desk's isolated stacking context was painted under later
+  sections; the bar, sheet, launcher and drop overlay now sit outside the desk element.
+- The real captures moved to a "Real desktop" section right under the desk; the stage mirrors the
+  desk's wallpaper (`atom:look` event), no tour or chips any more.
+- Fixed while here: install steps were h4 under h2 (heading order); the motion switch's accessible
+  name now starts with its visible text. Privacy page updated (two local preferences; your own image
+  never leaves the browser).
+- Lighthouse /atomplasma/: mobile 100/100/100/100 (LCP 1.2 s, 210 KB), desktop 100/100/100/100.
+
 ## Copy to review (for the owner)
+- Atom Plasma: the desk note ("A web recreation running Atom's own palette engine…"), the "Real
+  desktop" section intro, the new spotlight titles/texts in `src/data/projects/atomplasma.ts`, the
+  Theme sheet note, the privacy page's new paragraph.
 - Services: `src/data/services.ts` (all Online presence copy, promises, steps, rules) and the
   homepage/`/services/` intros. Draft rationale: `~/Projects/vivia/redesign/SERVICES-COPY-DRAFT.md`.
 
 ## Unfinished / open
-- Privacy page: says the browser remembers "whether the homepage animation is paused"; now it's a
-  site-wide motion switch (and Atom's theme choice will be remembered too). Update in M6.
 - GitHub Dependabot reports 3 vulnerabilities (1 moderate, 2 low) on main: check `npm audit` in M8.

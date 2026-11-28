@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { ANALYTICS, BOOKING, SITE } from '../lib/site';
 
-const UPDATED = '27 November 2026';
+const UPDATED = '28 November 2026';
 const analyticsOn = Boolean(ANALYTICS.websiteId);
 const bookingLive = Boolean(BOOKING.api);
 const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
@@ -32,8 +32,9 @@ const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
       <h2>No cookies</h2>
       <p>
         This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts
-        all come from this site. Your browser may remember one preference locally, whether the homepage animation is
-        paused, and that never leaves your device.
+        all come from this site. Your browser may remember two preferences locally: whether animations are
+        paused, and on the Atom Plasma page, the look you picked. Neither leaves your device. If you use one of your own
+        images as a wallpaper on the Atom Plasma page, it is analysed in your browser and never uploaded.
       </p>
 
       <h2>Analytics</h2>
