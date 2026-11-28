@@ -66,6 +66,18 @@ limit churn.
   brings it back if the loader never runs).
 
 
+## Round 4 (owner feedback, 2026-11-28)
+
+- **Dark machined metallic finish on scroll:** as soon as the logo leaves its hero slot (`progress` 0.03→0.37),
+  it darkens promptly from the flat full-light mark into the original Aperture ring's lathe-brushed obsidian
+  gunmetal (rounded bevels, recessed front-face gradient light channel, engraved 2°/10° ticks and gap-aligned
+  registration marks, stealth outer arcs, and matching dark brushed metal V with subtle bevel glints). The
+  hero's left-side backdrop gradient (`.hero::before`) now fades alongside the circuit so no horizontal seam
+  cuts across the ring mid-scroll.
+- **About Us alignment & docked V:** the About ring sits dead-center and level (`cx = W/2`, `yaw = 0`,
+  `spin = -72°` for symmetric outer arcs, with damped pointer yaw on wide close-ups), and depth is cleared
+  before drawing the V while lifting out so the background ring never occludes the docked heading letter.
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).
