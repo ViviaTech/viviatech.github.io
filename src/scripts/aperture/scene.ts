@@ -271,8 +271,8 @@ void main(){
 
 /**
  * One pose, in screen space: the logo's centre and band radius in CSS px, its turn (degrees), how far
- * the ring opens (ex, ey in band radii; zsep in world units), its light, and where the V is (its own
- * centre and scale in px, and vFree: 0 = in the ring, 1 = on its own, upright and unfogged).
+ * the ring opens (ex, ey in band radii; zsep in world units) and its light. Where the V is comes from
+ * the scroll directly (see vPlace), not from the poses.
  */
 export interface Pose {
   cx: number;
@@ -286,15 +286,11 @@ export interface Pose {
   zsep: number;
   exposure: number;
   cap: number;
-  vcx: number;
-  vcy: number;
-  vr: number;
-  vFree: number;
   vBack: number;
   /** 1: the flat, full-light mark (at rest in the hero); 0: the cinematic material. */
   flat: number;
 }
-const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vcx', 'vcy', 'vr', 'vFree', 'vBack', 'flat'];
+const KEYS: (keyof Pose)[] = ['cx', 'cy', 'r', 'tilt', 'yaw', 'spin', 'ex', 'ey', 'zsep', 'exposure', 'cap', 'vBack', 'flat'];
 const SPIN = KEYS.indexOf('spin');
 
 /** What the page tells the scene: the viewport, each anchor's scroll position and the rects to frame (viewport px at that anchor). */
@@ -303,18 +299,19 @@ export interface Layout {
   H: number;
   marks: number[];
   rects: Record<string, Rect | undefined>;
-  /** The letter the V lands on: its centre and cap height in px, at the team's anchor. */
+  /** The letter the V lands on: its centre in document px and its cap height. */
   letter?: [number, number, number];
+  /** The bottom of the sticky header, in px: where text leaves the screen. */
+  top?: number;
 }
 
 const mid = (r: Rect): P2 => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
-/** A pose with the V in the ring. */
 const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose => ({
-  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vFree: 0, vBack: 0, flat: 0, ...p, vcx: p.cx, vcy: p.cy, vr: p.r,
+  tilt: 0, yaw: 0, spin: 0, ex: 0, ey: 0, zsep: 0, exposure: 1, cap: 1, vBack: 0, flat: 0, ...p,
 });
 
 /** Each anchor's pose and how much it follows the page while that section is read (pin). */
-function poseFor(name: string, { W, H, rects, letter }: Layout): { p: Pose; pin: number } {
+function poseFor(name: string, { W, H, rects }: Layout): { p: Pose; pin: number } {
   const s = Math.min(W, H);
   const fallback: Rect = [W * 0.2, H * 0.3, W * 0.8, H * 0.7];
   switch (name) {
@@ -328,15 +325,11 @@ function poseFor(name: string, { W, H, rects, letter }: Layout): { p: Pose; pin:
     case 'deep':
       return { p: pose({ cx: W * 0.5, cy: H * 0.55, r: Math.max(H * 0.4, W * 0.22), tilt: -18, yaw: 12, spin: -24, zsep: 0.8, exposure: 0.8 }), pin: 0 };
     case 'about': {
-      // The ring tilts back into an orbit around the team's photos; the V lands on the heading's V.
+      // The ring tilts back into a wide orbit around the team's photos, mostly beyond the screen's
+      // edges, while the V is up in the heading.
       const ph = rects.about ?? fallback;
       const [cx, cy] = mid(ph);
-      const p = pose({ cx, cy, r: Math.min((ph[2] - ph[0]) * 0.6, W * 0.62), tilt: -64, yaw: -4, spin: -48, zsep: 0.4, exposure: 0.85 });
-      if (letter) {
-        const vr = letter[2] / V_H;
-        Object.assign(p, { vcx: letter[0] - V_CX * vr, vcy: letter[1] - V_CY * vr, vr, vFree: 1 });
-      }
-      return { p, pin: 1 };
+      return { p: pose({ cx, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: -4, spin: -48, zsep: 0.3, exposure: 0.85 }), pin: 1 };
     }
     case 'projects': {
       const g = rects.projects ?? fallback;
@@ -497,7 +490,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   function at(i: number) {
     const { p, pin } = built[i];
     const dy = (window.scrollY - (layout.marks[i] ?? 0)) * pin;
-    return flatten({ ...p, cy: p.cy - dy, vcy: p.vcy - dy });
+    return flatten({ ...p, cy: p.cy - dy });
   }
 
   function target() {
@@ -508,6 +501,29 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const t = i === 0 ? smooth(progress) : dwell(progress - i);
     const a = at(i), b = at(j);
     return a.map((v, k) => v + (b[k] - v) * t);
+  }
+
+  /**
+   * How far the V is out on its letter (0..1) and where it is drawn (centre and radius in px). It
+   * arrives as the heading comes up the screen (done at 62 % of its height), stays on the letter while
+   * the heading is read, and goes back to the ring only as the heading slides under the header.
+   */
+  function vPlace(p: Pose): [number, number, number, number] {
+    const L = layout.letter;
+    if (!L || still || override) return [0, p.cx, p.cy, p.r];
+    const y = window.scrollY;
+    const ly = L[1] - y;
+    const top = layout.top ?? 64;
+    const arrive = smooth((height * 0.95 - ly) / (height * 0.33));
+    const leave = smooth((ly - top + 10) / 50);
+    // Never out of the ring at rest at the top (tall screens show the heading at load).
+    const f = arrive * leave * smooth(y / 160);
+    if (f <= 0) return [0, p.cx, p.cy, p.r];
+    const lr = L[2] / V_H;
+    const tx = L[0] - V_CX * lr, ty = ly - V_CY * lr;
+    // Scale in log space, so the size change reads as travelling in depth.
+    const r = Math.exp(Math.log(Math.max(p.r, 1)) + (Math.log(lr) - Math.log(Math.max(p.r, 1))) * f);
+    return [f, p.cx + (tx - p.cx) * f, p.cy + (ty - p.cy) * f, r];
   }
 
   /** Screen space to the camera: a radius in px sets the depth. */
@@ -530,9 +546,9 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const tilt = deg(p.tilt) + look[1] * deg(2.5);
     const yaw = deg(p.yaw + focus[0]) + look[0] * deg(3);
     const logo = multiply(translate(...centre), multiply(rotY(yaw), rotX(tilt)));
-    // The V: its own place, turning with the ring until it's out on its own.
-    const vf = Math.max(0, Math.min(1, p.vFree));
-    const vAt = place(p.vcx, p.vcy, p.vr);
+    // The V: in the ring, or on its letter (straight from the scroll, so it sticks to the text).
+    const [vf, vcx, vcy, vr] = vPlace(p);
+    const vAt = place(vcx, vcy, vr);
     const vee = multiply(translate(vAt[0], vAt[1], vAt[2] - p.vBack), multiply(rotY(yaw * (1 - vf)), rotX(tilt * (1 - vf))));
     // The key light leans toward the pointer: glints slide along the chamfers as it moves.
     const light: Vec3 = [0.45 + look[0] * 0.8, 0.7 - look[1] * 0.6, 0.55];
@@ -689,7 +705,6 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     resize,
     pose(p) {
       override = { ...built[Math.min(1, built.length - 1)].p, ...p };
-      if (!('vcx' in p)) Object.assign(override, { vcx: override.cx, vcy: override.cy, vr: override.r });
       current = flatten(override);
       velocity = current.map(() => 0);
       arcSpin = current[SPIN];

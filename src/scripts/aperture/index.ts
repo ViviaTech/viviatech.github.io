@@ -87,15 +87,16 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       const top = Math.min(...r.map((b) => b.top)) + y - marks[i];
       rects[id] = [Math.min(...r.map((b) => b.left)), top, Math.max(...r.map((b) => b.right)), Math.max(...r.map((b) => b.bottom)) + y - marks[i]];
     });
-    // The letter's centre and cap height, where it sits at the team's anchor.
+    // The letter's centre (document px) and cap height.
     const ia = anchors.indexOf('about');
     let at: [number, number, number] | undefined;
     if (letter && ia >= 0) {
       const b = letter.getBoundingClientRect();
       const size = parseFloat(getComputedStyle(letter).fontSize);
-      at = [(b.left + b.right) / 2, b.top + b.height * 0.5 + y - marks[ia], size * 0.7];
+      at = [(b.left + b.right) / 2, b.top + b.height * 0.5 + y, size * 0.7];
     }
-    scene.setLayout({ W: window.innerWidth, H: vh, marks, rects, letter: at });
+    const header = document.querySelector('body > header, .site-header, header');
+    scene.setLayout({ W: window.innerWidth, H: vh, marks, rects, letter: at, top: header ? header.getBoundingClientRect().bottom : 64 });
     // Copy that sits on the open background (not inside opaque cards): the logo stays dim behind it.
     const blocks = [...document.querySelectorAll<HTMLElement>(TEXT)].map((el) => {
       const r = el.getBoundingClientRect();
