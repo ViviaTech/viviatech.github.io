@@ -304,10 +304,15 @@ export function schemeVars(s: Scheme): [string, string][] {
 }
 
 /**
- * One of Atom's accents lifted for text and marks on this site's near-black page (the same hue, chroma
- * kept between quiet and vivid, lightness raised so it reads at AA).
+ * One of Atom's accents lifted for text and marks on this site's near-black page (the same hue,
+ * neutrality preserved for silver/graphite moods, chroma kept vivid for chromatic moods, lightness
+ * raised so every hue reads above AAA 7:1 on #05070d).
  */
 export function liftForDark(hex: string) {
   const [L, C, H] = toOklch(hex);
-  return oklch(Math.max(L, 0.78), Math.min(0.15, Math.max(C, 0.03)), H);
+  if (C < 0.02) {
+    const liftedL = 0.75 + Math.min(1, Math.max(0, L)) * 0.17;
+    return oklch(liftedL, C, H);
+  }
+  return oklch(Math.max(L, 0.78), Math.min(0.2, Math.max(C, 0.04)), H);
 }

@@ -1,8 +1,8 @@
 ---
+import AtomLab from '../components/project/AtomLab.astro';
+import AtomStage from '../components/project/AtomStage.astro';
 import FeatureList from '../components/project/FeatureList.astro';
 import InstallGuide from '../components/project/InstallGuide.astro';
-import AtomDesk from '../components/project/AtomDesk.astro';
-import AtomStage from '../components/project/AtomStage.astro';
 import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
 import Requirements from '../components/project/Requirements.astro';
@@ -29,7 +29,7 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
   scene={LOOKS[0].id}
   sceneCss={lookCss()}
   sections={[
-    { id: 'real', label: t({ en: 'Real desktop', pt: 'Ambiente real' }) },
+    { id: 'lab', label: t({ en: 'Palette lab', pt: 'Paleta' }) },
     { id: 'inside', label: t({ en: 'Inside', pt: 'Por dentro' }) },
     { id: 'release', label: t({ en: 'Release', pt: 'Versão' }) },
     { id: 'install', label: t({ en: 'Install', pt: 'Instalar' }) },
@@ -45,50 +45,54 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     ],
   }}
 >
-  <AtomDesk>
-    <Intro project={project}>
-      <a class="btn btn--primary" href="#install">
-        {t({ en: 'Get Started', pt: 'Começar' })} <span class="btn__arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="btn btn--ghost" href="#real">{t({ en: 'See the real desktop', pt: 'Ver o ambiente real' })}</a>
-    </Intro>
-  </AtomDesk>
+  <section class="phero" id="top">
+    <div class="container">
+      <Intro project={project}>
+        <a class="btn btn--primary" href="#install">
+          {t({ en: 'Get Started', pt: 'Começar' })} <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn--ghost" href="#lab">{t({ en: 'Try your wallpaper', pt: 'Testar o seu papel de parede' })}</a>
+      </Intro>
+    </div>
+    <div class="phero__stage">
+      <AtomStage version={project.version!} />
+    </div>
+  </section>
   <div data-header-sentinel aria-hidden="true"></div>
 
-  <section class="psec psec--real" id="real" aria-labelledby="real-title">
+  <section class="psec" id="lab" data-atom-accent="3" aria-labelledby="lab-title">
     <div class="container">
-      <div class="psec__head">
-        <p class="eyebrow">{t({ en: 'The real desktop', pt: 'O ambiente de trabalho real' })}</p>
-        <h2 id="real-title">
-          {
-            locale === 'pt' ? (
-              <>
-                O mesmo papel de parede, <span class="hl">a shell real.</span>
-              </>
-            ) : (
-              <>
-                Same wallpaper, <span class="hl">real shell.</span>
-              </>
-            )
-          }
-        </h2>
-        <p>
-          {
-            t({
-              en: `Above is a web recreation. These are captures of Atom Plasma ${project.version} itself, on the wallpaper you picked: the desktop, and its launcher.`,
-              pt: `Acima está uma recriação para a web. Estas são capturas do próprio Atom Plasma ${project.version}, no papel de parede que escolheu: o ambiente de trabalho e o seu lançador.`,
-            })
-          }
-        </p>
-      </div>
-    </div>
-    <AtomStage version={project.version!} />
-  </section>
-
-  <section class="psec" id="overview" aria-label={t({ en: 'Overview', pt: 'Visão geral' })}>
-    <div class="container">
-      <p class="eyebrow">{t({ en: 'Overview', pt: 'Visão geral' })}</p>
+      <p class="eyebrow">{t({ en: 'The wallpaper decides', pt: 'O papel de parede decide' })}</p>
       <Statement statement={project.statement} />
+
+      <div class="lab-intro">
+        <div class="psec__head">
+          <h2 id="lab-title">
+            {
+              locale === 'pt' ? (
+                <>
+                  Três cores de destaque, cinco estilos, <span class="hl">sete materiais.</span>
+                </>
+              ) : (
+                <>
+                  Three accents, five moods, <span class="hl">seven materials.</span>
+                </>
+              )
+            }
+          </h2>
+          <p>
+            {
+              t({
+                en: 'Atom’s own OKLab theme engine and optical glass shader running directly in your browser. Pick a wallpaper or drop your own image to inspect the three extracted accents, moods, and surface materials — and watch this entire page follow.',
+                pt: 'O motor de temas OKLab e o shader de vidro ótico do Atom a correr diretamente no seu navegador. Escolha um papel de parede ou largue a sua imagem para inspecionar as três cores de destaque, estilos e materiais — e veja toda esta página acompanhar.',
+              })
+            }
+          </p>
+        </div>
+      </div>
+
+      <AtomLab />
+
       <div class="oneline">
         <p class="oneline__label">{t({ en: 'Install in one line', pt: 'Instalar numa só linha' })}</p>
         <div class="cmd">
@@ -100,7 +104,7 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     </div>
   </section>
 
-  <section class="psec" id="inside" aria-labelledby="inside-title">
+  <section class="psec" id="inside" data-atom-accent="2" aria-labelledby="inside-title">
     <div class="container">
       <div class="psec__head">
         <p class="eyebrow">{t({ en: 'Inside', pt: 'Por dentro' })}</p>
@@ -132,14 +136,14 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     </div>
   </section>
 
-  <section class="psec" id="release" aria-labelledby="release-title">
+  <section class="psec" id="release" data-atom-accent="1" aria-labelledby="release-title">
     <div class="container">
       <p class="eyebrow">{t({ en: 'Release', pt: 'Versão' })}</p>
       <Release project={project} />
     </div>
   </section>
 
-  <section class="psec" id="install" aria-labelledby="install-title">
+  <section class="psec" id="install" data-atom-accent="3" aria-labelledby="install-title">
     <div class="container">
       <div class="psec__head">
         <p class="eyebrow">{t({ en: 'Installation', pt: 'Instalação' })}</p>
@@ -187,7 +191,7 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     </div>
   </section>
 
-  <section class="psec" id="requirements" aria-labelledby="requirements-title">
+  <section class="psec" id="requirements" data-atom-accent="2" aria-labelledby="requirements-title">
     <div class="container">
       <div class="psec__head">
         <p class="eyebrow">{t({ en: 'Requirements', pt: 'Requisitos' })}</p>
@@ -209,7 +213,7 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
     </div>
   </section>
 
-  <section class="psec" id="support" aria-labelledby="support-title">
+  <section class="psec" id="support" data-atom-accent="1" aria-labelledby="support-title">
     <div class="container">
       <div class="psec__head">
         <p class="eyebrow">{t({ en: 'Support', pt: 'Suporte' })}</p>
@@ -241,6 +245,10 @@ const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
 </ProjectPage>
 
 <style>
+  .lab-intro {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
   .oneline {
     display: grid;
     gap: var(--s-3);

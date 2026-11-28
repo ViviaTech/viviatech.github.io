@@ -1,0 +1,799 @@
+/*
+ * Atom Plasma's Palette & Material Lab (components/project/AtomLab.astro, scripts/atom-lab.ts).
+ * Grounded editorial workbench: zero fake OS chrome, driven by Atom's real OKLab tokens (--a-*, --atom-*).
+ */
+
+html {
+  --isl-on: var(--a-on);
+  --isl-on-2: var(--a-on-2);
+  --isl-line: color-mix(in oklch, var(--a-outline-2) 72%, transparent);
+  --isl-shadow: 0 22px 52px -22px rgb(0 0 0 / 0.62);
+  --isl-filter: none;
+  --isl-bg: color-mix(in oklch, var(--a-surface) 90%, transparent);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- Atom's seven real surface materials (applied to the specimen plate inside the lab) ----- */
+
+html[data-material='solid'] {
+  --isl-bg: linear-gradient(180deg, var(--a-surface-top), var(--a-surface));
+}
+
+html[data-material='satin'] {
+  --isl-bg: linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 46%), var(--noise),
+    linear-gradient(180deg, var(--a-surface-high), var(--a-surface));
+}
+
+html[data-material='aurora'] {
+  --isl-bg: radial-gradient(70% 140% at 12% 0%, color-mix(in oklch, var(--a-1) 44%, transparent), transparent 70%),
+    radial-gradient(70% 140% at 55% 100%, color-mix(in oklch, var(--a-2) 38%, transparent), transparent 70%),
+    radial-gradient(70% 140% at 92% 10%, color-mix(in oklch, var(--a-3) 44%, transparent), transparent 70%),
+    color-mix(in oklch, var(--a-surface) 84%, transparent);
+}
+
+html[data-material='matte'] {
+  --isl-bg: var(--noise), color-mix(in oklch, var(--a-surface) 60%, transparent);
+  --isl-filter: blur(18px) saturate(1.15);
+}
+
+html[data-material='blur'] {
+  --isl-bg: color-mix(in oklch, var(--a-surface) 44%, transparent);
+  --isl-filter: blur(24px) saturate(1.3);
+}
+
+html[data-material='clear'] {
+  --isl-bg: color-mix(in oklch, var(--a-surface) 32%, transparent);
+  --isl-shadow: 0 0 0 transparent;
+}
+
+/* CSS fallback for Liquid glass (when WebGL2 is active, atom-glass.ts draws Atom's real shader). */
+html[data-material='liquid'] {
+  --isl-bg: linear-gradient(180deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.03) 55%), color-mix(in oklch, var(--a-surface) 36%, transparent);
+  --isl-filter: blur(6px) saturate(1.6) brightness(1.06);
+  --isl-shadow: inset 0 1px 0 rgb(255 255 255 / 0.36), inset 1px 0 0 rgb(255 255 255 / 0.14), inset -1px 0 0 rgb(255 255 255 / 0.14),
+    0 20px 48px -20px rgb(0 0 0 / 0.56);
+  --isl-line: rgb(255 255 255 / 0.24);
+}
+
+.swatch-1 { background: var(--a-1); }
+.swatch-2 { background: var(--a-2); }
+.swatch-3 { background: var(--a-3); }
+
+/* ---- Workbench frame ------------------------------------------------------------------------ */
+
+.atomlab {
+  display: grid;
+  gap: var(--s-5);
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  border: 1px solid color-mix(in oklch, var(--atom-2) 20%, var(--line));
+  border-radius: var(--radius-l);
+  background: color-mix(in oklch, var(--a-page, var(--surface)) 50%, var(--surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.atomlab__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.atomlab__walls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lab-wall {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.75rem;
+  height: 2.35rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  opacity: 0.72;
+  transition: opacity 180ms, border-color 300ms, transform 180ms var(--ease), color 180ms;
+}
+
+.lab-wall:hover {
+  opacity: 1;
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.lab-wall[aria-pressed='true'] {
+  border-color: var(--atom-1);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--atom-1) 45%, transparent);
+  opacity: 1;
+}
+
+.lab-wall img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lab-wall--own {
+  width: auto;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+  border: 1px dashed color-mix(in oklch, var(--atom-3) 55%, var(--line-3));
+  background: color-mix(in oklch, var(--atom-3) 8%, transparent);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.lab-wall--own svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.atomlab__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.atomlab__actions kbd {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--text-3);
+  font-size: 0.6875rem;
+}
+
+/* ---- Two-column workbench body -------------------------------------------------------------- */
+
+.atomlab__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.atomlab__engine,
+.atomlab__materials {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.lab-block {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.lab-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lab-fieldset legend {
+  margin-bottom: var(--s-2);
+  padding: 0;
+}
+
+.lab-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.lab-label {
+  color: var(--text-2);
+  font: 500 var(--fs-label) / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-hint,
+.lab-autopick {
+  color: var(--text-3);
+  font: 400 var(--fs-label) / 1.4 var(--mono);
+}
+
+.lab-autopick b,
+.lab-hint[data-mood-name] {
+  color: var(--text);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* ---- 3 Extracted Accents (copyable cards) --------------------------------------------------- */
+
+.accents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.accent-card {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  padding: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--sunk);
+  text-align: left;
+  transition: border-color 220ms var(--ease), transform 180ms var(--ease), background-color 220ms;
+}
+
+.accent-card:hover {
+  border-color: var(--line-3);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.accent-card[data-copied] {
+  border-color: var(--atom-1);
+}
+
+.accent-card__bar {
+  display: block;
+  height: 2.35rem;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+}
+
+.accent-card__meta {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.accent-card__role {
+  color: var(--text-3);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.accent-card__hex {
+  color: var(--text);
+  font: 600 0.84rem / 1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.accent-card__oklch {
+  color: var(--text-3);
+  font: 400 0.68rem / 1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- OKLab L / C / V ring meters ------------------------------------------------------------ */
+
+.lab-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sunk);
+}
+
+.meter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: none;
+}
+
+.meter svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.meter circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.meter__track {
+  stroke: rgb(255 255 255 / 0.12);
+}
+
+.meter__fill {
+  stroke: var(--atom-1);
+  stroke-dasharray: var(--v, 0) 100;
+  stroke-linecap: round;
+  transition: stroke-dasharray 800ms var(--ease), stroke 800ms;
+}
+
+.meter-row:nth-child(2) .meter__fill { stroke: var(--atom-2); }
+.meter-row:nth-child(3) .meter__fill { stroke: var(--atom-3); }
+
+.meter__k {
+  color: var(--text-2);
+  font: 600 0.65rem / 1 var(--mono);
+}
+
+.meter-row__text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.meter-row__text span {
+  color: var(--text-3);
+  font-size: 0.72rem;
+}
+
+.meter-row__text code {
+  color: var(--text);
+  font: 500 0.8125rem / 1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Mood segmented control ----------------------------------------------------------------- */
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunk);
+}
+
+.seg button {
+  flex: 1 0 auto;
+  min-height: 2.25rem;
+  padding: 0 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-2);
+  font: 500 var(--fs-sm) / 1 var(--sans);
+  transition: background-color 200ms, color 200ms, border-color 200ms;
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button[aria-pressed='true'] {
+  border-color: color-mix(in oklch, var(--atom-1) 45%, var(--line-2));
+  background: color-mix(in oklch, var(--atom-1) 14%, var(--surface-2));
+  color: var(--text);
+}
+
+/* ---- Generated surface ladder --------------------------------------------------------------- */
+
+.ramp {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.ramp__step {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ramp__chip {
+  height: 1.75rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 7px;
+  transition: background-color 700ms ease;
+}
+
+.ramp__step--base .ramp__chip { background: var(--a-base); }
+.ramp__step--bg .ramp__chip { background: var(--a-bg); }
+.ramp__step--surface .ramp__chip { background: var(--a-surface); }
+.ramp__step--low .ramp__chip { background: var(--a-surface-low); }
+.ramp__step--high .ramp__chip { background: var(--a-surface-high); }
+.ramp__step--top .ramp__chip { background: var(--a-surface-top); }
+.ramp__step--outline .ramp__chip { background: var(--a-outline); }
+
+.ramp__name {
+  color: var(--text-3);
+  font: 400 0.65rem / 1.2 var(--mono);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Material specimen stage (right column) ------------------------------------------------- */
+
+.specimen-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 22.5rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--atom-1) 24%, var(--line-2));
+  border-radius: 16px;
+  background: var(--a-base, #070a11);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+.specimen-stage__wall {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.specimen-img {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+}
+
+.specimen-img.is-on,
+.specimen-img.is-loading {
+  display: block;
+}
+
+.specimen-img.is-on {
+  opacity: 1;
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.specimen-img img,
+.specimen-custom {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.specimen-stage__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.specimen-stage__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: var(--s-4);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: linear-gradient(180deg, transparent 52%, rgb(5 7 13 / 0.62) 100%);
+}
+
+.specimen-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-block: auto;
+}
+
+.specimen-card {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.625rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--isl-line);
+  border-radius: 18px;
+  background: var(--isl-bg);
+  box-shadow: var(--isl-shadow);
+  color: var(--isl-on);
+  -webkit-backdrop-filter: var(--isl-filter);
+  backdrop-filter: var(--isl-filter);
+  transition: background-color 280ms, border-color 280ms, color 280ms;
+}
+
+.specimen-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.specimen-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.specimen-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.specimen-tag {
+  color: var(--isl-on-2);
+  font: 400 0.72rem / 1.2 var(--mono);
+  text-transform: capitalize;
+}
+
+.specimen-tag b {
+  color: var(--isl-on);
+  font-weight: 600;
+}
+
+.specimen-card__title {
+  color: var(--isl-on);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.specimen-card__desc {
+  color: var(--isl-on-2);
+  font-size: 0.875rem;
+  line-height: 1.48;
+}
+
+.specimen-card__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.token-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.65rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: var(--a-1);
+  color: var(--a-on-1);
+  font: 600 0.72rem / 1 var(--sans);
+}
+
+.token-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.65rem;
+  padding: 0 0.6rem;
+  border: 1px solid color-mix(in oklch, var(--isl-on) 20%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--a-surface) 45%, transparent);
+  color: var(--isl-on);
+  font: 500 0.72rem / 1 var(--sans);
+}
+
+.token-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.token-pill--2::before { background: var(--a-2); }
+.token-pill--3::before { background: var(--a-3); }
+
+/* Companion circular optical lens showing curved bevel refraction alongside the rounded card. */
+.specimen-lens {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 1px solid var(--isl-line);
+  border-radius: 50%;
+  background: var(--isl-bg);
+  box-shadow: var(--isl-shadow);
+  -webkit-backdrop-filter: var(--isl-filter);
+  backdrop-filter: var(--isl-filter);
+}
+
+.specimen-lens svg {
+  width: 3.1rem;
+  height: 3.1rem;
+}
+
+.specimen-lens .lens-1 { stroke: var(--a-1); }
+.specimen-lens .lens-2 { stroke: var(--a-2); }
+.specimen-lens .lens-3 { stroke: var(--a-3); }
+.specimen-lens .lens-core { fill: var(--a-1); }
+
+/* When WebGL2 Liquid glass or Aurora silk is active, the shader renders right behind both surfaces. */
+html[data-glass-live] .specimen-stage [data-glass-surface] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Keep specimen card text effortlessly legible even on Clear material over busy photos. */
+html[data-material='clear'] .specimen-card {
+  background: color-mix(in oklch, var(--a-surface) 64%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.specimen-stage__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: rgb(243 246 251 / 0.88);
+  font: 400 0.72rem / 1.4 var(--mono);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
+}
+
+/* ---- 7 Material selector tiles -------------------------------------------------------------- */
+
+.mats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.mat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sunk);
+  color: var(--text-2);
+  font: 500 0.8125rem / 1.15 var(--sans);
+  text-align: left;
+  transition: border-color 200ms, color 200ms, background-color 200ms;
+}
+
+.mat:hover {
+  border-color: var(--line-3);
+  color: var(--text);
+}
+
+.mat[aria-pressed='true'] {
+  border-color: var(--atom-1);
+  background: color-mix(in oklch, var(--atom-1) 12%, var(--surface-2));
+  color: var(--text);
+}
+
+.mat__chip {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 5px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.mat--solid .mat__chip { background: linear-gradient(180deg, var(--a-surface-top), var(--a-surface)); }
+.mat--satin .mat__chip { background: linear-gradient(180deg, rgb(255 255 255 / 0.26), transparent 50%), var(--a-surface-high); }
+.mat--aurora .mat__chip { background: radial-gradient(circle at 20% 20%, var(--a-1), transparent 60%), radial-gradient(circle at 80% 70%, var(--a-3), transparent 60%), var(--a-surface); }
+.mat--matte .mat__chip { background: var(--noise), color-mix(in oklch, var(--a-surface) 60%, var(--a-1)); }
+.mat--blur .mat__chip { background: linear-gradient(135deg, color-mix(in oklch, var(--a-1) 45%, transparent), color-mix(in oklch, var(--a-2) 45%, transparent)); filter: blur(0.4px); }
+.mat--clear .mat__chip { background: transparent; }
+.mat--liquid .mat__chip { background: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06) 45%, color-mix(in oklch, var(--a-1) 48%, transparent)); }
+
+.atomlab__privacy {
+  color: var(--text-3);
+  font: 400 var(--fs-label) / 1.5 var(--mono);
+}
+
+/* ---- Drag-and-drop overlay ------------------------------------------------------------------ */
+
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  place-items: center;
+  padding: var(--s-6);
+  border: 2px dashed var(--atom-1);
+  background: rgb(5 7 13 / 0.78);
+  color: var(--text);
+  font-size: var(--fs-h4);
+  text-align: center;
+  pointer-events: none;
+}
+
+html.is-dropping .drop {
+  display: grid;
+}
+
+/* ---- Page body & Atom hero tinting ---------------------------------------------------------- */
+
+html:has(.atomlab) body {
+  background: color-mix(in oklch, var(--a-page, var(--bg)) 55%, var(--bg));
+  transition: background-color var(--dur-glide) ease;
+}
+
+.product--atomplasma .phero .project-mark stop:nth-child(1) { stop-color: var(--a-1); }
+.product--atomplasma .phero .project-mark stop:nth-child(2) { stop-color: var(--a-2); }
+.product--atomplasma .phero .project-mark stop:nth-child(3) { stop-color: var(--a-3); }
+.product--atomplasma .phero .project-mark rect {
+  fill: color-mix(in oklch, var(--a-surface) 75%, #080b13);
+  stroke: color-mix(in oklch, var(--atom-1) 35%, var(--line-2));
+}
+
+.product--atomplasma .phero h1 .hl {
+  --hl-fill: var(--atom-grad);
+}
+
+/* ---- Responsive layouts --------------------------------------------------------------------- */
+
+@media (hover: none) {
+  .atomlab__actions kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 1020px) {
+  .atomlab__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .accents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accent-card {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .accent-card__bar {
+    height: 2.75rem;
+  }
+
+  .lab-meters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .specimen-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .specimen-lens {
+    display: none;
+  }
+
+  .mats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ramp {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

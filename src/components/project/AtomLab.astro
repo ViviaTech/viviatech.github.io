@@ -1,0 +1,289 @@
+---
+/**
+ * Atom Plasma's Palette & Material Lab: an honest, grounded interactive workbench running Atom's
+ * real OKLab theme engine (lib/atom-engine.ts) and ported WebGL2 optical glass shader (atom-glass.ts).
+ * Zero fake OS chrome: inspect the 3 extracted accents, 5 moods, generated surface ramp, and all 7
+ * surface materials on any built-in wallpaper or your own dropped image, re-theming the entire page.
+ */
+import { Picture } from 'astro:assets';
+import { join } from 'node:path';
+import { getLooks } from '../../data/projects/atomplasma-looks';
+import { localeOf, tr } from '../../i18n';
+import { buildScheme, schemeVars, toOklch } from '../../lib/atom-engine';
+import { analyse } from '../../lib/palette';
+import '../../styles/atom-lab.css';
+import InlineStyle from '../InlineStyle.astro';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const LOOKS = getLooks(locale);
+
+const dir = join(process.cwd(), 'src/assets/projects/atomplasma/wallpapers');
+const analyses = Object.fromEntries(await Promise.all(LOOKS.map(async (l) => [l.id, await analyse(join(dir, `${l.id}.jpg`))] as const)));
+const round = (v: unknown): unknown =>
+  typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : Array.isArray(v) ? v.map(round) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v;
+
+const MATERIALS = [
+  ['solid', 'Solid', t({ en: 'Opaque tonal gradient from Atom’s generated surface ladder.', pt: 'Gradiente tonal opaco a partir da escala de superfícies do Atom.' })],
+  ['satin', 'Satin', t({ en: 'Subtle top sheen and fine micro-grain over the tonal surface.', pt: 'Brilho superior subtil e microgrão fino sobre a superfície tonal.' })],
+  ['aurora', 'Aurora', t({ en: 'Three-accent silk mesh blending primary, secondary and tertiary over frosted wallpaper.', pt: 'Malha sedosa com as três cores de destaque sobre o fundo fosco.' })],
+  ['matte', 'Sanded glass', t({ en: 'Fine grain layered with translucent blur for a soft architectural finish.', pt: 'Grão fino combinado com desfoque translúcido para um acabamento suave.' })],
+  ['blur', 'Blur', t({ en: 'Deep Gaussian backdrop blur letting the wallpaper’s color bleed through cleanly.', pt: 'Desfoque profundo que deixa a cor do papel de parede atravessar com clareza.' })],
+  ['clear', 'Clear', t({ en: 'Minimal contrast veil with crisp hairline framing and no heavy blur.', pt: 'Véu mínimo de contraste com moldura fina e sem desfoque pesado.' })],
+  ['liquid', 'Liquid glass', t({ en: 'Single-pass GPU shader: Snell refraction, Cauchy RGB dispersion and Schlick Fresnel.', pt: 'Shader GPU de passagem única: refração de Snell, dispersão RGB de Cauchy e Fresnel.' })],
+] as const;
+
+const MOODS = [
+  ['auto', 'Auto'],
+  ['neon', 'Neon'],
+  ['soft', 'Soft'],
+  ['light', 'Light'],
+  ['void', 'Void'],
+  ['graphite', 'Graphite'],
+] as const;
+
+const data = JSON.stringify({
+  looks: LOOKS.map((l) => ({ id: l.id, label: l.label, credit: l.credit, analysis: round(analyses[l.id]) })),
+  materials: Object.fromEntries(MATERIALS.map(([id, label, desc]) => [id, { label, desc }])),
+});
+
+const first = LOOKS[0];
+const firstAnalysis = analyses[first.id];
+const firstScheme = buildScheme(firstAnalysis);
+const formatOklch = (hex: string) => {
+  const [L, C, H] = toOklch(hex);
+  return `${L.toFixed(2)} / ${C.toFixed(2)} / ${Math.round(H)}°`;
+};
+
+const meterInit = [
+  ['L', Math.max(2, firstAnalysis.L * 100)],
+  ['C', Math.max(2, Math.min(1, firstAnalysis.C / 0.2) * 100)],
+  ['V', Math.max(2, firstAnalysis.vivid * 100)],
+]
+  .map(([k, v]) => `[data-meter="${k}"]{--v:${(v as number).toFixed(1)}}`)
+  .join('');
+const css = `html{${schemeVars(firstScheme).map(([k, v]) => `${k}:${v}`).join(';')}}${meterInit}`;
+
+const ACCENT_ROLES = [
+  [t({ en: 'Primary', pt: 'Primária' }), firstScheme.primary],
+  [t({ en: 'Secondary', pt: 'Secundária' }), firstScheme.secondary],
+  [t({ en: 'Tertiary', pt: 'Terciária' }), firstScheme.tertiary],
+] as const;
+
+const RAMP_STEPS = [
+  ['base', t({ en: 'Base', pt: 'Base' })],
+  ['bg', t({ en: 'Bg', pt: 'Fundo' })],
+  ['surface', t({ en: 'Surface', pt: 'Superfície' })],
+  ['low', t({ en: 'Low', pt: 'Nível 1' })],
+  ['high', t({ en: 'High', pt: 'Elevada' })],
+  ['top', t({ en: 'Top', pt: 'Topo' })],
+  ['outline', t({ en: 'Outline', pt: 'Contorno' })],
+] as const;
+---
+
+<InlineStyle css={css} />
+
+<div class="atomlab" data-atom-lab data-atom={data} data-mood={firstScheme.mood}>
+  <div class="atomlab__bar">
+    <div class="atomlab__walls" role="group" aria-label={t({ en: 'Select a wallpaper', pt: 'Selecionar um papel de parede' })}>
+      {
+        LOOKS.map((look, i) => (
+          <button
+            class="lab-wall"
+            type="button"
+            data-lab-pick={look.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            aria-label={t({ en: `${look.label} wallpaper`, pt: `Papel de parede ${look.label}` })}
+            title={look.label}
+          >
+            <Picture src={look.wall} alt="" formats={['avif', 'webp']} widths={[80, 160]} sizes="64px" />
+          </button>
+        ))
+      }
+      <button class="lab-wall lab-wall--own" type="button" data-own aria-label={t({ en: 'Use your own image', pt: 'Usar a sua imagem' })} title={t({ en: 'Your own image', pt: 'A sua imagem' })}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+        <span>{t({ en: 'Your image', pt: 'A sua imagem' })}</span>
+      </button>
+    </div>
+
+    <div class="atomlab__actions">
+      <button class="btn btn--ghost btn--sm" type="button" data-shuffle>
+        {t({ en: 'Shuffle', pt: 'Aleatório' })} <kbd>R</kbd>
+      </button>
+      <button class="btn btn--ghost btn--sm" type="button" data-reset>
+        {t({ en: 'Reset', pt: 'Repor' })}
+      </button>
+    </div>
+  </div>
+
+  <div class="atomlab__grid">
+    <div class="atomlab__engine">
+      <div class="lab-block">
+        <div class="lab-block__head">
+          <p class="lab-label">{t({ en: 'Extracted accents (3)', pt: 'Cores de destaque extraídas (3)' })}</p>
+          <span class="lab-hint">{t({ en: 'Click any swatch to copy hex', pt: 'Clique para copiar o hex' })}</span>
+        </div>
+        <div class="accents">
+          {
+            ACCENT_ROLES.map(([role, hex], i) => (
+              <button class="accent-card" type="button" data-copy-accent={i}>
+                <span class={`accent-card__bar swatch-${i + 1}`} aria-hidden="true"></span>
+                <span class="accent-card__meta">
+                  <span class="accent-card__role">{role}</span>
+                  <code class="accent-card__hex" data-hex={i}>{hex.toUpperCase()}</code>
+                  <span class="accent-card__oklch" data-oklch={i}>{formatOklch(hex)}</span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="lab-block lab-block--analysis">
+        <div class="lab-block__head">
+          <p class="lab-label">{t({ en: 'OKLab analysis', pt: 'Análise OKLab' })}</p>
+          <p class="lab-autopick">
+            {t({ en: 'Auto pick:', pt: 'Escolha automática:' })} <b data-auto-mood>{firstScheme.mood}</b>
+          </p>
+        </div>
+        <div class="lab-meters" role="group" aria-label={t({ en: 'Wallpaper lightness, chroma and vividness', pt: 'Luminosidade, croma e vivacidade do papel de parede' })}>
+          {
+            [
+              ['L', t({ en: 'Lightness', pt: 'Luminosidade' }), firstAnalysis.L.toFixed(2)],
+              ['C', t({ en: 'Chroma', pt: 'Croma' }), firstAnalysis.C.toFixed(3)],
+              ['V', t({ en: 'Vivid', pt: 'Vivacidade' }), `${Math.round(firstAnalysis.vivid * 100)}%`],
+            ].map(([k, label, initial]) => (
+              <div class="meter-row">
+                <span class="meter" aria-hidden="true">
+                  <svg viewBox="0 0 36 36">
+                    <circle class="meter__track" cx="18" cy="18" r="14"></circle>
+                    <circle class="meter__fill" cx="18" cy="18" r="14" pathLength="100" data-meter={k}></circle>
+                  </svg>
+                  <span class="meter__k">{k}</span>
+                </span>
+                <span class="meter-row__text">
+                  <span>{label}</span>
+                  <code data-meter-text={k}>{initial}</code>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <fieldset class="lab-block lab-fieldset">
+        <legend class="lab-label">{t({ en: 'Mood', pt: 'Estilo' })}</legend>
+        <div class="seg" data-choose="mood">
+          {MOODS.map(([id, label], i) => <button type="button" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+        </div>
+      </fieldset>
+
+      <div class="lab-block">
+        <div class="lab-block__head">
+          <p class="lab-label">{t({ en: 'Generated surface ladder', pt: 'Escala de superfícies gerada' })}</p>
+          <span class="lab-hint" data-mood-name>{firstScheme.mood}</span>
+        </div>
+        <div class="ramp" aria-hidden="true">
+          {
+            RAMP_STEPS.map(([key, label]) => (
+              <div class={`ramp__step ramp__step--${key}`} title={label}>
+                <span class="ramp__chip"></span>
+                <span class="ramp__name">{label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="atomlab__materials">
+      <div class="specimen-stage" data-specimen-stage>
+        <div class="specimen-stage__wall" aria-hidden="true">
+          {
+            LOOKS.map((look, i) => (
+              <div class:list={['specimen-img', { 'is-on': i === 0 }]} data-wall={look.id}>
+                <Picture
+                  src={look.wall}
+                  alt=""
+                  formats={['avif', 'webp']}
+                  widths={[640, 960, 1440]}
+                  sizes="(max-width: 1020px) 94vw, 680px"
+                  loading="lazy"
+                />
+              </div>
+            ))
+          }
+          <canvas class="specimen-img specimen-custom" data-wall-custom></canvas>
+        </div>
+        <canvas class="specimen-stage__glass" data-glass aria-hidden="true"></canvas>
+
+        <div class="specimen-stage__content">
+          <div class="specimen-row">
+            <div class="specimen-card" data-glass-surface="card">
+              <div class="specimen-card__top">
+                <span class="specimen-dots" aria-hidden="true">
+                  <i class="swatch-1"></i><i class="swatch-2"></i><i class="swatch-3"></i>
+                </span>
+                <span class="specimen-tag">
+                  <b data-look-name>{first.label}</b> · <span data-mood-name>{firstScheme.mood}</span>
+                </span>
+              </div>
+              <p class="specimen-card__title" data-material-name>Liquid glass</p>
+              <p class="specimen-card__desc" data-material-desc>{MATERIALS[6][2]}</p>
+              <div class="specimen-card__tokens" aria-hidden="true">
+                <span class="token-primary">{t({ en: 'Primary', pt: 'Primária' })}</span>
+                <span class="token-pill token-pill--2">{t({ en: 'Secondary', pt: 'Secundária' })}</span>
+                <span class="token-pill token-pill--3">{t({ en: 'Tertiary', pt: 'Terciária' })}</span>
+              </div>
+            </div>
+
+            <div class="specimen-lens" data-glass-surface="circle" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke-width="2.1">
+                <ellipse class="lens-1" cx="32" cy="32" rx="22" ry="8.5"></ellipse>
+                <ellipse class="lens-2" cx="32" cy="32" rx="22" ry="8.5" transform="rotate(60 32 32)"></ellipse>
+                <ellipse class="lens-3" cx="32" cy="32" rx="22" ry="8.5" transform="rotate(-60 32 32)"></ellipse>
+                <circle class="lens-core" cx="32" cy="32" r="4.5" stroke="none"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <div class="specimen-stage__foot">
+            <span data-credit>{first.label}, {first.credit}</span>
+            <span>{t({ en: 'Drop or paste any image', pt: 'Largue ou cole qualquer imagem' })}</span>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="lab-fieldset">
+        <legend class="lab-label">{t({ en: 'Surface material (7)', pt: 'Material de superfície (7)' })}</legend>
+        <div class="mats" data-choose="material">
+          {
+            MATERIALS.map(([id, label]) => (
+              <button type="button" class={`mat mat--${id}`} data-value={id} aria-pressed={id === 'liquid' ? 'true' : 'false'}>
+                <span class="mat__chip" aria-hidden="true"></span>
+                <span>{label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <p class="atomlab__privacy">
+    {
+      t({
+        en: 'Your image is analysed locally in this browser with Atom’s exact 96 px OKLab algorithm and is never uploaded.',
+        pt: 'A sua imagem é analisada localmente neste navegador com o algoritmo OKLab de 96 px do Atom e nunca é enviada.',
+      })
+    }
+  </p>
+
+  <input class="sr-only" type="file" accept="image/*" data-own-input tabindex="-1" aria-hidden="true" />
+</div>
+
+<div class="drop" data-drop aria-hidden="true">
+  <p>{t({ en: 'Drop an image: Atom will extract its 3 accents and theme this page', pt: 'Largue uma imagem: o Atom extrairá as 3 cores de destaque e criará o tema desta página' })}</p>
+</div>
+
+<script src="../../scripts/atom-lab.ts"></script>

@@ -84,10 +84,15 @@ export async function paletteOf(path: string): Promise<Palette> {
 }
 
 /**
- * One of Atom's accents, lifted into the band this site uses on its near-black surfaces: the same
- * hue, chroma kept between quiet and vivid, lightness raised so it reads as text-adjacent colour.
+ * One of Atom's accents, lifted into the band this site uses on its near-black surfaces: neutrality
+ * preserved for silver/graphite accents, vivid chroma kept for chromatic ones, lightness raised so
+ * every hue clears AAA 7:1 on #05070d.
  */
 export function liftForDark(hex: string): Swatch {
   const [L, C, H] = toOklch(hex);
-  return swatch(Math.max(L, 0.78), Math.min(0.15, Math.max(C, 0.03)), H);
+  if (C < 0.02) {
+    const liftedL = 0.75 + Math.min(1, Math.max(0, L)) * 0.17;
+    return swatch(liftedL, C, H);
+  }
+  return swatch(Math.max(L, 0.78), Math.min(0.2, Math.max(C, 0.04)), H);
 }

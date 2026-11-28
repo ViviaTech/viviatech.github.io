@@ -2,19 +2,109 @@
 
 /* Atom Plasma's palette glides between wallpapers: registered colours can transition. */
 @property --atom-1 { syntax: '<color>'; inherits: true; initial-value: #9cd06e; }
-@property --atom-2 { syntax: '<color>'; inherits: true; initial-value: #9ee083; }
-@property --atom-3 { syntax: '<color>'; inherits: true; initial-value: #db8ec1; }
+@property --atom-2 { syntax: '<color>'; inherits: true; initial-value: #9fe083; }
+@property --atom-3 { syntax: '<color>'; inherits: true; initial-value: #dba2d1; }
 @property --raw-1 { syntax: '<color>'; inherits: true; initial-value: #9cd06e; }
-@property --raw-2 { syntax: '<color>'; inherits: true; initial-value: #9ee083; }
-@property --raw-3 { syntax: '<color>'; inherits: true; initial-value: #db8ec1; }
+@property --raw-2 { syntax: '<color>'; inherits: true; initial-value: #9fe083; }
+@property --raw-3 { syntax: '<color>'; inherits: true; initial-value: #ce96c4; }
+@property --a-1 { syntax: '<color>'; inherits: true; initial-value: #9cd06e; }
+@property --a-2 { syntax: '<color>'; inherits: true; initial-value: #9fe083; }
+@property --a-3 { syntax: '<color>'; inherits: true; initial-value: #ce96c4; }
+@property --a-surface { syntax: '<color>'; inherits: true; initial-value: #061715; }
+@property --a-base { syntax: '<color>'; inherits: true; initial-value: #031310; }
 
 html[data-atom-scene] {
   --accent: var(--atom-1);
-  /* The page's hue (eyebrows, highlights, signals, spotlights) is the wallpaper's. */
-  --tint: var(--accent);
-  --tint-ink: var(--accent);
-  transition: --atom-1 1200ms cubic-bezier(0.22, 1, 0.36, 1), --atom-2 1200ms cubic-bezier(0.22, 1, 0.36, 1),
-    --atom-3 1200ms cubic-bezier(0.22, 1, 0.36, 1), --raw-1 1200ms ease, --raw-2 1200ms ease, --raw-3 1200ms ease;
+  --tint: var(--atom-1);
+  --tint-ink: var(--atom-1);
+  --tint-alt: var(--atom-3);
+  --atom-grad: linear-gradient(100deg, var(--atom-1), var(--atom-2) 48%, var(--atom-3));
+  transition: --atom-1 1100ms cubic-bezier(0.22, 1, 0.36, 1), --atom-2 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    --atom-3 1100ms cubic-bezier(0.22, 1, 0.36, 1), --raw-1 1100ms ease, --raw-2 1100ms ease, --raw-3 1100ms ease,
+    --a-1 1100ms cubic-bezier(0.22, 1, 0.36, 1), --a-2 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    --a-3 1100ms cubic-bezier(0.22, 1, 0.36, 1), --a-surface 900ms ease, --a-base 900ms ease;
+}
+
+/* Each section on Atom Plasma travels across the wallpaper's three extracted accents. */
+[data-atom-accent='1'] {
+  --accent: var(--atom-1);
+  --tint: var(--atom-1);
+  --tint-ink: var(--atom-1);
+  --tint-alt: var(--atom-3);
+}
+
+[data-atom-accent='2'] {
+  --accent: var(--atom-2);
+  --tint: var(--atom-2);
+  --tint-ink: var(--atom-2);
+  --tint-alt: var(--atom-1);
+}
+
+[data-atom-accent='3'] {
+  --accent: var(--atom-3);
+  --tint: var(--atom-3);
+  --tint-ink: var(--atom-3);
+  --tint-alt: var(--atom-2);
+}
+
+/* Reading progress and active nav indicator carry the full tri-accent spectrum. */
+html[data-atom-scene] .header__progress {
+  background: linear-gradient(90deg, var(--atom-1), var(--atom-2) 50%, var(--atom-3));
+}
+
+html[data-atom-scene] .nav__ink {
+  background: linear-gradient(90deg, var(--atom-1), var(--atom-3));
+  box-shadow: 0 0 10px color-mix(in oklch, var(--atom-1) 55%, var(--atom-3));
+}
+
+/* Section top signals, heading highlights and repeating items all weave the 3 extracted accents. */
+.product--atomplasma .psec::before {
+  background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint-alt, var(--atom-3)) 58%, transparent) 55%, transparent);
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--tint) 75%, transparent));
+}
+
+.product--atomplasma .psec h2 .hl {
+  --hl-fill: linear-gradient(100deg, var(--tint-ink), var(--tint-alt, var(--atom-3)));
+}
+
+.product--atomplasma .cta h2 .hl {
+  --hl-fill: var(--atom-grad);
+}
+
+.product--atomplasma .tile:nth-child(3n + 1) { --accent: var(--atom-1); --tint: var(--atom-1); --tint-ink: var(--atom-1); }
+.product--atomplasma .tile:nth-child(3n + 2) { --accent: var(--atom-3); --tint: var(--atom-3); --tint-ink: var(--atom-3); }
+.product--atomplasma .tile:nth-child(3n + 3) { --accent: var(--atom-2); --tint: var(--atom-2); --tint-ink: var(--atom-2); }
+
+.product--atomplasma .flist li:nth-child(3n + 1) { --tint-ink: var(--atom-1); }
+.product--atomplasma .flist li:nth-child(3n + 2) { --tint-ink: var(--atom-2); }
+.product--atomplasma .flist li:nth-child(3n + 3) { --tint-ink: var(--atom-3); }
+
+.product--atomplasma .changelog {
+  border-left-color: color-mix(in oklch, var(--atom-2) 28%, var(--line-2));
+}
+
+.product--atomplasma .changelog > li:nth-child(3n + 1)::before { border-color: var(--atom-1); }
+.product--atomplasma .changelog > li:nth-child(3n + 2)::before { border-color: var(--atom-2); }
+.product--atomplasma .changelog > li:nth-child(3n + 3)::before { border-color: var(--atom-3); }
+
+.product--atomplasma .install__tabs button[aria-selected='true'] {
+  box-shadow: inset 0 -2px 0 var(--atom-3);
+}
+
+.product--atomplasma .install__steps li:nth-child(3n + 1) { --tint-ink: var(--atom-1); }
+.product--atomplasma .install__steps li:nth-child(3n + 2) { --tint-ink: var(--atom-2); }
+.product--atomplasma .install__steps li:nth-child(3n + 3) { --tint-ink: var(--atom-3); }
+
+.product--atomplasma .routes li:nth-child(3n + 1) { --tint: var(--atom-1); --tint-ink: var(--atom-1); }
+.product--atomplasma .routes li:nth-child(3n + 2) { --tint: var(--atom-2); --tint-ink: var(--atom-2); }
+.product--atomplasma .routes li:nth-child(3n + 3) { --tint: var(--atom-3); --tint-ink: var(--atom-3); }
+
+.product--atomplasma .cmd {
+  border-color: color-mix(in oklch, var(--tint) 20%, var(--line));
+}
+
+.product--atomplasma .badge--ok::before {
+  background: var(--atom-1);
 }
 
 .product--git-visualizer,
