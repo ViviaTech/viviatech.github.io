@@ -31,7 +31,7 @@ if (!HTMLScriptElement.supports?.('speculationrules')) {
   let timer = 0;
   const intent = (event: Event) => {
     const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href^="/"]');
-    if (!link || link.hasAttribute('data-no-prefetch') || fetched.has(link.pathname)) return;
+    if (!link || fetched.has(link.pathname)) return;
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       fetched.add(link.pathname);

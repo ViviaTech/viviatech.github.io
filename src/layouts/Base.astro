@@ -35,7 +35,7 @@ const PREPAINT =
 // usually there before the click lands. Prefetch only: prerendering would run another page's
 // scripts (WebGL, analytics) in the background. Other browsers get a tiny hover prefetch (main.ts).
 const SPECULATION = JSON.stringify({
-  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-no-prefetch]' } }] }, eagerness: 'moderate' }],
+  prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
 });
 // Astro hashes the scripts it bundles, not inline ones: add this one to the page's policy.
 for (const inline of [PREPAINT, SPECULATION]) Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(inline).digest('base64')}`);
