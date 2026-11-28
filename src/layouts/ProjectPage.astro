@@ -8,6 +8,7 @@ import '../styles/project.css';
 import CtaBand from '../components/CtaBand.astro';
 import InlineStyle from '../components/InlineStyle.astro';
 import Lightbox from '../components/Lightbox.astro';
+import NextProject from '../components/project/NextProject.astro';
 import type { Project } from '../lib/projects';
 import { SITE } from '../lib/site';
 import Base from './Base.astro';
@@ -48,7 +49,7 @@ const schema = {
   description={project.description}
   image={project.cover?.image ?? ogImage}
   imageAlt={project.cover?.alt}
-  project={{ name: project.name, sections }}
+  project={{ name: project.name, slug: project.slug, sections }}
   scene={scene}
   breadcrumbs={[{ name: project.name, path: `/${project.slug}/` }]}
   schema={[schema]}
@@ -56,6 +57,7 @@ const schema = {
   <InlineStyle css={sceneCss} />
   <div class:list={['product', `product--${project.slug}`]}>
     <slot />
+    <NextProject current={project} />
     <CtaBand
       where={project.slug}
       title={project.cta.title}
