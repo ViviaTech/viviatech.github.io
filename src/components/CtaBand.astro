@@ -8,8 +8,10 @@ interface Props {
   text?: string;
   /** Where the band sits, for analytics. */
   where: string;
-  /** A live board behind the band (homepage only, to keep other pages light). */
+  /** A live board behind the band (keeps other pages light; the homepage has the Aperture instead). */
   board?: boolean;
+  /** The closing word in the brand gradient, answering the hero's "affordable" (homepage). */
+  gradient?: boolean;
   /** Enquiry type shortcuts under the buttons. */
   types?: boolean;
   /** Overrides the primary action (Book a Meeting by default). */
@@ -26,6 +28,7 @@ const {
   text = 'Have a project in mind, need help with a technical challenge, or want to explore a partnership? Tell us what you’re working on. We’d be happy to discuss how technology could help.',
   where,
   board = false,
+  gradient = board,
   types = true,
   primary = { label: 'Book a Meeting', href: BOOK_HREF, track: 'book_click' },
   secondary = { label: 'Contact ViVia', href: '/contact/' },
@@ -44,7 +47,7 @@ const lead = words.join(' ');
   <div class="container cta__inner">
     <div class="cta__copy" data-keepout>
       <h2 id={`cta-${where}`}>
-        <slot name="title">{lead} <span class:list={['hl', { 'hl--gradient': board }]}>{last}</span></slot>
+        <slot name="title">{lead} <span class:list={['hl', { 'hl--gradient': gradient }]}>{last}</span></slot>
       </h2>
       <p>{text}</p>
       <div class="cta__actions">

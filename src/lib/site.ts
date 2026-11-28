@@ -71,6 +71,7 @@ export const ANALYTICS: { websiteId: string; host: string } = {
 
 export const ENQUIRY_TYPES = [
   { id: 'project', label: 'A project' },
+  { id: 'presence', label: 'Online presence' },
   { id: 'partnership', label: 'A partnership' },
   { id: 'investment', label: 'Investment' },
   { id: 'business', label: 'Something else' },

@@ -2,9 +2,51 @@
 /**
  * The homepage's backdrop: one colossal machined ring the camera flies past as you read
  * (scripts/aperture/). Decorative; the page reads the same without it.
+ *
+ * Where the live scene doesn't run (phones, Save-Data, reduced motion, a paused motion switch, no
+ * hardware WebGL2), two still layers of the same ring stand in, rendered from the scene itself
+ * (tools: ?aperture=now,force,still). They drift apart a little as the page scrolls, for depth, and
+ * stay still under reduced motion. They're only fetched for those visitors.
  */
+import { getImage } from 'astro:assets';
+import landscapeArcs from '../assets/aperture/landscape-arcs.png';
+import landscapeBand from '../assets/aperture/landscape-band.png';
+import portraitArcs from '../assets/aperture/portrait-arcs.png';
+import portraitBand from '../assets/aperture/portrait-band.png';
+
+async function sources(portrait: ImageMetadata, landscape: ImageMetadata) {
+  const out = [];
+  for (const [media, src, widths] of [
+    ['(orientation: portrait)', portrait, [390, 780]],
+    ['(orientation: landscape)', landscape, [960, 1920]],
+  ] as const) {
+    for (const format of ['avif', 'webp'] as const) {
+      const set = await Promise.all(widths.map((width) => getImage({ src, format, width })));
+      out.push({ media, type: `image/${format}`, srcset: set.map((img, i) => `${img.src} ${widths[i]}w`).join(', ') });
+    }
+  }
+  const fallback = await getImage({ src: landscape, format: 'webp', width: 1920 });
+  return { out, fallback };
+}
+
+const layers = [
+  { name: 'band', ...(await sources(portraitBand, landscapeBand)) },
+  { name: 'arcs', ...(await sources(portraitArcs, landscapeArcs)) },
+];
 ---
 
+<div class="aperture-still" aria-hidden="true">
+  {
+    layers.map(({ name, out, fallback }) => (
+      <picture class={`aperture-still__layer aperture-still__layer--${name}`}>
+        {out.map((s) => (
+          <source media={s.media} type={s.type} srcset={s.srcset} sizes="100vw" />
+        ))}
+        <img src={fallback.src} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
+      </picture>
+    ))
+  }
+</div>
 <canvas class="aperture" data-aperture aria-hidden="true"></canvas>
 
 <script src="../scripts/aperture/index.ts"></script>
@@ -29,5 +71,85 @@
   /* The page's own background moves to <html>, so the ring can sit between it and the content. */
   :global(body:has(.aperture)) {
     background: transparent;
+  }
+
+  .aperture-still {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  :global(html.aperture-still) .aperture-still {
+    display: block;
+  }
+
+  /* `picture` is display: contents site-wide; the images are the layers. */
+  .aperture-still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    opacity: 0.8;
+  }
+
+  @media (orientation: portrait) {
+    .aperture-still img {
+      opacity: 0.62;
+      transform-origin: 120% 55%;
+    }
+  }
+
+  @media (orientation: landscape) {
+    .aperture-still img {
+      transform-origin: 50% 57%;
+    }
+  }
+
+  /* Depth for free: the bezel drifts a little more than the band as the page scrolls. The layers
+     also fade in past the hero, so the hero looks exactly as it always has. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not([data-motion='paused'])) .aperture-still__layer--band img {
+        animation: still-band linear both;
+        animation-timeline: scroll(root);
+      }
+
+      :global(html:not([data-motion='paused'])) .aperture-still__layer--arcs img {
+        animation: still-arcs linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes still-band {
+    0% { opacity: 0; transform: translateY(5%) rotate(-2deg) scale(1.08); }
+    10% { opacity: 0.8; }
+    100% { opacity: 0.8; transform: translateY(-5%) rotate(2deg) scale(1.08); }
+  }
+
+  @keyframes still-arcs {
+    0% { opacity: 0; transform: translateY(8%) rotate(-4deg) scale(1.1); }
+    10% { opacity: 0.8; }
+    100% { opacity: 0.8; transform: translateY(-8%) rotate(4deg) scale(1.1); }
+  }
+
+  @media (orientation: portrait) {
+    @keyframes still-band {
+      0% { opacity: 0; transform: translateY(5%) rotate(-2deg) scale(1.08); }
+      12% { opacity: 0.62; }
+      100% { opacity: 0.62; transform: translateY(-5%) rotate(2deg) scale(1.08); }
+    }
+
+    @keyframes still-arcs {
+      0% { opacity: 0; transform: translateY(8%) rotate(-4deg) scale(1.1); }
+      12% { opacity: 0.62; }
+      100% { opacity: 0.62; transform: translateY(-8%) rotate(4deg) scale(1.1); }
+    }
   }
 </style>

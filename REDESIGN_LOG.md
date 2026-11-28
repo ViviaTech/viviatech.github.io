@@ -64,6 +64,50 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 - Checks: build green, verify:ui clean (10 pages × 5 widths), Chromium behaviour script and Firefox
   (entrance class, no errors) fine.
 
+### M2 · Aperture spike (2026-11-28)
+- Raw WebGL2, no library: `src/scripts/aperture/{index,scene}.ts`, `components/Aperture.astro`.
+  Pose-tuning tools: `tools/appose.mjs` (force poses per section), `tools/apscroll.mjs` (scroll path),
+  `tools/bench.mjs` (GPU ms/frame, headless, `VK_ICD_FILENAMES=…radeon_icd.json` + ANGLE Vulkan for the
+  680M), `tools/perf.mjs` (headed real scroll; the AMD GPU can't drive a window here, so iGPU numbers
+  come from bench.mjs).
+- Spike GPU: 0.9 ms/frame at 2560×1440 on the 680M; 144 fps on the RTX. Verdict: go.
+- Gemini's spike review (thread "Gemini review: Aperture spike"): neon over metal, aliasing, fixed
+  fog, early anchors, mask overflow, "slide-prop" choreography. All adopted (M5 below).
+
+### M3 · Services (2026-11-28)
+- `src/data/services.ts` feeds the homepage section and the new `/services/` page. Groups:
+  **Technology** (available now) and **Online presence** (taking projects, per the owner), named by me.
+- Included after weighing (owner left it to me): optional ongoing care, platform names (WhatsApp,
+  Instagram, TikTok, YouTube Shorts, Google Business Profile), kinds of businesses served. Left out:
+  prices/tiers/counts, billing of third-party costs, any location or rollout, outreach, economics.
+- `ServiceVisual.astro`: three line drawings (website → contact, 9:16 captions + timeline, listing
+  checklist), labelled "Demonstration, not a client." / "Illustration.", animated only while on screen
+  with motion on; reduced motion rests complete.
+- New enquiry type "Online presence" (`presence`) in `site.ts` and the Worker's TOPICS.
+- `/services/`: per-service hue, sticky summary + detail (who, what, isn't, steps, needs, rules), promise list.
+
+### M5 · Aperture complete (2026-11-28, done before M4)
+- Geometry: band with a real recessed groove (light in its floor, lighting its walls); five bezel
+  arcs on a slower spring that settle back into register with five marks on the band (iris).
+- Material: lifted base, broad softbox + turned-metal (circumferential) streak, cool fill, slate
+  Fresnel with a hint of hue; derivative-filtered ticks and specular (no shimmer).
+- Fog relative to the ring's distance; poses anchored near section centres with a dwell curve;
+  springs ω 2.4 (arcs 1.6); coarse text masks (≤ 16), feather 130 px, cap 0.16.
+- Choreography: camera fixed, the ring opens monotonically from a horizon (About) to facing you
+  around the invitation (Contact), spinning one way; hero untouched (ring out of sight below).
+- Homepage CTA: no second circuit there now; the closing word keeps the brand gradient (`gradient` prop).
+- Tiers: phones/Save-Data, reduced motion or paused motion, no hardware WebGL2 → two still layers
+  (band, arcs) rendered from the scene (`tools/stills.mjs`, `?aperture=now,force,still`), AVIF 1–10 KB,
+  screen-blended, drifting apart with scroll (CSS scroll timeline), static under reduced motion;
+  fetched only for those visitors (lazy + display:none).
+- Measured: 680M 0.83–1.0 ms/frame at 2560×1440; RTX 144 fps scrolling, also at 4× CPU throttle;
+  Lighthouse home mobile 99/100/100/100 (LCP 2.0 s, 307 KB), desktop 100s; /services/ 100s.
+
 ## Copy to review (for the owner)
+- Services: `src/data/services.ts` (all Online presence copy, promises, steps, rules) and the
+  homepage/`/services/` intros. Draft rationale: `~/Projects/vivia/redesign/SERVICES-COPY-DRAFT.md`.
 
 ## Unfinished / open
+- Privacy page: says the browser remembers "whether the homepage animation is paused"; now it's a
+  site-wide motion switch (and Atom's theme choice will be remembered too). Update in M6.
+- GitHub Dependabot reports 3 vulnerabilities (1 moderate, 2 low) on main: check `npm audit` in M8.

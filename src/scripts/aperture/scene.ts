@@ -72,24 +72,45 @@ const ARC_W = 0.57;
 const ARC_D = 0.42;
 const GAPS = [18, 90, 162, 234, 306];
 const HALF_GAP = 7.6;
-const CHANNEL_W = 0.07;
 
-/** A rounded-rectangle cross-section in (radial, axial), counter-clockwise, with outward normals. */
-function profile(w: number, d: number, bevel: number, steps = 4) {
-  const pts: { p: [number, number]; n: [number, number] }[] = [];
-  const corners: [number, number, number][] = [
-    [w / 2 - bevel, d / 2 - bevel, 0],
-    [-w / 2 + bevel, d / 2 - bevel, 90],
-    [-w / 2 + bevel, -d / 2 + bevel, 180],
-    [w / 2 - bevel, -d / 2 + bevel, 270],
-  ];
-  for (const [cx, cy, start] of corners) {
+/** Where the light channel sits: a groove in the band's front face, at the band's mid radius. */
+const GROOVE_W = 0.085;
+const GROOVE_D = 0.075;
+
+type ProfilePoint = { p: [number, number]; n: [number, number] };
+
+/**
+ * A machined cross-section in (radial, axial), counter-clockwise: flat faces with rounded bevels,
+ * and (for the band) a sharp-walled groove in the front face. Flat faces get their own normals, so
+ * the groove's walls and floor shade crisply.
+ */
+function profile(w: number, d: number, bevel: number, groove: boolean, steps = 4): ProfilePoint[] {
+  const pts: ProfilePoint[] = [];
+  const flat = (x0: number, y0: number, x1: number, y1: number, n: [number, number]) => {
+    pts.push({ p: [x0, y0], n }, { p: [x1, y1], n });
+  };
+  const arc = (cx: number, cy: number, from: number) => {
     for (let i = 0; i <= steps; i++) {
-      const a = ((start + (90 * i) / steps) * Math.PI) / 180;
+      const a = ((from + (90 * i) / steps) * Math.PI) / 180;
       const n: [number, number] = [Math.cos(a), Math.sin(a)];
       pts.push({ p: [cx + n[0] * bevel, cy + n[1] * bevel], n });
     }
-  }
+  };
+  const hw = w / 2, hd = d / 2, g = GROOVE_W / 2;
+  flat(hw, -hd + bevel, hw, hd - bevel, [1, 0]);
+  arc(hw - bevel, hd - bevel, 0);
+  if (groove) {
+    flat(hw - bevel, hd, g, hd, [0, 1]);
+    flat(g, hd, g, hd - GROOVE_D, [-1, 0]);
+    flat(g, hd - GROOVE_D, -g, hd - GROOVE_D, [0, 1]);
+    flat(-g, hd - GROOVE_D, -g, hd, [1, 0]);
+    flat(-g, hd, -hw + bevel, hd, [0, 1]);
+  } else flat(hw - bevel, hd, -hw + bevel, hd, [0, 1]);
+  arc(-hw + bevel, hd - bevel, 90);
+  flat(-hw, hd - bevel, -hw, -hd + bevel, [-1, 0]);
+  arc(-hw + bevel, -hd + bevel, 180);
+  flat(-hw + bevel, -hd, hw - bevel, -hd, [0, -1]);
+  arc(hw - bevel, -hd + bevel, 270);
   return pts;
 }
 
@@ -100,8 +121,7 @@ interface Mesh {
 }
 
 /** Sweep a profile around the Z axis from a0 to a1 (degrees), with flat end caps when it's an arc. */
-function sweep(mesh: Mesh, radius: number, w: number, d: number, bevel: number, a0: number, a1: number, segs: number, caps: boolean) {
-  const prof = profile(w, d, bevel);
+function sweep(mesh: Mesh, radius: number, prof: ProfilePoint[], a0: number, a1: number, segs: number, caps: boolean) {
   const ring = prof.length;
   const base = mesh.pos.length / 3;
   for (let s = 0; s <= segs; s++) {
@@ -123,42 +143,28 @@ function sweep(mesh: Mesh, radius: number, w: number, d: number, bevel: number, 
   for (const [angle, sign] of [[a0, -1], [a1, 1]] as const) {
     const a = (angle * Math.PI) / 180;
     const ca = Math.cos(a), sa = Math.sin(a);
-    const nx = -sa * sign, ny = ca * sign;
     const start = mesh.pos.length / 3;
     for (const { p } of prof) {
       const r = radius + p[0];
       mesh.pos.push(r * ca, r * sa, p[1]);
-      mesh.nor.push(nx, ny, 0);
+      mesh.nor.push(-sa * sign, ca * sign, 0);
     }
     for (let i = 1; i < ring - 1; i++) mesh.idx.push(start, start + i + (sign > 0 ? 0 : 1), start + i + (sign > 0 ? 1 : 0));
   }
 }
 
-function ringMesh(): Mesh {
+const bandMesh = (): Mesh => {
   const mesh: Mesh = { pos: [], nor: [], idx: [] };
-  sweep(mesh, BAND_R, BAND_W, BAND_D, 0.07, 0, 360, 720, false);
-  GAPS.forEach((gap) => sweep(mesh, ARC_R, ARC_W, ARC_D, 0.05, gap + HALF_GAP, gap + 72 - HALF_GAP, 120, true));
+  sweep(mesh, BAND_R, profile(BAND_W, BAND_D, 0.06, true), 0, 360, 900, false);
   return mesh;
-}
+};
 
-/** The light channel: a thin flat strip on the band's front face (and its soft spill, wider). */
-function stripMesh(width: number, z: number): Mesh {
+const arcsMesh = (): Mesh => {
   const mesh: Mesh = { pos: [], nor: [], idx: [] };
-  const segs = 720;
-  for (let s = 0; s <= segs; s++) {
-    const a = (s / segs) * Math.PI * 2;
-    for (const side of [-1, 1]) {
-      const r = BAND_R + (side * width) / 2;
-      mesh.pos.push(r * Math.cos(a), r * Math.sin(a), z);
-      mesh.nor.push(side, 0, 0); // x carries the side (-1..1) for the spill falloff
-    }
-  }
-  for (let s = 0; s < segs; s++) {
-    const a = s * 2;
-    mesh.idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-  }
+  const prof = profile(ARC_W, ARC_D, 0.045, false);
+  GAPS.forEach((gap) => sweep(mesh, ARC_R, prof, gap + HALF_GAP, gap + 72 - HALF_GAP, 140, true));
   return mesh;
-}
+};
 
 // ---- Shaders ----------------------------------------------------------------------------------
 
@@ -206,51 +212,52 @@ const FRAG = /* glsl */ `#version 300 es
 precision highp float;
 in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
-uniform vec3 uCam,uLight,uTint;
+uniform vec3 uCam,uLight,uTint;uniform mat4 uModel;uniform float uGain;
 ${GRADIENT}
 ${FINISH}
+// A filtered line pattern every p degrees, w degrees wide: fades out before it can shimmer.
+float ticks(float a,float da,float p,float w){
+  float d=abs(fract(a/p+.5)-.5)*p;
+  return (1.-smoothstep(w*.5-da,w*.5+da,d))*(1.-smoothstep(p*.12,p*.35,da));
+}
 void main(){
   vec3 N=normalize(vNor),V=normalize(uCam-vPos),L=normalize(uLight),H=normalize(L+V);
-  float ndv=max(dot(N,V),0.),ndh=max(dot(N,H),0.);
+  float ndv=max(dot(N,V),0.),ndh=max(dot(N,H),0.),ndl=max(dot(N,L),0.);
   float r=length(vLocal.xy);
   vec3 ch=grad(clamp(.5-vLocal.y/24.,0.,1.));
-  vec3 base=vec3(.014,.017,.026);
-  vec3 R=reflect(-V,N);
-  // Dark machined metal in a studio: a broad softbox from the key light, a hard core to it, a dim
-  // horizon in the reflections, and a cool sky from above.
-  float rl=max(dot(R,L),0.);
-  vec3 col=base*(.35+.8*max(dot(N,L),0.));
-  col+=vec3(.86,.9,1.)*(pow(rl,10.)*.11+pow(rl,90.)*1.1+pow(ndh,300.)*1.2);
-  col+=vec3(.035,.045,.07)*smoothstep(-.15,.5,R.y)*(1.-smoothstep(.5,.95,R.y));
-  col+=vec3(.012,.016,.026)*max(N.y,0.);
-  // Edges catch the section's hue, leaning toward the channel's colour at that point of the ring.
-  col+=pow(1.-ndv,4.)*mix(uTint,ch,.45)*.9;
-  // The channel lights the band's front face around it.
-  float front=step(.7,vLocalNor.z);
-  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.24,2.))*.3;
-  // Engraved ticks near the band's outer edge: every 2°, longer every 10°. Seen only in light.
-  float a=atan(vLocal.y,vLocal.x)*57.29578+360.;
-  float minor=1.-smoothstep(.0,.06,abs(fract(a/2.)-.5)*2.-.94);
-  float major=1.-smoothstep(.0,.03,abs(fract(a/10.)-.5)*2.-.97);
-  float band=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
-  float bandLong=step(${(BAND_R + 0.18).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
-  col+=front*(minor*band*.5+major*bandLong)*(.025+pow(ndh,10.)*.5)*vec3(.8,.85,1.);
+  // How fast the normal turns across this pixel: tight highlights widen instead of aliasing.
+  vec3 dn=fwidth(N);float sharp=1./(1.+dot(dn,dn)*220.);
+  // Turned (lathe-brushed) metal: the highlight is a streak across the circumference.
+  vec3 T=normalize(mat3(uModel)*vec3(-vLocal.y,vLocal.x,0.));
+  float th=dot(T,H),sinTH=sqrt(max(0.,1.-th*th));
+  vec3 R=reflect(-V,N);float rl=max(dot(R,L),0.);
+  vec3 base=vec3(.024,.028,.038);
+  vec3 col=base*(.3+.9*ndl);
+  vec3 F=normalize(vec3(-L.x,.25,.55));
+  col+=vec3(.016,.022,.034)*max(dot(N,F),0.);
+  col+=vec3(.82,.87,.95)*(pow(rl,4.)*.1+pow(rl,mix(8.,60.,sharp))*.45*sharp+pow(sinTH,mix(20.,140.,sharp))*.32*smoothstep(0.,.25,ndl));
+  col+=vec3(.03,.038,.06)*smoothstep(-.15,.5,R.y)*(1.-smoothstep(.5,.95,R.y));
+  // Edges: a cool slate rim, only a hint of the section's hue.
+  col+=pow(1.-ndv,4.)*mix(vec3(.42,.47,.58),mix(uTint,ch,.45),.5)*.4;
+  // The channel: light in the groove's floor, lighting its walls and the face just around it.
+  float hd=${(BAND_D / 2).toFixed(4)};
+  float inGroove=step(abs(r-${BAND_R.toFixed(2)}),${(GROOVE_W / 2 + 0.002).toFixed(4)})*step(vLocal.z,hd-.002)*step(abs(r-${BAND_R.toFixed(2)}),.7);
+  float floorN=step(.9,vLocalNor.z);
+  float depth=clamp((hd-vLocal.z)/${GROOVE_D.toFixed(4)},0.,1.);
+  col=mix(col,ch*uGain,inGroove*floorN);
+  col+=inGroove*(1.-floorN)*ch*(.15+.5*depth)*uGain;
+  float front=step(.9,vLocalNor.z)*(1.-inGroove);
+  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.16,2.))*.12*uGain;
+  // Engraved ticks near the band's outer edge (every 2°, longer every 10°), and five registration
+  // marks where the bezel's gaps should sit. Visible only where light catches them.
+  float a=atan(vLocal.y,vLocal.x)*57.29578;
+  float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
+  float outer=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
+  float outerLong=step(${(BAND_R + 0.16).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
+  float t=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
+  float marks=ticks(a-18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
+  col+=front*(t*(.02+pow(ndh,12.)*.4)*vec3(.8,.85,1.)+marks*ch*.35);
   o=finish(col,length(uCam-vPos));
-}`;
-
-const STRIP_FRAG = /* glsl */ `#version 300 es
-precision highp float;
-in vec3 vPos,vNor,vLocal,vLocalNor;
-out vec4 o;
-uniform vec3 uCam;uniform float uSpill,uGain;
-${GRADIENT}
-${FINISH}
-void main(){
-  vec3 ch=grad(clamp(.5-vLocal.y/24.,0.,1.));
-  float s=vLocalNor.x; // -1..1 across the strip
-  float k=uSpill>.5?exp(-s*s*5.)*.16:1.-smoothstep(.55,1.,abs(s));
-  vec4 c=finish(ch*k*uGain,length(uCam-vPos));
-  o=vec4(c.rgb,1.);
 }`;
 
 // ---- Choreography -------------------------------------------------------------------------------
@@ -278,26 +285,38 @@ const HUES: Record<string, Vec3> = {
 
 const deg = (d: number) => (d * Math.PI) / 180;
 
-/** Keyed to the homepage's sections, in order. Tuned by eye in screenshots (see REDESIGN_LOG.md). */
+/**
+ * Keyed to the homepage's sections, in order. One continuous move: the camera stays put while the
+ * ring slowly opens, from a horizon line under the team to a full circle facing you at the end,
+ * turning one way only. Its position weaves gently so the bright side stays off the copy. Tuned by
+ * eye in screenshots (REDESIGN_LOG.md).
+ */
+const EYE: Vec3 = [0, 0, 24];
+const ORIGIN: Vec3 = [0, 0, 0];
+const pose = (tilt: number, spin: number, yaw: number, offset: Vec3, tint: Vec3, exposure = 1): Pose => ({
+  eye: EYE, target: ORIGIN, roll: 0, tilt: deg(tilt), spin: deg(spin), yaw: deg(yaw), offset, fov: deg(40), tint, exposure,
+});
 export const POSES: Record<string, Pose> = {
-  // Below the hero: out of sight, so the hero stays exactly as it was. It rises into view as you read.
-  top: { eye: [0, 6, 24], target: [0, 14, 0], roll: 0, tilt: deg(-90), spin: deg(0), yaw: 0, offset: [0, -6, -4], fov: deg(40), tint: HUES.cyan, exposure: 1 },
-  // A horizon of light behind the team.
-  about: { eye: [14.5, 2.6, 6], target: [4, -1, -14], roll: 0, tilt: deg(-90), spin: deg(-40), yaw: 0, offset: [0, -2, 0], fov: deg(50), tint: HUES.cyan, exposure: 1 },
-  // The ring stands up and passes behind the cards on the right…
-  projects: { eye: [0, 0, 30], target: [0, 0, 0], roll: 0, tilt: deg(-20), spin: deg(-30), yaw: deg(-38), offset: [8, 1, 10], fov: deg(45), tint: HUES.azure, exposure: 1 },
-  // …swings to the left, between the heading and the list…
-  why: { eye: [0, 0, 30], target: [0, 0, 0], roll: 0, tilt: deg(-20), spin: deg(-110), yaw: deg(38), offset: [-9, -1, 10], fov: deg(45), tint: HUES.violet, exposure: 1 },
-  // …steps back behind the services, face on…
-  services: { eye: [0, 0, 30], target: [0, 0, 0], roll: 0, tilt: deg(-14), spin: deg(-180), yaw: deg(10), offset: [2, -3, -2], fov: deg(45), tint: HUES.pink, exposure: 1 },
-  // …lies down as a stage beneath the Journal…
-  journal: { eye: [0, 1.6, 19], target: [0, 0, 0], roll: 0, tilt: deg(-90), spin: deg(-240), yaw: 0, offset: [0, -5, 0], fov: deg(46), tint: HUES.azure, exposure: 1 },
-  // …and finally faces you, framing the invitation: you look through the aperture.
-  contact: { eye: [0, 0, 34], target: [0, 0, 0], roll: 0, tilt: 0, spin: deg(-270), yaw: 0, offset: [-9.5, -1.5, 0], fov: deg(42), tint: HUES.violet, exposure: 1 },
-  end: { eye: [0, 0, 34], target: [0, 0, 0], roll: 0, tilt: 0, spin: deg(-290), yaw: 0, offset: [-9.5, -1.5, 0], fov: deg(42), tint: HUES.violet, exposure: 0.35 },
+  // Out of sight below the hero, so the hero stays exactly as it was.
+  top: pose(-86, 0, -14, [0, -15, -6], HUES.cyan),
+  // A horizon of light rising behind the team.
+  about: pose(-84, -12, -12, [1, -8.5, -5], HUES.cyan),
+  // It begins to open on the right, behind the project cards…
+  projects: pose(-66, -36, -9, [6, -4, -6], HUES.azure),
+  // …and drifts toward the middle, its rim passing between the heading and the list…
+  why: pose(-50, -62, -6, [-3, -2, -4], HUES.violet),
+  // …comes close enough to frame the services from just outside the screen…
+  services: pose(-36, -100, -4, [0, -1, 6], HUES.pink),
+  // …settles back to the right of the Journal…
+  journal: pose(-20, -132, -2, [5, -1, -4], HUES.azure),
+  // …and faces you, framing the invitation: you look through the aperture.
+  contact: pose(-9, -165, -10, [-6.3, -0.8, -0.5], HUES.violet),
+  end: pose(-9, -172, -10, [-6.3, -0.8, -0.5], HUES.violet, 0.55),
 };
 
 const KEYS: (keyof Pose)[] = ['eye', 'target', 'roll', 'tilt', 'spin', 'yaw', 'offset', 'fov', 'tint', 'exposure'];
+/** Where `spin` sits in a flattened pose (after eye, target, roll and tilt). */
+const SPIN = 8;
 
 function flatten(p: Pose) {
   const out: number[] = [];
@@ -315,7 +334,11 @@ function unflatten(v: number[]): Pose {
   return { eye: take3(), target: take3(), roll: v[i++], tilt: v[i++], spin: v[i++], yaw: v[i++], offset: take3(), fov: v[i++], tint: take3(), exposure: v[i++] };
 }
 
-const ease = (t: number) => t * t * (3 - 2 * t);
+/** Holds each pose while its section is being read, and moves between sections. */
+const dwell = (t: number) => {
+  const x = Math.max(0, Math.min(1, (t - 0.18) / 0.64));
+  return x * x * (3 - 2 * x);
+};
 
 // ---- The scene ----------------------------------------------------------------------------------
 
@@ -330,6 +353,8 @@ export interface Scene {
   resize(): void;
   /** Debug: render one exact pose. */
   pose(p: Partial<Pose>): void;
+  /** Tools: which parts to draw (for the fallback stills). */
+  layers(band: boolean, arcs: boolean): void;
   destroy(): void;
   /** Average frame interval over the first frames (for the quality probe). */
   probe(): Promise<number>;
@@ -382,18 +407,19 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     return { vao, count: mesh.idx.length };
   }
 
-  let body: ReturnType<typeof program>, strip: ReturnType<typeof program>;
+  let body: ReturnType<typeof program>;
   try {
     body = program(FRAG);
-    strip = program(STRIP_FRAG);
   } catch {
     return null;
   }
-  const ring = upload(ringMesh());
-  const channel = upload(stripMesh(CHANNEL_W, BAND_D / 2 + 0.004));
-  const spill = upload(stripMesh(0.9, BAND_D / 2 + 0.003));
+  const band = upload(bandMesh());
+  const arcs = upload(arcsMesh());
 
-  const BG: Vec3 = [5 / 255, 7 / 255, 13 / 255];
+  // ?aperture=still (tools only): render the fallback stills, layer by layer, on black.
+  const still = /aperture=[^&]*still/.test(location.search);
+  const BG: Vec3 = still ? [0, 0, 0] : [5 / 255, 7 / 255, 13 / 255];
+  let showBand = true, showArcs = true;
   let width = 0, height = 0, dpr = 1;
   // Text blocks on the open background, in document CSS px: the shader keeps the ring dim behind them.
   let blocks: [number, number, number, number][] = [];
@@ -418,6 +444,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   let velocity = current.map(() => 0);
   let look: [number, number] = [0, 0];
   let lookVel: [number, number] = [0, 0];
+  // The bezel's arcs follow the band's turn on a heavier spring: while you scroll they lag a few
+  // degrees, and when you stop they settle back into register with the band's marks, like an iris.
+  let arcSpin = current[SPIN];
+  let arcVel = 0;
   let override: Pose | null = null;
   let frame = 0;
   let last = 0;
@@ -427,7 +457,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     if (override) return flatten(override);
     const i = Math.max(0, Math.min(anchors.length - 1, Math.floor(progress)));
     const j = Math.min(anchors.length - 1, i + 1);
-    const t = ease(Math.max(0, Math.min(1, progress - i)));
+    const t = dwell(progress - i);
     const a = flatten(POSES[anchors[i]]), b = flatten(POSES[anchors[j]]);
     return a.map((v, k) => v + (b[k] - v) * t);
   }
@@ -437,59 +467,50 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const p = unflatten(current);
     const tilt = p.tilt + look[1] * deg(2.5);
     const yaw = p.yaw + look[0] * deg(3);
-    const m = model(tilt, p.spin, yaw, p.offset);
     const view = lookAt(p.eye, p.target, p.roll);
     const proj = perspective(p.fov, width / height, 0.5, 200);
     const vp = multiply(proj, view);
     // The key light leans toward the pointer: glints slide along the bevels as it moves.
     const light: Vec3 = norm([0.35 + look[0] * 0.9, 0.75 - look[1] * 0.6, 0.6]);
+    // Fog is measured from the ring's own distance: far rims fade, the ring itself never washes out.
+    const reach = Math.hypot(p.eye[0] - p.offset[0], p.eye[1] - p.offset[1], p.eye[2] - p.offset[2]);
 
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(BG[0], BG[1], BG[2], 1);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     gl!.enable(gl!.DEPTH_TEST);
 
-    const common = (prog: typeof body) => {
-      gl!.useProgram(prog.p);
-      gl!.uniformMatrix4fv(prog.u.uModel, false, m);
-      gl!.uniformMatrix4fv(prog.u.uViewProj, false, vp);
-      gl!.uniform3fv(prog.u.uCam, p.eye);
-      gl!.uniform3fv(prog.u.uBg, BG);
-      gl!.uniform1f(prog.u.uFog, 0.05);
-      gl!.uniform1f(prog.u.uFogNear, 12);
-      gl!.uniform1f(prog.u.uCap, 0.16);
-      gl!.uniform1f(prog.u.uExposure, p.exposure);
-      gl!.uniform1f(prog.u.uFeather, 70 * dpr);
-      gl!.uniform1i(prog.u.uRectCount, rectCount);
-      if (rectCount) gl!.uniform4fv(prog.u['uRects[0]'], rects);
-    };
+    const u = body.u;
+    gl!.useProgram(body.p);
+    gl!.uniformMatrix4fv(u.uViewProj, false, vp);
+    gl!.uniform3fv(u.uCam, p.eye);
+    gl!.uniform3fv(u.uBg, BG);
+    gl!.uniform1f(u.uFog, 0.038);
+    gl!.uniform1f(u.uFogNear, Math.max(4, reach - 8));
+    gl!.uniform1f(u.uCap, 0.16);
+    gl!.uniform1f(u.uExposure, p.exposure);
+    gl!.uniform1f(u.uFeather, 130 * dpr);
+    gl!.uniform1i(u.uRectCount, still ? 0 : rectCount);
+    if (rectCount) gl!.uniform4fv(u['uRects[0]'], rects);
+    gl!.uniform3fv(u.uLight, light);
+    gl!.uniform3fv(u.uTint, p.tint);
+    gl!.uniform1f(u.uGain, 0.82);
 
-    common(body);
-    gl!.uniform3fv(body.u.uLight, light);
-    gl!.uniform3fv(body.u.uTint, p.tint);
-    gl!.bindVertexArray(ring.vao);
-    gl!.drawElements(gl!.TRIANGLES, ring.count, gl!.UNSIGNED_INT, 0);
-
-    // The channel and its spill sit on the band's face: drawn over it, additively for the spill.
-    gl!.depthMask(false);
-    common(strip);
-    gl!.uniform1f(strip.u.uGain, 1.4);
-    gl!.uniform1f(strip.u.uSpill, 0);
-    gl!.bindVertexArray(channel.vao);
-    gl!.drawElements(gl!.TRIANGLES, channel.count, gl!.UNSIGNED_INT, 0);
-    gl!.enable(gl!.BLEND);
-    gl!.blendFunc(gl!.ONE, gl!.ONE);
-    gl!.uniform1f(strip.u.uSpill, 1);
-    gl!.bindVertexArray(spill.vao);
-    gl!.drawElements(gl!.TRIANGLES, spill.count, gl!.UNSIGNED_INT, 0);
-    gl!.disable(gl!.BLEND);
-    gl!.depthMask(true);
+    // Each part writes depth even when hidden, so a still layer is occluded exactly as in the scene.
+    const parts = [[band, p.spin, showBand], [arcs, arcSpin, showArcs]] as const;
+    for (const [mesh, spin, shown] of [...parts].sort((a, b) => Number(a[2]) - Number(b[2]))) {
+      gl!.colorMask(shown, shown, shown, shown);
+      gl!.uniformMatrix4fv(u.uModel, false, model(tilt, spin, yaw, p.offset));
+      gl!.bindVertexArray(mesh.vao);
+      gl!.drawElements(gl!.TRIANGLES, mesh.count, gl!.UNSIGNED_INT, 0);
+    }
+    gl!.colorMask(true, true, true, true);
   }
 
   /** Critically damped springs: the camera glides after the scroll, never overshoots. */
   function step(dt: number) {
     const goal = target();
-    const w = 3.2;
+    const w = 2.4;
     let moving = false;
     for (let k = 0; k < current.length; k++) {
       const x = current[k] - goal[k];
@@ -499,6 +520,16 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       velocity[k] = (v - w * (v + w * x) * dt) * e;
       current[k] = goal[k] + nx;
       if (Math.abs(nx) > 1e-4 || Math.abs(velocity[k]) > 1e-4) moving = true;
+    }
+    const spinNow = current[SPIN];
+    {
+      const aw = 1.6;
+      const x = arcSpin - spinNow;
+      const e = Math.exp(-aw * dt);
+      const nx = (x + (arcVel + aw * x) * dt) * e;
+      arcVel = (arcVel - aw * (arcVel + aw * x) * dt) * e;
+      arcSpin = spinNow + nx;
+      if (Math.abs(nx) > 1e-4 || Math.abs(arcVel) > 1e-4) moving = true;
     }
     const lw = 2.6;
     for (let k = 0; k < 2; k++) {
@@ -530,6 +561,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       current = target();
       velocity = current.map(() => 0);
       look = [0, 0];
+      arcSpin = current[SPIN];
+      arcVel = 0;
       draw();
       return;
     }
@@ -537,11 +570,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   }
 
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ratio = still ? 2 : Math.min(window.devicePixelRatio || 1, 1.5);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     // At most ~2.6 megapixels of backing store: plenty for a soft, dark object.
-    const scale = Math.min(1, Math.sqrt(2_600_000 / (width * height * ratio * ratio)));
+    const scale = still ? 1 : Math.min(1, Math.sqrt(2_600_000 / (width * height * ratio * ratio)));
     dpr = ratio * scale;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -574,12 +607,18 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       override = { ...POSES.top, ...p };
       current = flatten(override);
       velocity = current.map(() => 0);
+      arcSpin = current[SPIN];
       draw();
     },
     destroy() {
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', wake);
       gl!.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+    layers(b, a) {
+      showBand = b;
+      showArcs = a;
+      draw();
     },
     bench(frames) {
       const px = new Uint8Array(4);

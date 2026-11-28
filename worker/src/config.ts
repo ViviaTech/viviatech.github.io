@@ -33,6 +33,7 @@ export const SCHEDULE = {
 /** What a meeting can be about (mirrors ENQUIRY_TYPES in src/lib/site.ts). */
 export const TOPICS: Record<string, string> = {
   project: 'A project',
+  presence: 'Online presence',
   partnership: 'A partnership',
   investment: 'Investment',
   business: 'Something else',

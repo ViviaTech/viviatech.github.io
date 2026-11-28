@@ -16,7 +16,7 @@ import { chromium } from 'playwright';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const OUT = new URL('../.verify/', import.meta.url).pathname;
-const PAGES = ['/', '/atomplasma/', '/git-visualizer/', '/journal/', '/journal/introducing-atom-plasma/',
+const PAGES = ['/', '/atomplasma/', '/git-visualizer/', '/services/', '/journal/', '/journal/introducing-atom-plasma/',
   '/journal/how-our-homepage-routes-its-own-circuit/', '/contact/', '/book/', '/privacy/', '/does-not-exist/'];
 const WIDTHS = [375, 768, 1024, 1440, 2560];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',

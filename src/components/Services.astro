@@ -1,41 +1,11 @@
 ---
-import { getProject, projectUrl } from '../lib/projects';
+/**
+ * The homepage's Services: two groups, equal in weight. Technology is the company's core; Online
+ * presence is for local businesses. Content lives in src/data/services.ts (shared with /services/).
+ */
+import { PRESENCE, TECH } from '../data/services';
 import { BOOK_HREF } from '../lib/site';
-
-const atom = getProject('atomplasma');
-const gv = getProject('git-visualizer');
-
-// Each service names the problem it solves. Examples appear only where there is public, real work.
-const services = [
-  {
-    name: 'Software development',
-    problem: 'You need an application, a tool or an extension built, or an existing one taken further.',
-    examples: [
-      { label: `${atom.name} · v${atom.version}`, href: projectUrl(atom) },
-      { label: `${gv.name} · ${gv.version ? `v${gv.version}` : gv.statusLabel}`, href: projectUrl(gv) },
-    ],
-  },
-  {
-    name: 'Hardware development and prototyping',
-    problem: 'You have an idea for a device and need to know whether it can work, and what it would take to build it affordably.',
-    examples: [],
-  },
-  {
-    name: 'Technology consultancy',
-    problem: 'You face a technical decision and want a clear second opinion: which approach, which tools, and what it will cost to keep running.',
-    examples: [],
-  },
-  {
-    name: 'Custom technology solutions',
-    problem: 'Off-the-shelf products don’t fit the way you work, and you need something shaped around your requirements.',
-    examples: [],
-  },
-  {
-    name: 'Technical research and proof of concept',
-    problem: 'Before committing to a full build, you want evidence that an idea works, and an honest account of its limits.',
-    examples: [{ label: 'How our homepage routes its own circuit', href: '/journal/how-our-homepage-routes-its-own-circuit/' }],
-  },
-];
+import ServiceVisual from './ServiceVisual.astro';
 ---
 
 <section class="section" id="services" aria-labelledby="services-title" data-tint="pink">
@@ -43,40 +13,109 @@ const services = [
     <div class="section-head section-head--split">
       <div>
         <p class="eyebrow"><b>05</b> Services</p>
-        <h2 id="services-title">What we can <span class="hl">help</span> with.</h2>
-        <p>Plain-language services, each starting from the problem it solves. Where there’s public work to show, it’s linked.</p>
+        <h2 id="services-title">What we <span class="hl">do</span>.</h2>
+        <p>
+          Two kinds of work: engineering for people building technology, and a solid online presence for local
+          businesses. Every engagement starts from the problem and is scoped in writing.
+        </p>
       </div>
+      <a class="btn btn--ghost" href="/services/">Every service in detail <span class="btn__arrow" aria-hidden="true">→</span></a>
     </div>
 
-    <ol class="services">
-      {
-        services.map(({ name, problem, examples }, i) => (
-          <li class="service" data-reveal={String((i % 3) + 1)} data-spot="pool">
-            <span class="service__index">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{name}</h3>
-            <p class="service__problem">{problem}</p>
-            <div class="service__proof">
-              {examples.length > 0 ? (
-                <>
-                  <span class="service__label">See it in</span>
-                  <ul>
-                    {examples.map((e) => (
-                      <li>
-                        <a href={e.href}>{e.label}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <a class="service__ask" href={BOOK_HREF} data-track="book_click" data-track-where={`service-${i + 1}`}>
-                  Discuss your case
-                </a>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="sgroup" aria-labelledby="services-tech">
+      <header class="sgroup__head">
+        <h3 id="services-tech">{TECH.title}</h3>
+        <span class="badge badge--ok">{TECH.status}</span>
+        <p>{TECH.line}</p>
+      </header>
+      <ol class="services">
+        {
+          TECH.services.map(({ name, problem, examples }, i) => (
+            <li class="service" data-reveal={String((i % 3) + 1)} data-spot="pool">
+              <span class="service__index">{String(i + 1).padStart(2, '0')}</span>
+              <h4>{name}</h4>
+              <p class="service__problem">{problem}</p>
+              <div class="service__proof">
+                {examples.length > 0 ? (
+                  <>
+                    <span class="service__label">See it in</span>
+                    <ul>
+                      {examples.map((e) => (
+                        <li>
+                          <a href={e.href}>{e.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <a class="service__ask" href={BOOK_HREF} data-track="book_click" data-track-where={`service-${i + 1}`}>
+                    Discuss your case
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="sgroup sgroup--presence" id="online-presence" aria-labelledby="services-presence" data-live>
+      <header class="sgroup__head">
+        <h3 id="services-presence">{PRESENCE.title}</h3>
+        <span class="badge badge--ok">{PRESENCE.status}</span>
+        <p>{PRESENCE.line}</p>
+      </header>
+
+      <ul class="offers">
+        {
+          PRESENCE.services.map((s, i) => (
+            <li class="offer" data-reveal={String(i + 1)} data-spot>
+              <figure class="offer__visual">
+                <ServiceVisual id={s.id} />
+                <figcaption>{s.visual}</figcaption>
+              </figure>
+              <h4>{s.name}</h4>
+              <p class="offer__promise">{s.promise}</p>
+              <ul class="offer__includes">
+                {s.includes.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <a class="link-arrow offer__more" href={`/services/#${s.id}`} aria-label={`${s.name}: how it works`}>
+                How it works
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="presence">
+        <div class="presence__together">
+          <h4>Works together</h4>
+          <p>{PRESENCE.together}</p>
+          <div class="presence__actions">
+            <a class="btn btn--primary" href="/contact/?type=presence" data-track="contact_action" data-track-where="services">
+              Start a project <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="services-presence">Book a Meeting</a>
+          </div>
+        </div>
+        <div class="presence__promise">
+          <h4>What we promise, and what we won’t</h4>
+          <ul>
+            {
+              PRESENCE.promises.map((p) => (
+                <li class:list={['promise', `promise--${p.kind}`]}>
+                  <span class="promise__mark" aria-hidden="true">{p.kind === 'will' ? '+' : '×'}</span>
+                  <span class="sr-only">{p.kind === 'will' ? 'We will: ' : 'We won’t: '}</span>
+                  {p.text}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
 
     <aside class="services__note" data-reveal data-spot>
       <p>
@@ -88,7 +127,29 @@ const services = [
   </div>
 </section>
 
+
 <style>
+  .sgroup + .sgroup {
+    margin-top: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .sgroup__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+
+  .sgroup__head h3 {
+    font-size: var(--fs-h3);
+  }
+
+  .sgroup__head p {
+    flex-basis: 100%;
+    margin-top: calc(var(--s-1) * -1);
+  }
+
   .services {
     border-top: 1px solid var(--line);
   }
@@ -108,14 +169,14 @@ const services = [
     font: 400 var(--fs-label) / 1 var(--mono);
   }
 
-  .service h3 {
+  .service h4 {
     font-size: var(--fs-h4);
     transition: color 300ms ease, translate 500ms var(--ease);
   }
 
   /* The row under the pointer: its name takes the hue and steps in a touch. */
   @media (hover: hover) and (pointer: fine) {
-    .service:hover h3 {
+    .service:hover h4 {
       color: var(--tint-ink);
       translate: 4px 0;
     }
@@ -161,13 +222,127 @@ const services = [
     color: var(--text-2);
   }
 
+  /* Online presence: three offers, each with its drawing. */
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .offer {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .offer__visual {
+    margin: calc(var(--s-6) * -1) calc(var(--s-6) * -1) var(--s-6);
+    padding: var(--s-6) var(--s-6) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    background: radial-gradient(80% 90% at 50% 40%, color-mix(in oklch, var(--tint) 7%, transparent), transparent 75%), var(--sunk);
+  }
+
+  .offer__visual figcaption {
+    margin-top: var(--s-2);
+    color: var(--text-3);
+    font: 400 0.6875rem / 1.4 var(--mono);
+    text-align: right;
+  }
+
+  .offer h4 {
+    font-size: var(--fs-h4);
+  }
+
+  .offer__promise {
+    margin-top: var(--s-3);
+    color: var(--text-2);
+  }
+
+  .offer__includes {
+    display: grid;
+    gap: var(--s-2);
+    margin-block: var(--s-5) var(--s-6);
+    font-size: var(--fs-sm);
+  }
+
+  .offer__includes li {
+    display: flex;
+    gap: var(--s-3);
+  }
+
+  .offer__includes li::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    margin-top: 0.55em;
+    border-radius: 1px;
+    background: var(--tint);
+  }
+
+  .offer__more {
+    margin-top: auto;
+    font-size: 0.9375rem;
+  }
+
+  .presence {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--s-8) clamp(2rem, 6vw, 5rem);
+    margin-top: var(--s-10);
+    padding-top: var(--s-10);
+    border-top: 1px solid var(--line);
+  }
+
+  .presence h4 {
+    margin-bottom: var(--s-4);
+    font-size: var(--fs-h4);
+  }
+
+  .presence__together p {
+    max-width: 30rem;
+  }
+
+  .presence__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+
+  .presence__promise ul {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .promise {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: var(--s-2);
+    font-size: 0.9375rem;
+  }
+
+  .promise__mark {
+    color: var(--ok);
+    font: 500 1rem / 1.5 var(--mono);
+  }
+
+  .promise--wont .promise__mark {
+    color: var(--tint-ink);
+  }
+
   .services__note {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-5) var(--s-8);
-    margin-top: var(--s-10);
+    margin-top: clamp(3rem, 6vw, 4.5rem);
     padding: var(--s-6) var(--s-8);
     border: 1px solid color-mix(in oklch, var(--tint) 22%, var(--line));
     border-radius: var(--radius-l);
@@ -192,6 +367,15 @@ const services = [
     .service__proof {
       grid-column: 2;
     }
+
+    .offers {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 34rem;
+    }
+
+    .presence {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 480px) {
@@ -206,6 +390,15 @@ const services = [
     .service__problem,
     .service__proof {
       grid-column: 1;
+    }
+
+    .offer {
+      padding: var(--s-5);
+    }
+
+    .offer__visual {
+      margin: calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-5);
+      padding: var(--s-5) var(--s-5) var(--s-3);
     }
 
     .services__note {
