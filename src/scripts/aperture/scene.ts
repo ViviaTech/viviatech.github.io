@@ -276,7 +276,7 @@ precision highp float;
 in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
 uniform mat4 uModel;
-uniform vec3 uCam,uBg,uAccent,uLight;
+uniform vec3 uCam,uBg,uAccent,uLight,uCentre;
 uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow;
 uniform int uKind,uRectCount;
 uniform vec4 uRects[16];
@@ -293,10 +293,22 @@ float ticks(float a,float da,float p,float w){
   float d=abs(fract(a/p+.5)-.5)*p;
   return (1.-smoothstep(w*.5-da,w*.5+da,d))*(1.-smoothstep(p*.12,p*.35,da));
 }
+// Smooth GGX microfacet distribution: silky, cinematic metallic roll without harsh popping.
+float ggx(float ndh,float a){
+  float a2=a*a,d=ndh*ndh*(a2-1.)+1.;
+  return a2/(3.14159*d*d+1e-5);
+}
 void main(){
-  vec3 N=normalize(vNor),V=normalize(uCam-vPos),L=normalize(uLight),H=normalize(L+V);
+  vec3 N=normalize(vNor),V=normalize(uCam-vPos);
   if(dot(N,V)<0.)N=-N;
+  // Local-to-object light position bends light across the giant ring like a distant planetary terminator.
+  vec3 rel=vPos-uCentre;
+  vec3 Ldir=normalize(uLight);
+  vec3 L=normalize(Ldir*28.-rel);
+  vec3 H=normalize(L+V);
   float ndv=max(dot(N,V),0.),ndh=max(dot(N,H),0.),ndl=max(dot(N,L),0.);
+  float term=smoothstep(-8.,11.,dot(rel,Ldir));
+  float lit=term*term;
   float r=length(vLocal.xy);
   float ysvg=-vLocal.y*${U.toFixed(1)};
   vec3 g=uKind==0?ring(clamp((ysvg+368.)/736.,0.,1.)):vee(clamp((ysvg+140.)/308.,0.,1.));
@@ -305,48 +317,48 @@ void main(){
   vec3 locT=uKind==0?vec3(-vLocal.y,vLocal.x,0.):vec3(.45,.89,0.);
   vec3 T=normalize(mat3(uModel)*locT);
   float th=dot(T,H),sinTH=sqrt(max(0.,1.-th*th));
-  vec3 R=reflect(-V,N);float rl=max(dot(R,L),0.);
-  // Dim, pre-baked studio-ambient satin titanium: smooth hemisphere illumination with quiet bevel catchlights (no harsh glare).
-  vec3 base=vec3(.012,.015,.023);
-  float hemi=.5+.5*N.y;
-  float wrap=.45+.55*max(dot(N,vec3(.25,.55,.8)),0.);
-  vec3 col=base*(.55+.75*hemi+.55*wrap+.35*ndl);
-  vec3 F=normalize(vec3(-L.x,.3,.55));
-  col+=vec3(.007,.01,.017)*max(dot(N,F),0.);
-  // Very soft, dim dome reflection and restrained satin sheen (no flashing specular spikes).
-  col+=vec3(.022,.028,.044)*smoothstep(-.2,.9,R.y);
-  col+=vec3(.65,.72,.85)*(pow(ndh,18.)*.06+pow(rl,14.)*.045+pow(sinTH,28.)*.04*smoothstep(0.,.3,ndl));
-  // Edges: a quiet cool-slate rim with a hint of the logo's gradient.
-  col+=pow(1.-ndv,3.6)*mix(vec3(.22,.26,.36),ch,.36)*.26;
-  // Band-only: the thin gradient light channel recessed into the front face, plus subtle engraved ticks.
+  float nz=abs(vLocalNor.z);
   float isBand=float(uKind==0)*step(abs(r-${BAND_R.toFixed(2)}),.7);
   float hd=${(BAND_D / 2).toFixed(4)};
   float inGroove=isBand*step(abs(r-${BAND_R.toFixed(2)}),${(GROOVE_TOP + 0.004).toFixed(4)})*step(0.,vLocal.z)*step(vLocal.z,hd-.002);
+  float outerBev=(1.-step(.92,nz))*step(.12,nz)*(1.-inGroove);
+  // Deep obsidian shadow floor: most of the megastructure rests in darkness and emerges where light grazes it.
+  vec3 col=vec3(.003,.004,.008);
+  col+=vec3(.018,.023,.036)*ndl*(.12+.88*term);
+  vec3 Fdir=normalize(vec3(-Ldir.x,.18,.42));
+  col+=vec3(.004,.006,.012)*max(dot(N,Fdir),0.);
+  // Cinematic GGX dark-titanium sheen: dark silky roll on faces, gleaming crescent along the lit bevels.
+  float fres=.06+.94*pow(1.-ndv,3.8);
+  float rough=mix(.38,.18,outerBev);
+  float spec=ggx(ndh,rough)*fres*mix(.1,.2,outerBev)*ndl*(.1+.9*lit);
+  float aniso=pow(sinTH,32.)*.16*smoothstep(0.,.25,ndl)*(.08+.92*lit);
+  col+=vec3(.62,.72,.92)*(spec+aniso);
+  // Monumental grazing rim: carves the lit silhouette out of the dark, fading into shadow on the far flank.
+  col+=pow(1.-ndv,4.)*(.08+.92*term)*mix(vec3(.32,.4,.58),ch,.32)*.48;
+  // Band-only: the thin gradient light channel recessed into the front face, plus subtle engraved ticks.
   float floorN=step(.9,vLocalNor.z);
   float depth=clamp((hd-vLocal.z)/${GROOVE_D.toFixed(4)},0.,1.);
-  float gain=.62;
+  float gain=.68;
   col=mix(col,ch*gain,inGroove*floorN);
-  col+=inGroove*(1.-floorN)*ch*(.12+.42*depth)*gain;
+  col+=inGroove*(1.-floorN)*ch*(.14+.46*depth)*gain;
   float front=isBand*step(.9,vLocalNor.z)*(1.-inGroove);
-  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.15,2.))*.065*gain;
+  col+=front*ch*exp(-pow((r-${BAND_R.toFixed(2)})/.15,2.))*.08*gain;
   // Engraved ticks near the band's outer edge (every 2°, longer every 10°), and five registration
-  // marks aligned with the outer arcs' gaps. Whisper-subtle so they never glare.
+  // marks aligned with the outer arcs' gaps. Catch light softly across the lit flank.
   float a=atan(vLocal.y,vLocal.x)*57.29578;
   float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float outer=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float outerLong=step(${(BAND_R + 0.16).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float tk=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
   float marks=ticks(a+18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
-  col+=front*(tk*(.014+pow(ndh,6.)*.06)*vec3(.7,.76,.9)+marks*ch*.24);
+  col+=front*(tk*(.012+pow(ndh,10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+marks*ch*.26);
   // V: subtle gradient edge catch in mid-page poses; luminous colored glow when solo in Contact/End.
-  float nz=abs(vLocalNor.z);
   float vFace=step(.9,nz),vBev=step(.3,nz)*(1.-vFace),vSide=1.-vFace-vBev;
   float isV=float(uKind==1);
-  col+=isV*vBev*ch*(.07+.1*pow(ndh,4.))*gain;
+  col+=isV*vBev*ch*(.08+.14*pow(ndh,6.))*gain;
   col+=isV*uVGlow*(vFace*ch*.42+vBev*ch*.95+vSide*ch*.18+pow(1.-ndv,3.)*ch*.45);
   // At rest in the hero, and when the V docks as a letter in the heading: the flat, full-light mark.
-  float outerBev=(1.-step(.92,nz))*step(.2,nz)*(1.-inGroove);
-  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(rl,16.)*.03),uFlat);
+  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(ndh,24.)*.04),uFlat);
   col*=uExposure;
   float dist=length(uCam-vPos);
   col=mix(uBg,col,exp(-max(dist-uFogNear,0.)*uFog));
@@ -475,23 +487,25 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: Math.min(W * 0.52, H * 0.86), tilt: -82, yaw: 0, spin: -216, exposure: 0.88, vBack: 4 }), pin: 0.35 };
     case 'contact':
     case 'end': {
-      // The ring wraps the entire closing block (bottom tucked behind the footer), while the V
-      // stands off to the right in the empty space with its colored gradient glowing.
+      // Colossal ring spanning from just past the left viewport border around the entire closing
+      // copy block (bottom tucked behind the footer); the glowing V stands off to the right.
       const c = (name === 'end' ? rects.end : rects.contact) ?? rects.contact ?? fallback;
       const cw = c[2] - c[0], ch = c[3] - c[1];
-      const mcx = (c[0] + c[2]) * 0.5, mcy = (c[1] + c[3]) * 0.5;
-      const r = Math.max(0.58 * Math.hypot(cw, ch), cw * 0.6);
-      const cx = mcx - cw * 0.03;
-      const cy = mcy + ch * 0.18;
-      const ringOuterRight = cx + r * 1.21;
-      const vr = Math.min(s * 0.23, Math.max(115, (W - c[2]) * 0.28));
-      const vcx = Math.min(W - Math.max(120, vr * 0.95), Math.max(ringOuterRight + vr * 0.72, c[2] + (W - c[0] - c[2]) * 0.65));
+      const mcy = (c[1] + c[3]) * 0.5;
+      const leftTarget = -W * 0.015;
+      const rightTarget = c[2] + Math.max(90, cw * 0.14);
+      const r = (rightTarget - leftTarget) * 0.5;
+      const cx = (leftTarget + rightTarget) * 0.5;
+      const cy = mcy + ch * 0.28;
+      const ringOuterRight = cx + r * 1.18;
+      const vr = Math.min(s * 0.23, Math.max(115, (W - c[2]) * 0.26));
+      const vcx = Math.min(W - Math.max(125, vr * 0.95), Math.max(ringOuterRight + vr * 0.62, c[2] + (W - c[0] - c[2]) * 0.68));
       const vcy = Math.max(mcy, (layoutTop ?? 64) + vr * 0.78);
       return {
         p: pose({
-          cx, cy, r, tilt: -20, yaw: 6, spin: -288, zsep: 0.3,
+          cx, cy, r, tilt: -18, yaw: 6, spin: -288, zsep: 0.3,
           vcx, vcy, vr, vBack: 0, vGlow: 1,
-          exposure: name === 'end' ? 0.9 : 0.94,
+          exposure: name === 'end' ? 0.92 : 0.96,
         }),
         pin: 1,
       };
@@ -711,8 +725,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       translate(vAt[0] + vBobX, vAt[1] + vBobY, vAt[2] - p.vBack + vBobZ),
       multiply(rotY(vRotY), multiply(rotX(vRotX), rotZ(vRotZ))),
     );
-    // Calm studio softbox direction: gentle pointer shift without harsh flashing reflections.
-    const light: Vec3 = [0.32 + look[0] * 0.22, 0.72 - look[1] * 0.18, 0.62];
+    // Distant cinematic key direction: sweeps a monumental terminator across the giant ring.
+    const light: Vec3 = [0.42 + look[0] * 0.35, 0.72 - look[1] * 0.25, 0.56];
     const reach = Math.hypot(centre[0], centre[1], centre[2] - EYE_Z);
 
     gl!.enable(gl!.DEPTH_TEST);
@@ -723,7 +737,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     gl!.uniform3fv(u.uLight, light);
     gl!.uniform3fv(u.uAccent, accent);
     gl!.uniform1f(u.uAccentMix, focus[2] * 0.6);
-    gl!.uniform1f(u.uFog, 0.038);
+    gl!.uniform1f(u.uFog, 0.044);
     gl!.uniform1f(u.uCap, 0.16);
     gl!.uniform1f(u.uFeather, 130 * dpr);
     gl!.uniform1i(u.uRectCount, still ? 0 : rectCount);
@@ -731,10 +745,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
 
     const flat = Math.max(0, Math.min(1, p.flat));
     const vGlow = Math.max(0, Math.min(1, p.vGlow)) * (1 - vf);
-    const fogNear = Math.max(4, reach - 6 * (1 - flat)) + 2 * flat;
+    const fogNear = Math.max(4, reach - 7 * (1 - flat)) + 2 * flat;
     const vFlat = Math.max(flat, vf);
     const vClear = Math.max(vFlat, vGlow);
-    const vFogNear = Math.max(4, vReach - 6 * (1 - vClear)) + 2 * vClear;
+    const vFogNear = Math.max(4, vReach - 7 * (1 - vClear)) + 2 * vClear;
     gl!.uniform1f(u.uVGlow, vGlow);
     for (const part of meshes) {
       const isV = part.kind === 1;
@@ -761,6 +775,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       }
       gl!.colorMask(shown, shown, shown, shown);
       gl!.uniformMatrix4fv(u.uModel, false, m);
+      gl!.uniform3fv(u.uCentre, isV ? vAt : centre);
       gl!.uniform1i(u.uKind, part.kind);
       gl!.uniform1f(u.uFlat, isV ? vFlat : flat);
       // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.

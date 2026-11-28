@@ -95,12 +95,15 @@ limit churn.
 
 ## Round 6 (owner feedback, 2026-11-28)
 
-- **Pre-baked studio-ambient lighting:** replaced the harsh point-light specular spikes and wide pointer
-  light swing with smooth, dim hemisphere/wrap studio lighting and quiet satin bevel catchlights, so the
-  ring reads consistently like a pre-baked dark 3D object with zero jarring reflections.
-- **Contact / end alignment & glowing V:** centred and sized the closing ring around the entire
-  `.cta__copy` block (bottom tucked cleanly into the footer across 1440p, 1080p, and 1440×900), and gave
-  the solo right-hand V a luminous gradient glow (`vGlow: 1`) across its coloured faces and chamfers.
+- **Cinematic megastructure lighting:** replaced the bright point-light glare and flat ambient fill with
+  a deep obsidian shadow floor (`vec3(.003, .004, .008)`), local-to-object perspective light bending
+  (`L = normalize(Ldir * 28. - rel)`) with a planetary terminator (`term`), smooth GGX dark-titanium bevel
+  sheen, and aerial perspective (`uFog = 0.044`), so the ring emerges dramatically from shadow with a
+  monumental sense of scale.
+- **Contact / end alignment & glowing V:** expanded the closing ring to span from just past the left
+  viewport edge (`-1.5% W`) all the way around the entire `.cta__copy` block (bottom tucked cleanly into
+  the footer across 1440×900, 1080p, and 1440p), with the solo right-hand V glowing in ViVia's gradient
+  (`vGlow: 1`).
 
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
