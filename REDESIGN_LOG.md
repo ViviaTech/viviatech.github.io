@@ -174,6 +174,20 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
   Node and broke typing site-wide. git-spine.ts is a module now (`export {}`).
 - Lighthouse /git-visualizer/: mobile 99/100/100/100 (LCP 2.0 s, 252 KB), desktop 100s.
 
+### M6 follow-up · Gemini's review of the Atom page (2026-11-28)
+- Fixed: meters never filled (CSS beat the SVG attribute → `--v` custom property); Light mood with
+  Clear/Liquid/Blur unreadable when floating; floating bar over the footer (padding) and over the stage
+  controls (moved onto the frame's corner); phones: launcher forced to rows < 640 px, desk note in flow,
+  pins scroll instead of hiding, 44 px touch targets; dangling aria-labelledby; R only while the sheet
+  is open; dead `atom-still`; stage caption honest for your own image, its swatches stay Atom's own;
+  glass waits for the first wallpaper, updates for a second own image, clamps huge images to 2560 px,
+  canvas blur fallback without `ctx.filter`, context-loss fallback to CSS, cached uniforms; same file
+  can be re-picked; drag overlay can't stick; resizes throttled; sheet follows its island on scroll;
+  launcher order follows the page, Home/End keys; "Reset style"; a close button and Atom's reasoning
+  (accent dots + lightness/chroma/vivid) in the sheet; desk note now invites: pick, drop, open Theme.
+- Not done: glass cross-fade between wallpapers (nice-to-have); Firefox can't animate the popover's
+  close (it snaps shut there).
+
 ## Copy to review (for the owner)
 - Atom Plasma: the desk note ("A web recreation running Atom's own palette engine…"), the "Real
   desktop" section intro, the new spotlight titles/texts in `src/data/projects/atomplasma.ts`, the

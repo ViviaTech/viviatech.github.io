@@ -58,8 +58,13 @@ if (root) {
     mood.textContent = MOODS[meta[look]?.mood] ?? '';
   }
 
+  // Your own image has no real capture: the stage says so and keeps the last one it showed.
+  const lead = root.querySelector<HTMLElement>('.caption__lead');
+  const leadText = lead?.textContent ?? '';
   document.addEventListener('atom:look', ((e: CustomEvent<string>) => {
-    if (meta[e.detail]) show(e.detail, view, 'look');
+    const custom = !meta[e.detail];
+    if (lead) lead.textContent = custom ? 'Your image has no real capture, so this is the last wallpaper you picked' : leadText;
+    if (!custom) show(e.detail, view, 'look');
   }) as EventListener);
 
   viewButtons.forEach((button) => {

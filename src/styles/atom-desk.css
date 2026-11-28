@@ -314,7 +314,7 @@ button.isl {
 
 .meter__fill {
   stroke: var(--a-1);
-  stroke-dasharray: 0 100;
+  stroke-dasharray: var(--v, 0) 100;
   stroke-linecap: round;
   transition: stroke-dasharray 900ms var(--ease), stroke 900ms;
 }
@@ -844,4 +844,123 @@ html.is-dropping .drop {
 html:has(.desk) body {
   background: color-mix(in oklch, var(--a-page, var(--bg)) 55%, var(--bg));
   transition: background-color var(--dur-glide) ease;
+}
+
+/* ---- Review fixes (Gemini, M6) ---------------------------------------------------------------- */
+
+/* Light surfaces in a see-through material, over the dark page: enough body to keep the text legible. */
+html[data-atom-light]:is([data-material='clear'], [data-material='liquid'], [data-material='blur']) .bar.is-floating {
+  --isl-bg: color-mix(in oklch, var(--a-surface) 84%, transparent);
+  --isl-filter: blur(20px) saturate(1.2);
+}
+
+/* The floating bar never covers the footer's last line. */
+html:has(.desk) .footer {
+  padding-bottom: calc(var(--bar-h) + 1.25rem);
+}
+
+/* The real captures' controls sit on the frame's corner, clear of the floating bar. */
+.psec--real .stage-wrap .dock {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 3;
+  margin: 0;
+  background: rgb(10 13 21 / 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.bar.is-floating.is-docked .isl--jewel {
+  border-bottom: 0;
+  border-radius: 0;
+}
+
+.sheet__head {
+  position: relative;
+  padding-right: 2.5rem;
+}
+
+.sheet__close {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--isl-on) 8%, transparent);
+  color: var(--isl-on);
+}
+
+.sheet__why {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  color: var(--isl-on-2);
+  font: 400 0.75rem / 1.4 var(--mono);
+}
+
+.sheet__dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sheet__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--a-1);
+}
+
+@media (hover: none) {
+  .sheet__actions kbd {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .pin {
+    width: 2.75rem;
+    height: 2.25rem;
+  }
+
+  .isl--status,
+  .isl--jewel {
+    min-width: 2.75rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .desk__note {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    margin: var(--s-8) var(--gutter) 0;
+  }
+
+  .desk {
+    justify-content: flex-start;
+  }
+
+  /* All six wallpapers stay reachable: the pins scroll sideways instead of disappearing. */
+  .isl--pins {
+    max-width: calc(100vw - 8.5rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .isl--pins .pin {
+    flex: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .bar:not(.is-floating) .pin:nth-of-type(n + 5):not(.pin--own) {
+    display: block;
+  }
 }

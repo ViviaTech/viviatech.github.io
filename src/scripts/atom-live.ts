@@ -5,7 +5,6 @@
  * Choices are remembered, and kept in the address (?look=…&mood=…) so a look can be shared.
  */
 import { analysePixels, buildScheme, liftForDark, schemeVars, type Analysis, type Mood } from '../lib/atom-engine';
-import { motionPaused } from './motion';
 import { track } from './track';
 
 interface LookData {
@@ -79,17 +78,31 @@ if (desk) {
     history.replaceState(history.state, '', `${location.pathname}${s ? `?${s}` : ''}${location.hash}`);
   };
 
-  // ---- Wallpaper layers: a built-in one is shown once its image has decoded.
+  // ---- Wallpaper layers: a built-in one is shown once its image has decoded (or failed, or 5 s passed).
+  const settled = async (img: HTMLImageElement | null) => {
+    if (!img) return;
+    const loaded = img.complete
+      ? Promise.resolve()
+      : new Promise((r) => {
+          img.addEventListener('load', r, { once: true });
+          img.addEventListener('error', r, { once: true });
+        });
+    await Promise.race([loaded.then(() => img.decode().catch(() => {})), new Promise((r) => setTimeout(r, 5000))]);
+  };
   let wallToken = 0;
   async function showWall(id: string) {
     const mine = ++wallToken;
     const layers = [...document.querySelectorAll<HTMLElement>('.desk__img')];
     const next = id === 'custom' ? custom : document.querySelector<HTMLElement>(`[data-wall="${id}"]`);
-    if (!next || next.classList.contains('is-on')) return;
+    if (!next) return;
+    if (next.classList.contains('is-on')) {
+      // Already showing (a second image of your own): the glass still needs the new picture.
+      if (id === 'custom') glass?.setWallpaper(customBitmap);
+      return;
+    }
     next.classList.add('is-loading');
     const img = next.querySelector('img');
-    if (img && !img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
-    await img?.decode().catch(() => {});
+    await settled(img);
     if (mine !== wallToken) return;
     layers.forEach((l) => l !== next && l.classList.remove('is-on'));
     next.classList.remove('is-loading');
@@ -106,7 +119,6 @@ if (desk) {
     // The page's own accents (links, eyebrows, the header): Atom's, lifted to read on the dark page.
     [scheme.primary, scheme.secondary, scheme.tertiary].forEach((hex, i) => {
       root.style.setProperty(`--atom-${i + 1}`, liftForDark(hex));
-      root.style.setProperty(`--raw-${i + 1}`, hex);
     });
     root.dataset.atomScene = look.id;
     root.dataset.material = state.material;
@@ -124,10 +136,15 @@ if (desk) {
       V: [a.vivid, `${Math.round(a.vivid * 100)}%`],
     };
     for (const [k, [v, text]] of Object.entries(meters)) {
-      document.querySelector<SVGElement>(`[data-meter="${k}"]`)?.setAttribute('stroke-dasharray', `${Math.max(2, v * 100).toFixed(1)} 100`);
+      document.querySelector<SVGElement>(`[data-meter="${k}"]`)?.style.setProperty('--v', Math.max(2, v * 100).toFixed(1));
       const t = document.querySelector(`[data-meter-text="${k}"]`);
       if (t) t.textContent = text;
     }
+    const why = document.querySelector<HTMLElement>('[data-why]');
+    if (why) why.textContent = `Lightness ${a.L.toFixed(2)} · chroma ${a.C.toFixed(3)} · ${Math.round(a.vivid * 100)}% vivid`;
+    [scheme.primary, scheme.secondary, scheme.tertiary].forEach((hex, i) =>
+      document.querySelector<HTMLElement>(`[data-why-dot="${i}"]`)?.style.setProperty('background', hex),
+    );
     document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === look.id)));
     for (const name of ['mood', 'material', 'launcher'] as const) {
       document.querySelectorAll<HTMLButtonElement>(`[data-choose="${name}"] [data-value]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === state[name])));
@@ -135,7 +152,7 @@ if (desk) {
     launcher.dataset.style = state.launcher;
     if (changed.look) {
       showWall(look.id);
-      if (look.id !== 'custom') document.dispatchEvent(new CustomEvent('atom:look', { detail: look.id }));
+      document.dispatchEvent(new CustomEvent('atom:look', { detail: look.id }));
     }
     if (changed.material || changed.look || changed.mood) syncGlass(scheme);
     save();
@@ -172,6 +189,7 @@ if (desk) {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!sheet.matches(':popover-open') || launcher.open) return;
     if ((e.target as Element).closest('input, textarea, select, [contenteditable]')) return;
     shuffle();
   });
@@ -196,6 +214,17 @@ if (desk) {
     tctx.imageSmoothingQuality = 'high';
     tctx.drawImage(bitmap, 0, 0, tw, th);
     const analysis = analysePixels(tctx.getImageData(0, 0, tw, th).data, 4);
+    // Camera photos can be huge: keep at most 2560 px on the long side (the texture and the canvas).
+    const big = Math.max(bitmap.width, bitmap.height);
+    if (big > 2560) {
+      const k = 2560 / big;
+      const c = document.createElement('canvas');
+      c.width = Math.round(bitmap.width * k);
+      c.height = Math.round(bitmap.height * k);
+      c.getContext('2d')!.drawImage(bitmap, 0, 0, c.width, c.height);
+      bitmap.close();
+      bitmap = await createImageBitmap(c);
+    }
     customBitmap?.close();
     customBitmap = bitmap;
     customLook = { id: 'custom', label: 'Your image', credit: '', analysis };
@@ -216,16 +245,27 @@ if (desk) {
   }
 
   document.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => input.click()));
-  input.addEventListener('change', () => input.files?.[0] && useImage(input.files[0]));
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) useImage(file);
+  });
   let depth = 0;
   window.addEventListener('dragenter', (e) => {
     if (!e.dataTransfer?.types.includes('Files')) return;
     depth++;
     root.classList.add('is-dropping');
   });
-  window.addEventListener('dragleave', () => {
+  window.addEventListener('dragleave', (e) => {
     depth = Math.max(0, depth - 1);
-    if (!depth) root.classList.remove('is-dropping');
+    if (!depth || !e.relatedTarget) {
+      depth = 0;
+      root.classList.remove('is-dropping');
+    }
+  });
+  window.addEventListener('dragend', () => {
+    depth = 0;
+    root.classList.remove('is-dropping');
   });
   window.addEventListener('dragover', (e) => e.dataTransfer?.types.includes('Files') && e.preventDefault());
   window.addEventListener('drop', (e) => {
@@ -283,28 +323,38 @@ if (desk) {
     document.querySelectorAll('[data-window]').forEach((w) => dockObserver!.observe(w));
   };
   watchWindows();
+  let resizeTimer = 0;
   window.addEventListener('resize', () => {
-    watchWindows();
-    paintCustom();
-    glass?.resize();
-    place();
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      watchWindows();
+      paintCustom();
+      glass?.resize();
+      place();
+      if (sheet.matches(':popover-open')) placeSheet();
+      if (launcher.open) layout();
+    }, 120);
   });
 
   // ---- The Theme sheet grows out of the status island.
-  sheet.addEventListener('beforetoggle', ((e: ToggleEvent) => {
-    if (e.newState !== 'open') return;
+  function placeSheet() {
     const s = status.getBoundingClientRect();
     const w = Math.min(440, window.innerWidth - 24);
     const left = Math.min(window.innerWidth - w - 12, Math.max(12, s.left + s.width / 2 - w / 2));
     sheet.style.setProperty('--sheet-left', `${left}px`);
     sheet.style.setProperty('--sheet-bottom', `${window.innerHeight - s.top + 8}px`);
     sheet.style.setProperty('--from', `calc(100% - 2px) ${Math.max(0, left + w - s.right)}px 0 ${Math.max(0, s.left - left)}px`);
-  }) as EventListener);
+  }
+  sheet.addEventListener('beforetoggle', ((e: ToggleEvent) => e.newState === 'open' && placeSheet()) as EventListener);
+  // The bar moves from flush to floating as the page scrolls: the open sheet stays on its island.
+  window.addEventListener('scroll', () => sheet.matches(':popover-open') && requestAnimationFrame(placeSheet), { passive: true });
 
   // ---- The launcher: this page and ViVia's other work, on Atom's rings or as rows.
   const items = [...launcher.querySelectorAll<HTMLAnchorElement>('[data-launch-item]')];
   const focusName = launcher.querySelector('[data-launch-focus]')!;
   const layout = () => {
+    // Rings need room: small screens get Atom's Simplified rows.
+    launcher.dataset.style = window.innerWidth < 640 ? 'simple' : state.launcher;
     const stage = launcher.querySelector<HTMLElement>('.launcher__stage')!;
     const r = stage.clientWidth * 0.38;
     items.forEach((a, i) => {
@@ -317,7 +367,8 @@ if (desk) {
   document.querySelector('[data-open-launcher]')?.addEventListener('click', () => {
     launcher.showModal();
     layout();
-    items[0]?.focus();
+    // showModal focuses the first item; the core keeps the page's name until the reader moves.
+    focusName.textContent = 'Atom Plasma';
   });
   launcher.querySelector('[data-close-launcher]')?.addEventListener('click', () => launcher.close());
   launcher.addEventListener('click', (e) => {
@@ -327,6 +378,11 @@ if (desk) {
     a.addEventListener('focus', () => (focusName.textContent = a.querySelector('b')?.textContent ?? ''));
     a.addEventListener('pointerenter', () => (focusName.textContent = a.querySelector('b')?.textContent ?? ''));
     a.addEventListener('keydown', (e) => {
+      if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        items[e.key === 'Home' ? 0 : items.length - 1].focus();
+        return;
+      }
       const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
       if (!step) return;
       e.preventDefault();
@@ -368,15 +424,16 @@ if (desk) {
         glass = await createGlass(canvas, desk!, bar);
         if (!glass.ok) return;
         const on = document.querySelector<HTMLElement>('.desk__img.is-on');
-        glass.setWallpaper(on === custom ? customBitmap : on?.querySelector('img') ?? null);
+        const img = on === custom ? null : on?.querySelector('img') ?? null;
+        await settled(img);
+        glass.setWallpaper(on === custom ? customBitmap : img);
         glass.setActive(!floating);
         syncGlass(buildScheme((state.look === 'custom' && customLook ? customLook : looks.find((l) => l.id === state.look) ?? looks[0]).analysis, state.mood === 'auto' ? undefined : state.mood));
       })
-      .catch(() => {});
+      .catch(() => (loadingGlass = false));
   }
 
   apply();
   place();
-  // Motion off: the bar still works, nothing glides on its own (the wallpaper cross-fade is a choice).
-  if (motionPaused()) root.classList.add('atom-still');
+
 }

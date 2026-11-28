@@ -135,8 +135,20 @@ export async function createGlass(canvas: HTMLCanvasElement, desk: HTMLElement, 
   }
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return none;
+  gl.getAttachedShaders(prog)?.forEach((sh) => gl.deleteShader(sh));
   gl.useProgram(prog);
-  const u = (name: string) => gl.getUniformLocation(prog, name);
+  const locations = new Map<string, WebGLUniformLocation | null>();
+  const u = (name: string) => {
+    if (!locations.has(name)) locations.set(name, gl.getUniformLocation(prog, name));
+    return locations.get(name)!;
+  };
+  // If the browser takes the context back (memory pressure, a GPU reset), the islands fall back to CSS.
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+    document.documentElement.removeAttribute('data-glass-live');
+  });
 
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
@@ -191,8 +203,18 @@ export async function createGlass(canvas: HTMLCanvasElement, desk: HTMLElement, 
     small.width = 240;
     small.height = Math.max(1, Math.round((240 * h) / w));
     const ctx = small.getContext('2d')!;
-    ctx.filter = 'blur(5px)';
-    ctx.drawImage(src, -8, -8, small.width + 16, small.height + 16);
+    if ('filter' in CanvasRenderingContext2D.prototype) {
+      ctx.filter = 'blur(5px)';
+      ctx.drawImage(src, -8, -8, small.width + 16, small.height + 16);
+    } else {
+      // No canvas filters (older Safari): a tiny copy scaled back up blurs nearly as well.
+      const tiny = document.createElement('canvas');
+      tiny.width = 40;
+      tiny.height = Math.max(1, Math.round((40 * h) / w));
+      tiny.getContext('2d')!.drawImage(src, 0, 0, tiny.width, tiny.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tiny, 0, 0, small.width, small.height);
+    }
     gl!.activeTexture(gl!.TEXTURE1);
     gl!.bindTexture(gl!.TEXTURE_2D, blurTex);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, small);
@@ -203,7 +225,7 @@ export async function createGlass(canvas: HTMLCanvasElement, desk: HTMLElement, 
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT);
-    if (mode === null || !active || !scheme) return;
+    if (mode === null || !active || !scheme || lost) return;
     const d = desk.getBoundingClientRect();
     const W = d.width;
     const H = d.height;
@@ -254,7 +276,7 @@ export async function createGlass(canvas: HTMLCanvasElement, desk: HTMLElement, 
     },
     setActive(on: boolean) {
       active = on;
-      document.documentElement.toggleAttribute('data-glass-live', on && mode !== null);
+      document.documentElement.toggleAttribute('data-glass-live', on && mode !== null && !lost);
       draw();
     },
     draw,
