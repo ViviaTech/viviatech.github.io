@@ -1,13 +1,15 @@
 /**
- * Loads the Aperture (scene.ts) when it can run well, and feeds it the reader's position, the pointer
- * and the text column. Nothing 3D happens during the hero's intro: the scene is fetched after the intro
+ * Loads the logo flight (scene.ts, LOGO_FLIGHT.md) when it can run well, and feeds it the reader's
+ * position, the rects it frames, the pointer, the hovered project and the text column. Nothing 3D happens during the hero's intro: the scene is fetched after the intro
  * (or the first scroll), on idle. Phones, Save-Data, reduced motion, a paused motion switch and software
  * renderers keep the page as it is (a still comes later).
  */
 import { motionPaused, onMotionChange } from '../motion';
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'about', 'projects', 'why', 'services', 'journal', 'contact', 'end'];
+const ANCHORS = ['top', 'deep', 'about', 'projects', 'why', 'services', 'journal', 'contact', 'end'];
+/** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
+const FRAMES: Record<string, string> = { top: '.hero .mark', about: '.member__photo', projects: '#projects .projects', services: '.sgroups', contact: '.cta__copy' };
 // Coarse blocks (at most 16 on screen at once): headings, the team's names and bios, lists, rows.
 const TEXT = '.hero__copy, .section-head, .member__body, .why__head, .why__list, .services__note, .cta__copy';
 
@@ -58,36 +60,68 @@ if (canvas && !off) {
 }
 
 function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
-  const anchors = ANCHORS.filter((id) => (id === 'end' ? document.querySelector('footer') : document.getElementById(id)));
+  const anchors = ANCHORS.filter((id) => id === 'deep' || (id === 'end' ? document.querySelector('footer') : document.getElementById(id)));
   const scene = createScene(canvas, anchors);
   if (!scene) return useStill();
-  document.documentElement.classList.remove('aperture-still');
+  const root = document.documentElement;
+  root.classList.remove('aperture-still');
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
+  const hero = document.querySelector<HTMLElement>('.hero');
 
   let marks: number[] = [];
   const measure = () => {
     const vh = window.innerHeight;
-    marks = anchors.map((id, i) => {
-      if (i === 0) return 0;
+    const y = window.scrollY;
+    marks = anchors.map((id) => {
+      if (id === 'top' || id === 'deep') return 0;
       const el = id === 'end' ? document.querySelector('footer')! : document.getElementById(id)!;
       const box = el.getBoundingClientRect();
       // A section's pose is reached while it's being read, not as its heading arrives.
-      return id === 'end' ? box.top + window.scrollY - vh : box.top + window.scrollY + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
+      return id === 'end' ? box.top + y - vh : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
     });
-    // Copy that sits on the open background (not inside opaque cards): the ring stays dim behind it.
-    const y = window.scrollY;
+    // Half-way between the hero and the team: the logo far back, before it frames the team.
+    const d = anchors.indexOf('deep');
+    if (d > 0) marks[d] = marks[d + 1] / 2;
+    // Each frame's rect (the union of its elements), as it sits on screen at its anchor.
+    const rects: Record<string, [number, number, number, number]> = {};
+    anchors.forEach((id, i) => {
+      const els = FRAMES[id] ? [...document.querySelectorAll<HTMLElement>(FRAMES[id])] : [];
+      if (!els.length) return;
+      const r = els.map((el) => el.getBoundingClientRect());
+      const top = Math.min(...r.map((b) => b.top)) + y - marks[i];
+      rects[id] = [Math.min(...r.map((b) => b.left)), top, Math.max(...r.map((b) => b.right)), Math.max(...r.map((b) => b.bottom)) + y - marks[i]];
+    });
+    scene.setLayout({ W: window.innerWidth, H: vh, marks, rects });
+    // Copy that sits on the open background (not inside opaque cards): the logo stays dim behind it.
     const blocks = [...document.querySelectorAll<HTMLElement>(TEXT)].map((el) => {
       const r = el.getBoundingClientRect();
       return [r.left - 12, r.top + y - 8, r.right + 12, r.bottom + y + 8] as [number, number, number, number];
     });
     scene.setBlocks(blocks);
   };
+
+  // The hero's SVG mark shows at rest at the top; the GL logo takes over as soon as the page moves,
+  // and hands back once it has settled at the top again.
+  let flying = false;
+  const fly = (on: boolean) => {
+    if (flying === on) return;
+    flying = on;
+    root.classList.toggle('logo-flight', on);
+    scene.setShown(on);
+  };
+  scene.onRest(() => {
+    if (window.scrollY <= 2) fly(false);
+  });
+
   const progress = () => {
     const y = window.scrollY;
+    if (y > 2) fly(true);
+    // The circuit fades as the logo leaves it (its traces point at where the logo was).
+    if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
     let i = 0;
     while (i < marks.length - 1 && y >= marks[i + 1]) i++;
     const span = (marks[i + 1] ?? marks[i] + 1) - marks[i];
-    scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / span))));
+    scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / (span || 1)))));
   };
   measure();
   progress();
@@ -104,7 +138,24 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       (e) => scene.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1),
       { passive: true },
     );
-    document.documentElement.addEventListener('pointerleave', () => scene.setPointer(null, null));
+    root.addEventListener('pointerleave', () => scene.setPointer(null, null));
+  }
+
+  // A hovered (or focused) project: the logo leans and turns toward it and takes its accent.
+  const grid = document.querySelector<HTMLElement>('#projects .projects');
+  for (const card of grid ? grid.querySelectorAll<HTMLElement>('.pcard') : []) {
+    const on = () => {
+      const g = grid!.getBoundingClientRect(), c = card.getBoundingClientRect();
+      const hex = getComputedStyle(card).getPropertyValue('--pcard-accent').trim();
+      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
+      const rgb = m ? ([1, 2, 3].map((k) => parseInt(m[k], 16) / 255) as [number, number, number]) : undefined;
+      scene.setFocus(c.left + c.width / 2 < g.left + g.width / 2 ? -1 : 1, rgb);
+    };
+    const off = () => scene.setFocus(0);
+    card.addEventListener('pointerenter', on);
+    card.addEventListener('pointerleave', off);
+    card.addEventListener('focusin', on);
+    card.addEventListener('focusout', off);
   }
 
   scene.setPaused(motionPaused());

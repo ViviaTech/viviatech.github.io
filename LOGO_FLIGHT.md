@@ -1,0 +1,73 @@
+# Logo flight: the homepage's backdrop is the ViVia logo itself
+
+Replaces the Aperture's machined ring (owner, 2026-11-28: "doesn't vibe"; the logo idea is the owner's).
+The engine, loader, tiers and tools of the Aperture stay; the object, material and choreography change.
+Internal names (`Aperture.astro`, `scripts/aperture/`, `data-aperture`, `?aperture=` flags) are kept to
+limit churn.
+
+## Decisions (final, taken before building)
+
+1. **It is the same logo, not a 3D logo reel.** The band, the five outer arcs and the V's two strokes, as
+   thin slabs (the SVG's proportions: `Logo.astro`), front faces painted with the SVG's own gradients
+   (emissive, so at rest it looks exactly like the flat mark), sides darker, a cool rim at grazing angles.
+   No chrome, no bevel highlights, no bloom, no particles. Depth comes from the parts separating.
+2. **Handoff in the hero.** At scroll 0 the hero's SVG mark shows, as today (intro untouched). The GL logo is
+   posed exactly over it (from the mark's rect). On the first scroll the SVG ring hides at once and the GL
+   logo takes over in the same place; it returns to the SVG when you're back at the top and it has settled.
+   The mark's glow fades out over 0.8 s. The hero's bottom fade (`.hero::after`) goes while flying, and the
+   circuit fades with scroll (gone at 60 % of the hero), since its traces point at where the logo was.
+3. **Poses are written in screen space** (centre x/y and band radius in CSS px, from the viewport or a
+   measured rect at that section's anchor), converted to camera depth per frame. Framing poses are
+   **pinned**: while a section is read, the logo moves with the page (`pin` 0..1), so a frame stays a frame.
+4. **Choreography** (anchors in `scripts/aperture/index.ts`):
+
+   | Anchor | Pose |
+   |---|---|
+   | top (hero) | exactly the SVG mark, pinned to the page |
+   | deep (half-way out of the hero) | centred, big (r = 0.42 H), tilted back 18°, dimmer, parts a little apart in depth |
+   | about | the V frames the team photos: its mouth 1.2× the photo row's width, its top just above the photos; the ring mostly off-screen |
+   | projects | the ring encircles the two cards (r = half the grid width), face-on, slightly tilted; **hover**: the ring turns 40° and the logo leans 10° toward the hovered card, and its light takes that project's accent |
+   | why | the ring turns edge-on into a horizon under the list |
+   | services | exploded view: parts fly apart horizontally, the left half behind/around Technology, the right half around Online presence |
+   | journal | far away, small, upper right, dim |
+   | contact | whole again, face-on: the ring frames "Let's Make Something Happen" (copy in the ring's dark centre), the V pushed back in depth and dim: the page ends where it began |
+   | end (footer) | as contact, dimmer |
+
+5. **Spin turns only the ring** (band + arcs, arcs on a lagging "iris" spring as before). The V stays upright.
+6. **Readability**: unchanged mechanism (brightness cap behind text blocks, fog with distance); background
+   poses run at exposure 0.45–0.85.
+7. **Tiers unchanged**: phones, Save-Data, reduced motion, paused motion and software GL get still layers
+   rendered from the scene (`tools/stills.mjs`, `?aperture=now,force,still`), now layer 1 = ring, layer 2 = V,
+   at the "deep" pose. Motion switch, pause off-screen/hidden, 2.6 MP cap all stay.
+8. **Budget**: ≤ 3 ms/frame at 1440p on the 680M; deferred JS ≤ 12 KB gzip.
+
+## Files
+
+- `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
+- `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
+  class `html.logo-flight`, circuit fade (`--hero-fade`).
+- `src/components/Aperture.astro`: CSS for the handoff (hide `.mark .ring`, fade glow, hero bottom fade,
+  circuit fade); still layers.
+- Stills: `src/assets/aperture/{landscape,portrait}-{band,arcs}.png` (band = ring, arcs = V), from
+  `redesign/tools/logostills.mjs`. Screenshots per anchor: `redesign/tools/logoshots.mjs <out> [w] [h] [ids]`
+  (`STATE=1` prints `__aperture.state()`).
+
+## Status
+
+- [x] Decisions
+- [x] scene.ts: parts, shader, poses, focus
+- [x] index.ts: anchors/rects, hover, handoff, circuit fade
+- [x] Aperture.astro CSS for the handoff
+- [x] Tune poses from screenshots at 1440×900 (first pass; shots in `redesign/shots/logo/`)
+- [ ] Tune at 2560×1440, 1024×768 and in a real browser (owner's eye)
+- [x] Stills regenerated
+- [x] `npm run build`, `npm run verify:ui`, GPU bench (680M 0.66–0.85 ms at 1440p)
+- [ ] Lighthouse home
+- [x] Docs: REDESIGN_LOG.md entry, README "Aperture" wording
+- [ ] Commit (owner pushes)
+
+## How to check (workspace `~/Projects/vivia/redesign/tools/`)
+
+- Preview: user unit `vivia-preview` (README / notes). Force the scene in headless Chromium with
+  `?aperture=now,force` (SwiftShader), e.g. `node apscroll.mjs <outdir> 1440 900 16`.
+- `window.__aperture.pose({...})` renders one exact pose; `bench.mjs` measures GPU time.

@@ -76,11 +76,11 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
             ))
           }
         </ol>
-        <footer class="sgroup__foot">
+        <div class="sgroup__foot">
           <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
             {t({ en: 'Discuss your case', pt: 'Falar do seu caso' })} <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
-        </footer>
+        </div>
       </article>
 
       <article class="sgroup" id="online-presence" aria-labelledby="services-presence" data-tint="pink" data-spot data-lit>
@@ -106,12 +106,12 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
           }
         </ol>
         <p class="sgroup__together">{PRESENCE.together}</p>
-        <footer class="sgroup__foot">
+        <div class="sgroup__foot">
           <a class="btn btn--ghost" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
             {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
           <a class="link-arrow" href={L('/services/#websites')}>{t({ en: 'How it works', pt: 'Como funciona' })}</a>
-        </footer>
+        </div>
       </article>
     </div>
 

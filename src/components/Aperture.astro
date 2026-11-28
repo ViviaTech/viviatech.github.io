@@ -1,10 +1,11 @@
 ---
 /**
- * The homepage's backdrop: one colossal machined ring the camera flies past as you read
- * (scripts/aperture/). Decorative; the page reads the same without it.
+ * The homepage's backdrop: the ViVia logo itself, which lifts off the hero as you scroll and frames
+ * each section from behind (scripts/aperture/, LOGO_FLIGHT.md). Decorative; the page reads the same
+ * without it.
  *
  * Where the live scene doesn't run (phones, Save-Data, reduced motion, a paused motion switch, no
- * hardware WebGL2), two still layers of the same ring stand in, rendered from the scene itself
+ * hardware WebGL2), two still layers of the same logo (the ring, the V) stand in, rendered from the scene itself
  * (tools: ?aperture=now,force,still). They drift apart a little as the page scrolls, for depth, and
  * stay still under reduced motion. They're only fetched for those visitors.
  */
@@ -66,6 +67,23 @@ const layers = [
   .aperture:global(.is-on) {
     opacity: 1;
     transition: opacity 2.4s ease;
+  }
+
+  /* The handoff (scripts/aperture/index.ts): while the logo flies, the hero's SVG ring hides (the GL
+     logo is drawn exactly where it was), its glow fades, the hero's bottom fade goes and the circuit
+     fades with the scroll, since its traces point at where the logo was. */
+  :global(html.logo-flight .hero .mark .ring) {
+    visibility: hidden;
+  }
+
+  :global(html.logo-flight .hero .mark)::before,
+  :global(html.logo-flight .hero)::after {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  :global(html.logo-flight .hero .circuit) {
+    opacity: var(--hero-fade, 1);
   }
 
   /* The page's own background moves to <html>, so the ring can sit between it and the content. */

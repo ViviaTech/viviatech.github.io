@@ -244,3 +244,14 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 
 ## Unfinished / open
 - GitHub Dependabot reports 3 vulnerabilities (1 moderate, 2 low) on main: check `npm audit` in M8.
+
+### Logo flight replaces the Aperture ring (2026-11-28)
+- Owner didn't like the machined ring; a contour-field / thread lab (`redesign/tools/bglab/`) was "not bad"
+  but too passive. Owner's idea, built as specified in `LOGO_FLIGHT.md`: the logo itself lifts off the hero
+  and frames each section. Same engine, loader, tiers and tools; new parts (band halves, five arcs, the V's
+  two strokes as thin slabs with the SVG's gradients), screen-space poses pinned to their sections,
+  project hover (lean, turn, accent), seamless SVG→GL handoff (`html.logo-flight`), circuit fades with scroll.
+- Measured: 680M 0.66–0.85 ms/frame at 2560×1440. Stills re-rendered (`tools/logostills.mjs`).
+- Homepage services: two side-by-side panels with display-size titles (−45 % height). Their foot is a
+  `div`: a `<footer>` there was picked up as the page footer by `querySelector('footer')`.
+

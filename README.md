@@ -125,11 +125,11 @@ The Journal page, homepage, related articles, RSS feed and sitemap update themse
 | Product page layout | `src/layouts/ProjectPage.astro` |
 | Retired URLs | `redirects` in `astro.config.mjs`, stubs in `public/` |
 
-## Motion, transitions and the Aperture
+## Motion, transitions and the logo flight
 
-- **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default, the visitor's choice (footer, hero) wins and is remembered. The circuit, the Aperture and the service drawings follow it.
+- **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default, the visitor's choice (footer, hero) wins and is remembered. The circuit, the logo flight and the service drawings follow it.
 - **Page transitions**: cross-document view transitions (Chrome, Edge, Safari) with a card → hero morph (`data-morph`, `data-morph-source`, `data-morph-target`); Firefox gets a short entrance (`html.enter`). Links prefetch on hover (speculation rules, or `enhance.ts`).
-- **The Aperture** (`scripts/aperture/`, `components/Aperture.astro`): the homepage's colossal ring, raw WebGL2. Poses per section are in `scene.ts` (`POSES`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`), re-rendered with `?aperture=now,force,still` and the redesign tools' `stills.mjs`.
+- **The logo flight** (`scripts/aperture/`, `components/Aperture.astro`, spec in `LOGO_FLIGHT.md`): the ViVia logo itself, raw WebGL2. It takes over from the hero's SVG mark on the first scroll and frames each section (the V around the team, the ring around the projects and turning toward the hovered one, an exploded view around the services, the ring around the invitation). Poses are in screen space in `scene.ts` (`poseFor`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times, `__aperture.state()` and `__aperture.pose({...})` help tuning. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`: ring, V), re-rendered with `?aperture=now,force,still` and the redesign tools' `logostills.mjs`.
 - **Services** come from `src/data/services.ts` (homepage section and `/services/`).
 
 ## The circuit
