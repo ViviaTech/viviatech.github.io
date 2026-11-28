@@ -242,8 +242,8 @@ function haloAxial(mesh: Mesh, radius: number, z0: number, z1: number, a0: numbe
 
 interface Part {
   mesh: Mesh;
-  /** 0: ring (band, arcs), 1: V, 2: additive optical bloom ribbon along the band's light channel. */
-  kind: 0 | 1 | 2;
+  /** 0: ring (band, arcs), 1: V, 2: band additive optical bloom, 3: V additive backlight bloom. */
+  kind: 0 | 1 | 2 | 3;
   /** Scatter offset in Services: x scales with p.ex * BAND_R, y with BAND_R, z in world units. */
   scatterPos: Vec3;
   /** Gentle 3D tumble angles (degrees) when scattered in Services. */
@@ -292,10 +292,14 @@ function parts(): Part[] {
     haloAxial(mesh, BAND_R, BAND_D / 2 - 0.06, BAND_D / 2 + 1.65, a0, a1, 180);
     out.push({ mesh, kind: 2, scatterPos, scatterRot, phase, arc: false });
   }
-  // The V is one piece: both strokes in one mesh (last solid part, so docked V depth-clear stays clean).
+  // The V is one piece: both strokes in one mesh, backed by an additive SDF optical backlight quad.
   const v = make();
   for (const poly of V_SVG) prism(v, poly, 0.07);
   out.push({ mesh: v, kind: 1, scatterPos: [0, 0, 0], scatterRot: [-8, -14, 4], phase: 4.1, arc: false });
+  const vh = make();
+  const vz = -V_D / 2 + 0.01;
+  quad(vh, [[-7.4, -8.0, vz], [7.4, -8.0, vz], [7.4, 7.2, vz], [-7.4, 7.2, vz]], [0, 0, 1]);
+  out.push({ mesh: vh, kind: 3, scatterPos: [0, 0, 0], scatterRot: [-8, -14, 4], phase: 4.1, arc: false });
   return out;
 }
 
@@ -339,6 +343,19 @@ float ggx(float ndh,float a){
   float a2=a*a,d=ndh*ndh*(a2-1.)+1.;
   return a2/(3.14159*d*d+1e-5);
 }
+// Exact 2D signed distance to a convex quad, for the V's backlit optical bloom halo.
+float sdQuad(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d){
+  vec2 v[4]=vec2[4](a,b,c,d);
+  float dd=dot(p-a,p-a),s=1.;
+  for(int i=0,j=3;i<4;j=i,i++){
+    vec2 e=v[j]-v[i],w=p-v[i];
+    vec2 k=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);
+    dd=min(dd,dot(k,k));
+    bvec3 cond=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x);
+    if(all(cond)||all(not(cond)))s*=-1.;
+  }
+  return s*sqrt(dd);
+}
 void main(){
   vec3 N=normalize(vNor),V=normalize(uCam-vPos);
   if(dot(N,V)<0.)N=-N;
@@ -353,24 +370,31 @@ void main(){
   float r=length(vLocal.xy);
   float hd=${(BAND_D / 2).toFixed(4)};
   float ysvg=-vLocal.y*(uKind==2?${BAND_R.toFixed(2)}/max(r,1e-4):1.)*${U.toFixed(1)};
-  vec3 g=uKind==1?vee(clamp((ysvg+140.)/308.,0.,1.)):ring(clamp((ysvg+368.)/736.,0.,1.));
+  vec3 g=(uKind==1||uKind==3)?vee(clamp((ysvg+140.)/308.,0.,1.)):ring(clamp((ysvg+368.)/736.,0.,1.));
   vec3 ch=mix(g,uAccent,uAccentMix);
-  // Pass 2: 3D additive multi-scale optical bloom radiating from the band's inner light channel.
-  if(uKind==2){
-    float isAx=1.-step(.5,abs(vLocalNor.z));
-    float d=length(vec2(r-${BAND_R.toFixed(2)},vLocal.z-hd));
-    float maxD=mix(2.35,1.65,isAx);
-    float edge=smoothstep(maxD,maxD*.44,d);
-    float bCore=exp(-pow(d/.13,2.))*.44;
-    float bInner=exp(-pow(d/.34,2.))*.26;
-    float bMid=exp(-pow(d/.78,2.))*.135;
-    float bAura=exp(-pow(d/1.42,2.))*.055;
+  // Additive multi-scale optical bloom: pass 2 for the band's channel, pass 3 for the V's backlit perimeter.
+  if(uKind==2||uKind==3){
+    float d,edge,amp;
+    if(uKind==2){
+      float isAx=1.-step(.5,abs(vLocalNor.z));
+      d=length(vec2(r-${BAND_R.toFixed(2)},vLocal.z-hd));
+      float maxD=mix(2.35,1.65,isAx);
+      edge=smoothstep(maxD,maxD*.44,d);
+      amp=mix(1.,smoothstep(0.,.95,abs(vLocal.x)),uScatter)*pow(ndv,1.5);
+    }else{
+      float sd=min(sdQuad(vLocal.xy,${V_SVG[0].map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')}),sdQuad(vLocal.xy,${V_SVG[1].map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')}));
+      d=max(sd,0.);
+      edge=smoothstep(2.15,.9,d);
+      amp=mix(.9,1.15,uVGlow)*(.35+.65*pow(ndv,1.2));
+    }
+    float bCore=exp(-pow(d/.14,2.))*.44;
+    float bInner=exp(-pow(d/.36,2.))*.26;
+    float bMid=exp(-pow(d/.80,2.))*.13;
+    float bAura=exp(-pow(d/1.45,2.))*.052;
     vec3 rich=pow(max(ch,vec3(1e-4)),vec3(1.22));
     vec3 deep=pow(max(ch,vec3(1e-4)),vec3(1.38));
     vec3 glow=(mix(ch,vec3(.92,.98,1.),.42)*bCore+ch*bInner+rich*bMid+deep*bAura)*edge;
-    float viewW=pow(ndv,1.5);
-    float cut=mix(1.,smoothstep(0.,.95,abs(vLocal.x)),uScatter);
-    glow*=cut*viewW*(1.-uFlat)*uExposure;
+    glow*=amp*(1.-uFlat)*uExposure;
     float dist=length(uCam-vPos);
     glow*=exp(-max(dist-uFogNear,0.)*uFog);
     vec2 f=gl_FragCoord.xy;float m=0.;
@@ -439,11 +463,19 @@ void main(){
   float tk=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
   float marks=ticks(a+18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
   col+=front*(tk*((.014+pow(ndh,10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+ch*.12)+marks*mix(ch,vec3(.9,.97,1.),.22)*.42);
-  // V: subtle gradient edge catch in mid-page poses; luminous colored glow when solo in Contact/End.
-  float vFace=step(.9,nz),vBev=step(.3,nz)*(1.-vFace),vSide=1.-vFace-vBev;
+  // V: keep the front face dark brushed metallic at all times; light the extruded side walls & back
+  // perimeter like the glowing inner channel on the ring, with a crisp backlit rim on the front bevel.
+  float vFront=step(.9,vLocalNor.z);
+  float vFrontBev=step(.25,vLocalNor.z)*(1.-vFront);
+  float vBack=step(vLocalNor.z,-.25);
+  float vSide=1.-vFront-vFrontBev-vBack;
   float isV=float(uKind==1);
-  col+=isV*vBev*ch*(.08+.14*pow(ndh,6.))*.68;
-  col+=isV*uVGlow*(vFace*ch*.42+vBev*mix(ch,vec3(.92,.97,1.),.18)*1.02+vSide*ch*.2+pow(1.-ndv,3.)*ch*.48);
+  float vAmp=mix(.92,1.15,uVGlow);
+  float vCore=exp(-pow((vLocal.z+.1)/.085,2.));
+  vec3 vHot=mix(ch,vec3(.95,.99,1.),vCore*.58);
+  float backGlow=smoothstep(.16,-.06,vLocal.z);
+  col=mix(col,vHot*(.98+.48*vCore)*vAmp,isV*(vSide*(.42+.58*backGlow)+vBack));
+  col+=isV*vFrontBev*mix(ch,vec3(.9,.97,1.),.22)*(.26+.18*uVGlow);
   // At rest in the hero, and when the V docks as a letter in the heading: the flat, full-light mark.
   col=mix(col,g*(.96+.14*outerBev)+vec3(pow(ndh,24.)*.04),uFlat);
   col*=uExposure;
@@ -655,35 +687,45 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !/aperture=[^&]*force/.test(location.search)) return null;
   gl.getExtension('KHR_parallel_shader_compile');
 
-  const prog = gl.createProgram()!;
-  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
-    const sh = gl.createShader(type)!;
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    gl.attachShader(prog, sh);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  const u: Record<string, WebGLUniformLocation | null> = {};
-  for (let i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) {
-    const name = gl.getActiveUniform(prog, i)!.name;
-    u[name] = gl.getUniformLocation(prog, name);
-  }
+  const partData = parts();
+  let prog!: WebGLProgram;
+  let u: Record<string, WebGLUniformLocation | null> = {};
+  let meshes: (Part & { vao: WebGLVertexArrayObject; count: number })[] = [];
 
-  const meshes = parts().map((part) => {
-    const vao = gl.createVertexArray()!;
-    gl.bindVertexArray(vao);
-    for (const [loc, data] of [[0, part.mesh.pos], [1, part.mesh.nor]] as const) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+  function setup() {
+    const p = gl!.createProgram();
+    if (!p) return false;
+    for (const [type, src] of [[gl!.VERTEX_SHADER, VERT], [gl!.FRAGMENT_SHADER, FRAG]] as const) {
+      const sh = gl!.createShader(type)!;
+      gl!.shaderSource(sh, src);
+      gl!.compileShader(sh);
+      gl!.attachShader(p, sh);
     }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(part.mesh.idx), gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
-    return { ...part, vao, count: part.mesh.idx.length };
-  });
+    gl!.linkProgram(p);
+    if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) return false;
+    prog = p;
+    u = {};
+    for (let i = 0, n = gl!.getProgramParameter(prog, gl!.ACTIVE_UNIFORMS); i < n; i++) {
+      const name = gl!.getActiveUniform(prog, i)!.name;
+      u[name] = gl!.getUniformLocation(prog, name);
+    }
+    meshes = partData.map((part) => {
+      const vao = gl!.createVertexArray()!;
+      gl!.bindVertexArray(vao);
+      for (const [loc, data] of [[0, part.mesh.pos], [1, part.mesh.nor]] as const) {
+        gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+        gl!.bufferData(gl!.ARRAY_BUFFER, new Float32Array(data), gl!.STATIC_DRAW);
+        gl!.enableVertexAttribArray(loc);
+        gl!.vertexAttribPointer(loc, 3, gl!.FLOAT, false, 0, 0);
+      }
+      gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, gl!.createBuffer());
+      gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, new Uint32Array(part.mesh.idx), gl!.STATIC_DRAW);
+      gl!.bindVertexArray(null);
+      return { ...part, vao, count: part.mesh.idx.length };
+    });
+    return true;
+  }
+  if (!setup()) return null;
 
   // ?aperture=still (tools only): render the fallback stills, layer by layer, on black.
   const still = /aperture=[^&]*still/.test(location.search);
@@ -782,6 +824,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   }
 
   function draw() {
+    if (!width || !height || gl!.isContextLost()) return;
     updateRects();
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(BG[0], BG[1], BG[2], 1);
@@ -801,7 +844,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const vAt = place(vcx, vcy, vr);
     const vReach = Math.hypot(vAt[0], vAt[1], vAt[2] - EYE_Z);
     const sc = Math.max(0, Math.min(1, p.scatter));
-    const vPart = meshes[meshes.length - 1];
+    const vPart = meshes.find((m) => m.kind === 1)!;
     const vBobX = sc * Math.sin(floatT * 0.52 + vPart.phase) * 0.42;
     const vBobY = sc * Math.cos(floatT * 0.41 + vPart.phase * 1.2) * 0.52;
     const vBobZ = sc * Math.sin(floatT * 0.34 + vPart.phase * 0.8) * 0.35;
@@ -838,17 +881,27 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     const vFogNear = Math.max(4, vReach - 7 * (1 - vClear)) + 2 * vClear;
     gl!.uniform1f(u.uVGlow, vGlow);
     gl!.uniform1f(u.uScatter, sc);
-    // Normally draw all solids (ring, arcs, V) before additive bloom; when V docks on the heading
-    // (vf > 0.2), draw V last after clearing depth so neither the ring nor its bloom occludes the letter.
+    // Normally draw all solids (ring, arcs, V) before additive bloom (ring bloom, V backlight); when V
+    // docks on the heading (vf > 0.2), draw V after clearing depth so neither the ring nor its bloom occludes it.
     const drawOrder =
       vf > 0.2
-        ? [...meshes.filter((m) => m.kind === 0), ...meshes.filter((m) => m.kind === 2), ...meshes.filter((m) => m.kind === 1)]
-        : [...meshes.filter((m) => m.kind !== 2), ...meshes.filter((m) => m.kind === 2)];
+        ? [
+            ...meshes.filter((m) => m.kind === 0),
+            ...meshes.filter((m) => m.kind === 2),
+            ...meshes.filter((m) => m.kind === 1),
+            ...meshes.filter((m) => m.kind === 3),
+          ]
+        : [
+            ...meshes.filter((m) => m.kind === 0),
+            ...meshes.filter((m) => m.kind === 1),
+            ...meshes.filter((m) => m.kind === 2),
+            ...meshes.filter((m) => m.kind === 3),
+          ];
     for (const part of drawOrder) {
-      const isV = part.kind === 1;
-      const isHalo = part.kind === 2;
+      const isV = part.kind === 1 || part.kind === 3;
+      const isHalo = part.kind === 2 || part.kind === 3;
       const shown = isV ? showV : showRing;
-      if (isHalo && (!shown || flat >= 0.99)) continue;
+      if (isHalo && (!shown || (isV ? vFlat : flat) >= 0.99)) continue;
       if (isHalo) {
         gl!.enable(gl!.BLEND);
         gl!.blendFunc(gl!.ONE, gl!.ONE);
@@ -860,7 +913,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       let m: Mat4;
       if (isV) {
         // When lifting out toward the heading, clear depth so the background ring never occludes the docked V.
-        if (vf > 0.2) gl!.clear(gl!.DEPTH_BUFFER_BIT);
+        if (part.kind === 1 && vf > 0.2) gl!.clear(gl!.DEPTH_BUFFER_BIT);
         m = vee;
       } else {
         const spin = deg((part.arc ? arcSpin : p.spin) + focus[1]);
@@ -953,8 +1006,9 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
 
   function resize() {
     const ratio = still ? 2 : Math.min(window.devicePixelRatio || 1, 1.5);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+    width = canvas.clientWidth || window.innerWidth;
+    height = canvas.clientHeight || window.innerHeight;
+    if (!width || !height) return;
     // At most ~2.6 megapixels of backing store.
     const scale = still ? 1 : Math.min(1, Math.sqrt(2_600_000 / (width * height * ratio * ratio)));
     dpr = ratio * scale;
@@ -963,6 +1017,19 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     draw();
   }
 
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  const onContextRestored = () => {
+    if (setup()) {
+      resize();
+      wake();
+    }
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
   document.addEventListener('visibilitychange', wake);
   resize();
 
@@ -1026,6 +1093,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     },
     destroy() {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       document.removeEventListener('visibilitychange', wake);
       gl!.getExtension('WEBGL_lose_context')?.loseContext();
     },

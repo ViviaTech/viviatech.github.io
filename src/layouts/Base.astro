@@ -70,6 +70,7 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
   <body>
     <a class="skip" href="#main">{t({ en: 'Skip to content', pt: 'Saltar para o conteúdo' })}</a>
     <Header project={project} />
+    <slot name="backdrop" />
     <main id="main">
       <slot />
     </main>

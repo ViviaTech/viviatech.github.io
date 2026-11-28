@@ -76,8 +76,8 @@
     ::view-transition-new(morph) { animation-duration: 700ms; height: 100%; object-fit: cover; }
 
     /* Firefox only has same-document transitions: the new page simply settles in (never on the first
-       visit, never delaying a navigation). The class comes from the prepaint script in Base.astro. */
-    html.enter main { animation: page-enter 320ms var(--ease) both; }
+       visit, never delaying a navigation). `backwards` only so `translate` releases <main> once done. */
+    html.enter main { animation: page-enter 320ms var(--ease) backwards; }
   }
 
   @keyframes vt-leave { to { opacity: 0; } }

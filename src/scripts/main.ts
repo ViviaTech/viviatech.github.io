@@ -282,7 +282,8 @@ window.addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTr
   const target = document.querySelector<HTMLElement>('[data-morph-target]');
   if (!event.viewTransition || !target || wanted !== location.pathname) return;
   target.style.viewTransitionName = 'morph';
-  event.viewTransition.finished.finally(() => (target.style.viewTransitionName = ''));
+  const clear = () => { target.style.viewTransitionName = ''; };
+  event.viewTransition.finished.then(clear, clear);
 }) as EventListener);
 
 // Enhancements that can wait until the browser is idle: the gliding nav underline, card tilt,

@@ -130,19 +130,26 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
     const span = (marks[i + 1] ?? marks[i] + 1) - marks[i];
     scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / (span || 1)))));
   };
+  const sync = () => {
+    scene.resize();
+    measure();
+    progress();
+  };
   measure();
   progress();
   addEventListener('scroll', progress, { passive: true });
+  addEventListener('resize', sync, { passive: true });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) sync();
+  });
   // Web fonts move the headings (and the letter the V lands on): measure again once they're in.
   document.fonts?.ready.then(() => {
     measure();
     progress();
   });
-  new ResizeObserver(() => {
-    scene.resize();
-    measure();
-    progress();
-  }).observe(document.body);
+  const ro = new ResizeObserver(sync);
+  ro.observe(document.body);
+  ro.observe(canvas);
 
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     addEventListener(

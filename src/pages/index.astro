@@ -24,7 +24,7 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
 ---
 
 <Base>
-  <Aperture />
+  <Aperture slot="backdrop" />
   <Hero />
 
   <section class="section section--team" id="about" aria-labelledby="team-title" data-tint="cyan">

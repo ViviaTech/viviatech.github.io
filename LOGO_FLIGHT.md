@@ -117,6 +117,19 @@ limit churn.
   including `.section-head--split > p`). Draw order keeps docked V (`vf > 0.2`) crisp on top after
   restoring `depthMask(true)` before `DEPTH_BUFFER_BIT` clear.
 
+## Round 8 (owner feedback, 2026-11-28)
+
+- **Subpage → home navigation fix:** moved `<Aperture />` out of `<main>` via a `<slot name="backdrop" />`
+  in `Base.astro` and switched `html.enter main` in `base.css` from `both` to `backwards` so Firefox/Zen
+  same-origin entrance animations (`translate: 0 8px`) can never turn `<main>` into a containing block
+  that stretches the `position: fixed` canvas to full document height (~7400 px), crushes `dpr`, and
+  scrolls the logo off-screen with the hero. Also added `window` `resize` + `canvas` `ResizeObserver`,
+  BFCache `pageshow` re-sync, and `webglcontextlost`/`webglcontextrestored` recovery in `scene.ts`/`index.ts`.
+- **Backlit dark-metallic V:** kept the V's front face pure dark brushed obsidian-titanium at all times
+  (once lifted off the hero and when not docked as the heading letter), lit its extruded side walls and
+  back perimeter with an incandescent ViVia gradient core matching the ring's glowing line, and backed it
+  with an exact 2D convex-quad SDF additive optical bloom quad (`kind: 3`).
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).
