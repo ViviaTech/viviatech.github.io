@@ -34,7 +34,6 @@ const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
               <b>{t({ en: 'Next', pt: 'Seguinte' })}</b> {t({ en: `Also by ViVia · ${nextAt + 1} of ${projects.length}`, pt: `Também da ViVia · ${nextAt + 1} de ${projects.length}` })}
             </p>
             <h2 id="next-title">{next.name}</h2>
-            <p class="next__question">{next.question}</p>
             <p class="next__summary">{next.summary}</p>
             <span class="link-arrow next__go">{t({ en: `Explore ${next.name}`, pt: `Explorar ${next.name}` })}</span>
           </div>
@@ -96,16 +95,9 @@ const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
     font-size: var(--fs-h2);
   }
 
-  .next__question {
-    margin-top: var(--s-4);
-    color: var(--text);
-    font-size: var(--fs-lead);
-    text-wrap: balance;
-  }
-
   .next__summary {
     margin-top: var(--s-4);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-lead);
   }
 
   .next__go {

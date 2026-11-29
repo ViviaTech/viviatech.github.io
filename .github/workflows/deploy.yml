@@ -3,6 +3,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    # Refresh project release versions and latest developments from GitHub twice daily.
+    - cron: '0 6,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,6 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync latest project releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-releases.mjs --soft
       # Runs `npm run build`: router tests, type check, then the Astro build.
       - uses: withastro/action@v6
 

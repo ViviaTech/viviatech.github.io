@@ -782,12 +782,6 @@ html:has(.atomlab) body {
   white-space: nowrap;
 }
 
-/* Subtle architectural sticky left column on #release */
-.product--atomplasma #release .release > :first-child {
-  position: sticky;
-  top: calc(var(--header) + var(--s-8));
-}
-
 /* ---- #install: sticky channel & rollback blueprint + machined guide ------------------------- */
 
 .install-layout {
@@ -1324,13 +1318,6 @@ html:has(.atomlab) body {
   font-size: 0.9375rem;
 }
 
-.action-card__foot {
-  margin-top: auto;
-  padding-top: var(--s-3);
-  color: var(--text-3);
-  font: 400 0.72rem / 1 var(--mono);
-}
-
 /* ---- Responsive layouts --------------------------------------------------------------------- */
 
 @media (hover: none) {
@@ -1347,8 +1334,7 @@ html:has(.atomlab) body {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .install-aside,
-  .product--atomplasma #release .release > :first-child {
+  .install-aside {
     position: static;
   }
 }

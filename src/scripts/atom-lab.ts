@@ -403,14 +403,67 @@ if (lab) {
     }, 120);
   });
 
-  // ---- Interactive release channel selector in #install (updates the channel command live).
+  // ---- Release channels: keep #install's channel card and #release's per-channel tabs in sync.
   const channelCard = document.querySelector<HTMLElement>('[data-channel-card]');
   const channelOut = channelCard?.querySelector<HTMLElement>('[data-channel-out]');
+  const channelVer = channelCard?.querySelector<HTMLElement>('[data-channel-ver]');
   const channelButtons = [...(channelCard?.querySelectorAll<HTMLButtonElement>('[data-channel]') ?? [])];
+
+  const releaseRoot = document.querySelector<HTMLElement>('[data-release-root]');
+  const relVer = releaseRoot?.querySelector<HTMLElement>('[data-rel-version]');
+  const relDate = releaseRoot?.querySelector<HTMLTimeElement>('[data-rel-date]');
+  const relTabs = [...(releaseRoot?.querySelectorAll<HTMLButtonElement>('[data-rel-tab]') ?? [])];
+
+  let syncingChannel = false;
+
+  const setInstallChannel = (ch: string) => {
+    const match = channelButtons.find((b) => b.dataset.channel === ch);
+    if (!match) return;
+    channelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === match)));
+    if (channelOut && match.dataset.channelCmd) channelOut.textContent = match.dataset.channelCmd;
+    if (channelVer && match.dataset.channelVersion) channelVer.textContent = `v${match.dataset.channelVersion}`;
+  };
+
+  const syncReleaseHeader = (ch: string) => {
+    const tab = relTabs.find((b) => b.dataset.relTab === ch);
+    if (!tab) return;
+    if (relVer && tab.dataset.relVer) relVer.textContent = tab.dataset.relVer;
+    if (relDate && tab.dataset.relDay) {
+      relDate.textContent = tab.dataset.relDay;
+      if (tab.dataset.relIso) relDate.dateTime = tab.dataset.relIso;
+    }
+  };
+
   channelButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      channelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      if (channelOut && btn.dataset.channelCmd) channelOut.textContent = btn.dataset.channelCmd;
+      const ch = btn.dataset.channel;
+      if (!ch) return;
+      setInstallChannel(ch);
+      if (syncingChannel) return;
+      const tab = relTabs.find((b) => b.dataset.relTab === ch);
+      if (tab && tab.getAttribute('aria-selected') !== 'true') {
+        syncingChannel = true;
+        tab.click();
+        syncingChannel = false;
+      }
+    });
+  });
+
+  releaseRoot?.addEventListener('tabchange', ((e: CustomEvent<string>) => {
+    const ch = e.detail;
+    if (!ch) return;
+    syncReleaseHeader(ch);
+    if (!syncingChannel) {
+      syncingChannel = true;
+      setInstallChannel(ch);
+      syncingChannel = false;
+    }
+  }) as EventListener);
+
+  releaseRoot?.querySelectorAll<HTMLAnchorElement>('[data-rel-install]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const ch = link.dataset.relInstall;
+      if (ch) setInstallChannel(ch);
     });
   });
 

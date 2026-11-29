@@ -24,13 +24,13 @@ const round = (v: unknown): unknown =>
   typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : Array.isArray(v) ? v.map(round) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v;
 
 const MATERIALS = [
-  ['solid', 'Solid', t({ en: 'Opaque tonal gradient from Atom’s generated surface ladder.', pt: 'Gradiente tonal opaco a partir da escala de superfícies do Atom.' })],
-  ['satin', 'Satin', t({ en: 'Subtle top sheen and fine micro-grain over the tonal surface.', pt: 'Brilho superior subtil e microgrão fino sobre a superfície tonal.' })],
-  ['aurora', 'Aurora', t({ en: 'Three-accent silk mesh blending primary, secondary and tertiary over frosted wallpaper.', pt: 'Malha sedosa com as três cores de destaque sobre o fundo fosco.' })],
-  ['matte', 'Sanded glass', t({ en: 'Fine grain layered with translucent blur for a soft architectural finish.', pt: 'Grão fino combinado com desfoque translúcido para um acabamento suave.' })],
-  ['blur', 'Blur', t({ en: 'Deep Gaussian backdrop blur letting the wallpaper’s color bleed through cleanly.', pt: 'Desfoque profundo que deixa a cor do papel de parede atravessar com clareza.' })],
-  ['clear', 'Clear', t({ en: 'Minimal contrast veil with crisp hairline framing and no heavy blur.', pt: 'Véu mínimo de contraste com moldura fina e sem desfoque pesado.' })],
-  ['liquid', 'Liquid glass', t({ en: 'Single-pass GPU shader: Snell refraction, Cauchy RGB dispersion and Schlick Fresnel.', pt: 'Shader GPU de passagem única: refração de Snell, dispersão RGB de Cauchy e Fresnel.' })],
+  ['solid', 'Solid', t({ en: 'Opaque tonal gradient from the surface ladder.', pt: 'Gradiente tonal opaco da escala de superfícies.' })],
+  ['satin', 'Satin', t({ en: 'Soft top sheen with fine micro-grain.', pt: 'Brilho superior suave com microgrão fino.' })],
+  ['aurora', 'Aurora', t({ en: 'Three-accent silk mesh over frosted wallpaper.', pt: 'Malha sedosa com as três cores sobre o fundo.' })],
+  ['matte', 'Sanded glass', t({ en: 'Fine grain layered with translucent blur.', pt: 'Grão fino com desfoque translúcido.' })],
+  ['blur', 'Blur', t({ en: 'Deep backdrop blur tinted by the wallpaper.', pt: 'Desfoque profundo com a cor do papel de parede.' })],
+  ['clear', 'Clear', t({ en: 'Light contrast veil with hairline framing.', pt: 'Véu leve de contraste com moldura fina.' })],
+  ['liquid', 'Liquid glass', t({ en: 'GPU shader: Snell refraction, RGB dispersion, Fresnel.', pt: 'Shader GPU: refração de Snell, dispersão RGB e Fresnel.' })],
 ] as const;
 
 const MOODS = [
@@ -120,8 +120,8 @@ const RAMP_STEPS = [
     <div class="atomlab__engine">
       <div class="lab-block">
         <div class="lab-block__head">
-          <p class="lab-label">{t({ en: 'Extracted accents (3)', pt: 'Cores de destaque extraídas (3)' })}</p>
-          <span class="lab-hint">{t({ en: 'Click any swatch to copy hex', pt: 'Clique para copiar o hex' })}</span>
+          <p class="lab-label">{t({ en: 'Extracted accents (3)', pt: 'Cores extraídas (3)' })}</p>
+          <span class="lab-hint">{t({ en: 'Click to copy', pt: 'Clique para copiar' })}</span>
         </div>
         <div class="accents">
           {
@@ -273,8 +273,8 @@ const RAMP_STEPS = [
   <p class="atomlab__privacy">
     {
       t({
-        en: 'Your image is analysed locally in this browser with Atom’s exact 96 px OKLab algorithm and is never uploaded.',
-        pt: 'A sua imagem é analisada localmente neste navegador com o algoritmo OKLab de 96 px do Atom e nunca é enviada.',
+        en: 'Analysed locally in your browser — never uploaded.',
+        pt: 'Analisada localmente no navegador — nunca enviada.',
       })
     }
   </p>

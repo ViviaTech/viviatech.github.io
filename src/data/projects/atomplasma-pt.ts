@@ -6,63 +6,62 @@ const projectPt: DeepPartial<Project> = {
   kind: 'Personalização do ambiente KDE Plasma',
   shortKind: 'Personalização do KDE Plasma',
   tagline: 'O seu computador. O seu estilo. As suas regras.',
-  question: 'Porquê contentar-se com um ambiente de trabalho igual ao de toda a gente?',
-  highlight: 'toda a gente?',
-  summary:
-    'O Atom adapta todo o ambiente de trabalho ao papel de parede: ilhas de vidro, lançador, aplicações e até a iluminação do teclado, em cada ecrã ligado.',
+  question: 'Um ambiente moldado pelo seu papel de parede.',
+  highlight: 'papel de parede.',
+  summary: 'Ilhas de vidro, lançador, aplicações e luzes do teclado — com o tema de cada papel de parede.',
   description:
     'O Atom Plasma adapta o KDE Plasma 6 ao seu papel de parede, em todos os ecrãs: ilhas de vidro, lançador orbital, aplicações, terminais e iluminação. Gratuito e de código aberto.',
   card: 'Um projeto de personalização do ambiente de trabalho Linux, criado para dar aos utilizadores mais controlo sobre o aspeto e comportamento do seu sistema.',
   statement: [
     'Cada ecrã tem o seu próprio papel de parede.',
-    'O Atom cria uma paleta a partir de cada imagem com a mesma análise percetual de cor, e todo o ambiente de trabalho acompanha: as cores e o vidro do Plasma, as molduras das janelas, terminais, VS Code, o navegador Zen, o ecrã de início de sessão e as luzes do teclado.',
+    'O Atom extrai uma paleta percetual de cada imagem, e o Plasma, aplicações, terminais, login e luzes acompanham.',
   ],
   statusLabel: 'Estável',
-  channel: 'Estável (canais beta e alpha disponíveis)',
+  channel: 'Estável, beta, alpha',
   compatibility: 'KDE Plasma 6.8 em Wayland',
   cover: {
     alt: 'Um ambiente de trabalho Atom Plasma com aurora boreal sobre uma cordilheira, com ilhas de vidro na margem inferior',
   },
   spotlights: [
     {
-      title: 'O lançador do Atom',
-      text: 'Aplicações em anéis orbitais à volta de um núcleo de vidro, nas cores do papel de parede.',
+      title: 'Lançador orbital',
+      text: 'Aplicações em anéis orbitais à volta de um núcleo de vidro nas cores do papel de parede.',
       images: [
         { alt: 'Lançador do Atom sobre o papel de parede de aurora boreal: ícones de aplicações num anel à volta de um núcleo de vidro, com tons verdes' },
       ],
     },
     {
-      title: 'Papel de parede claro, interface clara',
-      text: 'Num papel de parede luminoso, todo o lançador fica claro, incluindo o vidro.',
+      title: 'Papel de parede claro, UI clara',
+      text: 'Papéis de parede luminosos mudam automaticamente toda a shell e o vidro para modo claro.',
       images: [
         { alt: 'Lançador do Atom em modo claro sobre uma floresta com nevoeiro: anel e núcleo de vidro claro' },
       ],
     },
     {
       title: 'Ilhas de vidro',
-      text: 'Segmentos na margem do ecrã que acompanham o papel de parede, escuro ou claro, e se fundem sob uma janela maximizada.',
+      text: 'Ilhas adaptativas na margem do ecrã que acompanham o tema e acoplam sob janelas maximizadas.',
       images: [
         { alt: 'As ilhas de indicadores, estado e relógio em vidro escuro sobre o papel de parede de aurora boreal', label: 'Aurora · vidro escuro' },
         { alt: 'As mesmas ilhas em vidro claro sobre a floresta com nevoeiro', label: 'Floresta · vidro claro' },
       ],
     },
     {
-      title: 'Um ambiente a combinar',
-      text: 'O relógio de ecrã, a data e a meteorologia na paleta do papel de parede, com o Clawd a fazer companhia ao Claude Code.',
+      title: 'Widgets a combinar',
+      text: 'Relógio, data e meteorologia na paleta ativa, com o Clawd junto ao Claude Code.',
       images: [
         { alt: 'O relógio de ecrã, data e meteorologia sobre um cume nevado, com uma pequena criatura em pixel art no topo' },
       ],
     },
     {
       title: 'Void, para céus noturnos',
-      text: 'Num papel de parede quase negro, o Atom escolhe Void: detalhes prateados e vidro discreto.',
+      text: 'Papéis de parede quase negros ativam o Void: tons prateados e vidro discreto.',
       images: [
         { alt: 'Atom Plasma sobre a Via Láctea acima de arcos rochosos, com ilhas cinzento-prateadas' },
       ],
     },
     {
       title: 'Soft, para céus claros',
-      text: 'Uma paleta azul-lavanda retirada de um cume nevado, aplicada a cada ilha e ao ambiente de trabalho.',
+      text: 'Tons azul-lavanda retirados de um cume nevado, aplicados a cada ilha.',
       images: [
         { alt: 'Atom Plasma sobre um cume nevado acima das nuvens, com detalhes azul-lavanda' },
       ],
@@ -71,148 +70,164 @@ const projectPt: DeepPartial<Project> = {
   features: [
     {
       title: 'Tema a partir do papel de parede',
-      text: 'Uma paleta por papel de parede gerada por análise OKLab com cinco estilos, aplicada ao KDE, ao Plasma Style, molduras de janelas, terminais, VS Code, Zen, ecrã de início de sessão e iluminação do teclado.',
+      text: 'Paletas OKLab por ecrã com cinco estilos no KDE, molduras, terminais, VS Code, Zen, login e iluminação do teclado.',
     },
     {
       title: 'Ilhas de vidro e painel adaptativo',
-      text: 'Ilhas no ecrã que está a usar, acoplando sob uma janela maximizada; todos os pop-ups num único painel.',
+      text: 'Ilhas no ecrã ativo que acoplam sob janelas maximizadas, com todos os pop-ups num só painel.',
     },
     {
       title: 'Sete materiais de superfície',
-      text: 'Solid, Satin, Aurora, Sanded glass, Blur, Clear e Liquid glass — um shader de GPU sem consumo em repouso.',
+      text: 'Solid, Satin, Aurora, Sanded glass, Blur, Clear e Liquid glass (shader GPU sem consumo em repouso).',
     },
     {
       title: 'Dois lançadores',
-      text: 'Os anéis orbitais Atom’s ou as linhas Simplified, com uma página Tema partilhada.',
+      text: 'Anéis orbitais ou linhas Simplified, partilhando a mesma página Tema.',
     },
     {
       title: 'Módulos opcionais',
-      text: 'Indicadores de utilização do Claude e do Gemini, ou os seus próprios módulos.',
+      text: 'Indicadores do Claude e Gemini, além dos seus próprios módulos.',
     },
     {
       title: 'Todos os ecrãs, qualquer disposição',
-      text: 'Os monitores são reconhecidos pelo EDID e configurados assim que são ligados; o tamanho da interface adapta-se à densidade de píxeis e à distância de visualização de cada ecrã.',
+      text: 'Monitores identificados por EDID ao ligar; a escala adapta-se ao DPI e distância de cada ecrã.',
     },
     {
       title: 'Finder',
-      text: 'Uma pesquisa que substitui o KRunner, sobre uma placa fosca por cima das janelas.',
+      text: 'Substitui o KRunner por uma placa de pesquisa fosca sobre as janelas.',
     },
     {
       title: 'Atualizações seguras',
-      text: 'Canais stable, beta ou alpha. A versão atual fica guardada como cópia de segurança e a atualização reverte automaticamente se o ambiente de trabalho não regressar.',
+      text: 'Canais stable, beta ou alpha com cópias de segurança e reversão automática em caso de falha.',
     },
     {
       title: 'Comando e teclado no ecrã',
-      text: 'Controle todo o ambiente de trabalho com um comando de jogos, com um teclado no ecrã adaptado ao tema e ao seu esquema.',
+      text: 'Controle todo o sistema com um comando de jogos e teclado no ecrã adaptado ao tema.',
     },
   ],
   releases: [
     {
+      version: '1.1.4',
+      date: '2026-11-29',
       highlights: [
-        'Uma biblioteca única de sete materiais partilhada pelo fundo do lançador, pelas ilhas e pelos pop-ups.',
-        'Módulos opcionais: indicadores de utilização do Claude e do Gemini, ativáveis em separado, além dos seus próprios módulos.',
-        'Lançador e início de sessão mais rápidos; correções na página Tema e no acoplamento sob janelas maximizadas.',
+        'Corrigido o botão de tiling na ilha de estado.',
+        'As barras Liquid e Aurora acompanham agora o vidro acoplado sob janelas maximizadas.',
+        'O Clawd mantém-se assente no topo da ilha acoplada durante as transições.',
       ],
     },
     {
+      version: '1.1.3',
+      date: '2026-11-29',
+      highlights: ['Rolar sobre o botão do lançador na barra já não muda o papel de parede acidentalmente.'],
+    },
+    {
+      version: '1.1.2',
+      date: '2026-11-25',
       highlights: [
-        'Os anéis do lançador do Atom correm continuamente em todas as páginas.',
-        'As indicações de controlo adaptam-se ao dispositivo em uso; corrigida uma condição de corrida intermitente no foco ao abrir o lançador.',
-        'Atualizador: cópias de segurança e reversão mais seguras, mantendo o canal de versões escolhido.',
+        'Biblioteca única de 7 materiais partilhada entre lançador, ilhas e pop-ups.',
+        'Módulos opcionais: indicadores independentes de Claude e Gemini, além de módulos próprios.',
+        'Lançador e login mais rápidos; correções na página Tema e no acoplamento.',
       ],
     },
     {
+      version: '1.1.1',
+      date: '2026-11-23',
+      highlights: [
+        'Anéis orbitais contínuos em todas as páginas do lançador.',
+        'Indicações de controlo adaptadas ao dispositivo e correção de foco no lançador.',
+        'Cópias de segurança, reversão e memorização do canal melhoradas no atualizador.',
+      ],
+    },
+    {
+      version: '1.1.0',
+      date: '2026-11-23',
       highlights: [
         'Atom Manager: versão, atualizações, diagnósticos e detalhes da máquina num só sítio.',
-        'Canais de versões com cópia de segurança e reversão automáticas, e um instalador numa só linha.',
-        'Uma página Tema redesenhada e dois estilos de lançador.',
+        'Canais de versões com reversão automática e instalador numa só linha.',
+        'Página Tema redesenhada e dois estilos de lançador.',
       ],
     },
     {
-      highlights: ['Primeira versão: tema guiado pelo papel de parede em todos os ecrãs, com a sua própria shell.'],
+      version: '1.0.0',
+      date: '2026-11-15',
+      highlights: ['Primeira versão: tema guiado pelo papel de parede em todos os ecrãs, com shell própria.'],
     },
   ],
   install: [
     {
       label: 'Instalação numa linha',
-      intro:
-        'O instalador verifica primeiro o sistema (Plasma em Wayland e versão suportada), instala o que falta com um único pedido de palavra-passe e obtém a versão mais recente do canal escolhido.',
+      intro: 'Verifica o Plasma em Wayland, instala os pacotes em falta num só pedido e obtém a versão mais recente do canal.',
       steps: [
         { title: 'Executar o instalador' },
         { title: 'Terminar e voltar a iniciar sessão', text: 'O Plasma carrega a nova shell no início de sessão seguinte.' },
-        { title: 'Concluir a configuração e escolher o primeiro papel de parede' },
-        {
-          title: 'Opcional: um canal mais recente',
-          text: 'Para começar nas compilações beta (ou alpha) em vez de estável, defina o canal antes de executar o instalador.',
-        },
+        { title: 'Concluir e aplicar um papel de parede' },
       ],
     },
     {
       label: 'Inspecionar primeiro',
-      intro:
-        'Prefere ler antes de executar? Clone o repositório, pré-visualize cada alteração com um dry run e só depois instale. O comando `install` pode ser repetido em segurança e nunca substitui ficheiros que não criou; tudo o que precise de permissões de root é impresso para executar manualmente.',
+      intro: 'Clone, pré-visualize as alterações em dry run e depois instale. Seguro para repetir; comandos root são mostrados para executar manualmente.',
       steps: [
         { title: 'Clonar o repositório' },
         { title: 'Pré-visualizar e instalar' },
-        { title: 'Terminar e voltar a iniciar sessão, depois concluir' },
+        { title: 'Terminar sessão, voltar a entrar e concluir' },
         {
-          title: 'Atualizações num clone',
-          text: 'Um clone em qualquer branch que não seja atom-release conta como cópia de programador: o Atom Manager avisa sobre novas versões, mas nunca o altera. `rice.py update` mostra os comandos.',
+          title: 'Clones de programador',
+          text: 'Qualquer branch além de `atom-release` nunca é alterado automaticamente. Use `rice.py update` para ver os comandos.',
         },
       ],
     },
   ],
   requirements: [
-    { label: 'Ambiente de trabalho', items: ['KDE Plasma 6.8', 'Uma sessão Wayland'] },
+    { label: 'Ambiente de trabalho', items: ['KDE Plasma 6.8', 'Sessão Wayland'] },
     {
       label: 'Pacotes necessários',
-      items: ['Python 3 com Pillow, numpy, dbus-python e PyGObject', 'ImageMagick', 'Panel Colorizer'],
+      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject)', 'ImageMagick', 'Panel Colorizer'],
     },
     {
-      label: 'Para compilar o módulo nativo',
-      items: ['CMake e Ninja', 'Um compilador C++20', 'qt6-declarative', 'libdbusmenu-lxqt'],
+      label: 'Compilar o módulo nativo',
+      items: ['CMake e Ninja', 'Compilador C++20', 'qt6-declarative', 'libdbusmenu-lxqt'],
     },
     {
       label: 'Opcional',
       items: [
-        'Krohnkite para organização automática de janelas',
+        'Krohnkite (auto-tiling)',
         'Darkly, Klassy e KWin better-blur-dx',
-        'Limine e Plymouth para tema de arranque; Plasma Login Manager para o ecrã de início de sessão',
-        'python-icalendar para Google Calendar no pop-up de calendário',
-        'Claude Code ou Gemini CLI para os respetivos módulos de utilização',
+        'Limine, Plymouth e Plasma Login Manager (arranque e login)',
+        'python-icalendar (Google Calendar no pop-up)',
+        'Claude Code ou Gemini CLI (módulos de utilização)',
       ],
     },
   ],
   tested: [
-    'Desenvolvido e usado diariamente em CachyOS (baseado em Arch) com KDE Plasma 6.8 em Wayland, num portátil com dois monitores externos.',
-    'A gestão de ecrãs está coberta por testes automatizados em mais de vinte disposições simuladas de monitores.',
+    'Usado diariamente em CachyOS (Arch) com KDE Plasma 6.8 em Wayland num portátil + dois monitores externos.',
+    'Gestão de ecrãs coberta por testes automatizados em mais de 20 disposições simuladas.',
   ],
   limitations: [
-    'Cada versão suporta um intervalo específico do Plasma: a 1.1.2 destina-se ao Plasma 6.8, e o instalador verifica a versão antes de alterar qualquer ficheiro.',
-    'Sessões X11 não são suportadas.',
-    'A iluminação do teclado requer um portátil ASUS (asusd) ou um teclado Razer.',
-    'Outras distribuições não estão testadas: o instalador apresenta a lista de pacotes para instalar manualmente.',
+    'Cada versão suporta uma gama específica do Plasma — o instalador verifica antes de alterar ficheiros.',
+    'Apenas Wayland (sem suporte para X11).',
+    'Iluminação do teclado requer um portátil ASUS (`asusd`) ou teclado Razer.',
+    'Outras distribuições não estão testadas: o instalador lista os pacotes para instalação manual.',
   ],
   troubleshooting: [
     {
       q: 'Algo não parece certo após instalar ou atualizar',
-      a: 'Execute o diagnóstico. Testa cada parte da configuração e indica o que corrigir primeiro. O Atom Manager mostra as mesmas verificações em Health.',
+      a: 'Execute `rice.py doctor` (ao lado) ou abra Health no Atom Manager — indica logo o que corrigir.',
     },
     {
-      q: 'O ambiente de trabalho não regressou após uma atualização',
-      a: 'O atualizador deteta o problema e reverte automaticamente para a compilação anterior. A compilação atual é também guardada num branch de cópia de segurança antes de cada atualização.',
+      q: 'O ambiente de trabalho não regressou após atualizar',
+      a: 'O atualizador deteta falhas no arranque e reverte automaticamente para o branch de cópia guardado antes.',
     },
     {
-      q: 'Os ecrãs estão com tamanho errado ou sobrepostos',
-      a: 'Liste os monitores conhecidos pelo Atom e deixe-o corrigir a disposição.',
+      q: 'Ecrãs sobrepostos ou com escala errada',
+      a: 'Execute o corretor de ecrãs para detetar os monitores e reparar a disposição.',
     },
     {
       q: 'Falta uma funcionalidade',
-      a: 'As funcionalidades ativam-se quando a máquina tem o que precisam. O diagnóstico lista cada funcionalidade e o que falta para a ativar.',
+      a: 'As funcionalidades opcionais ativam-se assim que as dependências existem. Use `rice.py doctor` para ver o que falta.',
     },
     {
       q: 'Reportar um erro',
-      a: 'No Atom Manager, abra This machine e escolha Copy for a bug report, depois cole o resultado num novo issue no GitHub.',
+      a: 'Abra Atom Manager → This machine → Copy for a bug report e cole num novo issue no GitHub.',
     },
   ],
   links: [
@@ -225,12 +240,12 @@ const projectPt: DeepPartial<Project> = {
   feedback: [
     { label: 'Reportar um erro', text: 'Algo avariado ou com comportamento estranho.' },
     { label: 'Sugerir uma funcionalidade', text: 'Uma ideia para tornar o Atom melhor.' },
-    { label: 'Colocar uma questão', text: 'Instalação, compatibilidade ou outro tema.' },
-    { label: 'Ver issues abertos', text: 'Veja o que já é conhecido e o que está a ser trabalhado.' },
+    { label: 'Colocar uma questão', text: 'Instalação, compatibilidade ou utilização.' },
+    { label: 'Ver issues abertos', text: 'Veja o que já é conhecido e o que está em curso.' },
   ],
   cta: {
-    title: 'Pronto para personalizar o seu ambiente de trabalho?',
-    text: 'Explore o Atom Plasma, veja a versão mais recente ou fale com a ViVia.',
+    title: 'Torne o ambiente de trabalho seu.',
+    text: 'Instale num minuto ou fale com a equipa da ViVia.',
   },
 };
 

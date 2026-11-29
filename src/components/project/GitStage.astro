@@ -52,7 +52,6 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
     }
   </div>
 
-  <a class="glive-pill" href="/demo/git-visualizer/" data-glive-cta><span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
   <div class="gdock" data-gstage-dock>
     <button class="gdock__live" type="button" data-glive>
       <span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
@@ -91,16 +90,16 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
     <span class="gcaption__lead gcaption__lead--shots">
       {
         t({
-          en: `Captured from Git Visualizer ${version} on a 45-branch sample repository`,
-          pt: `Capturado do Git Visualizer ${version} num repositório de exemplo com 45 branches`,
+          en: `Git Visualizer ${version} · 45-branch sample`,
+          pt: `Git Visualizer ${version} · exemplo com 45 branches`,
         })
       }
     </span>
     <span class="gcaption__lead gcaption__lead--live">
       {
         t({
-          en: 'Live: the extension’s real interface, running in your browser on its fictional sample repository. Actions that need VS Code say what they would do.',
-          pt: 'Ao vivo: a interface real da extensão, a correr no navegador sobre o repositório de exemplo fictício. As ações que precisam do VS Code indicam o que fariam.',
+          en: 'Live extension UI on a sample repo. VS Code actions preview what they’d run.',
+          pt: 'Interface real num repositório de exemplo. As ações do VS Code mostram o que fariam.',
         })
       }
     </span>
@@ -138,33 +137,8 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
   .gstage-wrap[data-live] [data-gplay],
   .gstage-wrap[data-live] .gcaption__lead--shots,
   .gstage-wrap[data-live] .gcaption__state,
-  .gstage-wrap[data-live] .gdock__rule:not(.gdock__rule--live),
-  .gstage-wrap[data-live] .glive-pill {
+  .gstage-wrap[data-live] .gdock__rule:not(.gdock__rule--live) {
     display: none;
-  }
-
-  /* Visible from the start, on the stage's corner (the dock sits below the fold on most screens). */
-  .glive-pill {
-    position: absolute;
-    top: var(--s-4);
-    right: var(--s-4);
-    z-index: 6;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 36px;
-    padding: 0 var(--s-4);
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--on-ink);
-    font: 600 0.8125rem / 1 var(--sans);
-    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.6);
-    transition: background-color var(--dur-1), transform var(--dur-2) var(--ease);
-  }
-
-  .glive-pill:hover {
-    background: var(--ink-hover);
-    transform: translateY(-1px);
   }
 
   .gdock__live {

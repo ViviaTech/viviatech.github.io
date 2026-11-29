@@ -1,8 +1,7 @@
 /**
- * Atom Plasma. Every fact here comes from the project's README and CHANGELOG at v1.1.2
- * (github.com/ViviaTech/Atom-Plasma). Screenshots are clean captures of the real shell on copyright-free
- * wallpapers (see atomplasma-looks.ts).
- * Update this file when a release ships; the page, homepage card and tests follow.
+ * Atom Plasma. Facts come from github.com/ViviaTech/Atom-Plasma (release metadata is refreshed
+ * automatically by `scripts/sync-releases.mjs` into `releases.json`). Screenshots are clean
+ * captures of the real shell on copyright-free wallpapers (see atomplasma-looks.ts).
  */
 import deskClock from '../../assets/projects/atomplasma/desk-clock.jpg';
 import aurora from '../../assets/projects/atomplasma/desks/aurora.jpg';
@@ -25,36 +24,36 @@ const project: Project = {
   kind: 'KDE Plasma desktop customization',
   shortKind: 'KDE Plasma customization',
   tagline: 'Your computer. Your style. Your rules.',
-  question: 'Why settle for a desktop that looks like everyone else’s?',
-  highlight: 'everyone else’s?',
-  summary:
-    'Atom themes your whole desktop from the wallpaper: glass islands, launcher, apps, even keyboard lighting, on every screen you plug in.',
+  question: 'A desktop shaped by your wallpaper.',
+  highlight: 'your wallpaper.',
+  summary: 'Glass islands, launcher, apps, and keyboard lighting — themed per screen from your wallpaper.',
   description:
     'Atom Plasma themes KDE Plasma 6 from your wallpaper, on every screen: glass islands, an orbital launcher, apps, terminals and lighting. Free and open source.',
   card: 'A Linux desktop customization project designed to give users more control over the look and feel of their desktop environment.',
   statement: [
     'Every screen gets its own wallpaper.',
-    'Atom builds a palette from each one with the same perceptual color analysis, and the whole desk follows: Plasma’s colors and glass, window borders, terminals, VS Code, the Zen browser, the login screen and keyboard lights.',
+    'Atom extracts a perceptual palette from each one, and Plasma, apps, terminals, login, and lighting all follow.',
   ],
   status: 'stable',
   statusLabel: 'Stable',
-  version: '1.1.2',
-  released: '2026-11-25',
-  channel: 'Stable (beta and alpha channels available)',
+  version: '1.1.4',
+  released: '2026-11-29',
+  channel: 'Stable, beta, alpha',
+  channels: ['stable', 'beta', 'alpha'],
   license: 'GPL-3.0-or-later',
   compatibility: 'KDE Plasma 6.8 on Wayland',
   cover: { image: aurora, alt: 'An Atom Plasma desktop on the northern lights over a mountain range, with glass islands along the bottom edge' },
   spotlights: [
     {
-      title: 'Atom’s launcher',
-      text: 'Apps on orbital rings around a glass core, in the wallpaper’s colours.',
+      title: 'Orbital launcher',
+      text: 'Apps arranged on orbital rings around a glass core in the wallpaper’s accents.',
       images: [{ image: launcherAurora, alt: 'Atom’s launcher over the aurora wallpaper: app icons on a ring around a glass core, green accents' }],
       span: 7,
       focus: '50% 50%',
     },
     {
-      title: 'Light wallpaper, light interface',
-      text: 'On a bright wallpaper the whole launcher turns light, glass and all.',
+      title: 'Light wallpaper, light UI',
+      text: 'Bright wallpapers switch the entire shell and glass to light mode automatically.',
       images: [{ image: launcherForest, alt: 'Atom’s launcher in light mode over a misty forest: a pale glass ring and core' }],
       span: 5,
       focus: '66% 50%',
@@ -62,7 +61,7 @@ const project: Project = {
     },
     {
       title: 'Glass islands',
-      text: 'Notches on the screen’s edge that follow the wallpaper, dark or light, and dock under a maximized window.',
+      text: 'Adaptive edge islands that follow the wallpaper and dock under maximized windows.',
       images: [
         { image: islandsDark, alt: 'The meters, status and clock islands in dark glass over the aurora wallpaper', label: 'Aurora · dark glass' },
         { image: islandsLight, alt: 'The same islands in light glass over the misty forest', label: 'Forest · light glass' },
@@ -70,22 +69,22 @@ const project: Project = {
       span: 5,
     },
     {
-      title: 'A desk that matches',
-      text: 'The desk clock, date and weather in the wallpaper’s palette, with Clawd keeping Claude Code company.',
+      title: 'Matching desk widgets',
+      text: 'Clock, date, and weather in the active palette, with Clawd alongside Claude Code.',
       images: [{ image: deskClock, alt: 'The desk clock, date and weather over a snowy summit, with a small pixel-art creature on top' }],
       span: 7,
       focus: '70% 40%',
     },
     {
       title: 'Void, for night skies',
-      text: 'On a near-black wallpaper Atom picks Void: silver accents and quiet glass.',
+      text: 'Near-black wallpapers pick Void: silver accents and quiet glass.',
       images: [{ image: milkyway, alt: 'Atom Plasma on the Milky Way over rock arches, with silver-grey islands' }],
       span: 6,
       focus: '50% 80%',
     },
     {
       title: 'Soft, for pale skies',
-      text: 'A periwinkle palette from a snowy summit, carried into every island and the desk.',
+      text: 'Periwinkle tones pulled from a snowy summit, carried across every island.',
       images: [{ image: summit, alt: 'Atom Plasma on a snowy summit above the clouds, with periwinkle accents' }],
       span: 6,
       focus: '50% 70%',
@@ -94,150 +93,156 @@ const project: Project = {
   features: [
     {
       title: 'Themed from your wallpaper',
-      text: 'A palette per wallpaper from an OKLab analysis with five moods, applied to KDE, the Plasma Style, window borders, terminals, VS Code, Zen, the login screen and keyboard lighting.',
+      text: 'Per-screen OKLab palettes with five moods across KDE, window borders, terminals, VS Code, Zen, login, and keyboard lighting.',
       status: 'implemented',
       shownIn: 'hero',
     },
-    { title: 'Glass islands and a morphing sheet', text: 'Islands on the screen you are using, docking under a maximized window; every popup on one sheet.', status: 'implemented', shownIn: 'spotlight' },
-    { title: 'Seven surface materials', text: 'Solid, Satin, Aurora, Sanded glass, Blur, Clear and Liquid glass, a GPU shader that is free while idle.', status: 'implemented', shownIn: 'spotlight' },
-    { title: 'Two launchers', text: 'Atom’s orbital rings or Simplified rows, with one shared Theme page.', status: 'implemented', shownIn: 'spotlight' },
-    { title: 'Optional modules', text: 'Claude and Gemini usage meters, or your own.', status: 'implemented', shownIn: 'spotlight' },
+    { title: 'Glass islands & morphing sheet', text: 'Active-screen islands that dock under maximized windows, with every popup on one sheet.', status: 'implemented', shownIn: 'spotlight' },
+    { title: 'Seven surface materials', text: 'Solid, Satin, Aurora, Sanded glass, Blur, Clear, and Liquid glass (0% idle GPU shader).', status: 'implemented', shownIn: 'spotlight' },
+    { title: 'Two launchers', text: 'Orbital rings or Simplified rows, sharing one Theme page.', status: 'implemented', shownIn: 'spotlight' },
+    { title: 'Optional modules', text: 'Claude and Gemini usage meters, plus custom user modules.', status: 'implemented', shownIn: 'spotlight' },
     {
       title: 'Every screen, any layout',
-      text: 'Monitors are recognized by their EDID and set up as they are plugged in; interface size follows each screen’s pixel density and viewing distance.',
+      text: 'Monitors are matched by EDID on plug-in; UI scale adapts to each screen’s DPI and viewing distance.',
       status: 'implemented',
     },
-    { title: 'Finder', text: 'A search that replaces KRunner, on a frosted plate over your windows.', status: 'implemented' },
+    { title: 'Finder', text: 'Replaces KRunner with a frosted search plate over your windows.', status: 'implemented' },
     {
       title: 'Safe updates',
-      text: 'Stable, beta or alpha channels. Your build is kept as a backup, and an update rolls itself back if the desktop does not return.',
+      text: 'Stable, beta, or alpha channels with automatic backup branches and rollback if the shell fails.',
       status: 'implemented',
     },
-    { title: 'Controller and on-screen keyboard', text: 'Drive the whole desktop from a game controller, with a themed keyboard in your layout.', status: 'implemented' },
+    { title: 'Controller & on-screen keyboard', text: 'Navigate the whole desktop from a game controller, with a themed on-screen keyboard.', status: 'implemented' },
   ],
   releases: [
+    {
+      version: '1.1.4',
+      date: '2026-11-29',
+      highlights: [
+        'Fixed the status island tiling button.',
+        'Liquid and Aurora bars now match their docked floor glass under maximized windows.',
+        'Clawd stays anchored to the docked island roof as the bar morphs.',
+      ],
+    },
+    {
+      version: '1.1.3',
+      date: '2026-11-29',
+      highlights: ['Scrolling over the launcher pill no longer changes the wallpaper by accident.'],
+    },
     {
       version: '1.1.2',
       date: '2026-11-25',
       highlights: [
-        'One library of seven materials shared by the launcher backdrop, the islands and the popups.',
-        'Optional modules: Claude and Gemini usage meters, toggled independently, plus your own modules.',
-        'Faster launcher and login; fixes to the Theme page and to docking under maximized windows.',
+        'Unified 7-material library across launcher backdrop, islands, and popups.',
+        'Standalone Misc Modules: independent Claude and Gemini meters, plus custom modules.',
+        'Faster launcher and login; Theme page and maximized docking fixes.',
       ],
     },
     {
       version: '1.1.1',
       date: '2026-11-23',
       highlights: [
-        'Atom’s launcher rings run continuously across every page.',
-        'Input hints match the device in use; fixed an intermittent focus race when opening the launcher.',
-        'Updater: safer backups and rollback, and the chosen release channel is remembered.',
+        'Continuous orbital rings across every launcher page.',
+        'Device-matched input hints and launcher focus race fix.',
+        'Safer updater backups, rollback, and persisted channel selection.',
       ],
     },
     {
       version: '1.1.0',
       date: '2026-11-23',
       highlights: [
-        'Atom Manager: version, updates, health checks and machine details in one place.',
-        'Release channels with automatic backup and rollback, and a one-line installer.',
-        'A redesigned Theme page, and two launcher styles.',
+        'Atom Manager: version, updates, health checks, and machine info in one view.',
+        'Release channels with auto-rollback and the one-line installer.',
+        'Redesigned Theme page and two launcher styles.',
       ],
     },
     {
       version: '1.0.0',
       date: '2026-11-15',
-      highlights: ['First release: wallpaper-driven theming across every screen, with its own shell.'],
+      highlights: ['Initial release: wallpaper-driven theming across every screen with a custom shell.'],
     },
   ],
   install: [
     {
       id: 'quick',
       label: 'One-line install',
-      intro:
-        'The installer checks your system first (Plasma on Wayland, a supported Plasma version), installs what is missing with one password prompt and takes the newest release on your channel.',
+      intro: 'Checks Plasma on Wayland, installs missing packages with one prompt, and pulls the latest build on your channel.',
       steps: [
         { title: 'Run the installer', commands: [`curl -fsSL ${INSTALL_URL} | sh`] },
-        { title: 'Log out and back in', text: 'Plasma picks up the new shell on the next login.' },
+        { title: 'Log out and back in', text: 'Plasma loads the new shell on your next login.' },
         {
-          title: 'Finish the setup and pick a first wallpaper',
+          title: 'Finish setup and apply a wallpaper',
           commands: ['~/.config/plasma-rice/rice.py setup', '~/.config/plasma-rice/rice.py random'],
-        },
-        {
-          title: 'Optional: a newer channel',
-          text: 'To start on beta (or alpha) builds instead of stable, set the channel before the installer runs.',
-          commands: [`curl -fsSL ${INSTALL_URL} | ATOM_CHANNEL=beta sh`],
         },
       ],
     },
     {
       id: 'manual',
       label: 'Inspect first',
-      intro:
-        'Prefer to read before you run? Clone the repository, preview every change with a dry run, then install. `install` is safe to re-run and never overwrites files it did not create; anything that needs root is printed for you to run yourself.',
+      intro: 'Clone, preview every change with a dry run, then install. Safe to re-run; root commands are printed for you.',
       steps: [
         { title: 'Clone the repository', commands: [`git clone ${REPO}.git`, 'cd Atom-Plasma'] },
         { title: 'Preview, then install', commands: ['./rice.py install --dry-run', './rice.py install'] },
         { title: 'Log out and back in, then finish', commands: ['./rice.py setup', './rice.py random', './rice.py doctor'] },
         {
-          title: 'Updates on a clone',
-          text: 'A clone on any branch other than atom-release counts as a developer copy: Atom Manager reports new releases but never changes it. `rice.py update` lists the commands.',
+          title: 'Developer clones',
+          text: 'Any branch other than `atom-release` is left untouched by auto-updates. Run `rice.py update` to see update commands.',
         },
       ],
     },
   ],
   requirements: [
-    { label: 'Desktop', items: ['KDE Plasma 6.8', 'A Wayland session'] },
+    { label: 'Desktop', items: ['KDE Plasma 6.8', 'Wayland session'] },
     {
       label: 'Required packages',
-      items: ['Python 3 with Pillow, numpy, dbus-python and PyGObject', 'ImageMagick', 'Panel Colorizer'],
+      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject)', 'ImageMagick', 'Panel Colorizer'],
     },
     {
-      label: 'To build the native module',
-      items: ['CMake and Ninja', 'A C++20 compiler', 'qt6-declarative', 'libdbusmenu-lxqt'],
+      label: 'Native module build',
+      items: ['CMake & Ninja', 'C++20 compiler', 'qt6-declarative', 'libdbusmenu-lxqt'],
     },
     {
       label: 'Optional',
       items: [
-        'Krohnkite for auto-tiling',
-        'Darkly, Klassy and KWin better-blur-dx',
-        'Limine and Plymouth for boot theming; Plasma Login Manager for the login screen',
-        'python-icalendar for Google Calendar in the calendar popup',
-        'Claude Code or Gemini CLI for their usage modules',
+        'Krohnkite (auto-tiling)',
+        'Darkly, Klassy & KWin better-blur-dx',
+        'Limine, Plymouth & Plasma Login Manager (boot & login theming)',
+        'python-icalendar (Google Calendar popup)',
+        'Claude Code or Gemini CLI (usage modules)',
       ],
     },
   ],
   tested: [
-    'Developed and used daily on CachyOS (Arch-based) with KDE Plasma 6.8 on Wayland, on a laptop with two external monitors.',
-    'Display handling is covered by automated tests across more than twenty simulated monitor layouts.',
+    'Daily-driven on CachyOS (Arch) with KDE Plasma 6.8 on Wayland across a laptop + two external displays.',
+    'Display layout logic verified by automated tests across 20+ simulated monitor rigs.',
   ],
   limitations: [
-    'Each release supports a specific Plasma range: 1.1.2 targets Plasma 6.8, and the installer checks your version before it changes anything.',
-    'X11 sessions are not supported.',
-    'Keyboard lighting needs an ASUS laptop (asusd) or a Razer keyboard.',
-    'Other distributions are untested: the installer lists the packages for you to install by hand.',
+    'Each release targets a specific Plasma range — the installer checks compatibility before touching files.',
+    'Wayland only (no X11 support).',
+    'Keyboard lighting requires an ASUS laptop (`asusd`) or Razer keyboard.',
+    'Non-Arch distros are untested: the installer prints packages to install manually.',
   ],
   troubleshooting: [
     {
-      q: 'Something looks wrong after install or an update',
-      a: 'Run the health check. It tests every part of the setup and says what to fix first. Atom Manager shows the same checks under Health.',
-      command: '~/.config/plasma-rice/rice.py doctor',
+      q: 'Something looks off after install or update',
+      a: 'Run `rice.py doctor` (shown beside this list) or check Health inside Atom Manager — it reports what to fix first.',
     },
     {
-      q: 'The desktop did not come back after an update',
-      a: 'The updater notices and rolls back to your previous build by itself. Your build is also kept as a backup branch before every update.',
+      q: 'Desktop didn’t return after an update',
+      a: 'The updater detects failed startups and rolls back automatically to the backup branch saved before the update.',
     },
     {
-      q: 'Screens are the wrong size or overlap',
-      a: 'List the monitors Atom knows about and let it fix the arrangement.',
+      q: 'Screens overlap or scale incorrectly',
+      a: 'Run the display fixer to re-detect monitors and repair the layout.',
       command: '~/.config/plasma-rice/rice.py displays --fix',
     },
     {
-      q: 'A feature is missing',
-      a: 'Features switch on when the machine has what they need. The health check lists each feature and what it is waiting for.',
+      q: 'A feature isn’t showing up',
+      a: 'Optional features enable automatically once their dependencies are present. Run `rice.py doctor` to see what is missing.',
     },
     {
-      q: 'Reporting a bug',
-      a: 'In Atom Manager, open This machine and choose Copy for a bug report, then paste it into a new GitHub issue.',
+      q: 'Filing a bug report',
+      a: 'Open Atom Manager → This machine → Copy for a bug report, and paste it into a GitHub issue.',
     },
   ],
   links: [
@@ -250,12 +255,12 @@ const project: Project = {
   feedback: [
     { label: 'Report a bug', text: 'Something broken or behaving oddly.', href: issue('Bug: '), track: 'outbound_github' },
     { label: 'Suggest a feature', text: 'An idea that would make Atom better.', href: issue('Idea: '), track: 'outbound_github' },
-    { label: 'Ask a question', text: 'Setup, compatibility or anything else.', href: issue('Question: '), track: 'outbound_github' },
-    { label: 'View open issues', text: 'See what is known and being worked on.', href: `${REPO}/issues`, track: 'outbound_github' },
+    { label: 'Ask a question', text: 'Setup, compatibility, or usage.', href: issue('Question: '), track: 'outbound_github' },
+    { label: 'View open issues', text: 'See what is known and in progress.', href: `${REPO}/issues`, track: 'outbound_github' },
   ],
   cta: {
-    title: 'Ready to personalize your desktop?',
-    text: 'Explore Atom Plasma, view the latest release, or get in touch with ViVia.',
+    title: 'Make your desktop yours.',
+    text: 'Install in a minute, or talk to the ViVia team.',
   },
   schema: {
     applicationCategory: 'DesktopEnhancementApplication',

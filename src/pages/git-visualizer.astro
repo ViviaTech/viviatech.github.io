@@ -7,7 +7,6 @@ import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
 import Requirements from '../components/project/Requirements.astro';
 import Spotlights from '../components/project/Spotlights.astro';
-import Statement from '../components/project/Statement.astro';
 import Support from '../components/project/Support.astro';
 import { REPO } from '../data/projects/git-visualizer';
 import { localeOf, localize, tr } from '../i18n';
@@ -19,26 +18,23 @@ const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
 const project = getProject('git-visualizer', locale);
-const quickBuild = `git clone ${REPO}.git && cd git-visualizer && npm install && npm run package && npm run vsix`;
 const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
 const labels = {
-  overview: t({ en: 'Overview', pt: 'Visão geral' }),
   inside: t({ en: 'Inside', pt: 'Por dentro' }),
-  release: t({ en: 'Release', pt: 'Versão' }),
   install: t({ en: 'Install', pt: 'Instalar' }),
   requirements: t({ en: 'Requirements', pt: 'Requisitos' }),
+  release: t({ en: 'Releases', pt: 'Versões' }),
   support: t({ en: 'Support', pt: 'Suporte' }),
 };
 // The page read as a repository (GitSpine): sections are commits, two side topics branch off.
 const LOG: LogEntry[] = [
   { id: 'top', msg: 'Git Visualizer' },
-  { id: 'overview', msg: labels.overview },
   { id: 'inside', msg: labels.inside },
-  { id: 'also', msg: 'feat/also-0.4.0', branch: true },
-  { id: 'release', msg: labels.release, tag: `v${project.version}` },
+  { id: 'also', msg: `feat/also-${project.version}`, branch: true },
   { id: 'install', msg: labels.install },
   { id: 'troubleshooting', msg: 'fix/troubleshoot', branch: true },
   { id: 'requirements', msg: labels.requirements },
+  { id: 'release', msg: labels.release, tag: `v${project.version}` },
   { id: 'support', msg: labels.support },
   { id: 'next', msg: t({ en: 'Next: Atom Plasma', pt: 'Seguinte: Atom Plasma' }), next: true },
 ];
@@ -50,9 +46,9 @@ Astro.csp?.insertDirective("frame-src 'self'");
   project={project}
   sections={[
     { id: 'inside', label: labels.inside },
-    { id: 'release', label: labels.release },
     { id: 'install', label: labels.install },
     { id: 'requirements', label: labels.requirements },
+    { id: 'release', label: labels.release },
     { id: 'support', label: labels.support },
   ]}
   cta={{
@@ -80,24 +76,6 @@ Astro.csp?.insertDirective("frame-src 'self'");
   </section>
   <div data-header-sentinel aria-hidden="true"></div>
 
-  <section class="psec" id="overview" aria-label={labels.overview} data-commit={labels.overview}>
-    <div class="container">
-      <p class="eyebrow">{labels.overview}</p>
-      <Statement statement={project.statement} />
-      <div class="oneline">
-        <p class="oneline__label">{t({ en: 'Build the .vsix from GitHub', pt: 'Compilar o .vsix a partir do GitHub' })}</p>
-        <div class="cmd">
-          <code id="gv-quick-command" tabindex="0">{quickBuild}</code>
-          <button class="copy" type="button" data-copy-from="gv-quick-command" data-track="install_copy" data-track-where="overview">{t({ en: 'Copy', pt: 'Copiar' })}</button>
-        </div>
-        <div class="oneline__links">
-          <a class="link-arrow" href="#install">{t({ en: 'Full installation guide', pt: 'Guia completo de instalação' })}</a>
-          <a class="link-arrow" href={REPO} rel="noopener" data-track="outbound_github">{t({ en: 'Source on GitHub', pt: 'Código-fonte no GitHub' })}</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="psec" id="inside" aria-labelledby="inside-title" data-commit={labels.inside}>
     <div class="container">
       <div class="psec__head">
@@ -118,24 +96,17 @@ Astro.csp?.insertDirective("frame-src 'self'");
         <p>
           {
             t({
-              en: `Real captures from Git Visualizer ${project.version}. Select any tile to see it whole.`,
-              pt: `Capturas reais do Git Visualizer ${project.version}. Selecione qualquer imagem para ver por inteiro.`,
+              en: `Captures from ${project.version}. Click any tile to expand.`,
+              pt: `Capturas da ${project.version}. Clique para ampliar.`,
             })
           }
         </p>
       </div>
       <Spotlights spotlights={project.spotlights} />
-      <div id="also" data-branch="feat/also-0.4.0">
+      <div id="also" data-branch={`feat/also-${project.version}`}>
         <p class="subhead">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
         <FeatureList features={listed} />
       </div>
-    </div>
-  </section>
-
-  <section class="psec" id="release" aria-labelledby="release-title" data-commit={labels.release} data-tag={`v${project.version}`}>
-    <div class="container">
-      <p class="eyebrow">{labels.release}</p>
-      <Release project={project} />
     </div>
   </section>
 
@@ -159,8 +130,8 @@ Astro.csp?.insertDirective("frame-src 'self'");
         <p>
           {
             t({
-              en: 'Package and install the .vsix into Visual Studio Code, or run the standalone browser preview on any local repo.',
-              pt: 'Empacote e instale o .vsix no Visual Studio Code, ou corra a pré-visualização autónoma no navegador em qualquer repositório local.',
+              en: 'Build the .vsix for VS Code, or preview any local repo in your browser.',
+              pt: 'Compile o .vsix para o VS Code, ou abra qualquer repositório local no navegador.',
             })
           }
         </p>
@@ -204,8 +175,23 @@ Astro.csp?.insertDirective("frame-src 'self'");
             )
           }
         </h2>
+        <p>
+          {
+            t({
+              en: 'Built for VS Code 1.93+ with the local Git CLI.',
+              pt: 'Feito para o VS Code 1.93+ com a CLI local do Git.',
+            })
+          }
+        </p>
       </div>
       <Requirements project={project} />
+    </div>
+  </section>
+
+  <section class="psec" id="release" aria-labelledby="release-title" data-commit={labels.release} data-tag={`v${project.version}`}>
+    <div class="container">
+      <p class="eyebrow">{labels.release}</p>
+      <Release project={project} />
     </div>
   </section>
 
@@ -229,8 +215,8 @@ Astro.csp?.insertDirective("frame-src 'self'");
         <p>
           {
             t({
-              en: 'Issues and ideas are tracked in the open on GitHub, next to the source code and tests.',
-              pt: 'Os problemas e ideias são acompanhados abertamente no GitHub, junto ao código-fonte e aos testes.',
+              en: 'Bugs and ideas are tracked openly on GitHub.',
+              pt: 'Erros e ideias são acompanhados abertamente no GitHub.',
             })
           }
         </p>
@@ -247,26 +233,5 @@ Astro.csp?.insertDirective("frame-src 'self'");
     border-radius: 50%;
     background: var(--ok);
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok) 25%, transparent);
-  }
-
-  .oneline {
-    display: grid;
-    gap: var(--s-3);
-    max-width: 56rem;
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
-  }
-
-  .oneline__label {
-    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .oneline__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-6);
-    font-size: 0.9375rem;
   }
 </style>

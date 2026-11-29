@@ -1,7 +1,11 @@
 ---
-/** Version and release information, with the changelog beside it. */
+/**
+ * Compact release & versioning ledger, placed beneath Requirements.
+ * Supports multi-channel tracks (Stable / Beta / Alpha on Atom Plasma) and live unreleased
+ * developments synced from GitHub (`scripts/sync-releases.mjs`).
+ */
 import { localeOf, tr } from '../../i18n';
-import { formatDay, type Project } from '../../lib/projects';
+import { formatDay, releasesForChannel, type Project, type Release, type ReleaseChannel } from '../../lib/projects';
 
 interface Props {
   project: Project;
@@ -10,133 +14,381 @@ interface Props {
 const { project } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
+
+const repo = project.schema.codeRepository;
 const changelog = project.links.find((l) => l.href.includes('CHANGELOG'));
-const source = !changelog ? project.links.find((l) => l.href === project.schema.codeRepository) : undefined;
+const tagsLink = project.links.find((l) => l.href.endsWith('/tags'));
+const source = !changelog ? project.links.find((l) => l.href === repo) : undefined;
+
+const channelLabel = (ch: ReleaseChannel) =>
+  ch === 'stable' ? t({ en: 'Stable', pt: 'Estável' }) : ch === 'beta' ? 'Beta' : 'Alpha';
+
+const tracks: { id: ReleaseChannel | 'default'; label: string; releases: Release[] }[] = project.channels?.length
+  ? project.channels.map((ch) => ({
+      id: ch,
+      label: channelLabel(ch),
+      releases: releasesForChannel(project, ch),
+    }))
+  : [{ id: 'default', label: project.statusLabel, releases: project.releases }];
+
+const multi = tracks.length > 1;
+const firstLatest = tracks[0]?.releases[0];
+const commitHref =
+  repo && project.unreleased?.commit ? `${repo}/commit/${project.unreleased.commit}` : repo ? `${repo}/commits/main` : undefined;
+const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}` : undefined);
 ---
 
-<div class="release">
-  <div>
-    <h2 id="release-title">{t({ en: 'Version', pt: 'Versão' })} <span class="hl">{project.version}</span></h2>
-    <dl class="ledger">
-      <div><dt>{t({ en: 'Released', pt: 'Lançado' })}</dt><dd>{project.released && formatDay(project.released, locale)}</dd></div>
-      <div><dt>{t({ en: 'Channel', pt: 'Canal' })}</dt><dd>{project.channel}</dd></div>
-      {project.license && <div><dt>{t({ en: 'License', pt: 'Licença' })}</dt><dd>{project.license}</dd></div>}
-    </dl>
+<div class="rel" data-release-root data-tabs={multi ? '' : undefined}>
+  <div class="rel__top">
+    <div class="rel__title">
+      <h2 id="release-title">
+        {t({ en: 'Version', pt: 'Versão' })} <span class="hl" data-rel-version>{firstLatest?.version ?? project.version}</span>
+      </h2>
+      <p class="rel__meta">
+        {firstLatest?.date && <time datetime={firstLatest.date} data-rel-date>{formatDay(firstLatest.date, locale)}</time>}
+        {project.license && <span>{project.license}</span>}
+        {!multi && project.channel && <span>{project.channel}</span>}
+      </p>
+    </div>
+
+    {
+      multi && (
+        <div class="rel__tabs" role="tablist" aria-label={t({ en: 'Release channel', pt: 'Canal de versões' })}>
+          {tracks.map((trItem, i) => {
+            const top = trItem.releases[0];
+            return (
+              <button
+                type="button"
+                role="tab"
+                id={`rel-tab-${trItem.id}`}
+                aria-controls={`rel-panel-${trItem.id}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-tab={trItem.id}
+                data-rel-tab={trItem.id}
+                data-rel-ver={top?.version ?? project.version}
+                data-rel-iso={top?.date ?? project.released}
+                data-rel-day={top?.date ? formatDay(top.date, locale) : ''}
+              >
+                {trItem.label}
+              </button>
+            );
+          })}
+        </div>
+      )
+    }
   </div>
-  <div>
-    <ol class="changelog" aria-label={t({ en: 'Changelog', pt: 'Registo de alterações' })}>
-      {
-        project.releases.map((r, i) => (
-          <li>
-            <p class="changelog__version">
-              <strong>{r.version}</strong>
-              <time datetime={r.date}>{formatDay(r.date, locale)}</time>
-              {i === 0 && <span class="badge badge--ok">{t({ en: 'Latest', pt: 'Mais recente' })}</span>}
-            </p>
-            <ul>
-              {r.highlights.map((h) => (
-                <li>{h}</li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
-    {changelog && <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">{t({ en: 'Full changelog and release history', pt: 'Registo completo de alterações e versões' })}</a>}
-    {source && <a class="link-arrow" href={source.href} rel="noopener" data-track="outbound_github">{t({ en: 'Source and commit history on GitHub', pt: 'Código-fonte e histórico de commits no GitHub' })}</a>}
+
+  {
+    tracks.map((trItem, i) => {
+      const [latest, ...older] = trItem.releases;
+      const latestCh = latest?.channel ?? 'stable';
+      const trackingSteadier = multi && trItem.id !== 'default' && latest && latestCh !== trItem.id;
+      const showDevOpen = trItem.id === 'alpha';
+      const hasDev = Boolean(project.unreleased?.items.length);
+
+      return (
+        <div
+          class="rel__panel"
+          role={multi ? 'tabpanel' : undefined}
+          id={multi ? `rel-panel-${trItem.id}` : undefined}
+          aria-labelledby={multi ? `rel-tab-${trItem.id}` : undefined}
+          hidden={multi && i !== 0}
+        >
+          {latest && (
+            <div class="rel__card">
+              <div class="rel__row">
+                <div class="rel__id">
+                  <strong>v{latest.version}</strong>
+                  <time datetime={latest.date}>{formatDay(latest.date, locale)}</time>
+                  <span class="badge badge--ok">{t({ en: 'Latest', pt: 'Mais recente' })}</span>
+                  {latest.critical && <span class="badge badge--warn">{t({ en: 'Critical', pt: 'Crítica' })}</span>}
+                  {trackingSteadier && (
+                    <span class="rel__tag">
+                      {t({
+                        en: `Tracks ${channelLabel(latestCh).toLowerCase()}`,
+                        pt: `Segue ${channelLabel(latestCh).toLowerCase()}`,
+                      })}
+                    </span>
+                  )}
+                </div>
+                <div class="rel__links">
+                  {tagHref(latest) && (
+                    <a class="rel__ext" href={tagHref(latest)} rel="noopener" data-track="outbound_github">
+                      {latest.tag} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {multi && (
+                    <a class="rel__ext" href="#install" data-rel-install={trItem.id}>
+                      {t({ en: `Install ${trItem.label.toLowerCase()}`, pt: `Instalar ${trItem.label.toLowerCase()}` })} <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <ul class="rel__list">
+                {latest.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {hasDev && project.unreleased && (
+            showDevOpen ? (
+              <div class="rel__card rel__card--dev">
+                <div class="rel__row">
+                  <div class="rel__id">
+                    <strong>{t({ en: 'Latest on main', pt: 'Mais recente em main' })}</strong>
+                    <time datetime={project.unreleased.updated}>{formatDay(project.unreleased.updated, locale)}</time>
+                    <span class="badge badge--plan">{t({ en: 'Unreleased', pt: 'Em curso' })}</span>
+                  </div>
+                  {commitHref && (
+                    <a class="rel__ext" href={commitHref} rel="noopener" data-track="outbound_github">
+                      {project.unreleased.commit ?? 'main'} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+                <ul class="rel__list">
+                  {project.unreleased.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <details class="rel__fold">
+                <summary>
+                  <span>
+                    {t({ en: 'In development on main', pt: 'Em desenvolvimento em main' })}
+                    <small>{formatDay(project.unreleased.updated, locale)}</small>
+                  </span>
+                </summary>
+                <div class="rel__fold-body">
+                  <ul class="rel__list">
+                    {project.unreleased.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                  {commitHref && (
+                    <a class="rel__ext" href={commitHref} rel="noopener" data-track="outbound_github">
+                      {t({ en: 'View commits on GitHub', pt: 'Ver commits no GitHub' })} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              </details>
+            )
+          )}
+
+          {older.length > 0 && (
+            <details class="rel__fold">
+              <summary>
+                <span>
+                  {t({ en: `Earlier releases (${older.length})`, pt: `Versões anteriores (${older.length})` })}
+                </span>
+              </summary>
+              <ol class="rel__history" aria-label={t({ en: 'Earlier releases', pt: 'Versões anteriores' })}>
+                {older.map((r) => (
+                  <li>
+                    <p class="rel__hver">
+                      <strong>v{r.version}</strong>
+                      <time datetime={r.date}>{formatDay(r.date, locale)}</time>
+                      {r.channel && r.channel !== 'stable' && <span class="rel__tag">{channelLabel(r.channel)}</span>}
+                    </p>
+                    <ul class="rel__list">
+                      {r.highlights.map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </div>
+      );
+    })
+  }
+
+  <div class="rel__foot">
+    {changelog && (
+      <a class="link-arrow" href={changelog.href} rel="noopener" data-track="outbound_github">
+        {t({ en: 'Full changelog', pt: 'Registo completo' })}
+      </a>
+    )}
+    {tagsLink && (
+      <a class="link-arrow" href={tagsLink.href} rel="noopener" data-track="outbound_github">
+        {t({ en: 'All tags on GitHub', pt: 'Todas as tags no GitHub' })}
+      </a>
+    )}
+    {source && (
+      <a class="link-arrow" href={source.href} rel="noopener" data-track="outbound_github">
+        {t({ en: 'Commit history on GitHub', pt: 'Histórico no GitHub' })}
+      </a>
+    )}
   </div>
 </div>
 
 <style>
-  .release {
+  .rel {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: var(--s-10) clamp(2rem, 6vw, 6rem);
-    align-items: start;
+    gap: var(--s-5);
+  }
+
+  .rel__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+  }
+
+  .rel__title {
+    display: grid;
+    gap: var(--s-2);
   }
 
   h2 {
     font-size: var(--fs-h2);
   }
 
-  .ledger {
-    margin: var(--s-8) 0 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .ledger > div {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding-block: var(--s-3);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .ledger dt {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.6 var(--mono);
-  }
-
-  .ledger dd {
-    margin: 0;
-    color: var(--text-2);
-    font-size: 0.9375rem;
-  }
-
-  .changelog {
-    display: grid;
-    gap: var(--s-6);
-    margin-bottom: var(--s-6);
-    border-left: 1px solid var(--line-2);
-  }
-
-  .changelog > li {
-    position: relative;
-    padding-left: var(--s-6);
-  }
-
-  .changelog > li::before {
-    content: '';
-    position: absolute;
-    top: 0.45rem;
-    left: -4px;
-    width: 7px;
-    height: 7px;
-    border: 1.5px solid var(--accent, var(--text-2));
-    border-radius: 50%;
-    background: var(--bg);
-  }
-
-  .changelog__version {
+  .rel__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-3);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+  }
+
+  .rel__meta > * + *::before {
+    content: '·';
+    margin-right: var(--s-4);
+    color: var(--text-3);
+    opacity: 0.6;
+  }
+
+  .rel__tabs {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--sunk);
+  }
+
+  .rel__tabs button {
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: none;
+    color: var(--text-2);
+    font: 500 var(--fs-sm) / 1 var(--mono);
+    transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
+  }
+
+  .rel__tabs button:hover {
+    color: var(--text);
+  }
+
+  .rel__tabs button[aria-selected='true'] {
+    border-color: color-mix(in oklch, var(--tint) 45%, var(--line-2));
+    background: color-mix(in oklch, var(--tint) 14%, var(--surface-2));
+    color: var(--text);
+  }
+
+  :global(html:not(.js)) .rel__tabs {
+    display: none;
+  }
+
+  .rel__panel {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .rel__card {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in oklch, var(--surface) 88%, var(--a-page, var(--bg)));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .rel__card--dev {
+    border-style: dashed;
+    border-color: color-mix(in oklch, var(--tint) 32%, var(--line-2));
+  }
+
+  .rel__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .rel__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
     font: 400 var(--fs-sm) / 1.3 var(--mono);
   }
 
-  .changelog__version strong {
+  .rel__id strong {
     color: var(--text);
     font-weight: 600;
   }
 
-  .changelog__version time {
+  .rel__id time {
     color: var(--text-3);
   }
 
-  .changelog ul {
+  .rel__tag {
+    padding: 0.16rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.025);
+    color: var(--text-3);
+    font: 400 0.6875rem / 1.2 var(--mono);
+  }
+
+  .rel__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .rel__ext {
+    color: var(--text-2);
+    font: 400 var(--fs-label) / 1.3 var(--mono);
+    transition: color var(--dur-1);
+  }
+
+  .rel__ext:hover {
+    color: var(--text);
+  }
+
+  .rel__ext span {
+    color: var(--tint-ink);
+  }
+
+  .rel__list {
     display: grid;
     gap: var(--s-2);
   }
 
-  .changelog ul li {
+  .rel__list li {
     position: relative;
     padding-left: var(--s-5);
+    color: var(--text-2);
     font-size: 0.9375rem;
   }
 
-  .changelog ul li::before {
+  .rel__list li::before {
     content: '';
     position: absolute;
     top: 0.68em;
@@ -146,9 +398,125 @@ const source = !changelog ? project.links.find((l) => l.href === project.schema.
     background: var(--text-3);
   }
 
-  @media (max-width: 900px) {
-    .release {
-      grid-template-columns: minmax(0, 1fr);
+  .rel__fold {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in oklch, var(--surface) 72%, var(--a-page, var(--bg)));
+    padding: 0 var(--s-5);
+  }
+
+  .rel__fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 3.1rem;
+    color: var(--text-2);
+    font: 500 var(--fs-sm) / 1.3 var(--sans);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .rel__fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rel__fold summary > span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .rel__fold summary small {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.2 var(--mono);
+  }
+
+  .rel__fold summary::after {
+    content: '+';
+    flex: none;
+    color: var(--tint-ink);
+    font: 400 1.2rem / 1 var(--mono);
+    transition: rotate var(--dur-2) var(--ease);
+  }
+
+  .rel__fold[open] summary::after {
+    rotate: 45deg;
+  }
+
+  .rel__fold[open] summary {
+    color: var(--text);
+  }
+
+  .rel__fold-body {
+    display: grid;
+    gap: var(--s-3);
+    padding-bottom: var(--s-5);
+  }
+
+  .rel__history {
+    display: grid;
+    gap: var(--s-5);
+    margin: var(--s-1) 0 var(--s-5);
+    border-left: 1px solid var(--line-2);
+  }
+
+  .rel__history > li {
+    position: relative;
+    padding-left: var(--s-5);
+  }
+
+  .rel__history > li::before {
+    content: '';
+    position: absolute;
+    top: 0.42rem;
+    left: -3.5px;
+    width: 6px;
+    height: 6px;
+    border: 1.5px solid var(--tint-ink, var(--text-2));
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .rel__hver {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-bottom: var(--s-2);
+    font: 400 var(--fs-sm) / 1.3 var(--mono);
+  }
+
+  .rel__hver strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .rel__hver time {
+    color: var(--text-3);
+  }
+
+  .rel__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    padding-top: var(--s-1);
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 600px) {
+    .rel__card {
+      padding: var(--s-4);
+    }
+
+    .rel__tabs {
+      width: 100%;
+    }
+
+    .rel__tabs button {
+      flex: 1;
+      padding-inline: var(--s-2);
     }
   }
 </style>

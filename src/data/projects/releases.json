@@ -1,0 +1,112 @@
+{
+  "syncedAt": "2026-11-29T19:26:01.264Z",
+  "projects": {
+    "atomplasma": {
+      "repo": "ViviaTech/Atom-Plasma",
+      "version": "1.1.4",
+      "released": "2026-11-29",
+      "latestByChannel": {
+        "stable": "1.1.4",
+        "beta": "1.1.4",
+        "alpha": "1.1.4"
+      },
+      "releases": [
+        {
+          "version": "1.1.4",
+          "tag": "v1.1.4",
+          "date": "2026-11-29",
+          "channel": "stable",
+          "summary": "Fixes: the tiling button works again, the liquid bar docks cleanly under maximized windows, and Clawd no longer floats over the bar.",
+          "highlights": [
+            "The tiling button on the status island works again (a click did nothing since 1.1.2; Meta+Alt+T still worked).",
+            "With the Liquid or Aurora bar, a maximized window docked the bar but left the islands' glass up over the docked floor.",
+            "Clawd no longer floats a few pixels over the bar after jumping onto its roof while the bar was docked."
+          ]
+        },
+        {
+          "version": "1.1.3",
+          "tag": "v1.1.3",
+          "date": "2026-11-29",
+          "channel": "stable",
+          "summary": "Hotpatch: scrolling over the launcher pill no longer changes the wallpaper",
+          "highlights": [
+            "Scrolling over the launcher pill on the bar no longer changes the wallpaper: stray scrolls added up and changed it seemingly at random."
+          ]
+        },
+        {
+          "version": "1.1.2",
+          "tag": "v1.1.2",
+          "date": "2026-11-25",
+          "channel": "stable",
+          "summary": "Liquid Glass & 7-material gallery, Misc Modules (Claude & Gemini), faster launcher & fixes",
+          "highlights": [
+            "Unified 7-material library across both the launcher / power backdrop and the taskbar islands + morphing popup sheets.",
+            "Redesigned Theme Page Launcher and Desktop material galleries as 4×2 grids with live miniature previews.",
+            "Added standalone Misc Modules so optional widgets can be toggled and configured independently or extended with custom user modules.",
+            "Factored Claude + Clawd into an independent module with per-feature toggles and reduced idle popup refresh rate to eliminate 1 Hz bar flicker."
+          ]
+        },
+        {
+          "version": "1.1.1",
+          "tag": "v1.1.1",
+          "date": "2026-11-23",
+          "channel": "stable",
+          "summary": "Continuous Atom rings, vivid light-theme game art, input-mode hint fixes, Meta focus fix, and updater reliability fixes.",
+          "highlights": [
+            "Atom's rings are continuous across every page.",
+            "Light themes keep game art vivid instead of washing it white, with a soft dark shadow on game logos and readable top-bar / Library chips over dark artwork.",
+            "Input hints now stay strictly matched to the input in use across the shared Theme page and Atom Manager.",
+            "Atom Manager no longer shows a placeholder \"up to date\" subtitle while its initial status is still loading."
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "tag": "v1.1.0",
+          "date": "2026-11-23",
+          "channel": "stable",
+          "summary": "Atom Manager, self-updates with release channels, a one-line installer, and a polished launcher.",
+          "highlights": [
+            "A gear at the launcher's bottom right (or F1, or a pad's View) opens it: who it is (the version, whether it's up to date) and four sections.",
+            "A dot on the gear while an update waits; a \"Critical update!\" banner beside it while a security fix waits.",
+            "rice.py manager [check|doctor] gives it all as JSON (atom/manager.py).",
+            "Releases are git tags on three channels: stable (1.2.0, fixes 1.2.1), beta (1.3.0-beta.1), alpha (1.3.0-alpha.4); pick one in Atom Manager."
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "tag": "v1.0.0",
+          "date": "2026-11-15",
+          "channel": "stable",
+          "highlights": [
+            "Palettes from each wallpaper, applied to KDE, the Plasma Style, KWin's borders, terminals, VS Code, Zen, btop, MangoHud, fastfetch, the boot surface, the…",
+            "Every screen gets the whole rice when screens come and go, at a size worked out from each monitor's pixel density and viewing distance.",
+            "A bar of glass islands that shows on one screen at a time and docks under maximized windows.",
+            "Atom Home: a full-screen launcher with Home, Games, Apps and a Theme page, driven by keyboard, pointer or a game controller; its search replaces KRunner."
+          ]
+        }
+      ],
+      "unreleased": {
+        "updated": "2026-11-29",
+        "commit": "f4d6d47",
+        "items": [
+          "Room: The Room panel drives a Bluetooth pixel screen next to the lamp: switch, brightness, and what it shows, with a way into the Room service's pixel studio.",
+          "Update check: Updates are graded on three levels instead of \"very important or nothing\": recommended, important and URGENT.",
+          "Update check: It now notices when updates pile up."
+        ]
+      }
+    },
+    "git-visualizer": {
+      "repo": "ViviaTech/git-visualizer",
+      "version": "0.4.0",
+      "released": "2026-11-27",
+      "releases": [
+        {
+          "version": "0.4.0",
+          "date": "2026-11-27",
+          "channel": "beta",
+          "highlights": []
+        }
+      ]
+    }
+  }
+}

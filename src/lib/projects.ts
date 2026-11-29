@@ -9,9 +9,11 @@ import atomplasma from '../data/projects/atomplasma';
 import atomplasmaPt from '../data/projects/atomplasma-pt';
 import gitVisualizer from '../data/projects/git-visualizer';
 import gitVisualizerPt from '../data/projects/git-visualizer-pt';
+import releasesSnapshot from '../data/projects/releases.json' with { type: 'json' };
 import { merge, type DeepPartial, type Locale } from '../i18n/index';
 
 export type ProjectStatus = 'stable' | 'beta' | 'in-development';
+export type ReleaseChannel = 'stable' | 'beta' | 'alpha';
 
 export interface Feature {
   title: string;
@@ -40,7 +42,23 @@ export interface Release {
   version: string;
   /** ISO date */
   date: string;
+  /** Channel from semver pre-release suffix (`stable`, `beta`, `alpha`). */
+  channel?: ReleaseChannel;
+  /** Full git tag on GitHub (e.g. `v1.1.4`). */
+  tag?: string;
+  /** Optional one-line summary from an annotated tag (`Summary:`). */
+  summary?: string;
+  /** Security / critical update marker from an annotated tag (`Critical: yes`). */
+  critical?: boolean;
   highlights: string[];
+}
+
+export interface UpcomingWork {
+  /** ISO date of the latest commit on main */
+  updated: string;
+  /** Short commit SHA */
+  commit?: string;
+  items: string[];
 }
 
 export interface InstallStep {
@@ -99,6 +117,8 @@ export interface Project {
   version?: string;
   released?: string;
   channel?: string;
+  /** Multi-channel tracks for projects with per-channel releases (e.g. Atom Plasma). */
+  channels?: ReleaseChannel[];
   license?: string;
   compatibility: string;
   /** Card and Open Graph image. */
@@ -108,7 +128,16 @@ export interface Project {
   /** A real demo video, when one exists. Adding it adds a "Demo video" tab to the tour. */
   video?: { src: string; poster: ImageMetadata; captions?: string; title: string };
   features: Feature[];
+  /** Default-track releases (newest first; `releases[0]` matches `version` and `released`). */
   releases: Release[];
+  /** All releases across every channel (populated from GitHub sync when available). */
+  allReleases?: Release[];
+  /** Newest eligible release per channel (`stable`, `beta`, `alpha`). */
+  latestByChannel?: Partial<Record<ReleaseChannel, Release>>;
+  /** Ongoing unreleased work on `main` (populated from CHANGELOG / recent commits). */
+  unreleased?: UpcomingWork;
+  /** ISO timestamp from `scripts/sync-releases.mjs`. */
+  releasesSyncedAt?: string;
   install: InstallMethod[];
   requirements: RequirementGroup[];
   tested: string[];
@@ -123,14 +152,80 @@ export interface Project {
   schema: { applicationCategory: string; operatingSystem: string; license?: string; codeRepository?: string };
 }
 
-export const PROJECTS: Project[] = [atomplasma, gitVisualizer];
+interface SyncedProject {
+  version?: string;
+  released?: string;
+  latestByChannel?: Partial<Record<ReleaseChannel, string>>;
+  releases?: Release[];
+  unreleased?: UpcomingWork;
+}
+
+const CHANNEL_ORDER: ReleaseChannel[] = ['stable', 'beta', 'alpha'];
+
+export function allowedInChannel(releaseChannel: ReleaseChannel | undefined, channel: ReleaseChannel): boolean {
+  const want = CHANNEL_ORDER.indexOf(channel);
+  const have = CHANNEL_ORDER.indexOf(releaseChannel ?? 'stable');
+  return have <= (want < 0 ? 0 : want);
+}
+
+export function releasesForChannel(project: Project, channel: ReleaseChannel): Release[] {
+  const pool = project.allReleases?.length ? project.allReleases : project.releases;
+  const eligible = pool.filter((r) => allowedInChannel(r.channel, channel));
+  const latest = project.latestByChannel?.[channel];
+  if (!latest) return eligible;
+  return [latest, ...eligible.filter((r) => r.version !== latest.version)];
+}
+
+function applySyncedReleases(project: Project): Project {
+  const syncedMap = (releasesSnapshot as { syncedAt?: string | null; projects?: Record<string, SyncedProject> }).projects ?? {};
+  const synced = syncedMap[project.slug];
+  if (!synced?.releases?.length) return project;
+
+  const curatedByVersion = new Map(project.releases.map((r) => [r.version, r]));
+  const allReleases: Release[] = synced.releases.map((raw) => {
+    const curated = curatedByVersion.get(raw.version);
+    return {
+      ...raw,
+      // Prefer curated (and localized) concise highlights when available for this exact version.
+      highlights: curated?.highlights?.length ? curated.highlights : raw.highlights,
+    };
+  });
+
+  const byVersion = new Map(allReleases.map((r) => [r.version, r]));
+  const latestByChannel: Partial<Record<ReleaseChannel, Release>> | undefined = synced.latestByChannel
+    ? Object.fromEntries(
+        Object.entries(synced.latestByChannel)
+          .map(([ch, ver]) => [ch, ver ? byVersion.get(ver) : undefined])
+          .filter((entry): entry is [ReleaseChannel, Release] => Boolean(entry[1])),
+      )
+    : undefined;
+
+  const primaryReleases = project.channels?.length
+    ? allReleases.filter((r) => allowedInChannel(r.channel, 'stable'))
+    : allReleases;
+  const headline = (synced.version ? byVersion.get(synced.version) : undefined) ?? primaryReleases[0] ?? allReleases[0];
+
+  return {
+    ...project,
+    version: headline?.version ?? project.version,
+    released: headline?.date ?? project.released,
+    releases: primaryReleases.length ? primaryReleases : allReleases,
+    allReleases,
+    ...(latestByChannel ? { latestByChannel } : {}),
+    ...(synced.unreleased ? { unreleased: synced.unreleased } : {}),
+    ...(releasesSnapshot.syncedAt ? { releasesSyncedAt: releasesSnapshot.syncedAt } : {}),
+  };
+}
+
+const RAW_PROJECTS: Project[] = [atomplasma, gitVisualizer];
 
 const PROJECT_PT: Record<string, DeepPartial<Project>> = {
   atomplasma: atomplasmaPt,
   'git-visualizer': gitVisualizerPt,
 };
 
-const PROJECTS_PT: Project[] = PROJECTS.map((p) => merge(p, PROJECT_PT[p.slug]));
+export const PROJECTS: Project[] = RAW_PROJECTS.map((p) => applySyncedReleases(p));
+const PROJECTS_PT: Project[] = RAW_PROJECTS.map((p) => applySyncedReleases(merge(p, PROJECT_PT[p.slug])));
 
 export const getProjects = (locale: Locale = 'en'): Project[] => (locale === 'pt' ? PROJECTS_PT : PROJECTS);
 

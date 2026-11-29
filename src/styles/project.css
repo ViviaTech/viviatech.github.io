@@ -79,13 +79,13 @@ html[data-atom-scene] .nav__ink {
 .product--atomplasma .flist li:nth-child(3n + 2) { --tint-ink: var(--atom-2); }
 .product--atomplasma .flist li:nth-child(3n + 3) { --tint-ink: var(--atom-3); }
 
-.product--atomplasma .changelog {
+.product--atomplasma .rel__history {
   border-left-color: color-mix(in oklch, var(--atom-2) 28%, var(--line-2));
 }
 
-.product--atomplasma .changelog > li:nth-child(3n + 1)::before { border-color: var(--atom-1); }
-.product--atomplasma .changelog > li:nth-child(3n + 2)::before { border-color: var(--atom-2); }
-.product--atomplasma .changelog > li:nth-child(3n + 3)::before { border-color: var(--atom-3); }
+.product--atomplasma .rel__history > li:nth-child(3n + 1)::before { border-color: var(--atom-1); }
+.product--atomplasma .rel__history > li:nth-child(3n + 2)::before { border-color: var(--atom-2); }
+.product--atomplasma .rel__history > li:nth-child(3n + 3)::before { border-color: var(--atom-3); }
 
 .product--atomplasma .install__tabs button[aria-selected='true'] {
   box-shadow: inset 0 -2px 0 var(--atom-3);
@@ -125,11 +125,11 @@ html:has(.product--git-visualizer) {
 }
 
 .phero {
-  padding-block: calc(var(--header) + clamp(1.5rem, 3.5vw, 2.5rem)) clamp(3rem, 6vw, 5rem);
+  padding-block: calc(var(--header) + clamp(1.25rem, 2.8vw, 2rem)) clamp(2.5rem, 5vw, 4rem);
 }
 
 .phero__stage {
-  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 .psec {

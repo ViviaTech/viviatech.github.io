@@ -7,7 +7,6 @@ import InstallGuide from '../components/project/InstallGuide.astro';
 import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
 import Spotlights from '../components/project/Spotlights.astro';
-import Statement from '../components/project/Statement.astro';
 import { LOOKS } from '../data/projects/atomplasma-looks';
 import { localeOf, localize, tr } from '../i18n';
 import ProjectPage from '../layouts/ProjectPage.astro';
@@ -21,11 +20,12 @@ const L = (href: string) => localize(href, locale);
 const project = getProject('atomplasma', locale);
 const oneLine = project.install[0].steps[0].commands![0];
 const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
-const doctorCmd = project.troubleshooting[0]?.command ?? '~/.config/plasma-rice/rice.py doctor';
+const doctorCmd = '~/.config/plasma-rice/rice.py doctor';
+const chVer = (id: 'stable' | 'beta' | 'alpha') => project.latestByChannel?.[id]?.version ?? project.version ?? '';
 const CHANNELS = [
-  ['stable', t({ en: 'Stable', pt: 'Estável' }), oneLine],
-  ['beta', 'Beta', oneLine.replace('| sh', '| ATOM_CHANNEL=beta sh')],
-  ['alpha', 'Alpha', oneLine.replace('| sh', '| ATOM_CHANNEL=alpha sh')],
+  ['stable', t({ en: 'Stable', pt: 'Estável' }), oneLine, chVer('stable')],
+  ['beta', 'Beta', oneLine.replace('| sh', '| ATOM_CHANNEL=beta sh'), chVer('beta')],
+  ['alpha', 'Alpha', oneLine.replace('| sh', '| ATOM_CHANNEL=alpha sh'), chVer('alpha')],
 ] as const;
 ---
 
@@ -36,9 +36,9 @@ const CHANNELS = [
   sections={[
     { id: 'lab', label: t({ en: 'Palette lab', pt: 'Paleta' }) },
     { id: 'inside', label: t({ en: 'Inside', pt: 'Por dentro' }) },
-    { id: 'release', label: t({ en: 'Release', pt: 'Versão' }) },
     { id: 'install', label: t({ en: 'Install', pt: 'Instalar' }) },
     { id: 'requirements', label: t({ en: 'Requirements', pt: 'Requisitos' }) },
+    { id: 'release', label: t({ en: 'Releases', pt: 'Versões' }) },
     { id: 'support', label: t({ en: 'Support', pt: 'Suporte' }) },
   ]}
   cta={{
@@ -69,45 +69,32 @@ const CHANNELS = [
 
   <section class="psec" id="lab" data-atom-accent="3" aria-labelledby="lab-title">
     <div class="container">
-      <p class="eyebrow">{t({ en: 'The wallpaper decides', pt: 'O papel de parede decide' })}</p>
-      <Statement statement={project.statement} />
-
-      <div class="lab-intro">
-        <div class="psec__head">
-          <h2 id="lab-title">
-            {
-              locale === 'pt' ? (
-                <>
-                  Três cores de destaque, cinco estilos, <span class="hl">sete materiais.</span>
-                </>
-              ) : (
-                <>
-                  Three accents, five moods, <span class="hl">seven materials.</span>
-                </>
-              )
-            }
-          </h2>
-          <p>
-            {
-              t({
-                en: 'Atom’s own OKLab theme engine and optical glass shader running directly in your browser. Pick a wallpaper or drop your own image to inspect the three extracted accents, moods, and surface materials — and watch this entire page follow.',
-                pt: 'O motor de temas OKLab e o shader de vidro ótico do Atom a correr diretamente no seu navegador. Escolha um papel de parede ou largue a sua imagem para inspecionar as três cores de destaque, estilos e materiais — e veja toda esta página acompanhar.',
-              })
-            }
-          </p>
-        </div>
+      <div class="psec__head">
+        <p class="eyebrow">{t({ en: 'Palette lab', pt: 'Paleta' })}</p>
+        <h2 id="lab-title">
+          {
+            locale === 'pt' ? (
+              <>
+                Três cores, cinco estilos, <span class="hl">sete materiais.</span>
+              </>
+            ) : (
+              <>
+                Three accents, five moods, <span class="hl">seven materials.</span>
+              </>
+            )
+          }
+        </h2>
+        <p>
+          {
+            t({
+              en: 'Each screen’s wallpaper drives Plasma, apps, and lighting. Pick one or drop your own to test Atom’s OKLab engine live.',
+              pt: 'Cada ecrã adapta o Plasma, as aplicações e as luzes ao seu papel de parede. Escolha um ou largue a sua imagem para testar o motor OKLab.',
+            })
+          }
+        </p>
       </div>
 
       <AtomLab />
-
-      <div class="oneline">
-        <p class="oneline__label">{t({ en: 'Install in one line', pt: 'Instalar numa só linha' })}</p>
-        <div class="cmd">
-          <code id="oneline-command" tabindex="0">{oneLine}</code>
-          <button class="copy" type="button" data-copy-from="oneline-command" data-track="install_copy" data-track-where="overview">{t({ en: 'Copy', pt: 'Copiar' })}</button>
-        </div>
-        <a class="link-arrow" href="#install">{t({ en: 'Full installation guide', pt: 'Guia completo de instalação' })}</a>
-      </div>
     </div>
   </section>
 
@@ -131,8 +118,8 @@ const CHANNELS = [
         <p>
           {
             t({
-              en: `Real screenshots of what ships in ${project.version}. Select one to see it whole.`,
-              pt: `Capturas de ecrã reais do que sai na versão ${project.version}. Selecione uma para ver por inteiro.`,
+              en: `Unretouched ${project.version} captures. Click any tile to expand.`,
+              pt: `Capturas reais da ${project.version}. Clique para ampliar.`,
             })
           }
         </p>
@@ -140,13 +127,6 @@ const CHANNELS = [
       <Spotlights spotlights={project.spotlights} />
       <p class="subhead">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
       <FeatureList features={listed} />
-    </div>
-  </section>
-
-  <section class="psec" id="release" data-atom-accent="1" aria-labelledby="release-title">
-    <div class="container">
-      <p class="eyebrow">{t({ en: 'Release', pt: 'Versão' })}</p>
-      <Release project={project} />
     </div>
   </section>
 
@@ -172,8 +152,8 @@ const CHANNELS = [
             <p>
               {
                 t({
-                  en: 'The one-line installer, or read everything first and install by hand.',
-                  pt: 'O instalador numa só linha, ou leia tudo primeiro e instale manualmente.',
+                  en: 'One command, or clone and inspect first.',
+                  pt: 'Numa só linha, ou clone e inspecione primeiro.',
                 })
               }
             </p>
@@ -182,12 +162,18 @@ const CHANNELS = [
           <div class="arch-card channel-card" data-channel-card>
             <div class="arch-card__head">
               <span class="arch-label">{t({ en: 'Release channel', pt: 'Canal de versões' })}</span>
-              <span class="arch-tag">v{project.version}</span>
+              <span class="arch-tag" data-channel-ver>v{project.version}</span>
             </div>
             <div class="channel-seg" role="group" aria-label={t({ en: 'Select release channel', pt: 'Selecionar canal de versões' })}>
               {
-                CHANNELS.map(([id, label, cmd], i) => (
-                  <button type="button" data-channel={id} data-channel-cmd={cmd} aria-pressed={i === 0 ? 'true' : 'false'}>
+                CHANNELS.map(([id, label, cmd, ver], i) => (
+                  <button
+                    type="button"
+                    data-channel={id}
+                    data-channel-cmd={cmd}
+                    data-channel-version={ver}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                  >
                     {label}
                   </button>
                 ))
@@ -232,8 +218,8 @@ const CHANNELS = [
           <p class="trouble-aside__lead">
             {
               t({
-                en: 'Start with the built-in health check. It inspects every dependency, display profile, and shell service and tells you what to fix first.',
-                pt: 'Comece pelo diagnóstico integrado. Verifica cada dependência, perfil de ecrã e serviço da shell e indica o que corrigir primeiro.',
+                en: 'Start with the health check — it flags what to fix first.',
+                pt: 'Comece pelo diagnóstico — indica logo o que corrigir.',
               })
             }
           </p>
@@ -284,8 +270,8 @@ const CHANNELS = [
         <p>
           {
             t({
-              en: 'Built specifically for KDE Plasma 6.8 on Wayland. Every dependency and boundary, stated upfront.',
-              pt: 'Construído especificamente para o KDE Plasma 6.8 em Wayland. Cada dependência e limitação, apresentada de forma direta.',
+              en: 'Built for KDE Plasma 6.8 on Wayland, with the following requirements:',
+              pt: 'Feito para KDE Plasma 6.8 em Wayland, com os seguintes requisitos:',
             })
           }
         </p>
@@ -355,19 +341,26 @@ const CHANNELS = [
         <div class="arch-card verify-card" data-spot>
           <div class="verify-card__head">
             <h3><span class="badge badge--warn">{t({ en: 'Known limitations', pt: 'Limitações conhecidas' })}</span></h3>
-            <span class="arch-tag">{t({ en: 'Honest scope', pt: 'Âmbito real' })}</span>
+            <span class="arch-tag">{t({ en: 'Scope', pt: 'Âmbito' })}</span>
           </div>
           <div class="boundary-pills" aria-hidden="true">
             <span>Plasma 6.8</span>
             <span>{t({ en: 'Wayland only', pt: 'Só Wayland' })}</span>
             <span>ASUS / Razer LED</span>
-            <span>{t({ en: 'Arch / CachyOS tested', pt: 'Arch / CachyOS' })}</span>
+            <span>Arch / CachyOS</span>
           </div>
           <ul class="verify-list">
             {project.limitations.map((item) => <li set:html={withCode(item)} />)}
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="psec" id="release" data-atom-accent="1" aria-labelledby="release-title">
+    <div class="container">
+      <p class="eyebrow">{t({ en: 'Releases', pt: 'Versões' })}</p>
+      <Release project={project} />
     </div>
   </section>
 
@@ -393,8 +386,8 @@ const CHANNELS = [
             <p>
               {
                 t({
-                  en: 'Issues and ideas are tracked in the open on GitHub, next to the source and the full changelog.',
-                  pt: 'Os problemas e ideias são acompanhados abertamente no GitHub, junto ao código-fonte e ao registo de alterações completo.',
+                  en: 'Bugs and ideas are tracked openly on GitHub.',
+                  pt: 'Erros e ideias são acompanhados abertamente no GitHub.',
                 })
               }
             </p>
@@ -447,7 +440,6 @@ const CHANNELS = [
                   </div>
                   <strong>{f.label}</strong>
                   <p>{f.text}</p>
-                  <span class="action-card__foot">GitHub · Atom-Plasma</span>
                 </a>
               </li>
             ))
@@ -457,28 +449,3 @@ const CHANNELS = [
     </div>
   </section>
 </ProjectPage>
-
-<style>
-  .lab-intro {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-  }
-
-  .oneline {
-    display: grid;
-    gap: var(--s-3);
-    max-width: 52rem;
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
-  }
-
-  .oneline__label {
-    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .oneline .link-arrow {
-    justify-self: start;
-    font-size: 0.9375rem;
-  }
-</style>
