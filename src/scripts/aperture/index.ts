@@ -1,8 +1,13 @@
 /**
  * Loads the logo flight (scene.ts, LOGO_FLIGHT.md) when it can run well, and feeds it the reader's
- * position, the rects it frames, the pointer, the hovered project and the text column. Nothing 3D happens during the hero's intro: the scene is fetched after the intro
- * (or the first scroll), on idle. Phones, Save-Data, reduced motion, a paused motion switch and software
- * renderers keep the page as it is (a still comes later).
+ * position, the rects it frames, the pointer, the hovered project and the text column. The scene is
+ * fetched on idle. Save-Data, reduced motion, a paused motion switch and software renderers get the
+ * still layers (Aperture.astro).
+ *
+ * Phones (and touch screens) get float mode instead, if the device can run it: at least 4 GB of
+ * memory and 4 cores where the browser says, a GPU that isn't entry-level, and a quick benchmark. They
+ * start on the stills; after the hero's intro the live logo fades in over them, lifts off the hero as
+ * on desktop and then floats in the background. If its frames keep coming in late, back to the stills.
  */
 import { motionPaused, onMotionChange } from '../motion';
 
@@ -22,13 +27,17 @@ const FRAMES: Record<string, string> = {
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
 const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .services__note, .cta__copy';
 
-type Connection = { saveData?: boolean };
-const lite =
-  window.matchMedia('(max-width: 760px), (pointer: coarse)').matches ||
-  Boolean((navigator as Navigator & { connection?: Connection }).connection?.saveData);
+type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+const nav = navigator as Nav;
+const saveData = Boolean(nav.connection?.saveData);
+const phone = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches || /aperture=[^&]*float/.test(location.search);
+// What the browser tells about the device (Safari tells neither): rules out the low end before any download.
+const roomy = (nav.deviceMemory ?? 8) >= 4 && (navigator.hardwareConcurrency || 8) >= 4;
 
 const forced = /aperture=[^&]*force/.test(location.search);
 const off = location.search.includes('aperture=off');
+/** Float mode's benchmark: a frame (drawn and waited for) must take at most this long, in ms. */
+const FLOAT_BUDGET = 14;
 
 /** The stand-in: two still layers of the same ring (Aperture.astro). */
 const root = document.documentElement;
@@ -38,8 +47,30 @@ const useStill = () => {
 };
 
 if (canvas && !off) {
-  if (lite && !forced) useStill();
-  else {
+  if ((saveData || (phone && !roomy)) && !forced) useStill();
+  else if (phone) {
+    useStill();
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      removeEventListener('scroll', go);
+      const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1));
+      idle(() => import('./scene').then(({ createScene }) => float(createScene, canvas)).catch(() => {}), { timeout: 1500 });
+    };
+    // After the hero's intro (the ring has drawn itself by ~3.5 s), or as soon as the reader scrolls.
+    const begin = () => {
+      addEventListener('scroll', go, { passive: true, once: true });
+      window.setTimeout(go, Math.max(0, 3800 - performance.now()));
+    };
+    if (motionPaused() && !forced) {
+      const stop = onMotionChange((paused) => {
+        if (paused) return;
+        stop();
+        begin();
+      });
+    } else begin();
+  } else {
     let started = false;
     const go = () => {
       if (started) return;
@@ -181,4 +212,84 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
   scene.setPaused(motionPaused());
   onMotionChange((paused) => scene.setPaused(paused));
   canvas.classList.add('is-on');
+}
+
+/** Phones: float mode (see the top of this file). The stills stay on until the live logo has faded in over them. */
+function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
+  const scene = createScene(canvas, ['top', 'float'], { float: true });
+  if (!scene) return;
+  scene.bench(2);
+  if (scene.bench(6) > FLOAT_BUDGET && !forced) return scene.destroy();
+  (window as unknown as { __aperture: typeof scene }).__aperture = scene;
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const mark = document.querySelector<HTMLElement>('.hero .mark');
+  let end = 1;
+  let dead = false;
+
+  const measure = () => {
+    // The canvas is as tall as the screen with the browser's bars hidden (100lvh), so they never resize it.
+    const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight;
+    const y = window.scrollY;
+    // The logo has finished lifting off by the time most of the hero has scrolled away.
+    end = Math.max(1, Math.min(hero ? hero.offsetHeight * 0.8 : H * 0.8, H * 0.9));
+    const m = mark?.getBoundingClientRect();
+    const header = document.querySelector('body > header, .site-header, header');
+    scene.setLayout({
+      W,
+      H,
+      marks: [0, end],
+      rects: { top: m ? [m.left, m.top + y, m.right, m.bottom + y] : undefined },
+      top: header ? header.getBoundingClientRect().bottom : 64,
+    });
+    scene.setBlocks(
+      [...document.querySelectorAll<HTMLElement>(TEXT)].map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left - 12, r.top + y - 8, r.right + 12, r.bottom + y + 8] as [number, number, number, number];
+      }),
+    );
+  };
+  const progress = () => {
+    if (dead) return;
+    const y = window.scrollY;
+    if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
+    scene.setProgress(Math.min(1, y / end));
+  };
+  const sync = () => {
+    if (dead) return;
+    scene.resize();
+    measure();
+    progress();
+  };
+  measure();
+  progress();
+  addEventListener('scroll', progress, { passive: true });
+  addEventListener('resize', sync, { passive: true });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) sync();
+  });
+  document.fonts?.ready.then(sync);
+  const ro = new ResizeObserver(sync);
+  ro.observe(document.body);
+  ro.observe(canvas);
+
+  scene.setPaused(motionPaused());
+  onMotionChange((paused) => !dead && scene.setPaused(paused));
+
+  // Fade in over the stills and the hero's SVG mark (the same logo, in the same place), then let them go.
+  canvas.classList.add('is-on');
+  const handoff = window.setTimeout(() => {
+    root.classList.add('logo-gl');
+    root.classList.remove('aperture-still');
+  }, 1900);
+
+  scene.onSlow(() => {
+    dead = true;
+    window.clearTimeout(handoff);
+    removeEventListener('scroll', progress);
+    removeEventListener('resize', sync);
+    ro.disconnect();
+    useStill();
+    canvas.classList.remove('is-on');
+    scene.destroy();
+  });
 }

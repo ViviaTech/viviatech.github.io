@@ -636,6 +636,11 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
         pin: 1,
       };
     }
+    case 'float':
+      // Phones (float mode): the pose the stills show, big and off to the side, where it stays and floats.
+      return H >= W
+        ? { p: pose({ cx: W * 0.78, cy: H * 0.5, r: W * 0.62, tilt: -12, yaw: -16, spin: -24, zsep: 1.2, exposure: 0.62, cap: 0.6 }), pin: 0 }
+        : { p: pose({ cx: W * 0.5, cy: H * 0.55, r: H * 0.42, tilt: -18, yaw: 12, spin: -24, zsep: 1.2, exposure: 0.62, cap: 0.6 }), pin: 0 };
     default:
       return { p: pose({ cx: W / 2, cy: H / 2, r: s * 0.3, exposure: 0.6 }), pin: 0 };
   }
@@ -680,18 +685,35 @@ export interface Scene {
   state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3; vOut: number };
   /** Tools: which parts to draw (for the fallback stills): the ring, the V. */
   layers(ring: boolean, v: boolean): void;
+  /** Float mode: called once if the device can't keep up (most recent frames late), so the page can fall back to the still. */
+  onSlow(fn: () => void): void;
   destroy(): void;
   probe(): Promise<number>;
   bench(frames: number): number;
 }
 
-export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene | null {
+/**
+ * Float mode (phones that can run it, scripts/aperture/index.ts): no section choreography. The logo
+ * lifts off the hero and grows into one background pose ('float'), where it drifts, sways and turns
+ * slowly, the outer arcs a little faster than the band. At rest it draws at ~30 fps and a fewer
+ * pixels, and it reports when frames keep coming in late (onSlow).
+ */
+export interface SceneOptions {
+  float?: boolean;
+}
+
+// Phone GPUs that can't hold even float mode: old or entry-level Mali, PowerVR, Adreno below the 618 class.
+const WEAK_GPU = /Mali-(?:[1-4]\d\d\b|T\d|G(?:31|51|52|57)\b)|PowerVR|Adreno \(TM\) (?:[1-5]\d\d|60\d|61[0-3])\b/i;
+
+export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false }: SceneOptions = {}): Scene | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl) return null;
   // Software renderers (SwiftShader, llvmpipe) can't hold the frame rate: those visitors get the still.
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !/aperture=[^&]*force/.test(location.search)) return null;
+  const forced = /aperture=[^&]*force/.test(location.search);
+  if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !forced) return null;
+  if (float && WEAK_GPU.test(renderer) && !forced) return null;
   gl.getExtension('KHR_parallel_shader_compile');
 
   const partData = parts();
@@ -778,6 +800,15 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   let last = 0;
   let floatT = 0;
   let vHook: ((v: number) => void) | null = null;
+  // Float mode: the ring's slow turn (band, arcs; degrees) and whether the logo has settled (then ~30 fps).
+  let bandDrift = 0;
+  let arcDrift = 0;
+  let settled = false;
+  // Float mode's watchdog: the last 40 frame intervals at rest, and how many were late.
+  const late: boolean[] = [];
+  let slowHook: (() => void) | null = null;
+  /** How much of the float is on: none at rest in the hero, all once the logo has lifted off. */
+  const amb = () => (float ? smooth(progress) : 0);
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
@@ -848,6 +879,19 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     gl!.clearColor(BG[0], BG[1], BG[2], 1);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     const p = unflatten(current);
+    if (float) {
+      // Drift and sway; the V drifts a little more than the ring, for depth.
+      const a = amb();
+      const bx = Math.sin(floatT * 0.23) * width * 0.018 * a;
+      const by = Math.cos(floatT * 0.19) * height * 0.014 * a;
+      p.cx += bx;
+      p.cy += by;
+      p.vcx += bx * 1.35;
+      p.vcy += by * 1.35;
+      p.tilt += Math.sin(floatT * 0.15) * 3 * a;
+      p.yaw += Math.cos(floatT * 0.12) * 4 * a;
+      p.spin += bandDrift;
+    }
     const centre = place(p.cx, p.cy, p.r);
     // Far enough for the V as a letter: small things sit far back (a 40 px V is ~400 units away on a 1440p screen).
     const proj = perspective(FOV, width / height, 0.5, 6000);
@@ -934,7 +978,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
         if (part.kind === 1 && vf > 0.2) gl!.clear(gl!.DEPTH_BUFFER_BIT);
         m = vee;
       } else {
-        const spin = deg((part.arc ? arcSpin : p.spin) + focus[1]);
+        const spin = deg((part.arc ? arcSpin + arcDrift : p.spin) + focus[1]);
         const oz = part.arc ? -p.zsep : -p.zsep * 0.5;
         const fx = sc * Math.sin(floatT * 0.54 + part.phase) * 0.55;
         const fy = sc * Math.cos(floatT * 0.43 + part.phase * 1.3) * 0.65;
@@ -966,6 +1010,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     vHook?.(vf);
   }
 
+  // Float mode only uses this to pick the frame rate, so sub-pixel tails count as settled there.
+  const eps = float ? 0.05 : 1e-3;
   /** A critically damped spring toward g, in place. Returns whether it is still moving. */
   function spring(x: number[], v: number[], g: number[], w: number, dt: number) {
     let moving = false;
@@ -975,7 +1021,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       const nx = (dx + (v[i] + w * dx) * dt) * e;
       v[i] = (v[i] - w * (v[i] + w * dx) * dt) * e;
       x[i] = g[i] + nx;
-      if (Math.abs(nx) > 1e-3 || Math.abs(v[i]) > 1e-3) moving = true;
+      if (Math.abs(nx) > eps || Math.abs(v[i]) > eps) moving = true;
     }
     return moving;
   }
@@ -997,11 +1043,35 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
 
   function tick(now: number) {
     frame = 0;
+    // Float mode at rest: ~30 fps is plenty for a slow drift (skip frames, cheaply).
+    if (float && settled && last && now - last < 30) {
+      if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (float && settled && last && slowHook) {
+      // Mostly late frames at rest (over 50 ms; one-off stalls of a second or more don't count): the device can't keep up.
+      const gap = now - last;
+      if (gap < 1000) {
+        late.push(gap > 50);
+        if (late.length > 40) late.shift();
+        if (late.length === 40 && late.filter(Boolean).length > 24) {
+          const fn = slowHook;
+          slowHook = null;
+          fn();
+        }
+      }
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     const moving = step(dt);
-    const floating = current[SCATTER] > 0.01 && !paused && !still;
+    settled = !moving;
+    const floating = (float || current[SCATTER] > 0.01) && !paused && !still;
     if (floating) floatT += dt;
+    if (float && floating) {
+      const a = amb();
+      bandDrift -= dt * 1.5 * a;
+      arcDrift += dt * 4 * a;
+    }
     draw();
     if ((moving || floating) && !paused && !document.hidden) frame = requestAnimationFrame(tick);
     else last = 0;
@@ -1033,11 +1103,16 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     if (!width || !height) return;
-    // At most ~2.6 megapixels of backing store.
-    const scale = still ? 1 : Math.min(1, Math.sqrt(2_600_000 / (width * height * ratio * ratio)));
+    // At most ~2.6 megapixels of backing store (float mode: ~0.9).
+    const budget = float ? 900_000 : 2_600_000;
+    const scale = still ? 1 : Math.min(1, Math.sqrt(budget / (width * height * ratio * ratio)));
     dpr = ratio * scale;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    // Only when the size changes: setting it, even to the same value, reallocates and clears the canvas.
+    const w = Math.round(width * dpr), h = Math.round(height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
     draw();
   }
 
@@ -1126,6 +1201,9 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       showRing = ring;
       showV = v;
       draw();
+    },
+    onSlow(fn) {
+      slowHook = fn;
     },
     bench(frames) {
       const px = new Uint8Array(4);

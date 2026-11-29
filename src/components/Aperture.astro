@@ -4,8 +4,9 @@
  * each section from behind (scripts/aperture/, LOGO_FLIGHT.md). Decorative; the page reads the same
  * without it.
  *
- * Where the live scene doesn't run (phones, Save-Data, reduced motion, a paused motion switch, no
- * hardware WebGL2), two still layers of the same logo (the ring, the V) stand in, rendered from the scene itself
+ * Phones that can run it get a calmer version (float mode: lifts off the hero, then floats in the
+ * background). Where the live scene doesn't run (weaker phones, Save-Data, reduced motion, a paused
+ * motion switch, no hardware WebGL2), two still layers of the same logo (the ring, the V) stand in, rendered from the scene itself
  * (tools: ?aperture=now,force,still). They drift apart a little as the page scrolls, for depth, and
  * stay still under reduced motion. They're only fetched for those visitors.
  */
@@ -67,6 +68,16 @@ const layers = [
   .aperture:global(.is-on) {
     opacity: 1;
     transition: opacity 1.8s ease;
+  }
+
+  /* Phones: as tall as the screen with the browser's bars hidden, so showing or hiding them (while
+     scrolling) never resizes the backdrop, which would make it jump or redraw. */
+  @supports (height: 100lvh) {
+    .aperture,
+    .aperture-still {
+      bottom: auto;
+      height: 100lvh;
+    }
   }
 
   /* Where the live logo runs (html.logo-gl, scripts/aperture/index.ts), it replaces the hero's SVG

@@ -170,3 +170,23 @@ limit churn.
 - Preview: user unit `vivia-preview` (README / notes). Force the scene in headless Chromium with
   `?aperture=now,force` (SwiftShader), e.g. `node apscroll.mjs <outdir> 1440 900 16`.
 - `window.__aperture.pose({...})` renders one exact pose; `bench.mjs` measures GPU time.
+
+## Phones: float mode (owner, 2026-11-29)
+
+Phones and touch screens no longer only get the stills. Those that can run it get a calm live logo:
+it lifts off the hero and grows into the stills' pose (big, off to the right), then stays there,
+drifting, swaying and turning slowly (band −1.5°/s, outer arcs +4°/s). No section choreography.
+
+- **Who gets it** (`scripts/aperture/index.ts`): not Save-Data, reduced motion or paused motion;
+  `deviceMemory` ≥ 4 and `hardwareConcurrency` ≥ 4 where the browser reports them; no software GL or
+  entry-level GPU (`WEAK_GPU` in scene.ts: old/entry Mali, PowerVR, Adreno < 618); and a benchmark
+  (6 drawn-and-waited frames, ≤ 14 ms each). Everyone else keeps the stills.
+- **Handoff**: phones start on the stills and the SVG mark with its intro. After the intro (3.8 s) or
+  the first scroll, the scene loads on idle, fades in over both (1.8 s), then they're dropped.
+- **Cost**: ≤ 0.9 MP backing store; ~30 fps once settled, full rate while the logo moves.
+- **Watchdog**: at rest, if 25 of the last 40 frames come in over 50 ms (thermal throttling, a slow
+  device that passed the benchmark), it fades back to the stills for good.
+- **Mobile bars**: the canvas and stills are `100lvh` tall, so the browser's bars showing or hiding
+  never resizes them (no jump, no redraw); size-unchanged resizes don't reallocate the canvas.
+- Test on desktop: `?aperture=float` (phone mode; add `force` to skip the gates). Headless Chromium
+  gets the real GPU with `channel: 'chromium'` + `--enable-gpu --use-angle=gl`.
