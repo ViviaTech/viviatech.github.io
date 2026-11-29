@@ -1,13 +1,12 @@
 ---
 /**
- * Work & Services on the homepage, built as two side-by-side pillars so neither desktop nor mobile
- * turns into a long vertical scroll:
- * 1. Technology (cyan/azure): engineering capabilities directly connected to Our projects (shipped
+ * Work & Services on the homepage, built as two side-by-side obsidian glass pillars:
+ * 1. Technology: hairline-ruled capability matrix directly connected to Our projects (shipped
  *    software plus the blurred Motion Capture hardware R&D teaser) inside one unified showcase.
- * 2. Online presence (pink/violet): its own standalone pillar for local businesses in Lisbon, with
- *    a live interactive illustration stage (ServiceVisual) driven by its three services.
+ * 2. Online presence: its own standalone pillar for local businesses in Lisbon, with a recessed
+ *    technical illustration viewport (ServiceVisual) driven by command-palette-style service rows.
  *
- * Up to 960px wide, the two pillars share one card with a gliding two-way switch on top
+ * Up to 960px wide, the two pillars share one card with a gliding machined switch on top
  * (scripts/offer-tabs.ts). Full service breakdowns live on /services/.
  */
 import { getServices } from '../data/services';
@@ -140,9 +139,9 @@ const tabs = [
         data-heading="offer-tech"
         data-spot
       >
-        <span class="offer__signal" aria-hidden="true"></span>
+        <span class="offer__rim" aria-hidden="true"></span>
         <header class="offer__head">
-          <p class="offer__kicker"><b>01</b> {t({ en: 'Engineering & R&D', pt: 'Engenharia & I&D' })}</p>
+          <p class="offer__kicker"><b>01</b><span>{t({ en: 'Engineering & R&D', pt: 'Engenharia & I&D' })}</span></p>
           <h3 id="offer-tech">{TECH.title}</h3>
           <p class="offer__lead">{TECH.line}</p>
         </header>
@@ -152,7 +151,7 @@ const tabs = [
             techCapabilities.map((cap) => (
               <li class="cap" data-cap={cap.id}>
                 <span class="cap__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d={cap.icon} />
                   </svg>
                 </span>
@@ -190,29 +189,29 @@ const tabs = [
               >
                 <svg viewBox="0 0 480 300" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
                   <defs>
-                    <linearGradient id={`${mocapId}-g`} x1="60" y1="30" x2="420" y2="270" gradientUnits="userSpaceOnUse">
-                      <stop offset="0" stop-color="#00f5eb" />
-                      <stop offset=".45" stop-color="#2a8cff" />
-                      <stop offset=".75" stop-color="#8a6cf0" />
-                      <stop offset="1" stop-color="#f56edb" />
+                    <linearGradient id={`${mocapId}-g`} x1="70" y1="36" x2="410" y2="264" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#7cd4dc" />
+                      <stop offset=".45" stop-color="#5e92d9" />
+                      <stop offset=".78" stop-color="#8b7ec9" />
+                      <stop offset="1" stop-color="#b986b5" />
                     </linearGradient>
                     <radialGradient id={`${mocapId}-r`} cx="240" cy="150" r="185" gradientUnits="userSpaceOnUse">
-                      <stop offset="0" stop-color="#2a8cff" stop-opacity=".36" />
-                      <stop offset=".55" stop-color="#8a6cf0" stop-opacity=".14" />
-                      <stop offset="1" stop-color="#070a11" stop-opacity="0" />
+                      <stop offset="0" stop-color="#3c6bb8" stop-opacity=".28" />
+                      <stop offset=".55" stop-color="#6e5ea6" stop-opacity=".11" />
+                      <stop offset="1" stop-color="#06080f" stop-opacity="0" />
                     </radialGradient>
                   </defs>
-                  <rect width="480" height="300" fill="#060912" />
+                  <rect width="480" height="300" fill="#06080f" />
                   <rect width="480" height="300" fill={`url(#${mocapId}-r)`} />
-                  <circle cx="240" cy="150" r="82" stroke={`url(#${mocapId}-g)`} stroke-opacity=".5" stroke-width="3" />
-                  <ellipse cx="240" cy="150" rx="158" ry="52" transform="rotate(-18 240 150)" stroke={`url(#${mocapId}-g)`} stroke-opacity=".42" stroke-width="3" />
-                  <path d="M160 206L200 144L240 116L280 144L320 206M240 80V116M200 144L174 98M280 144L306 98" stroke={`url(#${mocapId}-g)`} stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="240" cy="80" r="10.5" fill="#00f5eb" />
-                  <circle cx="240" cy="116" r="10.5" fill="#2a8cff" />
-                  <circle cx="174" cy="98" r="8.5" fill="#00f5eb" />
-                  <circle cx="306" cy="98" r="8.5" fill="#8a6cf0" />
-                  <circle cx="160" cy="206" r="9.5" fill="#8a6cf0" />
-                  <circle cx="320" cy="206" r="9.5" fill="#f56edb" />
+                  <circle cx="240" cy="150" r="82" stroke={`url(#${mocapId}-g)`} stroke-opacity=".38" stroke-width="2.5" />
+                  <ellipse cx="240" cy="150" rx="156" ry="50" transform="rotate(-18 240 150)" stroke={`url(#${mocapId}-g)`} stroke-opacity=".32" stroke-width="2.5" />
+                  <path d="M160 206L200 144L240 116L280 144L320 206M240 80V116M200 144L174 98M280 144L306 98" stroke={`url(#${mocapId}-g)`} stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="240" cy="80" r="9.5" fill="#9de3e8" />
+                  <circle cx="240" cy="116" r="9.5" fill="#6b9ce2" />
+                  <circle cx="174" cy="98" r="8" fill="#8ad8de" />
+                  <circle cx="306" cy="98" r="8" fill="#9a8ed4" />
+                  <circle cx="160" cy="206" r="8.5" fill="#9a8ed4" />
+                  <circle cx="320" cy="206" r="8.5" fill="#c795c3" />
                 </svg>
               </ProjectCard>
             </div>
@@ -220,7 +219,7 @@ const tabs = [
         </div>
 
         <div class="offer__foot">
-          <a class="btn btn--pillar btn--sm" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
+          <a class="btn btn--obsidian btn--sm" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
             {t({ en: 'Discuss a build', pt: 'Discutir um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
           <a class="link-arrow offer__more" href={L('/services/#technology')} aria-label={`${t({ en: 'Details', pt: 'Detalhes' })}: ${TECH.title}`}>
@@ -237,9 +236,9 @@ const tabs = [
         data-heading="offer-presence"
         data-spot
       >
-        <span class="offer__signal" aria-hidden="true"></span>
+        <span class="offer__rim" aria-hidden="true"></span>
         <header class="offer__head" id="online-presence">
-          <p class="offer__kicker"><b>02</b> {t({ en: 'Local businesses · Lisbon', pt: 'Negócios locais · Lisboa' })}</p>
+          <p class="offer__kicker"><b>02</b><span>{t({ en: 'Local businesses · Lisbon', pt: 'Negócios locais · Lisboa' })}</span></p>
           <h3 id="offer-presence">{PRESENCE.title}</h3>
           <p class="offer__lead">
             {
@@ -279,7 +278,7 @@ const tabs = [
                   data-label={`${String(i + 1).padStart(2, '0')} · ${item.name}`}
                 >
                   <span class="pitem__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <path d={item.icon} />
                     </svg>
                   </span>
@@ -294,7 +293,7 @@ const tabs = [
         </div>
 
         <div class="offer__foot">
-          <a class="btn btn--pillar btn--sm" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
+          <a class="btn btn--obsidian btn--sm" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
             {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
           <a class="link-arrow offer__more" href={L('/services/#websites')} aria-label={`${t({ en: 'Details', pt: 'Detalhes' })}: ${PRESENCE.title}`}>
@@ -313,7 +312,7 @@ const tabs = [
     margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
   }
 
-  /* Two distinct pillars side by side on desktop: Technology (+ Projects) on the left,
+  /* Two machined obsidian pillars side by side on desktop: Technology (+ Projects) on the left,
      Online presence as its own standalone showcase on the right. */
   .offers {
     display: grid;
@@ -329,109 +328,133 @@ const tabs = [
     }
   }
 
+  /* Quiet machined-glass elevation: neutral hairline border, subtle top specular highlight,
+     deep grounded shadow, and only a whisper of cool/warm temperature in the far background. */
   .offer {
     position: relative;
     display: flex;
     flex-direction: column;
     padding: clamp(1.25rem, 2.2vw, 1.75rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 24px 56px -30px rgb(0 0 0 / 0.88);
+    border: 1px solid rgb(255 255 255 / 0.085);
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.085),
+      inset 0 0 0 1px rgb(255 255 255 / 0.015),
+      0 26px 64px -32px rgb(0 0 0 / 0.94),
+      0 6px 18px -10px rgb(0 0 0 / 0.7);
+  }
+
+  /* Dial back the pointer spotlight inside Work & Services to a cool graphite sheen instead of neon. */
+  .offer[data-spot]::before {
+    background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.045), transparent 62%);
+  }
+
+  .offer[data-spot]::after {
+    background: radial-gradient(
+      18rem circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklch, var(--tint) 32%, rgb(255 255 255 / 0.34)),
+      transparent 72%
+    );
   }
 
   .offer--tech {
     container: tech / inline-size;
     background:
-      radial-gradient(85% 44% at 14% 0%, color-mix(in oklch, var(--cyan) 9%, transparent), transparent 70%),
-      radial-gradient(62% 38% at 90% 100%, color-mix(in oklch, var(--azure) 6%, transparent), transparent 72%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.036) 0%, transparent 42%),
-      var(--surface);
+      radial-gradient(80% 38% at 14% 0%, color-mix(in oklch, var(--cyan) 3.4%, transparent), transparent 70%),
+      radial-gradient(60% 36% at 92% 100%, color-mix(in oklch, var(--azure) 2.8%, transparent), transparent 72%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
   }
 
   .offer--presence {
     container: presence / inline-size;
     background:
-      radial-gradient(90% 44% at 86% 0%, color-mix(in oklch, var(--pink) 10%, transparent), transparent 70%),
-      radial-gradient(64% 38% at 14% 100%, color-mix(in oklch, var(--violet) 6.5%, transparent), transparent 72%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.036) 0%, transparent 42%),
-      var(--surface);
+      radial-gradient(85% 38% at 86% 0%, color-mix(in oklch, var(--pink) 3.6%, transparent), transparent 70%),
+      radial-gradient(60% 36% at 12% 100%, color-mix(in oklch, var(--violet) 2.8%, transparent), transparent 72%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
   }
 
-  /* Specular top-edge hairline signal in each pillar's hue. */
-  .offer__signal {
+  /* Machined glass top specular edge — silver-white with only a hint of temperature, no neon glow. */
+  .offer__rim {
     position: absolute;
-    inset: -1px var(--radius-l) auto;
+    inset: -1px 24px auto;
     height: 1px;
-    background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint) 38%, transparent) 55%, transparent);
-    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--tint) 75%, transparent));
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklch, var(--tint) 22%, rgb(255 255 255 / 0.24)) 22%,
+      rgb(255 255 255 / 0.08) 58%,
+      transparent
+    );
     pointer-events: none;
   }
 
-  .offer--presence .offer__signal {
-    background: linear-gradient(270deg, var(--tint), color-mix(in oklch, var(--tint) 38%, transparent) 55%, transparent);
-  }
-
-  .offer__kicker {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: var(--s-2);
-    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-    font: 500 0.6875rem / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .offer__kicker::before {
-    content: '';
-    flex: none;
-    width: 5px;
-    height: 5px;
-    border-radius: 1.5px;
-    background: var(--tint);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
-  }
-
-  .offer__kicker b {
-    color: var(--tint-ink);
-    font-weight: 500;
+  .offer--presence .offer__rim {
+    background: linear-gradient(
+      270deg,
+      transparent,
+      color-mix(in oklch, var(--tint) 22%, rgb(255 255 255 / 0.24)) 22%,
+      rgb(255 255 255 / 0.08) 58%,
+      transparent
+    );
   }
 
   .offer__head {
     scroll-margin-top: calc(var(--header) + 5rem);
   }
 
+  .offer__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: var(--s-2);
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.4 var(--mono);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .offer__kicker b {
+    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
+    font-weight: 500;
+  }
+
   .offer__head h3 {
     color: var(--text);
     font-size: var(--fs-h3);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.028em;
   }
 
   .offer__lead {
     margin-top: var(--s-2);
     color: var(--text-2);
     font-size: 0.9375rem;
-    line-height: 1.5;
+    letter-spacing: 0.005em;
+    line-height: 1.52;
   }
 
-  /* ---- Pillar 01: Technology capabilities + connected Our projects bay ---- */
+  /* ---- Pillar 01: Hairline-ruled capability matrix + recessed Our projects tray ---- */
   .caps {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--s-2);
+    gap: 1px;
     margin-top: var(--s-5);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.065);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
   .cap {
     grid-column: span 2;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, transparent 60%), rgb(255 255 255 / 0.015);
-    transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+    gap: 0.55rem;
+    padding: 0.875rem 0.9375rem;
+    background: #070910;
+    transition: background-color var(--dur-2) var(--ease);
   }
 
   .cap:nth-child(4),
@@ -446,18 +469,19 @@ const tabs = [
     display: grid;
     place-items: center;
     flex: none;
-    width: 1.875rem;
-    height: 1.875rem;
-    border: 1px solid color-mix(in oklch, var(--tint) 32%, transparent);
-    border-radius: 8px;
-    background: color-mix(in oklch, var(--tint) 10%, transparent);
-    color: var(--tint-ink);
-    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0.015) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+    color: #c6cfdf;
+    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, color var(--dur-2) ease;
   }
 
   .cap__icon svg {
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 0.9375rem;
+    height: 0.9375rem;
   }
 
   .cap__copy {
@@ -469,61 +493,60 @@ const tabs = [
   .cap__name {
     color: var(--text);
     font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    font-weight: 550;
+    letter-spacing: -0.01em;
     line-height: 1.3;
   }
 
   .cap__line {
     color: var(--text-3);
     font-size: 0.78125rem;
-    line-height: 1.42;
+    letter-spacing: 0.008em;
+    line-height: 1.44;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .cap:hover {
-      border-color: color-mix(in oklch, var(--tint) 40%, var(--line-2));
-      background: color-mix(in oklch, var(--tint) 5%, rgb(255 255 255 / 0.02));
+      background: #0c101a;
     }
 
     .cap:hover .cap__icon {
-      border-color: color-mix(in oklch, var(--tint) 65%, transparent);
-      background: color-mix(in oklch, var(--tint) 18%, transparent);
-      box-shadow: 0 0 16px -4px color-mix(in oklch, var(--tint) 70%, transparent);
+      border-color: rgb(255 255 255 / 0.18);
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.03) 100%);
+      color: #fff;
     }
 
-    /* Subtle cross-highlighting linking Technology capabilities and the projects that prove them. */
+    /* Quiet cross-highlighting linking capabilities and the projects that prove them. */
     .offer--tech:has([data-cap='software']:hover) :global(:is(.pcard--atomplasma, .pcard--git-visualizer)),
     .offer--tech:has([data-cap='hardware']:hover) :global(.pcard--mocap),
     .offer--tech:has([data-cap='rd']:hover) :global(.pcard--mocap) {
-      border-color: color-mix(in oklch, var(--cyan) 50%, var(--line-2));
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 24px -12px color-mix(in oklch, var(--cyan) 50%, transparent);
+      border-color: rgb(255 255 255 / 0.24);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.14),
+        0 14px 32px -20px rgb(0 0 0 / 0.95);
     }
 
     .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'],
     .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) {
-      border-color: color-mix(in oklch, var(--cyan) 44%, var(--line-2));
-      background: color-mix(in oklch, var(--cyan) 5.5%, rgb(255 255 255 / 0.02));
+      background: #0d111c;
     }
 
     .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'] .cap__icon,
     .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) .cap__icon {
-      border-color: color-mix(in oklch, var(--cyan) 65%, transparent);
-      background: color-mix(in oklch, var(--cyan) 18%, transparent);
+      border-color: rgb(255 255 255 / 0.2);
+      color: #fff;
     }
   }
 
-  /* Recessed bay connecting Our projects directly inside Technology. */
+  /* Deeply recessed obsidian tray connecting Our projects directly inside Technology. */
   .projects-bay {
     container: projects / inline-size;
     margin-top: var(--s-4);
     padding: 0.875rem;
-    border: 1px solid color-mix(in oklch, var(--cyan) 16%, var(--line));
-    border-radius: var(--radius-m);
-    background:
-      linear-gradient(180deg, color-mix(in oklch, var(--cyan) 4.5%, transparent) 0%, transparent 45%),
-      var(--sunk);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.075);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.018) 0%, transparent 45%), #05070d;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), inset 0 14px 28px -20px rgb(0 0 0 / 0.95);
   }
 
   .projects-bay__head {
@@ -536,29 +559,16 @@ const tabs = [
   }
 
   .projects-bay__head h4 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     color: var(--text);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.84375rem;
+    font-weight: 550;
     letter-spacing: -0.01em;
-  }
-
-  .projects-bay__head h4::before {
-    content: '';
-    flex: none;
-    width: 5px;
-    height: 5px;
-    border-radius: 1.5px;
-    background: var(--cyan);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--cyan) 70%, transparent);
   }
 
   .projects-bay__meta {
     color: var(--text-3);
     font: 500 0.6875rem / 1.2 var(--mono);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -583,7 +593,7 @@ const tabs = [
       flex-direction: row;
       align-items: flex-start;
       gap: 0.625rem;
-      padding: 0.6875rem 0.75rem;
+      padding: 0.75rem;
     }
 
     .cap:nth-child(4) {
@@ -598,14 +608,13 @@ const tabs = [
   @container tech (max-width: 23rem) {
     .caps {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.375rem;
     }
 
     .cap,
     .cap:nth-child(4),
     .cap:nth-child(5) {
       grid-column: span 1;
-      padding: 0.5625rem 0.75rem;
+      padding: 0.625rem 0.75rem;
     }
 
     .cap__icon {
@@ -625,7 +634,7 @@ const tabs = [
     }
   }
 
-  /* ---- Pillar 02: Standalone Online presence + live interactive visual stage ---- */
+  /* ---- Pillar 02: Standalone Online presence + precision schematic viewport & palette rows ---- */
   .presence-demo {
     display: flex;
     flex-direction: column;
@@ -634,13 +643,15 @@ const tabs = [
   }
 
   .presence-stage {
-    padding: 0.75rem 0.875rem 0.625rem;
-    border: 1px solid color-mix(in oklch, var(--pink) 20%, var(--line));
-    border-radius: var(--radius-m);
+    /* Muted platinum-rose instrument ink for the technical line drawings: calm and restrained. */
+    --tint: color-mix(in oklch, var(--pink-ink) 34%, #cbd3e2);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 12px;
     background:
-      radial-gradient(85% 95% at 50% 45%, color-mix(in oklch, var(--pink) 11%, transparent), transparent 76%),
-      var(--sunk);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045);
+      radial-gradient(80% 90% at 50% 45%, rgb(255 255 255 / 0.028), transparent 76%),
+      #05070d;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 14px 28px -20px rgb(0 0 0 / 0.95);
+    overflow: hidden;
   }
 
   .presence-stage__bar {
@@ -648,7 +659,9 @@ const tabs = [
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    margin-bottom: var(--s-2);
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.055);
+    background: rgb(255 255 255 / 0.015);
     font: 500 0.6875rem / 1.2 var(--mono);
     letter-spacing: 0.04em;
   }
@@ -657,7 +670,7 @@ const tabs = [
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    color: var(--pink-ink);
+    color: #d6dde9;
   }
 
   .presence-stage__active::before {
@@ -665,8 +678,7 @@ const tabs = [
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--pink);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--pink) 80%, transparent);
+    background: color-mix(in oklch, var(--pink) 58%, #eef1f7);
   }
 
   .presence-stage__note {
@@ -677,6 +689,7 @@ const tabs = [
   .presence-stage__art {
     display: grid;
     place-items: center;
+    padding: 0.625rem 0.875rem 0.75rem;
   }
 
   .presence-stage__slide {
@@ -705,23 +718,28 @@ const tabs = [
     height: auto;
   }
 
+  /* Command-palette-style selector list: clean dark tray, lifted graphite glass for the active row. */
   .presence-list {
     display: grid;
-    gap: var(--s-2);
+    gap: 0.25rem;
+    padding: 0.3125rem;
+    border: 1px solid rgb(255 255 255 / 0.075);
+    border-radius: 12px;
+    background: #05070d;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
   }
 
   .pitem {
     position: relative;
     display: grid;
-    grid-template-columns: 1.875rem minmax(0, 1fr);
+    grid-template-columns: 1.75rem minmax(0, 1fr);
     align-items: start;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.6875rem 0.875rem;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, transparent 60%), rgb(255 255 255 / 0.015);
+    padding: 0.6875rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
     text-align: left;
     transition:
       border-color var(--dur-2) var(--ease),
@@ -729,32 +747,16 @@ const tabs = [
       box-shadow var(--dur-2) var(--ease);
   }
 
-  /* Left pink accent rail when active or hovered. */
-  .pitem::before {
-    content: '';
-    position: absolute;
-    inset: 18% auto 18% 0;
-    width: 2.5px;
-    border-radius: 0 3px 3px 0;
-    background: var(--tint);
-    opacity: 0;
-    transform: scaleY(0.45);
-    transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease);
+  .pitem:hover {
+    background: rgb(255 255 255 / 0.03);
   }
 
   .pitem[aria-pressed='true'] {
-    border-color: color-mix(in oklch, var(--tint) 42%, var(--line));
-    background: color-mix(in oklch, var(--tint) 7.5%, var(--surface-2));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  }
-
-  .pitem[aria-pressed='true']::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-
-  .pitem:hover {
-    border-color: color-mix(in oklch, var(--tint) 36%, var(--line-2));
+    border-color: rgb(255 255 255 / 0.13);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0.03) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.11),
+      0 8px 20px -12px rgb(0 0 0 / 0.85);
   }
 
   .pitem:focus-visible {
@@ -764,24 +766,25 @@ const tabs = [
   .pitem__icon {
     display: grid;
     place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    border: 1px solid color-mix(in oklch, var(--tint) 30%, transparent);
-    border-radius: 8px;
-    background: color-mix(in oklch, var(--tint) 9%, transparent);
-    color: var(--tint-ink);
-    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0.015) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    color: var(--text-3);
+    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, color var(--dur-2) ease;
   }
 
   .pitem[aria-pressed='true'] .pitem__icon {
-    border-color: color-mix(in oklch, var(--tint) 65%, transparent);
-    background: color-mix(in oklch, var(--tint) 18%, transparent);
-    box-shadow: 0 0 16px -4px color-mix(in oklch, var(--tint) 70%, transparent);
+    border-color: rgb(255 255 255 / 0.18);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.11) 0%, rgb(255 255 255 / 0.04) 100%);
+    color: #fff;
   }
 
   .pitem__icon svg {
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 0.9375rem;
+    height: 0.9375rem;
   }
 
   .pitem__copy {
@@ -791,17 +794,25 @@ const tabs = [
   }
 
   .pitem__name {
-    color: var(--text);
-    font-size: 0.90625rem;
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
     line-height: 1.3;
+    transition: color var(--dur-1) ease;
+  }
+
+  .pitem:hover .pitem__name,
+  .pitem[aria-pressed='true'] .pitem__name {
+    color: #fff;
   }
 
   .pitem__line {
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
+    letter-spacing: 0.008em;
     line-height: 1.44;
+    transition: color var(--dur-1) ease;
   }
 
   .pitem[aria-pressed='true'] .pitem__line {
@@ -818,29 +829,51 @@ const tabs = [
     padding-top: var(--s-5);
   }
 
-  /* Pillar-tinted action button: distinct per pillar, calm next to the Hero/Contact primary buttons. */
-  .btn--pillar {
-    border-color: color-mix(in oklch, var(--tint) 36%, var(--line-2));
-    background: color-mix(in oklch, var(--tint) 11%, var(--surface-2));
+  /* Machined dark-glass CTA button: tactile hardware key feel, monochrome precision. */
+  .btn--obsidian {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.085) 0%, rgb(255 255 255 / 0.03) 100%);
     color: var(--text);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.13),
+      0 4px 12px -4px rgb(0 0 0 / 0.75);
   }
 
-  .btn--pillar:hover {
-    border-color: color-mix(in oklch, var(--tint) 68%, var(--line-3));
-    background: color-mix(in oklch, var(--tint) 18%, var(--surface-2));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 22px -8px color-mix(in oklch, var(--tint) 55%, transparent);
+  .btn--obsidian:hover {
+    border-color: rgb(255 255 255 / 0.24);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.13) 0%, rgb(255 255 255 / 0.055) 100%);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 8px 20px -8px rgb(0 0 0 / 0.85);
   }
 
-  .btn--pillar .btn__arrow {
-    color: var(--tint-ink);
+  .btn--obsidian:active {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .btn--obsidian .btn__arrow {
+    color: var(--text-2);
+  }
+
+  .btn--obsidian:hover .btn__arrow {
+    color: #fff;
   }
 
   .offer__more {
+    color: var(--text-2);
     font-size: var(--fs-sm);
   }
 
-  /* ---- Phones & tablets (<= 960px): one unified card with a gliding hue switch ---- */
+  .offer__more::after {
+    color: var(--text-3);
+  }
+
+  .offer__more:hover::after {
+    color: var(--text);
+  }
+
+  /* ---- Phones & tablets (<= 960px): one unified obsidian card with a machined switch ---- */
   @media (max-width: 960px) {
     .offers {
       grid-template-columns: minmax(0, 1fr);
@@ -853,13 +886,15 @@ const tabs = [
     position: relative;
     display: grid;
     gap: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
+    border: 1px solid rgb(255 255 255 / 0.085);
+    border-radius: 16px;
     background:
-      radial-gradient(90% 34% at 50% 0%, color-mix(in oklch, var(--tint) 9%, transparent), transparent 70%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.035) 0%, transparent 40%),
-      var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 24px 56px -30px rgb(0 0 0 / 0.88);
+      radial-gradient(85% 32% at 50% 0%, color-mix(in oklch, var(--tint) 3.5%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.085),
+      0 26px 64px -32px rgb(0 0 0 / 0.94);
   }
 
   .offers[data-tabbed][data-active='1'] {
@@ -895,7 +930,7 @@ const tabs = [
       visibility 0s var(--dur-exit);
   }
 
-  .offers[data-tabbed] .offer__signal,
+  .offers[data-tabbed] .offer__rim,
   .offers[data-tabbed] .offer__kicker {
     display: none;
   }
@@ -915,38 +950,30 @@ const tabs = [
   }
 
   .seg {
-    --tint: var(--cyan);
-    --tint-ink: var(--cyan-ink);
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin: var(--s-3) var(--s-3) 0;
     padding: 4px;
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    background: var(--sunk);
+    border: 1px solid rgb(255 255 255 / 0.085);
+    border-radius: 10px;
+    background: #04060b;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
   }
 
-  .offers[data-active='1'] .seg {
-    --tint: var(--pink);
-    --tint-ink: var(--pink-ink);
-  }
-
-  /* The lit pill glides to the chosen side and takes its hue. */
+  /* Machined graphite thumb gliding between pillars. */
   .seg::before {
     content: '';
     position: absolute;
     inset: 4px auto 4px 4px;
     width: calc(50% - 4px);
-    border: 1px solid color-mix(in oklch, var(--tint) 48%, transparent);
-    border-radius: 999px;
-    background: color-mix(in oklch, var(--tint) 14%, var(--surface-2));
-    box-shadow: 0 0 18px -6px color-mix(in oklch, var(--tint) 60%, transparent);
-    transition:
-      translate 480ms var(--ease),
-      background-color var(--dur-glide) ease,
-      border-color var(--dur-glide) ease,
-      box-shadow var(--dur-glide) ease;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.11) 0%, rgb(255 255 255 / 0.045) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 4px 12px -4px rgb(0 0 0 / 0.75);
+    transition: translate 420ms var(--ease);
   }
 
   .offers[data-active='1'] .seg::before {
@@ -956,19 +983,19 @@ const tabs = [
   .seg button {
     position: relative;
     z-index: 1;
-    min-height: 2.75rem;
+    min-height: 2.625rem;
     padding: 0 var(--s-3);
     border: 0;
-    border-radius: 999px;
+    border-radius: 7px;
     background: none;
-    color: var(--text-2);
+    color: var(--text-3);
     font: 500 var(--fs-sm) / 1.2 var(--sans);
     cursor: pointer;
     transition: color var(--dur-2) ease;
   }
 
   .seg button[aria-selected='true'] {
-    color: var(--tint-ink);
+    color: #fff;
   }
 
   .seg button:focus-visible {
@@ -995,7 +1022,7 @@ const tabs = [
     }
 
     .pitem {
-      padding: 0.6875rem 0.75rem;
+      padding: 0.625rem 0.6875rem;
     }
 
     .pitem__line {

@@ -25,7 +25,7 @@ const id = project ? project.slug : soon!.id;
 const stable = project?.status === 'stable';
 const isAtom = id === 'atomplasma';
 const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((l) => LOOKS.find((look) => look.id === l)!) : [];
-// The card's accent follows the wallpaper on show (hover border, arrow, and the 3D logo's lean).
+// The card's accent follows the wallpaper on show (for the 3D logo's lean and subtle hover edge).
 // One rule per look, keyed on data-look: no inline styles under the CSP.
 const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.accents[0]}}`).join('');
 const status = project ? (project.version ? `${project.statusLabel} · v${project.version}` : project.statusLabel) : soon!.status;
@@ -95,40 +95,34 @@ const sizes = '(max-width: 600px) 112px, 240px';
     container: pcard / inline-size;
     height: 100%;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 55%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055), 0 14px 32px -24px rgb(0 0 0 / 0.9);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.03) 0%, transparent 50%), #090c13;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.075),
+      0 12px 28px -20px rgb(0 0 0 / 0.92);
     transition:
       border-color var(--dur-2) var(--ease),
       background-color var(--dur-2) var(--ease),
       box-shadow var(--dur-2) var(--ease);
   }
 
-  /* Each project carries its own accent hue for hovers and for the 3D logo's focus reaction. */
-  .pcard--atomplasma {
-    --tint: var(--pcard-accent, var(--cyan));
-    --tint-ink: var(--pcard-accent, var(--cyan-ink));
-  }
-
+  /* Keep project accents available for the 3D logo's hover lean without overpowering the dark chrome. */
   .pcard--git-visualizer {
     --pcard-accent: #8a6cf0;
-    --tint: var(--violet);
-    --tint-ink: var(--violet-ink);
   }
 
   .pcard--teaser {
-    --tint: var(--cyan);
-    --tint-ink: var(--cyan-ink);
     cursor: default;
   }
 
   .pcard:not(.pcard--teaser):hover,
   .pcard:not(.pcard--teaser):focus-within {
-    border-color: color-mix(in oklch, var(--pcard-accent, var(--tint)) 48%, var(--line-2));
+    border-color: rgb(255 255 255 / 0.2);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.048) 0%, transparent 55%), #0c1019;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.09),
-      0 18px 36px -22px color-mix(in oklch, var(--pcard-accent, var(--tint)) 35%, rgb(0 0 0 / 0.9));
+      inset 0 1px 0 rgb(255 255 255 / 0.13),
+      0 16px 34px -20px rgb(0 0 0 / 0.96);
   }
 
   /* Default (narrow container: phones and 1024px left column): compact horizontal tile. */
@@ -168,9 +162,9 @@ const sizes = '(max-width: 600px) 112px, 240px';
     place-items: center;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--sunk);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 7px;
+    background: #04060b;
   }
 
   .pcard__frame {
@@ -188,7 +182,8 @@ const sizes = '(max-width: 600px) 112px, 240px';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale 1.4s var(--ease);
+    filter: saturate(0.92) contrast(1.03);
+    transition: scale 1.4s var(--ease), filter var(--dur-2) ease;
   }
 
   :global(html.js-reveal[data-reveal-ready] [data-reveal]:not(.is-in)) .pcard__frame :global(img) {
@@ -197,16 +192,17 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
   @media (hover: hover) and (pointer: fine) {
     .pcard:not(.pcard--teaser):hover .pcard__frame :global(img) {
-      scale: 1.05;
+      scale: 1.045;
+      filter: saturate(1) contrast(1.04);
     }
   }
 
-  /* Not out yet: the artwork is softly blurred under a dark-glass pill. */
+  /* Not out yet: restrained blurred hardware preview under a matte obsidian badge. */
   .pcard__blur {
     position: absolute;
     inset: -14%;
-    filter: blur(5.5px) saturate(1.25);
-    opacity: 0.92;
+    filter: blur(6px) saturate(0.85) brightness(0.88);
+    opacity: 0.9;
   }
 
   .pcard__blur :global(svg) {
@@ -216,13 +212,14 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
   .pcard__soon {
     position: relative;
-    padding: 0.28rem 0.55rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: 999px;
-    background: rgb(4 6 11 / 0.78);
-    color: var(--text);
-    font: 500 0.625rem / 1 var(--mono);
-    letter-spacing: 0.08em;
+    padding: 0.24rem 0.44rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 5px;
+    background: rgb(6 8 14 / 0.84);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+    color: var(--text-2);
+    font: 500 0.5625rem / 1 var(--mono);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -233,22 +230,23 @@ const sizes = '(max-width: 600px) 112px, 240px';
     gap: 0.375rem;
     margin: 0;
     color: var(--text);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-size: 0.90625rem;
+    font-weight: 550;
+    letter-spacing: -0.014em;
     line-height: 1.28;
   }
 
   .pcard__arrow {
     flex: none;
-    color: var(--tint-ink);
+    color: var(--text-3);
     font-weight: 400;
-    transition: transform var(--dur-2) var(--ease);
+    transition: transform var(--dur-2) var(--ease), color var(--dur-1) ease;
   }
 
   .pcard__kind {
     color: var(--text-3);
     font-size: 0.78125rem;
+    letter-spacing: 0.008em;
     line-height: 1.38;
     text-wrap: pretty;
   }
@@ -257,7 +255,7 @@ const sizes = '(max-width: 600px) 112px, 240px';
     display: flex;
     align-items: center;
     gap: 0.45em;
-    color: var(--text-2);
+    color: var(--text-3);
     font: 500 0.6875rem / 1.3 var(--mono);
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -274,11 +272,6 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
   .pcard__status.is-ok::before {
     background: var(--ok);
-    box-shadow: 0 0 7px color-mix(in oklch, var(--ok) 60%, transparent);
-  }
-
-  .pcard__status.is-plan::before {
-    box-shadow: 0 0 7px color-mix(in oklch, var(--plan) 60%, transparent);
   }
 
   /* Wide horizontal row (e.g. 1024px left column): align status cleanly on the right edge. */
@@ -310,8 +303,15 @@ const sizes = '(max-width: 600px) 112px, 240px';
     .pcard__media {
       width: 100%;
       border: 0;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid rgb(255 255 255 / 0.065);
       border-radius: 0;
+    }
+
+    .pcard__soon {
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.625rem;
+      letter-spacing: 0.09em;
     }
 
     .pcard__body {
@@ -330,7 +330,7 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
     .pcard h5 {
       justify-content: space-between;
-      font-size: 0.90625rem;
+      font-size: 0.875rem;
     }
 
     .pcard__status {
@@ -341,6 +341,7 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
   @media (hover: hover) and (pointer: fine) {
     .pcard:not(.pcard--teaser):hover .pcard__arrow {
+      color: #fff;
       transform: translateX(3px);
     }
   }
