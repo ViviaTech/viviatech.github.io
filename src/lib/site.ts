@@ -64,7 +64,7 @@ export const SOCIAL = [{ label: 'GitHub', href: SITE.github }] as const;
 export const BOOKING: { api: string; turnstileSiteKey: string; url: string; embedUrl: string } = {
   api: '',
   turnstileSiteKey: '',
-  url: '',
+  url: 'https://calendar.app.google/pUaAtLPALfZvwupB6',
   embedUrl: '',
 };
 
