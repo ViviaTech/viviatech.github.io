@@ -670,6 +670,47 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
         pin: 1,
       };
     }
+    case 'contact-page': {
+      // Dedicated /contact/ backdrop: a grand, nearly face-on halo centered around both cards.
+      const g = rects['contact-page'];
+      if (H >= W) {
+        return {
+          p: pose({
+            cx: W * 0.5,
+            cy: H * 0.44,
+            r: Math.max(W * 0.62, H * 0.34),
+            tilt: -10,
+            yaw: 0,
+            spin: -36,
+            zsep: 0.45,
+            exposure: 0.74,
+            cap: 0.65,
+          }),
+          pin: 0,
+        };
+      }
+      const gw = g ? g[2] - g[0] : Math.min(W * 0.82, 1144);
+      const gh = g ? g[3] - g[1] : Math.min(H * 0.58, 560);
+      const cx = g ? (g[0] + g[2]) * 0.5 : W * 0.5;
+      // Bias slightly up from card midpoint so the top arc crowns the heading and the lower rim tucks into the footer.
+      const cy = g ? (g[1] + g[3]) * 0.5 - Math.min(20, gh * 0.035) : H * 0.54;
+      const targetR = Math.max(gw * 0.625, Math.hypot(gw * 0.5, gh * 0.5) * 1.12);
+      const r = Math.min(targetR, Math.max(W * 0.475, gw * 0.53));
+      return {
+        p: pose({
+          cx,
+          cy,
+          r,
+          tilt: -7,
+          yaw: 0,
+          spin: -42,
+          zsep: 0.42,
+          exposure: 0.94,
+          cap: 0.75,
+        }),
+        pin: 1,
+      };
+    }
     case 'float':
     case 'float1':
       // Phones (float mode): calm background drift after lifting off the hero.
@@ -742,12 +783,14 @@ export interface Scene {
  */
 export interface SceneOptions {
   float?: boolean;
+  /** Keep the ring gently counter-rotating in place at full resolution (used on /contact/). */
+  ambient?: boolean;
 }
 
 /** Why the last createScene returned null, and the GPU it saw (the ?aperture=debug readout). */
 export const report = { why: '', renderer: '' };
 
-export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false }: SceneOptions = {}): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, ambient = false }: SceneOptions = {}): Scene | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl) return (report.why = 'no WebGL2 context'), null;
   // Software renderers (SwiftShader, llvmpipe) can't hold the frame rate: those visitors get the still.
@@ -851,8 +894,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let arcDrift = 0;
   let settled = false;
   let fullRate = false;
-  /** How much of the float is on: none at rest in the hero, all once the logo has lifted off. */
-  const amb = () => (float ? smooth(Math.min(1, progress)) : 0);
+  /** How much of the ambient drift is on: ramps in out of the hero in float mode, always on in ambient mode. */
+  const amb = () => (float ? smooth(Math.min(1, progress)) : ambient ? 1 : 0);
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
@@ -870,7 +913,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     const a = at(i), b = at(j);
     const out = a.map((v, k) => v + (b[k] - v) * t);
     // Right after the logo moves from its hero position, darken promptly into the metallic material.
-    if (i === 0) out[FLAT] = 1 - smooth((progress - 0.03) / 0.34);
+    if (i === 0 && anchors[0] === 'top') out[FLAT] = 1 - smooth((progress - 0.03) / 0.34);
     return out;
   }
 
@@ -934,6 +977,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       p.vcy += by * 1.35;
       p.tilt += Math.sin(floatT * 0.15) * 3 * a;
       p.yaw += Math.cos(floatT * 0.12) * 4 * a;
+      p.spin += bandDrift;
+    } else if (ambient) {
+      // Calm in-place breathing: gentle iris rotation and subtle tilt without drifting off frame.
+      p.tilt += Math.sin(floatT * 0.22) * 1.4;
+      p.yaw += Math.cos(floatT * 0.17) * 1.8;
       p.spin += bandDrift;
     }
     const centre = place(p.cx, p.cy, p.r);
@@ -1007,6 +1055,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       const isV = part.kind === 1 || part.kind === 3;
       const isHalo = part.kind === 2 || part.kind === 3;
       const shown = isV ? showV : showRing;
+      if (!shown && !still) continue;
       if (isHalo && (!shown || (isV ? vFlat : flat) >= 0.99)) continue;
       if (isHalo) {
         gl!.enable(gl!.BLEND);
@@ -1054,8 +1103,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     vHook?.(vf);
   }
 
-  // Float mode only uses this to pick the frame rate, so sub-pixel tails count as settled there.
-  const eps = float ? 0.05 : 1e-3;
+  // Float/ambient modes only use this to pick the frame rate, so sub-pixel tails count as settled.
+  const eps = float || ambient ? 0.05 : 1e-3;
   /** A critically damped spring toward g, in place. Returns whether it is still moving. */
   function spring(x: number[], v: number[], g: number[], w: number, dt: number) {
     let moving = false;
@@ -1087,8 +1136,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
 
   function tick(now: number) {
     frame = 0;
-    // Float mode at rest: ~30 fps is plenty for a slow drift (skip frames, cheaply).
-    if (float && settled && !fullRate && last && now - last < 30) {
+    // Float/ambient at rest: ~30 fps is plenty for a slow drift (skip frames, cheaply).
+    if ((float || ambient) && settled && !fullRate && last && now - last < 30) {
       if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
       return;
     }
@@ -1096,12 +1145,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     last = now;
     const moving = step(dt);
     settled = !moving;
-    const floating = (float || current[SCATTER] > 0.01) && !paused && !still;
+    const floating = (float || ambient || current[SCATTER] > 0.01) && !paused && !still;
     if (floating) floatT += dt;
-    if (float && floating) {
+    if ((float || ambient) && floating) {
       const a = amb();
-      bandDrift -= dt * 1.5 * a;
-      arcDrift += dt * 4 * a;
+      bandDrift -= dt * (ambient ? 1.0 : 1.5) * a;
+      arcDrift += dt * (ambient ? 2.6 : 4) * a;
     }
     draw();
     if ((moving || floating) && !paused && !document.hidden) frame = requestAnimationFrame(tick);

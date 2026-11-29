@@ -1,0 +1,112 @@
+---
+/**
+ * The Aperture ring backdrop for /contact/: frames the Book a meeting and Send a message cards
+ * with the same 3D metallic glowing ring used on the homepage (without the V), falling back to
+ * the pre-rendered band still under reduced motion, Save-Data, or software WebGL.
+ */
+import { getImage } from 'astro:assets';
+import landscapeBand from '../assets/aperture/landscape-band.png';
+import portraitBand from '../assets/aperture/portrait-band.png';
+
+const out = [];
+for (const [media, src, widths] of [
+  ['(orientation: portrait)', portraitBand, [390, 780]],
+  ['(orientation: landscape)', landscapeBand, [960, 1920]],
+] as const) {
+  for (const format of ['avif', 'webp'] as const) {
+    const set = await Promise.all(widths.map((width) => getImage({ src, format, width })));
+    out.push({ media, type: `image/${format}`, srcset: set.map((img, i) => `${img.src} ${widths[i]}w`).join(', ') });
+  }
+}
+const fallback = await getImage({ src: landscapeBand, format: 'webp', width: 1920 });
+---
+
+<div class="contact-ring-still" aria-hidden="true">
+  <picture>
+    {out.map((s) => (
+      <source media={s.media} type={s.type} srcset={s.srcset} sizes="100vw" />
+    ))}
+    <img src={fallback.src} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
+  </picture>
+</div>
+<canvas class="contact-ring" data-contact-ring aria-hidden="true"></canvas>
+
+<script>
+  if (document.querySelector('[data-contact-ring]') && !location.search.includes('aperture=off')) {
+    import('../scripts/aperture/contact-ring');
+  }
+</script>
+
+<style>
+  /* Move the page's own background to <html> so the fixed backdrop sits cleanly behind cards & footer. */
+  :global(body:has(.contact-ring)) {
+    background: transparent;
+  }
+
+  .contact-ring {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .contact-ring:global(.is-on) {
+    opacity: 1;
+    transition: opacity 0.65s ease;
+  }
+
+  .contact-ring-still {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  :global(html.contact-ring-still) .contact-ring-still,
+  :global(html:not(.js)) .contact-ring-still {
+    display: block;
+  }
+
+  @supports (height: 100lvh) {
+    .contact-ring,
+    .contact-ring-still {
+      bottom: auto;
+      height: 100lvh;
+    }
+  }
+
+  .contact-ring-still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 54%;
+    mix-blend-mode: screen;
+    opacity: 0.78;
+    transform: scale(1.42);
+    transform-origin: 50% 56%;
+  }
+
+  @media (max-width: 1180px) and (orientation: landscape) {
+    .contact-ring-still img {
+      transform: scale(1.22);
+    }
+  }
+
+  @media (orientation: portrait) {
+    .contact-ring-still img {
+      object-position: 50% 48%;
+      opacity: 0.56;
+      transform: scale(1.06);
+      transform-origin: 50% 50%;
+    }
+  }
+</style>

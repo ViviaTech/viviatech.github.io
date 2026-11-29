@@ -9,6 +9,7 @@
  */
 import { LIMITS } from '../../worker/src/config';
 import BackLink from '../components/BackLink.astro';
+import ContactRing from '../components/ContactRing.astro';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { BOOKING, CONTACT, getEnquiryTypes, getSite, SITE } from '../lib/site';
@@ -46,6 +47,7 @@ const bookingExternal = Boolean(BOOKING.url);
   })}
   breadcrumbs={[{ name: t({ en: 'Contact', pt: 'Contacto' }), path: L('/contact/') }]}
 >
+  <ContactRing slot="backdrop" />
   <div class="container contact" data-tint="azure">
     <header class="contact__head">
       <div class="contact__back">

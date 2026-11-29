@@ -159,7 +159,8 @@ test('pages stay inside their JavaScript budget', () => {
   // carry the circuit and exhibits. Deferred: what a page may load later (the Aperture, Atom's
   // theme engine, Git Visualizer's log); budgets in REDESIGN_PLAN.md.
   const heavy = ['/', '/atomplasma/', '/git-visualizer/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
-  const deferredBudget: Record<string, number> = { '/': 14_000, '/atomplasma/': 18_000, '/git-visualizer/': 8_000 };
+  // /contact/ shares the Aperture scene chunk with / (cached from the homepage) plus the contact composer.
+  const deferredBudget: Record<string, number> = { '/': 14_000, '/contact/': 17_000, '/atomplasma/': 18_000, '/git-visualizer/': 8_000 };
   for (const f of pages) {
     const page = read(f);
     const seen = new Set<string>();
