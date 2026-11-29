@@ -5,6 +5,7 @@
  *    motion-capture hardware blurred under "Coming soon" (never named beyond "Motion Capture").
  * 2. Work with us: the two kinds of work we take on. Each panel says who it's for, lists what's in
  *    it with one line each, and ends in one action and a link to the details on /services/.
+ *    Up to 900px wide the two panels share one card with a switch on top (scripts/offer-tabs.ts).
  */
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
@@ -165,10 +166,34 @@ const offers = [
         <h3>{t({ en: 'Work with us', pt: 'Trabalhe connosco' })}</h3>
       </div>
 
-      <div class="offers">
+      <div class="offers" data-offers data-reveal="1">
+        <div class="seg" role="tablist" aria-label={t({ en: 'Services', pt: 'Serviços' })} hidden>
+          {
+            offers.map((o, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`offer-tab-${o.id}`}
+                aria-controls={`offer-panel-${o.id}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-tint={o.tint}
+              >
+                {o.title}
+              </button>
+            ))
+          }
+        </div>
         {
-          offers.map((o, i) => (
-            <article class="offer" data-tint={o.tint} aria-labelledby={`offer-${o.id}`} data-spot data-reveal={String(i + 1)}>
+          offers.map((o) => (
+            <article
+              class="offer"
+              id={`offer-panel-${o.id}`}
+              data-tint={o.tint}
+              aria-labelledby={`offer-${o.id}`}
+              data-heading={`offer-${o.id}`}
+              data-spot
+            >
               <header class="offer__head">
                 <h4 id={`offer-${o.id}`}>{o.title}</h4>
                 <p>{o.line}</p>
@@ -196,6 +221,8 @@ const offers = [
     </div>
   </div>
 </section>
+
+<script src="../scripts/offer-tabs.ts"></script>
 
 <style>
   .wgroup + .wgroup {
@@ -350,6 +377,119 @@ const offers = [
   @media (max-width: 900px) {
     .offers {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Phones and tablets (scripts/offer-tabs.ts): one card, a switch on top, one panel at a time.
+     The panels share a grid cell, so the card keeps the taller one's height and nothing below
+     moves; the one leaving goes quickly, the one arriving settles in calmly. */
+  .offers[data-tabbed] {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
+  }
+
+  .offers[data-tabbed] .offer {
+    grid-area: 2 / 1;
+    padding-top: var(--s-5);
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transition:
+      opacity var(--dur-enter) var(--ease),
+      translate var(--dur-enter) var(--ease),
+      visibility 0s;
+  }
+
+  .offers[data-tabbed] .offer[data-off] {
+    opacity: 0;
+    translate: 0 6px;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-exit) ease,
+      translate var(--dur-exit) ease,
+      visibility 0s var(--dur-exit);
+  }
+
+  /* The switch already names the panel. */
+  .offers[data-tabbed] .offer__head h4 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .seg {
+    --tint: var(--cyan);
+    --tint-ink: var(--cyan-ink);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: var(--s-3) var(--s-3) 0;
+    padding: 4px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--sunk);
+  }
+
+  .offers[data-active='1'] .seg {
+    --tint: var(--pink);
+    --tint-ink: var(--pink-ink);
+  }
+
+  /* The lit pill glides to the chosen side and takes its hue. */
+  .seg::before {
+    content: '';
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 4px);
+    border: 1px solid color-mix(in oklch, var(--tint) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--tint) 13%, var(--surface-2));
+    box-shadow: 0 0 18px -6px color-mix(in oklch, var(--tint) 55%, transparent);
+    transition:
+      translate 480ms var(--ease),
+      background-color var(--dur-glide) ease,
+      border-color var(--dur-glide) ease,
+      box-shadow var(--dur-glide) ease;
+  }
+
+  .offers[data-active='1'] .seg::before {
+    translate: 100% 0;
+  }
+
+  .seg button {
+    position: relative;
+    z-index: 1;
+    min-height: 2.75rem;
+    padding: 0 var(--s-3);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font: 500 var(--fs-sm) / 1.2 var(--sans);
+    cursor: pointer;
+    transition: color var(--dur-2) ease;
+  }
+
+  .seg button[aria-selected='true'] {
+    color: var(--tint-ink);
+  }
+
+  .seg button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offers[data-tabbed] .offer,
+    .offers[data-tabbed] .offer[data-off],
+    .seg::before {
+      transition: none;
     }
   }
 
