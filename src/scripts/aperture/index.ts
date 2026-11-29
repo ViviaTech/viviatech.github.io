@@ -11,6 +11,7 @@ const ANCHORS = ['top', 'deep', 'about', 'projects', 'why', 'services', 'journal
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
 const FRAMES: Record<string, string> = {
   top: '.hero .mark',
+  deep: '#about .section-head',
   about: '.member__photo',
   projects: '#projects .projects',
   why: '.why__head',

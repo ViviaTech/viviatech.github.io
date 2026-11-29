@@ -130,6 +130,18 @@ limit churn.
   back perimeter with an incandescent ViVia gradient core matching the ring's glowing line, and backed it
   with an exact 2D convex-quad SDF additive optical bloom quad (`kind: 3`).
 
+## Round 9 (owner feedback, 2026-11-29)
+
+- **Between the hero and About:** the `deep` pose is now a wide, nearly face-on ring (r = 0.44 W, capped at
+  0.86 H; tilt −14°, yaw 3°), centred, its top arc in the gap above the About heading (`FRAMES.deep =
+  '#about .section-head'`, top arc ≈ min(0.23 H, 330 px) above it) and pinned to the page.
+- **The V leaving the heading is animated:** how far it is out on its letter (`vOut`) runs on its own
+  critically damped spring (ω = 9, ~0.4 s, eased at both ends) toward the scroll's goal (`vGoal`), with
+  live endpoints, so a fast scroll past the heading no longer snaps it back into the ring. `state().vOut`.
+- **Projects:** ring ~12 % bigger (`0.74 ×` grid width / `0.62 ×` diagonal) so it clears the cards.
+- **Services:** pieces ~12 % bigger (r = min(0.27 w, 0.36 H)), pushed out (`ex` from 0.56 of the banners'
+  width, right band half at 0.92) and spread a little further apart.
+
 - `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).

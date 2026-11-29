@@ -259,8 +259,8 @@ function parts(): Part[] {
   const bandProf = profile(BAND_W, BAND_D, 0.06, true);
   // The band in two halves, so the ring can open; at services (spin -180°) half 0 sits left, half 1 right.
   const bandScatter: readonly [number, number, Vec3, Vec3, number][] = [
-    [-90, 90, [-0.82, 0.08, -0.3], [14, 22, -6], 0.4],
-    [90, 270, [0.82, -0.06, -0.3], [-12, -22, 8], 2.5],
+    [-90, 90, [-0.84, 0.08, -0.3], [14, 22, -6], 0.4],
+    [90, 270, [0.92, -0.06, -0.3], [-12, -22, 8], 2.5],
   ];
   for (const [a0, a1, scatterPos, scatterRot, phase] of bandScatter) {
     const mesh = make();
@@ -271,11 +271,11 @@ function parts(): Part[] {
   // Outer arcs (after -180° spin): upper-left, upper-right, lower-right, bottom, lower-left.
   // Scattered outside the left/right edges & corners of the two Services banners so they float visibly.
   const arcScatter: readonly [Vec3, Vec3, number][] = [
-    [[-0.78, 0.48, 0.6], [20, -16, 12], 1.1],
-    [[0.66, 0.56, 0.8], [-16, 18, -10], 3.4],
-    [[0.64, -0.22, 0.4], [12, -24, 8], 4.8],
-    [[0.74, 1.32, 0.3], [-18, -14, 16], 5.6],
-    [[-0.64, -0.26, 0.4], [-14, 24, -8], 2.0],
+    [[-0.84, 0.54, 0.6], [20, -16, 12], 1.1],
+    [[0.72, 0.62, 0.8], [-16, 18, -10], 3.4],
+    [[0.72, -0.28, 0.4], [12, -24, 8], 4.8],
+    [[0.8, 1.42, 0.3], [-18, -14, 16], 5.6],
+    [[-0.72, -0.32, 0.4], [-14, 24, -8], 2.0],
   ];
   // SVG angles run clockwise (y down); the world's run counter-clockwise.
   GAPS.forEach((gap, idx) => {
@@ -561,8 +561,14 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       // At rest it is the mark in full light; the metallic look comes in as the page starts to move.
       return { p: pose({ cx, cy, r: ((m[2] - m[0]) * 297) / 744, cap: 0, flat: 1 }), pin: 1 };
     }
-    case 'deep':
-      return { p: pose({ cx: W * 0.5, cy: H * 0.55, r: Math.max(H * 0.4, W * 0.22), tilt: -18, yaw: 12, spin: -36, zsep: 0.8, exposure: 0.85 }), pin: 0 };
+    case 'deep': {
+      // Between the hero and the team: a wide, nearly face-on ring whose top arc runs through the gap
+      // above the About heading and whose sides wrap past the team's photos.
+      const h = rects.deep;
+      const r = Math.min(W * 0.44, H * 0.86);
+      const cy = h ? h[1] - Math.min(H * 0.23, 330) + r : H * 0.55;
+      return { p: pose({ cx: W * 0.5, cy, r, tilt: -14, yaw: 3, spin: -36, zsep: 0.6, exposure: 0.88 }), pin: h ? 1 : 0 };
+    }
     case 'about': {
       // The ring tilts straight back into a level, wide orbit around the team's photos, mostly
       // beyond the screen's edges, while the V is up in the heading.
@@ -574,7 +580,7 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       // Large ring encircling and framing both project cards.
       const g = rects.projects ?? fallback;
       const [cx, cy] = mid(g);
-      const r = Math.max((g[2] - g[0]) * 0.66, 0.56 * Math.hypot(g[2] - g[0], g[3] - g[1]));
+      const r = Math.max((g[2] - g[0]) * 0.74, 0.62 * Math.hypot(g[2] - g[0], g[3] - g[1]));
       return { p: pose({ cx, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
     }
     case 'why': {
@@ -589,8 +595,9 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       const g = rects.services ?? fallback;
       const cx = (g[0] + g[2]) / 2;
       const cy = g[1] + Math.min((g[3] - g[1]) * 0.34, H * 0.32);
-      const r = Math.min((g[2] - g[0]) * 0.24, H * 0.32);
-      const ex = ((g[2] - g[0]) * 0.5) / Math.max(r, 1);
+      const r = Math.min((g[2] - g[0]) * 0.27, H * 0.36);
+      // Pieces sit a little past the banners' outer edges (scatter x is in half-widths of the banners).
+      const ex = ((g[2] - g[0]) * 0.56) / Math.max(r, 1);
       const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] - (g[2] - g[0]) * 0.13);
       const vcy = Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.23, 195));
       return {
@@ -670,7 +677,7 @@ export interface Scene {
   /** Debug: render one exact pose. */
   pose(p: Partial<Pose>): void;
   /** Debug: where the logo is now. */
-  state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3 };
+  state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3; vOut: number };
   /** Tools: which parts to draw (for the fallback stills): the ring, the V. */
   layers(ring: boolean, v: boolean): void;
   destroy(): void;
@@ -793,21 +800,32 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
   }
 
   /**
-   * How far the V is out on its letter (0..1) and where it is drawn (centre and radius in px). It
-   * arrives as the heading comes up the screen (done at 62 % of its height), stays on the letter while
+   * How far the V should be out on its letter (0..1), from the scroll. It arrives as the heading comes up the screen (done at 62 % of its height), stays on the letter while
    * the heading is read, and goes back to the ring only as the heading slides under the header.
    */
-  function vPlace(p: Pose): [number, number, number, number] {
+  function vGoal() {
     const L = layout.letter;
-    if (!L || still || override) return [0, p.vcx, p.vcy, p.vr];
+    if (!L || still || override) return 0;
     const y = window.scrollY;
     const ly = L[1] - y;
     const top = layout.top ?? 64;
     const arrive = smooth((height * 0.95 - ly) / (height * 0.33));
     const leave = smooth((ly - top + 10) / 50);
     // Never out of the ring at rest at the top (tall screens show the heading at load).
-    const f = arrive * leave * smooth(y / 160);
-    if (f <= 0) return [0, p.vcx, p.vcy, p.vr];
+    return arrive * leave * smooth(y / 160);
+  }
+  // How far the V is out on its letter runs on its own spring, so leaving the heading (a 50 px window
+  // that a quick scroll crosses in one frame) is a short eased flight, not a jump back to the ring.
+  // Its endpoints stay live: docked, it sits exactly on the letter as the page moves.
+  let vOut = 0;
+  let vOutVel = 0;
+
+  /** Where the V is drawn (centre and radius in px) and how far it is out on its letter. */
+  function vPlace(p: Pose): [number, number, number, number] {
+    const L = layout.letter;
+    const f = Math.max(0, Math.min(1, vOut));
+    if (!L || still || override || f <= 1e-3) return [0, p.vcx, p.vcy, p.vr];
+    const ly = L[1] - window.scrollY;
     const lr = L[2] / V_H;
     const tx = L[0] - V_CX * lr, ty = ly - V_CY * lr;
     // Scale in log space, so the size change reads as travelling in depth.
@@ -970,6 +988,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     arcVel = av[0];
     moving = spring(look, lookVel, pointer, 2.6, dt) || moving;
     moving = spring(focus, focusVel, focusGoal, 3.2, dt) || moving;
+    const vo = [vOut], vv = [vOutVel];
+    moving = spring(vo, vv, [vGoal()], 9, dt) || moving;
+    vOut = vo[0];
+    vOutVel = vv[0];
     return moving;
   }
 
@@ -992,6 +1014,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
     arcSpin = current[SPIN];
     arcVel = 0;
     focus = [...focusGoal];
+    vOut = vGoal();
+    vOutVel = 0;
   }
 
   function wake() {
@@ -1089,7 +1113,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[]): Scene
       draw();
     },
     state() {
-      return { pose: unflatten(current), progress, focus, accent };
+      return { pose: unflatten(current), progress, focus, accent, vOut };
     },
     destroy() {
       cancelAnimationFrame(frame);
