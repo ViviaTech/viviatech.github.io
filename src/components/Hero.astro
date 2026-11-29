@@ -72,15 +72,19 @@ const L = (href: string) => localize(href, locale);
     min-height: clamp(620px, 92svh, 880px);
     padding-block: calc(var(--header) + 2rem) clamp(2.5rem, 5vh, 4rem);
     overflow: clip;
-    background: radial-gradient(70% 90% at 78% 40%, rgb(42 76 200 / 0.16), transparent 70%);
+    background:
+      radial-gradient(52% 68% at 74% 44%, rgb(36 86 210 / 0.13), transparent 70%),
+      radial-gradient(48% 58% at 22% 16%, rgb(92 70 210 / 0.08), transparent 72%),
+      radial-gradient(75% 50% at 50% 0%, rgb(0 210 220 / 0.045), transparent 68%);
   }
 
-  /* Keeps the copy readable over the board; static, so it costs nothing per frame. */
+  /* Keeps the copy readable over the recessed board; static, so it costs nothing per frame. */
   .hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgb(5 7 13 / 0.94) 0%, rgb(5 7 13 / 0.86) 40%, transparent 64%);
+    z-index: 1;
+    background: linear-gradient(90deg, rgb(4 6 11 / 0.72) 0%, rgb(4 6 11 / 0.36) 36%, transparent 64%);
     pointer-events: none;
   }
 
@@ -88,6 +92,7 @@ const L = (href: string) => localize(href, locale);
     content: '';
     position: absolute;
     inset: auto 0 0;
+    z-index: 1;
     height: 28%;
     background: linear-gradient(180deg, transparent, var(--bg));
     pointer-events: none;
@@ -95,7 +100,7 @@ const L = (href: string) => localize(href, locale);
 
   .hero__grid {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: grid;
     flex: 1;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
@@ -229,7 +234,7 @@ const L = (href: string) => localize(href, locale);
 
     .hero::before {
       z-index: 2;
-      background: linear-gradient(180deg, transparent 0%, transparent 32%, rgb(5 7 13 / 0.72) 60%, rgb(5 7 13 / 0.94) 85%, var(--bg) 100%);
+      background: linear-gradient(180deg, transparent 0%, transparent 32%, rgb(4 6 11 / 0.74) 60%, rgb(4 6 11 / 0.95) 85%, var(--bg) 100%);
     }
 
     .hero__grid {

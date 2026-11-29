@@ -89,8 +89,8 @@ const ROUTE_BUDGET_MS = 4;
 const SETTLE_SLICE_MS = 6;
 const SLOW_FRAME_MS = 24;
 
-const DIM: TraceStyle = { top: 0.34, bottom: 0.14, width: 1 };
-const BRIGHT: TraceStyle = { top: 0.95, bottom: 0.7, width: 1.4 };
+const DIM: TraceStyle = { top: 0.17, bottom: 0.07, width: 1 };
+const BRIGHT: TraceStyle = { top: 0.62, bottom: 0.3, width: 1.25 };
 
 const TUNING: Record<Mode, Tuning> = {
   hero: {
@@ -100,7 +100,7 @@ const TUNING: Record<Mode, Tuning> = {
     speed: [150, 340],
     rest: [0.4, 3],
     tail: 110,
-    glow: 30,
+    glow: 24,
     intro: { delay: 1.3, spread: 2.2, speed: 360 },
   },
   calm: {
@@ -159,9 +159,9 @@ function makeSprites() {
     const mid = SPRITE_SIZE / 2;
     const [r, g, b] = colourAt(i / (SPRITES - 1));
     const glow = ctx.createRadialGradient(mid, mid, 0, mid, mid, mid);
-    glow.addColorStop(0, 'rgba(255,255,255,1)');
+    glow.addColorStop(0, 'rgba(255,255,255,0.88)');
     glow.addColorStop(0.09, `rgba(${r},${g},${b},1)`);
-    glow.addColorStop(0.3, `rgba(${r},${g},${b},.28)`);
+    glow.addColorStop(0.3, `rgba(${r},${g},${b},.24)`);
     glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
@@ -717,14 +717,14 @@ export class Board {
 
       ctx.strokeStyle = trace.colour;
       ctx.lineWidth = 1.4;
-      ctx.globalAlpha = 0.32 * presence;
+      ctx.globalAlpha = 0.22 * presence;
       this.strokeSpan(
         trace,
         reverse ? head : Math.max(0, head - lead),
         reverse ? Math.min(trace.length, head + lead) : head,
       );
       const p = this.pointAlong(trace, head);
-      this.drawSprite(Math.round(trace.tone * (SPRITES - 1)), p.x, p.y, tuning.glow * 0.6, 0.6 * presence);
+      this.drawSprite(Math.round(trace.tone * (SPRITES - 1)), p.x, p.y, tuning.glow * 0.6, 0.45 * presence);
     }
 
     const { tail, glow } = tuning;
@@ -734,21 +734,21 @@ export class Board {
       const head = Math.min(at, trace.stop);
       ctx.strokeStyle = trace.colour;
       ctx.lineWidth = 1.6;
-      ctx.globalAlpha = 0.16;
+      ctx.globalAlpha = 0.1;
       this.strokeSpan(trace, Math.max(0, at - tail), head);
-      ctx.globalAlpha = 0.34;
+      ctx.globalAlpha = 0.22;
       this.strokeSpan(trace, Math.max(0, at - tail * 0.6), head);
       ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.75;
+      ctx.globalAlpha = 0.52;
       this.strokeSpan(trace, Math.max(0, at - tail * 0.25), head);
       if (at <= trace.stop) {
         const p = this.pointAlong(trace, at);
-        this.drawSprite(Math.round(trace.tone * (SPRITES - 1)), p.x, p.y, glow, 1);
+        this.drawSprite(Math.round(trace.tone * (SPRITES - 1)), p.x, p.y, glow, 0.76);
       }
     }
 
     for (const flash of this.flashes) {
-      this.drawSprite(flash.sprite, flash.x, flash.y, glow * (0.87 + (1 - flash.life) * 1.13), flash.life);
+      this.drawSprite(flash.sprite, flash.x, flash.y, glow * (0.87 + (1 - flash.life) * 1.13), flash.life * 0.72);
     }
 
     ctx.globalAlpha = 1;

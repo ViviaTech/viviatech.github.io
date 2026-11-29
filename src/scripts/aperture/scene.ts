@@ -804,7 +804,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
 
   // ?aperture=still (tools only): render the fallback stills, layer by layer, on black.
   const still = /aperture=[^&]*still/.test(location.search);
-  const BG: Vec3 = still ? [0, 0, 0] : [5 / 255, 7 / 255, 13 / 255];
+  const BG: Vec3 = still ? [0, 0, 0] : [4 / 255, 6 / 255, 11 / 255];
   let showRing = true, showV = true;
   let width = 0, height = 0, dpr = 1;
   let layout: Layout = { W: 1, H: 1, marks: anchors.map(() => 0), rects: {} };

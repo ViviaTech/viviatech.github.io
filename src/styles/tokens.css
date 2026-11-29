@@ -25,14 +25,14 @@
     --tint-ink: var(--azure-ink);
 
     /* Surfaces, darkest first */
-    --bg: #05070d;
-    --surface: #0a0d15;
-    --surface-2: #10141f;
-    --surface-3: #161b28;
+    --bg: #04060b;
+    --surface: #080b13;
+    --surface-2: #0d111c;
+    --surface-3: #131826;
     /* Below the page: wells for code and media frames. */
-    --sunk: #070a11;
+    --sunk: #05070e;
     /* The header and other bars over moving content: matte, not frosted. */
-    --veil: rgb(5 7 13 / 0.94);
+    --veil: rgb(4 6 11 / 0.92);
     --line: rgb(255 255 255 / 0.08);
     --line-2: rgb(255 255 255 / 0.14);
     --line-3: rgb(255 255 255 / 0.26);
@@ -46,7 +46,7 @@
     --ink: #eef1f7;
     --ink-hover: #fff;
     --ink-press: #dfe4ee;
-    --on-ink: #05070d;
+    --on-ink: #04060b;
 
     /* Status, used for project and feature states */
     --ok: #5fd9c3;
