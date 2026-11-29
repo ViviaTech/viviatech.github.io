@@ -194,22 +194,20 @@ const L = (href: string) => localize(href, locale);
     height: auto;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .mark::before {
-      animation: fade-in 1.4s ease 0.2s backwards;
-    }
+  :global(html:not([data-motion='paused'])) .mark::before {
+    animation: fade-in 1.4s ease 0.2s backwards;
+  }
 
-    .hero__copy > * {
-      animation: rise 0.75s var(--ease) backwards;
-    }
+  :global(html:not([data-motion='paused'])) .hero__copy > * {
+    animation: rise 0.75s var(--ease) backwards;
+  }
 
-    .hero__lead {
-      animation-delay: 0.1s;
-    }
+  :global(html:not([data-motion='paused'])) .hero__lead {
+    animation-delay: 0.1s;
+  }
 
-    .hero__actions {
-      animation-delay: 0.2s;
-    }
+  :global(html:not([data-motion='paused'])) .hero__actions {
+    animation-delay: 0.2s;
   }
 
   @keyframes fade-in {

@@ -33,11 +33,11 @@ const t = tr(locale);
 // Also marks Firefox/Zen cross-page navigations (`html.enter`) and, on the homepage, gives an
 // untested phone `logo-test` (loading screen while measuring the live logo; failsafe: 8 s).
 const PREPAINT =
-  "(d=>{try{if(!localStorage.getItem('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x);});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return;}}}catch(e){}" +
-  "d.classList.add('js','js-reveal');" +
+  "(d=>{var mp=false;try{mp=localStorage.getItem('vivia-motion')==='paused';if(!localStorage.getItem('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x);});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return;}}}catch(e){}" +
+  "d.dataset.motion=mp?'paused':'on';d.classList.add('js','js-reveal');" +
   "try{var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s);" +
   "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&(t||!localStorage.getItem('vivia-logo'))" +
-  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){" +
+  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&!mp){" +
   "d.classList.add('logo-test');setTimeout(function(){d.classList.remove('logo-test')},8000)}}catch(e){}" +
   "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
   "setTimeout(function(){if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
@@ -82,6 +82,22 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
       <slot />
     </main>
     <Footer />
+    <button
+      class="motion-fab"
+      type="button"
+      data-motion-toggle
+      hidden
+      aria-pressed="false"
+      aria-label={t({ en: 'Animations on. Pause animations', pt: 'Animações ligadas. Pausar animações' })}
+      title={t({ en: 'Pause animations', pt: 'Pausar animações' })}
+    >
+      <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path>
+      </svg>
+      <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <path d="M3 1.75v8.5L10 6z"></path>
+      </svg>
+    </button>
     <script src="../scripts/main.ts"></script>
     <script src="../scripts/analytics.ts"></script>
   </body>

@@ -3,14 +3,14 @@
  * lineage highlight (hover, focus or tap a commit: its ancestors stay lit). Captions listen for the
  * `gg-focus` event.
  */
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { motionPaused } from './motion';
 
 document.querySelectorAll<SVGSVGElement>('svg[data-git-graph]').forEach((svg) => {
   const mode = svg.dataset.draw;
   if (mode) {
     const done = () => svg.classList.add('is-drawn');
     const play = () => {
-      if (reduced) return done();
+      if (motionPaused()) return done();
       svg.classList.add('is-playing');
       window.setTimeout(() => {
         svg.classList.remove('is-playing');

@@ -38,20 +38,30 @@ const fallback = await getImage({ src: landscapeBand, format: 'webp', width: 192
 </script>
 
 <style>
-  /* Move the page's own background to <html> so the fixed backdrop sits cleanly behind cards & footer. */
+  /* Move the page's own background to <html> and layer main/footer at z-index: 1 above the z-index: 0 ring
+     (avoids Windows Chrome/Opera negative z-index DirectComposition compositing glitches). */
   :global(body:has(.contact-ring)) {
+    position: relative;
+    z-index: 0;
     background: transparent;
+  }
+
+  :global(body:has(.contact-ring) > main),
+  :global(body:has(.contact-ring) > .footer) {
+    position: relative;
+    z-index: 1;
   }
 
   .contact-ring {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     width: 100%;
     height: 100%;
     max-width: none;
     opacity: 0;
     pointer-events: none;
+    transform: translateZ(0);
   }
 
   .contact-ring:global(.is-on) {
@@ -62,9 +72,10 @@ const fallback = await getImage({ src: landscapeBand, format: 'webp', width: 192
   .contact-ring-still {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     display: none;
     overflow: hidden;
+    mix-blend-mode: screen;
     pointer-events: none;
   }
 
@@ -89,7 +100,6 @@ const fallback = await getImage({ src: landscapeBand, format: 'webp', width: 192
     max-width: none;
     object-fit: cover;
     object-position: 50% 54%;
-    mix-blend-mode: screen;
     opacity: 0.78;
     transform: scale(1.42);
     transform-origin: 50% 56%;
@@ -104,9 +114,38 @@ const fallback = await getImage({ src: landscapeBand, format: 'webp', width: 192
   @media (orientation: portrait) {
     .contact-ring-still img {
       object-position: 50% 48%;
-      opacity: 0.56;
+      opacity: 0.62;
       transform: scale(1.06);
       transform-origin: 50% 50%;
+    }
+  }
+
+  /* Keep the fallback ring gently alive until the visitor pauses motion. */
+  :global(html:not([data-motion='paused'])) .contact-ring-still img {
+    animation: contact-still-drift 36s ease-in-out infinite alternate;
+  }
+
+  @media (orientation: portrait) {
+    :global(html:not([data-motion='paused'])) .contact-ring-still img {
+      animation-name: contact-still-drift-portrait;
+    }
+  }
+
+  @keyframes contact-still-drift {
+    from {
+      transform: scale(1.38) rotate(-5deg) translateY(1.5%);
+    }
+    to {
+      transform: scale(1.46) rotate(5deg) translateY(-1.5%);
+    }
+  }
+
+  @keyframes contact-still-drift-portrait {
+    from {
+      transform: scale(1.04) rotate(-8deg) translateY(2%);
+    }
+    to {
+      transform: scale(1.12) rotate(8deg) translateY(-2%);
     }
   }
 </style>

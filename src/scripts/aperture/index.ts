@@ -13,6 +13,12 @@
  */
 import { motionPaused, onMotionChange } from '../motion';
 
+const debugOn = /aperture=[^&]*debug/.test(location.search);
+const dbg = debugOn ? import('./debug') : null;
+const log = (msg: string) => {
+  dbg?.then((d) => d.dlog(msg));
+};
+
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
 const ANCHORS = ['top', 'deep', 'about', 'work', 'services', 'why', 'contact', 'journal', 'end'];
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
@@ -59,34 +65,30 @@ const save = (v: 'live' | 'static') => {
   }
 };
 
-/** ?aperture=debug: a readout of what the loader decided and why, on screen (for real phones, no cable needed). */
-const debug = /aperture=[^&]*debug/.test(location.search);
-let readout: HTMLElement | null = null;
-const log = (msg: string) => {
-  if (!debug) return;
-  if (!readout) {
-    readout = document.createElement('pre');
-    Object.assign(readout.style, {
-      position: 'fixed', left: '8px', right: '8px', bottom: '8px', zIndex: '9999', maxHeight: '45vh', overflow: 'auto',
-      margin: '0', padding: '8px', font: '11px/1.35 monospace', whiteSpace: 'pre-wrap', color: '#cfe', background: 'rgba(0,0,0,.85)',
-      border: '1px solid #3aa', borderRadius: '6px', pointerEvents: 'auto',
-    });
-    document.body.append(readout);
-  }
-  readout.textContent += `${(performance.now() / 1000).toFixed(1)}s ${msg}\n`;
-};
-if (debug) {
-  addEventListener('error', (e) => log(`error: ${e.message} @ ${e.filename}:${e.lineno}`));
-  addEventListener('unhandledrejection', (e) => log(`rejection: ${String(e.reason?.stack || e.reason)}`));
-  log(`ua: ${navigator.userAgent}`);
-  log(`verdict=${verdict} testing=${document.documentElement.classList.contains('logo-test')} phone=${phone} saveData=${saveData} motionPaused=${motionPaused()} reducedMotion=${matchMedia('(prefers-reduced-motion: reduce)').matches} mem=${nav.deviceMemory} cores=${navigator.hardwareConcurrency} dpr=${devicePixelRatio} ${innerWidth}x${innerHeight} canvas=${Boolean(canvas)} off=${off}`);
-}
+dbg?.then((d) =>
+  d.initDebug({
+    verdict,
+    testing: document.documentElement.classList.contains('logo-test'),
+    phone,
+    saveData,
+    motionPaused: motionPaused(),
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    mem: nav.deviceMemory,
+    cores: navigator.hardwareConcurrency,
+    dpr: devicePixelRatio,
+    view: `${innerWidth}x${innerHeight}`,
+    canvas: Boolean(canvas),
+    off,
+  }),
+);
 
 /** The stand-in: two still layers of the same ring (Aperture.astro). */
 const root = document.documentElement;
-const useStill = () => {
+const useStill = (reason?: string) => {
+  if (reason) log(`fallback -> still (${reason})`);
   root.classList.remove('logo-gl');
   root.classList.add('aperture-still');
+  document.querySelectorAll<HTMLImageElement>('.aperture-still img').forEach((img) => (img.loading = 'eager'));
 };
 
 /** The loading screen (set up before first paint): fade it out, then let it go. */
@@ -139,9 +141,9 @@ else if (root.classList.contains('logo-test')) {
       window.clearTimeout(giveUp);
       endTest();
     });
-} else if ((saveData || (phone && verdict === 'static')) && !forced) useStill();
+} else if ((saveData || (phone && verdict === 'static')) && !forced) useStill(saveData ? 'saveData' : 'phone verdict=static');
 else if (phone) {
-  useStill();
+  useStill('phone intro');
   let started = false;
   const go = () => {
     if (started) return;
@@ -178,7 +180,13 @@ else if (phone) {
   const go = () => {
     if (started) return;
     started = true;
-    import('./scene').then(({ createScene }) => run(createScene, canvas)).catch(useStill);
+    log('desktop: loading scene');
+    import('./scene')
+      .then(({ createScene, report }) => run(createScene, canvas, report))
+      .catch((e) => {
+        log(`desktop load failed: ${String(e?.stack || e)}`);
+        useStill('import failed');
+      });
   };
   // The logo replaces the hero's SVG mark from the start (html.logo-gl hides it) and fades in where
   // the mark sits, as soon as the scene is ready.
@@ -186,9 +194,9 @@ else if (phone) {
     root.classList.add('logo-gl');
     go();
   };
-  // Motion off (reduced motion): the still and the SVG mark, until motion is turned on.
+  // Motion off (paused by the visitor): the still and the SVG mark, until motion is turned on.
   if (motionPaused() && !forced) {
-    useStill();
+    useStill('motion paused');
     const stop = onMotionChange((paused) => {
       if (paused) return;
       stop();
@@ -197,12 +205,13 @@ else if (phone) {
   } else start();
 }
 
-function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
+function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report) {
   const anchorEl = (id: string) =>
     id === 'end' ? document.querySelector('footer') : document.getElementById(id);
   const anchors = ANCHORS.filter((id) => id === 'deep' || Boolean(anchorEl(id)));
   const scene = createScene(canvas, anchors);
-  if (!scene) return useStill();
+  dbg?.then((d) => d.logScene(canvas, scene, report, 'desktop'));
+  if (!scene) return useStill(report.why || 'createScene null');
   root.classList.remove('aperture-still');
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -331,23 +340,8 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
  */
 function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report, test = false) {
   const scene = createScene(canvas, ['top', 'float1', 'float2', 'float3'], { float: true });
-  log(`renderer: ${report.renderer}`);
-  if (!scene) {
-    log(`no scene: ${report.why}`);
-    return null;
-  }
-  if (debug) {
-    log(`bench: ${scene.bench(2).toFixed(1)} / ${scene.bench(6).toFixed(1)} ms per frame`);
-    window.setTimeout(() => {
-      let n = 0;
-      const t0 = performance.now();
-      const count = () => (performance.now() - t0 < 2000 ? (n++, requestAnimationFrame(count)) : log(`rAF: ${(n / 2).toFixed(0)} fps`));
-      requestAnimationFrame(count);
-      const r = canvas.getBoundingClientRect();
-      log(`canvas ${canvas.width}x${canvas.height} on screen ${r.width.toFixed(0)}x${r.height.toFixed(0)} at ${r.top.toFixed(0)}, opacity ${getComputedStyle(canvas).opacity}, html.${root.className.replace(/ /g, '.')}`);
-      log(`state: ${JSON.stringify(scene.state()).slice(0, 300)}`);
-    }, 2500);
-  }
+  dbg?.then((d) => d.logScene(canvas, scene, report, test ? 'phone-test' : 'phone-float'));
+  if (!scene) return null;
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
   const mark = document.querySelector<HTMLElement>('.hero .mark');

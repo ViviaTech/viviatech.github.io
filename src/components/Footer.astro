@@ -59,7 +59,15 @@ const year = new Date().getFullYear();
     <div class="footer__bottom">
       <span>© {year} {SITE.name}. {t({ en: 'All rights reserved.', pt: 'Todos os direitos reservados.' })}</span>
       <span>{site.location} · {t({ en: `Est. ${SITE.founded}`, pt: `Desde ${SITE.founded}` })}</span>
-      <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
+      <span class="footer__end">
+        <button class="footer__motion" type="button" data-motion-toggle hidden aria-pressed="false">
+          <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path></svg>
+          <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.75v8.5L10 6z"></path></svg>
+          <span>{t({ en: 'Motion', pt: 'Animações' })}:</span>
+          <b data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</b>
+        </button>
+        <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
+      </span>
     </div>
   </div>
 </footer>
@@ -152,13 +160,48 @@ const year = new Date().getFullYear();
     font: 400 var(--fs-label) / 1.5 var(--mono);
   }
 
-  .footer__bottom a {
+  .footer__end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-4);
     margin-left: auto;
+  }
+
+  .footer__motion {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.025);
+    color: var(--text-3);
+    font: inherit;
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+
+  .footer__motion b {
+    color: var(--text-2);
+    font-weight: 500;
+  }
+
+  .footer__motion:hover {
+    border-color: var(--line-2);
+    color: var(--text);
+  }
+
+  .footer__bottom a {
     transition: color var(--dur-1);
   }
 
   .footer__bottom a:hover {
     color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    .footer__motion {
+      display: inline-flex;
+    }
   }
 
   @media (max-width: 900px) {
@@ -180,7 +223,7 @@ const year = new Date().getFullYear();
       grid-column: 1 / -1;
     }
 
-    .footer__bottom a {
+    .footer__end {
       margin-left: 0;
     }
   }

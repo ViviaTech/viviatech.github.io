@@ -166,6 +166,14 @@ const isCurrent = (label: string, href: string) =>
         {NAV.map(({ label, pt, href }, i) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{t({ en: label, pt })}</a>)}
         <a href={langHref} hreflang={other} lang={other} data-lang-switch={other}><span>{other.toUpperCase()}</span>{LANG_NAMES[other]}</a>
       </nav>
+      <button class="menu__motion" type="button" data-motion-toggle hidden aria-pressed="false">
+        <span class="menu__motion-ico" aria-hidden="true">
+          <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path></svg>
+          <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.75v8.5L10 6z"></path></svg>
+        </span>
+        <span class="menu__motion-name">{t({ en: 'Motion', pt: 'Animações' })}</span>
+        <span class="menu__motion-state" data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</span>
+      </button>
     </section>
   </div>
   <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="menu">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
@@ -669,6 +677,52 @@ const isCurrent = (label: string, href: string) =>
   .menu__site a span {
     color: var(--text-3);
     font: 400 var(--fs-label) / 1 var(--mono);
+  }
+
+  .menu__motion {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    width: 100%;
+    margin-top: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    text-align: left;
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+
+  .menu__motion:hover {
+    border-color: var(--line-2);
+    color: var(--text);
+  }
+
+  .menu__motion-ico {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+  }
+
+  .menu__motion-name {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .menu__motion-state {
+    margin-left: auto;
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1 var(--mono);
+  }
+
+  .menu__motion[data-paused='true'] .menu__motion-state {
+    color: var(--tint-ink);
   }
 
   .menu > .btn {

@@ -152,12 +152,13 @@ const layers = [
   .aperture {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     width: 100%;
     height: 100%;
     max-width: none;
     opacity: 0;
     pointer-events: none;
+    transform: translateZ(0);
   }
 
   .aperture:global(.is-on) {
@@ -192,13 +193,13 @@ const layers = [
   /* Before any module runs (a reload), the visitors who will get the live logo never see the SVG ring
      flash: the same conditions as the loader's, from the classes the early inline script sets. If the
      live logo can't run, html.aperture-still brings the ring back. */
-  @media (min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :global(html.js:not(.aperture-still) .hero .mark .ring) {
+  @media (min-width: 761px) and (pointer: fine) {
+    :global(html.js:not(.aperture-still):not([data-motion='paused']) .hero .mark .ring) {
       visibility: hidden;
     }
 
     /* Failsafe: if the loader never runs (or ?aperture=off), the ring comes back after 4 s. */
-    :global(html.js:not(.aperture-still):not(.logo-gl) .hero .mark .ring) {
+    :global(html.js:not(.aperture-still):not(.logo-gl):not([data-motion='paused']) .hero .mark .ring) {
       animation: ring-back 0s 4s forwards;
     }
   }
@@ -219,17 +220,27 @@ const layers = [
     opacity: 0;
   }
 
-  /* The page's own background moves to <html>, so the ring can sit between it and the content. */
+  /* The page's own background moves to <html>, and main/footer sit at z-index: 1 above the z-index: 0 ring
+     (avoids Windows Chrome/Opera negative z-index DirectComposition compositing glitches). */
   :global(body:has(.aperture)) {
+    position: relative;
+    z-index: 0;
     background: transparent;
+  }
+
+  :global(body:has(.aperture) > main),
+  :global(body:has(.aperture) > .footer) {
+    position: relative;
+    z-index: 1;
   }
 
   .aperture-still {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     display: none;
     overflow: hidden;
+    mix-blend-mode: screen;
     pointer-events: none;
   }
 
@@ -245,7 +256,6 @@ const layers = [
     height: 100%;
     max-width: none;
     object-fit: cover;
-    mix-blend-mode: screen;
     opacity: 0.8;
   }
 
@@ -265,22 +275,20 @@ const layers = [
   /* Depth for free: the bezel drifts a little more than the band as the page scrolls. The layers
      also fade in past the hero, so the hero looks exactly as it always has. */
   @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .aperture-still__layer--band img {
-        /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
-        animation-name: still-band;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
+    :global(html:not([data-motion='paused'])) .aperture-still__layer--band img {
+      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+      animation-name: still-band;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
 
-      .aperture-still__layer--arcs img {
-        /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
-        animation-name: still-arcs;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
+    :global(html:not([data-motion='paused'])) .aperture-still__layer--arcs img {
+      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
+      animation-name: still-arcs;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
     }
   }
 

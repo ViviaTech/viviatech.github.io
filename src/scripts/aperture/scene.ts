@@ -343,20 +343,23 @@ float ggx(float ndh,float a){
   float a2=a*a,d=ndh*ndh*(a2-1.)+1.;
   return a2/(3.14159*d*d+1e-5);
 }
+float sq(float x){return x*x;}
 // Exact 2D signed distance to a convex quad, for the V's backlit optical bloom halo.
 float sdQuad(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d){
   // No array constructor: some Mali drivers reject it ("no default precision defined for variable 'vec2[4]'").
   highp vec2 v[4];
   v[0]=a;v[1]=b;v[2]=c;v[3]=d;
   float dd=dot(p-a,p-a),s=1.;
-  for(int i=0,j=3;i<4;j=i,i++){
+  int j=3;
+  for(int i=0;i<4;i++){
     vec2 e=v[j]-v[i],w=p-v[i];
     vec2 k=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);
     dd=min(dd,dot(k,k));
     bvec3 cond=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x);
     if(all(cond)||all(not(cond)))s*=-1.;
+    j=i;
   }
-  return s*sqrt(dd);
+  return s*sqrt(max(dd,0.));
 }
 void main(){
   vec3 N=normalize(vNor),V=normalize(uCam-vPos);
@@ -366,10 +369,16 @@ void main(){
   vec3 Ldir=normalize(uLight);
   vec3 L=normalize(Ldir*28.-rel);
   vec3 H=normalize(L+V);
-  float ndv=max(dot(N,V),0.),ndh=max(dot(N,H),0.),ndl=max(dot(N,L),0.);
+  float ndv=clamp(dot(N,V),0.,1.),ndh=clamp(dot(N,H),0.,1.),ndl=clamp(dot(N,L),0.,1.);
+  float invNdv=max(1.-ndv,0.);
   float term=smoothstep(-8.,11.,dot(rel,Ldir));
   float lit=term*term;
   float r=length(vLocal.xy);
+  float dr=abs(r-${BAND_R.toFixed(2)});
+  // Compute derivatives unconditionally before any early return so ANGLE/D3D11 (HLSL FXC) never rejects fwidth().
+  float wdr=max(fwidth(dr),.004);
+  float a=r>1e-4?atan(vLocal.y,vLocal.x)*57.29578:0.;
+  float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float hd=${(BAND_D / 2).toFixed(4)};
   float ysvg=-vLocal.y*(uKind==2?${BAND_R.toFixed(2)}/max(r,1e-4):1.)*${U.toFixed(1)};
   vec3 g=(uKind==1||uKind==3)?vee(clamp((ysvg+140.)/308.,0.,1.)):ring(clamp((ysvg+368.)/736.,0.,1.));
@@ -382,17 +391,17 @@ void main(){
       d=length(vec2(r-${BAND_R.toFixed(2)},vLocal.z-hd));
       float maxD=mix(2.35,1.65,isAx);
       edge=smoothstep(maxD,maxD*.44,d);
-      amp=mix(1.,smoothstep(0.,.95,abs(vLocal.x)),uScatter)*pow(ndv,1.5);
+      amp=mix(1.,smoothstep(0.,.95,abs(vLocal.x)),uScatter)*pow(max(ndv,1e-4),1.5);
     }else{
       float sd=min(sdQuad(vLocal.xy,${V_SVG[0].map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')}),sdQuad(vLocal.xy,${V_SVG[1].map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')}));
       d=max(sd,0.);
       edge=smoothstep(2.15,.9,d);
-      amp=mix(.9,1.15,uVGlow)*(.35+.65*pow(ndv,1.2));
+      amp=mix(.9,1.15,uVGlow)*(.35+.65*pow(max(ndv,1e-4),1.2));
     }
-    float bCore=exp(-pow(d/.14,2.))*.44;
-    float bInner=exp(-pow(d/.36,2.))*.26;
-    float bMid=exp(-pow(d/.80,2.))*.13;
-    float bAura=exp(-pow(d/1.45,2.))*.052;
+    float bCore=exp(-sq(d/.14))*.44;
+    float bInner=exp(-sq(d/.36))*.26;
+    float bMid=exp(-sq(d/.80))*.13;
+    float bAura=exp(-sq(d/1.45))*.052;
     vec3 rich=pow(max(ch,vec3(1e-4)),vec3(1.22));
     vec3 deep=pow(max(ch,vec3(1e-4)),vec3(1.38));
     vec3 glow=(mix(ch,vec3(.92,.98,1.),.42)*bCore+ch*bInner+rich*bMid+deep*bAura)*edge;
@@ -418,8 +427,7 @@ void main(){
   vec3 T=normalize(mat3(uModel)*locT);
   float th=dot(T,H),sinTH=sqrt(max(0.,1.-th*th));
   float nz=abs(vLocalNor.z);
-  float isBand=float(uKind==0)*step(abs(r-${BAND_R.toFixed(2)}),.7);
-  float dr=abs(r-${BAND_R.toFixed(2)});
+  float isBand=float(uKind==0)*step(dr,.7);
   float inGroove=isBand*step(dr,${(GROOVE_TOP + 0.006).toFixed(4)})*step(0.,vLocal.z)*step(vLocal.z,hd-.0015);
   float outerBev=(1.-step(.92,nz))*step(.12,nz)*(1.-inGroove);
   // Deep obsidian shadow floor: most of the megastructure rests in darkness and emerges where light grazes it.
@@ -428,43 +436,40 @@ void main(){
   vec3 Fdir=normalize(vec3(-Ldir.x,.18,.42));
   col+=vec3(.004,.006,.012)*max(dot(N,Fdir),0.);
   // Cinematic GGX dark-titanium sheen: dark silky roll on faces, gleaming crescent along the lit bevels.
-  float fres=.06+.94*pow(1.-ndv,3.8);
+  float fres=.06+.94*pow(invNdv,3.8);
   float rough=mix(.38,.18,outerBev);
   float spec=ggx(ndh,rough)*fres*mix(.1,.2,outerBev)*ndl*(.1+.9*lit);
-  float aniso=pow(sinTH,32.)*.16*smoothstep(0.,.25,ndl)*(.08+.92*lit);
+  float aniso=pow(max(sinTH,1e-4),32.)*.16*smoothstep(0.,.25,ndl)*(.08+.92*lit);
   col+=vec3(.62,.72,.92)*(spec+aniso);
   // Monumental grazing rim: carves the lit silhouette out of the dark, fading into shadow on the far flank.
-  col+=pow(1.-ndv,4.)*(.08+.92*term)*mix(vec3(.32,.4,.58),ch,.32)*.48;
+  col+=pow(invNdv,4.)*(.08+.92*term)*mix(vec3(.32,.4,.58),ch,.32)*.48;
   // Band-only: high-craft recessed optical channel (derivative-filtered incandescent core, lit walls, brushed bounce).
   float floorN=step(.9,vLocalNor.z);
   float depth=clamp((hd-vLocal.z)/${GROOVE_D.toFixed(4)},0.,1.);
-  float wdr=max(fwidth(dr),.004);
   float sig=max(.036,wdr*.85);
-  float core=exp(-pow(dr/sig,2.))*clamp(.036/sig,.55,1.);
+  float core=exp(-sq(dr/sig))*clamp(.036/sig,.55,1.);
   vec3 hot=mix(ch,vec3(.95,.99,1.),core*.62);
   col=mix(col,hot*(1.02+.48*core),inGroove*floorN);
   col+=inGroove*(1.-floorN)*mix(ch,hot,.45)*(.38+.62*depth);
   float frontWrap=isBand*smoothstep(-.08,.85,vLocalNor.z)*step(0.,vLocal.z)*(1.-inGroove);
   vec3 lipCol=mix(ch,vec3(.9,.97,1.),.28);
-  col+=frontWrap*(lipCol*exp(-pow(dr/.11,2.))*.52+ch*exp(-pow(dr/.28,2.))*.24+pow(max(ch,vec3(1e-4)),vec3(1.2))*exp(-pow(dr/.54,2.))*.1);
+  col+=frontWrap*(lipCol*exp(-sq(dr/.11))*.52+ch*exp(-sq(dr/.28))*.24+pow(max(ch,vec3(1e-4)),vec3(1.2))*exp(-sq(dr/.54))*.1);
   // Secondary colored optical reflection catching the lathe-brushed face & machined inner/outer bevels of the band.
-  col+=isBand*(1.-inGroove)*ch*pow(sinTH,16.)*exp(-pow(dr/.48,2.))*.22*step(.2,vLocalNor.z);
-  col+=isBand*outerBev*ch*(.14+.24*pow(1.-ndv,2.2))*(.35+.65*smoothstep(-.2,.7,vLocalNor.z));
+  col+=isBand*(1.-inGroove)*ch*pow(max(sinTH,1e-4),16.)*exp(-sq(dr/.48))*.22*step(.2,vLocalNor.z);
+  col+=isBand*outerBev*ch*(.14+.24*pow(invNdv,2.2))*(.35+.65*smoothstep(-.2,.7,vLocalNor.z));
   // Colored bounce light from the glowing inner ring catching the inner-facing walls & bevels of the 5 outer arcs.
   float isArc=float(uKind==0)*(1.-isBand);
   float faceIn=max(dot(vLocalNor.xy,-vLocal.xy/max(r,1e-4)),0.);
-  float innerArc=exp(-pow(max(r-${(ARC_R - ARC_W / 2).toFixed(3)},0.)/.3,2.));
+  float innerArc=exp(-sq(max(r-${(ARC_R - ARC_W / 2).toFixed(3)},0.)/.3));
   col+=isArc*ch*(faceIn*.34+innerArc*smoothstep(.1,.8,vLocalNor.z)*.16);
   // Engraved ticks near the band's outer edge (every 2°, longer every 10°), and five registration
   // marks aligned with the outer arcs' gaps. Catch both key light and the channel's colored bounce.
   float front=isBand*step(.9,vLocalNor.z)*(1.-inGroove);
-  float a=atan(vLocal.y,vLocal.x)*57.29578;
-  float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float outer=step(${(BAND_R + 0.3).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float outerLong=step(${(BAND_R + 0.16).toFixed(2)},r)*step(r,${(BAND_R + 0.5).toFixed(2)});
   float tk=ticks(a,da,2.,.16)*outer*.45+ticks(a,da,10.,.22)*outerLong;
   float marks=ticks(a+18.,da,72.,.9)*step(${(BAND_R - 0.5).toFixed(2)},r)*step(r,${(BAND_R - 0.2).toFixed(2)});
-  col+=front*(tk*((.014+pow(ndh,10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+ch*.12)+marks*mix(ch,vec3(.9,.97,1.),.22)*.42);
+  col+=front*(tk*((.014+pow(max(ndh,1e-4),10.)*.14*(.2+.8*term))*vec3(.7,.78,.95)+ch*.12)+marks*mix(ch,vec3(.9,.97,1.),.22)*.42);
   // V: keep the front face dark brushed metallic at all times; light the extruded side walls & back
   // perimeter like the glowing inner channel on the ring, with a crisp backlit rim on the front bevel.
   float vFront=step(.9,vLocalNor.z);
@@ -473,13 +478,13 @@ void main(){
   float vSide=1.-vFront-vFrontBev-vBack;
   float isV=float(uKind==1);
   float vAmp=mix(.92,1.15,uVGlow);
-  float vCore=exp(-pow((vLocal.z+.1)/.085,2.));
+  float vCore=exp(-sq((vLocal.z+.1)/.085));
   vec3 vHot=mix(ch,vec3(.95,.99,1.),vCore*.58);
   float backGlow=smoothstep(.16,-.06,vLocal.z);
   col=mix(col,vHot*(.98+.48*vCore)*vAmp,isV*(vSide*(.42+.58*backGlow)+vBack));
   col+=isV*vFrontBev*mix(ch,vec3(.9,.97,1.),.22)*(.26+.18*uVGlow);
   // At rest in the hero, and when the V docks as a letter in the heading: the flat, full-light mark.
-  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(ndh,24.)*.04),uFlat);
+  col=mix(col,g*(.96+.14*outerBev)+vec3(pow(max(ndh,1e-4),24.)*.04),uFlat);
   col*=uExposure;
   float dist=length(uCam-vPos);
   col=mix(uBg,col,exp(-max(dist-uFogNear,0.)*uFog));
@@ -674,16 +679,17 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       // Dedicated /contact/ backdrop: a grand, nearly face-on halo centered around both cards.
       const g = rects['contact-page'];
       if (H >= W) {
+        // Portrait phones: keep both the glowing band and the 5 outer arcs visibly inside the frame.
         return {
           p: pose({
             cx: W * 0.5,
-            cy: H * 0.44,
-            r: Math.max(W * 0.62, H * 0.34),
-            tilt: -10,
-            yaw: 0,
-            spin: -36,
-            zsep: 0.45,
-            exposure: 0.74,
+            cy: H * 0.36,
+            r: Math.min(W * 0.45, H * 0.27),
+            tilt: -14,
+            yaw: -8,
+            spin: -28,
+            zsep: 0.55,
+            exposure: 0.86,
             cap: 0.65,
           }),
           pin: 0,
@@ -709,6 +715,30 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
           cap: 0.75,
         }),
         pin: 1,
+      };
+    }
+    case 'contact-page-low': {
+      // Lower scroll pose on /contact/ (used on phones as the reader scrolls from Book to Message).
+      if (H >= W) {
+        return {
+          p: pose({
+            cx: W * 0.5,
+            cy: H * 0.6,
+            r: Math.min(W * 0.48, H * 0.29),
+            tilt: -22,
+            yaw: 10,
+            spin: -118,
+            zsep: 0.72,
+            exposure: 0.88,
+            cap: 0.65,
+          }),
+          pin: 0,
+        };
+      }
+      const base = poseFor('contact-page', { W, H, rects, top: layoutTop, marks: [] });
+      return {
+        p: { ...base.p, tilt: -10, yaw: 3, spin: -66 },
+        pin: base.pin,
       };
     }
     case 'float':
@@ -783,20 +813,33 @@ export interface Scene {
  */
 export interface SceneOptions {
   float?: boolean;
-  /** Keep the ring gently counter-rotating in place at full resolution (used on /contact/). */
+  /** Keep the ring gently counter-rotating in place (used on /contact/). */
   ambient?: boolean;
+  /** Cap pixel budget to 0.9 MP for phones/tablets without forcing homepage float mode. */
+  mobile?: boolean;
 }
 
 /** Why the last createScene returned null, and the GPU it saw (the ?aperture=debug readout). */
-export const report = { why: '', renderer: '' };
+export const report = { why: '', renderer: '', vendor: '', glError: 0, fallbackCtx: false };
 
-export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, ambient = false }: SceneOptions = {}): Scene | null {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, ambient = false, mobile = false }: SceneOptions = {}): Scene | null {
+  report.why = '';
+  report.renderer = '';
+  report.vendor = '';
+  report.glError = 0;
+  report.fallbackCtx = false;
+  let gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  if (!gl) {
+    gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+    report.fallbackCtx = Boolean(gl);
+  }
   if (!gl) return (report.why = 'no WebGL2 context'), null;
   // Software renderers (SwiftShader, llvmpipe) can't hold the frame rate: those visitors get the still.
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+  const vendor = info ? String(gl.getParameter(info.UNMASKED_VENDOR_WEBGL)) : String(gl.getParameter(gl.VENDOR));
   report.renderer = renderer;
+  report.vendor = vendor;
   const forced = /aperture=[^&]*force/.test(location.search);
   if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !forced) return (report.why = 'software renderer'), null;
   gl.getExtension('KHR_parallel_shader_compile');
@@ -808,11 +851,18 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
 
   function setup() {
     const p = gl!.createProgram();
-    if (!p) return false;
-    for (const [type, src] of [[gl!.VERTEX_SHADER, VERT], [gl!.FRAGMENT_SHADER, FRAG]] as const) {
+    if (!p) return (report.why = 'createProgram failed'), false;
+    for (const [label, type, src] of [
+      ['vert', gl!.VERTEX_SHADER, VERT],
+      ['frag', gl!.FRAGMENT_SHADER, FRAG],
+    ] as const) {
       const sh = gl!.createShader(type)!;
       gl!.shaderSource(sh, src);
       gl!.compileShader(sh);
+      if (!gl!.getShaderParameter(sh, gl!.COMPILE_STATUS)) {
+        report.why = `${label} compile failed: ${gl!.getShaderInfoLog(sh) || 'unknown'}`.slice(0, 600);
+        return false;
+      }
       gl!.attachShader(p, sh);
     }
     gl!.linkProgram(p);
@@ -827,6 +877,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       const name = gl!.getActiveUniform(prog, i)!.name;
       u[name] = gl!.getUniformLocation(prog, name);
     }
+    u.uRects = u['uRects[0]'] ?? u.uRects ?? gl!.getUniformLocation(prog, 'uRects');
     meshes = partData.map((part) => {
       const vao = gl!.createVertexArray()!;
       gl!.bindVertexArray(vao);
@@ -979,9 +1030,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       p.yaw += Math.cos(floatT * 0.12) * 4 * a;
       p.spin += bandDrift;
     } else if (ambient) {
-      // Calm in-place breathing: gentle iris rotation and subtle tilt without drifting off frame.
-      p.tilt += Math.sin(floatT * 0.22) * 1.4;
-      p.yaw += Math.cos(floatT * 0.17) * 1.8;
+      // Calm in-place breathing: gentle iris rotation and subtle tilt; portrait phones also drift softly.
+      const portrait = height >= width;
+      if (portrait) {
+        p.cx += Math.sin(floatT * 0.27) * width * 0.018;
+        p.cy += Math.cos(floatT * 0.21) * height * 0.012;
+      }
+      p.tilt += Math.sin(floatT * 0.32) * (portrait ? 3.2 : 1.8);
+      p.yaw += Math.cos(floatT * 0.24) * (portrait ? 4.2 : 2.2);
       p.spin += bandDrift;
     }
     const centre = place(p.cx, p.cy, p.r);
@@ -1025,7 +1081,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     gl!.uniform1f(u.uCap, 0.16);
     gl!.uniform1f(u.uFeather, 130 * dpr);
     gl!.uniform1i(u.uRectCount, still ? 0 : rectCount);
-    if (rectCount) gl!.uniform4fv(u['uRects[0]'], rects);
+    if (rectCount && u.uRects) gl!.uniform4fv(u.uRects, rects);
 
     const flat = Math.max(0, Math.min(1, p.flat));
     const vGlow = Math.max(0, Math.min(1, p.vGlow)) * (1 - vf);
@@ -1149,10 +1205,12 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     if (floating) floatT += dt;
     if ((float || ambient) && floating) {
       const a = amb();
-      bandDrift -= dt * (ambient ? 1.0 : 1.5) * a;
-      arcDrift += dt * (ambient ? 2.6 : 4) * a;
+      const portrait = height >= width;
+      bandDrift -= dt * (ambient ? (portrait ? 2.2 : 1.4) : 1.5) * a;
+      arcDrift += dt * (ambient ? (portrait ? 6.0 : 3.6) : 4) * a;
     }
     draw();
+    if (!report.glError) report.glError = gl!.getError();
     if ((moving || floating) && !paused && !document.hidden) frame = requestAnimationFrame(tick);
     else last = 0;
   }
@@ -1183,8 +1241,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     if (!width || !height) return;
-    // At most ~2.6 megapixels of backing store (float mode: ~0.9).
-    const budget = float ? 900_000 : 2_600_000;
+    // At most ~2.6 megapixels of backing store (mobile / float mode: ~0.9).
+    const budget = float || mobile ? 900_000 : 2_600_000;
     const scale = still ? 1 : Math.min(1, Math.sqrt(budget / (width * height * ratio * ratio)));
     dpr = ratio * scale;
     // Only when the size changes: setting it, even to the same value, reallocates and clears the canvas.

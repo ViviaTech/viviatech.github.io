@@ -1,5 +1,8 @@
 /** Enhancements loaded once the page is idle (main.ts). Everything here is optional polish. */
 import { t } from '../i18n/client';
+import { wireMotionToggles } from './motion';
+
+wireMotionToggles();
 
 // The nav's underline glides to the current item instead of jumping. Placed without animation
 // first, so it never slides in from the edge on load.

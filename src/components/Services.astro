@@ -908,13 +908,11 @@ const tabs = [
     outline-offset: -2px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .offers[data-tabbed] .offer,
-    .offers[data-tabbed] .offer[data-off],
-    .seg::before,
-    .presence-stage__slide {
-      transition: none;
-    }
+  :global(html[data-motion='paused']) .offers[data-tabbed] .offer,
+  :global(html[data-motion='paused']) .offers[data-tabbed] .offer[data-off],
+  :global(html[data-motion='paused']) .seg::before,
+  :global(html[data-motion='paused']) .presence-stage__slide {
+    transition: none;
   }
 
   @media (max-width: 640px) {

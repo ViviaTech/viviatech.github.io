@@ -228,33 +228,31 @@ const LOWER_TICKS = Array.from({ length: 12 }, (_, i) => {
 
   /* Calm scroll-linked precession on the compositor thread (longhands kept separate for minifier safety). */
   @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .atom-bg__primary {
-        transform-box: view-box;
-        transform-origin: 1080px 390px;
-        animation-name: atom-bg-drift;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
+    :global(html:not([data-motion='paused'])) .atom-bg__primary {
+      transform-box: view-box;
+      transform-origin: 1080px 390px;
+      animation-name: atom-bg-drift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
 
-      .atom-bg__ellipses {
-        transform-box: view-box;
-        transform-origin: 1080px 390px;
-        animation-name: atom-bg-precess;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
+    :global(html:not([data-motion='paused'])) .atom-bg__ellipses {
+      transform-box: view-box;
+      transform-origin: 1080px 390px;
+      animation-name: atom-bg-precess;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
 
-      .atom-bg__secondary {
-        transform-box: view-box;
-        transform-origin: 170px 790px;
-        animation-name: atom-bg-counter;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
+    :global(html:not([data-motion='paused'])) .atom-bg__secondary {
+      transform-box: view-box;
+      transform-origin: 170px 790px;
+      animation-name: atom-bg-counter;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
     }
   }
 
