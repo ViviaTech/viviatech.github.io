@@ -190,3 +190,7 @@ drifting, swaying and turning slowly (band −1.5°/s, outer arcs +4°/s). No se
   never resizes them (no jump, no redraw); size-unchanged resizes don't reallocate the canvas.
 - Test on desktop: `?aperture=float` (phone mode; add `force` to skip the gates). Headless Chromium
   gets the real GPU with `channel: 'chromium'` + `--enable-gpu --use-angle=gl`.
+- **Paused (2026-11-29)**: the device checks (memory/cores, `WEAK_GPU`, the benchmark, the watchdog)
+  are off behind `PHONE_GATES` in index.ts: the readPixels benchmark turned away a flagship phone
+  (Xiaomi 17T Pro). Every phone gets float mode; Save-Data and the motion switch still apply. Next: a
+  short forced run during a loading screen that measures real frame rate and remembers "static" in the browser.

@@ -38,6 +38,12 @@ const forced = /aperture=[^&]*force/.test(location.search);
 const off = location.search.includes('aperture=off');
 /** Float mode's benchmark: a frame (drawn and waited for) must take at most this long, in ms. */
 const FLOAT_BUDGET = 14;
+/**
+ * Float mode's device checks (memory and cores, the GPU blocklist, the benchmark, the watchdog). Paused
+ * (owner, 2026-11-29): the benchmark turned away a flagship phone. Every phone gets float mode until a
+ * better check replaces them; Save-Data and the motion switch still apply.
+ */
+const PHONE_GATES = false;
 
 /** The stand-in: two still layers of the same ring (Aperture.astro). */
 const root = document.documentElement;
@@ -47,7 +53,7 @@ const useStill = () => {
 };
 
 if (canvas && !off) {
-  if ((saveData || (phone && !roomy)) && !forced) useStill();
+  if ((saveData || (PHONE_GATES && phone && !roomy)) && !forced) useStill();
   else if (phone) {
     useStill();
     let started = false;
@@ -216,10 +222,12 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
 
 /** Phones: float mode (see the top of this file). The stills stay on until the live logo has faded in over them. */
 function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
-  const scene = createScene(canvas, ['top', 'float'], { float: true });
+  const scene = createScene(canvas, ['top', 'float'], { float: true, gpuCheck: PHONE_GATES });
   if (!scene) return;
-  scene.bench(2);
-  if (scene.bench(6) > FLOAT_BUDGET && !forced) return scene.destroy();
+  if (PHONE_GATES) {
+    scene.bench(2);
+    if (scene.bench(6) > FLOAT_BUDGET && !forced) return scene.destroy();
+  }
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
   const mark = document.querySelector<HTMLElement>('.hero .mark');
@@ -282,7 +290,7 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
     root.classList.remove('aperture-still');
   }, 1900);
 
-  scene.onSlow(() => {
+  if (PHONE_GATES) scene.onSlow(() => {
     dead = true;
     window.clearTimeout(handoff);
     removeEventListener('scroll', progress);
