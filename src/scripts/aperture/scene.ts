@@ -345,7 +345,9 @@ float ggx(float ndh,float a){
 }
 // Exact 2D signed distance to a convex quad, for the V's backlit optical bloom halo.
 float sdQuad(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d){
-  vec2 v[4]=vec2[4](a,b,c,d);
+  // No array constructor: some Mali drivers reject it ("no default precision defined for variable 'vec2[4]'").
+  highp vec2 v[4];
+  v[0]=a;v[1]=b;v[2]=c;v[3]=d;
   float dd=dot(p-a,p-a),s=1.;
   for(int i=0,j=3;i<4;j=i,i++){
     vec2 e=v[j]-v[i],w=p-v[i];
