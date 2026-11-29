@@ -34,8 +34,8 @@ export const NAV = [
   { label: 'Home', pt: 'Início', href: '/' },
   { label: 'About Us', pt: 'Sobre nós', href: '/#about' },
   { label: 'Work & Services', pt: 'Trabalho & Serviços', href: '/#work' },
-  { label: 'Journal', pt: 'Diário', href: '/#journal' },
   { label: 'Contact', pt: 'Contacto', href: '/contact/' },
+  { label: 'Journal', pt: 'Diário', href: '/#journal' },
 ] as const;
 
 export const BOOK_HREF = '/book/';

@@ -14,13 +14,14 @@
 import { motionPaused, onMotionChange } from '../motion';
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'deep', 'about', 'projects', 'services', 'why', 'contact', 'journal', 'end'];
+const ANCHORS = ['top', 'deep', 'about', 'work', 'projects', 'services', 'why', 'contact', 'journal', 'end'];
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
 const FRAMES: Record<string, string> = {
   top: '.hero .mark',
   deep: '#about .section-head',
   about: '.member__photo',
-  projects: '#projects .projects',
+  work: '#work .section-head',
+  projects: '#projects',
   services: '#online-presence',
   why: '.why__head',
   contact: '.cta__copy',
@@ -215,6 +216,8 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       if (id === 'top' || id === 'deep') return 0;
       const el = anchorEl(id)!;
       const box = el.getBoundingClientRect();
+      if (id === 'work') return box.top + y - vh * 0.48;
+      if (id === 'projects') return box.top + y - vh * 0.14;
       // A section's pose is reached while it's being read, not as its heading arrives.
       return id === 'end' ? Math.max(0, box.bottom + y - vh) : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
     });

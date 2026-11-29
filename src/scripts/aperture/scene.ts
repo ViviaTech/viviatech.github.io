@@ -578,12 +578,29 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       const [, cy] = mid(ph);
       return { p: pose({ cx: W * 0.5, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: 0, spin: -72, zsep: 0.3, exposure: 0.9 }), pin: 1 };
     }
+    case 'work': {
+      // Intact ring bridging About Us and Work & Services.
+      const h = rects.work ?? fallback;
+      const cy = h[1] + H * 0.22;
+      const r = Math.min(W * 0.46, H * 0.72);
+      return { p: pose({ cx: W * 0.5, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
+    }
     case 'projects': {
-      // Large ring encircling and framing the three project cards.
+      // Already broken into floating pieces once Technology + the 3 project cards are framed.
       const g = rects.projects ?? fallback;
-      const [cx, cy] = mid(g);
-      const r = Math.max((g[2] - g[0]) * 0.7, 0.58 * Math.hypot(g[2] - g[0], g[3] - g[1]));
-      return { p: pose({ cx, cy, r, tilt: -34, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
+      const cx = (g[0] + g[2]) / 2;
+      const cy = (g[1] + g[3]) / 2;
+      const r = Math.min((g[2] - g[0]) * 0.27, H * 0.36);
+      const ex = ((g[2] - g[0]) * 0.56) / Math.max(r, 1);
+      const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] + Math.max(40, (W - g[2]) * 0.35));
+      const vcy = Math.max((layoutTop ?? 64) + 110, g[1] + Math.min(H * 0.12, 95));
+      return {
+        p: pose({
+          cx, cy, r, tilt: -8, spin: -144, ex, ey: 0.38, zsep: 0.8, scatter: 1,
+          vcx, vcy, vr: Math.min(s * 0.15, 138), vBack: 0, exposure: 0.96,
+        }),
+        pin: 1,
+      };
     }
     case 'why': {
       // Colossal ring framing the left heading, its right rim sweeping down the gutter beside the list.
@@ -603,7 +620,7 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       const vcy = Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.18, 150));
       return {
         p: pose({
-          cx, cy, r, tilt: -6, spin: -168, ex, ey: 0.4, zsep: 0.8, scatter: 1,
+          cx, cy, r, tilt: -6, spin: -180, ex, ey: 0.4, zsep: 0.8, scatter: 1,
           vcx, vcy, vr: Math.min(s * 0.16, 145), vBack: 0, exposure: 0.96,
         }),
         pin: 1,
@@ -633,12 +650,26 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
         pin: 1,
       };
     }
-    case 'journal':
-      // Reassembled and lying down into a sleek metallic horizon beneath the Journal.
-      return { p: pose({ cx: W * 0.5, cy: H * 0.78, r: Math.min(W * 0.52, H * 0.84), tilt: -82, yaw: 0, spin: -324, exposure: 0.88, vBack: 4 }), pin: 0.35 };
-    case 'end':
-      // Calm dimmed horizon resting at the bottom edge into the footer.
-      return { p: pose({ cx: W * 0.5, cy: H * 0.88, r: Math.min(W * 0.54, H * 0.86), tilt: -84, yaw: 0, spin: -348, exposure: 0.72, vBack: 5 }), pin: 0.2 };
+    case 'journal': {
+      // Wide lying-down metallic arch crowning above The ViVia Journal and wrapping past all three cards.
+      const j = rects.journal ?? fallback;
+      const r = Math.min(W * 0.54, H * 0.96);
+      const cy = j[1] + (j[3] - j[1]) * 0.22;
+      return {
+        p: pose({ cx: W * 0.5, cy, r, tilt: -60, yaw: 0, spin: -324, zsep: 0.35, exposure: 0.9, vBack: 6 }),
+        pin: 1,
+      };
+    }
+    case 'end': {
+      // Stays elevated above the footer so its arch keeps framing the Journal cards while the lower rim tucks cleanly behind the footer.
+      const e = rects.end ?? rects.journal ?? fallback;
+      const r = Math.min(W * 0.54, H * 0.96);
+      const cy = Math.max(H * 0.38, Math.min(H * 0.56, e[1] + (e[3] - e[1]) * 0.4));
+      return {
+        p: pose({ cx: W * 0.5, cy, r, tilt: -60, yaw: 0, spin: -348, zsep: 0.35, exposure: 0.84, vBack: 6 }),
+        pin: 1,
+      };
+    }
     case 'float':
     case 'float1':
       // Phones (float mode): calm background drift after lifting off the hero.
