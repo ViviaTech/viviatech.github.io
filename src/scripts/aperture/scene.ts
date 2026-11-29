@@ -707,15 +707,19 @@ export interface SceneOptions {
 // Phone GPUs that can't hold even float mode: old or entry-level Mali, PowerVR, Adreno below the 618 class.
 const WEAK_GPU = /Mali-(?:[1-4]\d\d\b|T\d|G(?:31|51|52|57)\b)|PowerVR|Adreno \(TM\) (?:[1-5]\d\d|60\d|61[0-3])\b/i;
 
+/** Why the last createScene returned null, and the GPU it saw (the ?aperture=debug readout). */
+export const report = { why: '', renderer: '' };
+
 export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, gpuCheck = true }: SceneOptions = {}): Scene | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  if (!gl) return null;
+  if (!gl) return (report.why = 'no WebGL2 context'), null;
   // Software renderers (SwiftShader, llvmpipe) can't hold the frame rate: those visitors get the still.
   const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+  report.renderer = renderer;
   const forced = /aperture=[^&]*force/.test(location.search);
-  if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !forced) return null;
-  if (float && gpuCheck && WEAK_GPU.test(renderer) && !forced) return null;
+  if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !forced) return (report.why = 'software renderer'), null;
+  if (float && gpuCheck && WEAK_GPU.test(renderer) && !forced) return (report.why = 'weak GPU'), null;
   gl.getExtension('KHR_parallel_shader_compile');
 
   const partData = parts();
@@ -733,7 +737,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       gl!.attachShader(p, sh);
     }
     gl!.linkProgram(p);
-    if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) return false;
+    if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) {
+      const logs = gl!.getAttachedShaders(p)?.map((sh) => gl!.getShaderInfoLog(sh)).filter(Boolean) ?? [];
+      report.why = `link failed: ${gl!.getProgramInfoLog(p) || ''} ${logs.join(' | ')}`.slice(0, 600);
+      return false;
+    }
     prog = p;
     u = {};
     for (let i = 0, n = gl!.getProgramParameter(prog, gl!.ACTIVE_UNIFORMS); i < n; i++) {

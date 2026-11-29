@@ -188,6 +188,8 @@ drifting, swaying and turning slowly (band −1.5°/s, outer arcs +4°/s). No se
   device that passed the benchmark), it fades back to the stills for good.
 - **Mobile bars**: the canvas and stills are `100lvh` tall, so the browser's bars showing or hiding
   never resizes them (no jump, no redraw); size-unchanged resizes don't reallocate the canvas.
+- Real phones: `?aperture=debug` prints what the loader decided and why (gates, renderer, shader
+  link errors, bench, fps) on screen.
 - Test on desktop: `?aperture=float` (phone mode; add `force` to skip the gates). Headless Chromium
   gets the real GPU with `channel: 'chromium'` + `--enable-gpu --use-angle=gl`.
 - **Paused (2026-11-29)**: the device checks (memory/cores, `WEAK_GPU`, the benchmark, the watchdog)

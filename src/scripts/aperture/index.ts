@@ -45,6 +45,29 @@ const FLOAT_BUDGET = 14;
  */
 const PHONE_GATES = false;
 
+/** ?aperture=debug: a readout of what the loader decided and why, on screen (for real phones, no cable needed). */
+const debug = /aperture=[^&]*debug/.test(location.search);
+let readout: HTMLElement | null = null;
+const log = (msg: string) => {
+  if (!debug) return;
+  if (!readout) {
+    readout = document.createElement('pre');
+    Object.assign(readout.style, {
+      position: 'fixed', left: '8px', right: '8px', bottom: '8px', zIndex: '9999', maxHeight: '45vh', overflow: 'auto',
+      margin: '0', padding: '8px', font: '11px/1.35 monospace', whiteSpace: 'pre-wrap', color: '#cfe', background: 'rgba(0,0,0,.85)',
+      border: '1px solid #3aa', borderRadius: '6px', pointerEvents: 'auto',
+    });
+    document.body.append(readout);
+  }
+  readout.textContent += `${(performance.now() / 1000).toFixed(1)}s ${msg}\n`;
+};
+if (debug) {
+  addEventListener('error', (e) => log(`error: ${e.message} @ ${e.filename}:${e.lineno}`));
+  addEventListener('unhandledrejection', (e) => log(`rejection: ${String(e.reason?.stack || e.reason)}`));
+  log(`ua: ${navigator.userAgent}`);
+  log(`phone=${phone} saveData=${saveData} motionPaused=${motionPaused()} reducedMotion=${matchMedia('(prefers-reduced-motion: reduce)').matches} mem=${nav.deviceMemory} cores=${navigator.hardwareConcurrency} dpr=${devicePixelRatio} ${innerWidth}x${innerHeight} canvas=${Boolean(canvas)} off=${off}`);
+}
+
 /** The stand-in: two still layers of the same ring (Aperture.astro). */
 const root = document.documentElement;
 const useStill = () => {
@@ -62,7 +85,17 @@ if (canvas && !off) {
       started = true;
       removeEventListener('scroll', go);
       const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1));
-      idle(() => import('./scene').then(({ createScene }) => float(createScene, canvas)).catch(() => {}), { timeout: 1500 });
+      log('loading the scene');
+      idle(
+        () =>
+          import('./scene')
+            .then(({ createScene, report }) => {
+              log('scene module loaded');
+              float(createScene, canvas, report);
+            })
+            .catch((e) => log(`failed: ${String(e?.stack || e)}`)),
+        { timeout: 1500 },
+      );
     };
     // After the hero's intro (the ring has drawn itself by ~3.5 s), or as soon as the reader scrolls.
     const begin = () => {
@@ -70,6 +103,7 @@ if (canvas && !off) {
       window.setTimeout(go, Math.max(0, 3800 - performance.now()));
     };
     if (motionPaused() && !forced) {
+      log('motion paused: waiting for the Motion switch');
       const stop = onMotionChange((paused) => {
         if (paused) return;
         stop();
@@ -221,9 +255,22 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
 }
 
 /** Phones: float mode (see the top of this file). The stills stay on until the live logo has faded in over them. */
-function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
+function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report) {
   const scene = createScene(canvas, ['top', 'float'], { float: true, gpuCheck: PHONE_GATES });
-  if (!scene) return;
+  log(`renderer: ${report.renderer}`);
+  if (!scene) return log(`no scene: ${report.why}`);
+  if (debug) {
+    log(`bench: ${scene.bench(2).toFixed(1)} / ${scene.bench(6).toFixed(1)} ms per frame`);
+    window.setTimeout(() => {
+      let n = 0;
+      const t0 = performance.now();
+      const count = () => (performance.now() - t0 < 2000 ? (n++, requestAnimationFrame(count)) : log(`rAF: ${(n / 2).toFixed(0)} fps`));
+      requestAnimationFrame(count);
+      const r = canvas.getBoundingClientRect();
+      log(`canvas ${canvas.width}x${canvas.height} on screen ${r.width.toFixed(0)}x${r.height.toFixed(0)} at ${r.top.toFixed(0)}, opacity ${getComputedStyle(canvas).opacity}, html.${root.className.replace(/ /g, '.')}`);
+      log(`state: ${JSON.stringify(scene.state()).slice(0, 300)}`);
+    }, 2500);
+  }
   if (PHONE_GATES) {
     scene.bench(2);
     if (scene.bench(6) > FLOAT_BUDGET && !forced) return scene.destroy();
