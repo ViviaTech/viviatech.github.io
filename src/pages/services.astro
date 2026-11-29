@@ -4,6 +4,7 @@
  * for, what you get, what it isn't, how it works and our rules. Anchors are shareable
  * (/services/#websites). Content: src/data/services.ts.
  */
+import BackLink from '../components/BackLink.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ServiceVisual from '../components/ServiceVisual.astro';
 import { getServices } from '../data/services';
@@ -26,7 +27,10 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
   })}
   breadcrumbs={[{ name: t({ en: 'Services', pt: 'Serviços' }), path: L('/services/') }]}
 >
-  <header class="container shead">
+  <header class="container shead" data-tint="azure">
+    <div class="shead__back">
+      <BackLink href={L('/#work')} label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} />
+    </div>
     <p class="eyebrow"><b>{t({ en: 'Services', pt: 'Serviços' })}</b> {t({ en: 'What we do', pt: 'O que fazemos' })}</p>
     <h1>
       {
@@ -49,11 +53,23 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
         })
       }
     </p>
-    <nav class="shead__jump" aria-label={t({ en: 'Services on this page', pt: 'Serviços nesta página' })}>
-      <a href="#technology">{TECH.title}</a>
-      {PRESENCE.services.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}
-    </nav>
   </header>
+
+  <div data-bar-sentinel aria-hidden="true"></div>
+  <div class="snav" data-sticky-bar data-tint="azure">
+    <div class="container snav__row">
+      <a class="snav__back" href={L('/#work')} aria-label={t({ en: 'Back to Work & Services', pt: 'Voltar a Trabalho & Serviços' })}>
+        <span class="snav__arrow" aria-hidden="true">←</span>
+        <span class="snav__back-full">{t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })}</span>
+        <span class="snav__back-short">{t({ en: 'Back', pt: 'Voltar' })}</span>
+      </a>
+      <span class="snav__sep" aria-hidden="true"></span>
+      <nav class="snav__jump" aria-label={t({ en: 'Services on this page', pt: 'Serviços nesta página' })}>
+        <a href="#technology" data-spy>{TECH.title}</a>
+        {PRESENCE.services.map((s) => <a href={`#${s.id}`} data-spy>{s.name}</a>)}
+      </nav>
+    </div>
+  </div>
 
   <section class="section" id="technology" aria-labelledby="technology-title" data-tint="azure">
     <div class="container">
@@ -212,7 +228,11 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
 
 <style>
   .shead {
-    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) clamp(2.5rem, 5vw, 4rem);
+    padding-block: calc(var(--header) + clamp(1.75rem, 4vw, 3.25rem)) var(--s-6);
+  }
+
+  .shead__back {
+    margin-bottom: var(--s-5);
   }
 
   .shead h1 {
@@ -225,25 +245,126 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
     font-size: var(--fs-lead);
   }
 
-  .shead__jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    margin-top: var(--s-8);
+  /* 1 px non-layout sentinel so IntersectionObserver fires reliably in Safari and Firefox. */
+  [data-bar-sentinel] {
+    height: 1px;
+    margin-bottom: -1px;
+    pointer-events: none;
   }
 
-  .shead__jump a {
-    padding: var(--s-2) var(--s-4);
+  /* Section rail: sits calmly under the intro, then docks below the fixed header with a back link
+     so jumping straight to /services/#websites or scrolling deep still has a one-click way back. */
+  .snav {
+    position: sticky;
+    top: var(--header);
+    z-index: 60;
+    border-bottom: 1px solid transparent;
+    padding-block: 0.625rem;
+    transition: background-color var(--dur-2), border-color var(--dur-2);
+  }
+
+  .snav:global(.is-stuck) {
+    border-bottom-color: var(--line);
+    background: var(--veil);
+  }
+
+  .snav__row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: calc(var(--bar) - 1.25rem);
+  }
+
+  .snav__back,
+  .snav__sep {
+    display: none;
+  }
+
+  .snav:global(.is-stuck) .snav__back {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 34px;
+    padding: 0 0.8125rem 0 0.625rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.035);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
+  }
+
+  .snav__arrow {
+    color: var(--tint-ink);
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .snav__back:hover {
+    border-color: rgb(255 255 255 / 0.24);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  .snav__back:hover .snav__arrow {
+    transform: translateX(-3px);
+  }
+
+  .snav__back-short {
+    display: none;
+  }
+
+  .snav:global(.is-stuck) .snav__sep {
+    display: block;
+    flex: none;
+    width: 1px;
+    height: 18px;
+    background: var(--line-2);
+  }
+
+  .snav__jump {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: var(--s-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .snav__jump::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snav__jump a {
+    flex: none;
+    padding: 0.4375rem var(--s-4);
     border: 1px solid var(--line-2);
     border-radius: 999px;
     color: var(--text-2);
     font-size: var(--fs-sm);
-    transition: border-color var(--dur-1), color var(--dur-1);
+    white-space: nowrap;
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
   }
 
-  .shead__jump a:hover {
+  .snav__jump a:hover {
     border-color: var(--line-3);
     color: var(--text);
+  }
+
+  .snav__jump a:global(.is-active) {
+    border-color: rgb(255 255 255 / 0.24);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  /* html already applies scroll-padding-top for --header; add --bar so sections clear .snav too. */
+  .section[id] {
+    scroll-margin-top: var(--bar);
   }
 
   .tech {
@@ -307,7 +428,7 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
 
   .offer-page__aside {
     position: sticky;
-    top: calc(var(--header) + var(--s-8));
+    top: calc(var(--header) + var(--bar) + var(--s-6));
   }
 
   .offer-page__promise {
@@ -458,6 +579,16 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
 
     .ticks {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .snav__back-full {
+      display: none;
+    }
+
+    .snav__back-short {
+      display: inline;
     }
   }
 </style>

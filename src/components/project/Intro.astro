@@ -1,6 +1,8 @@
 ---
-/** A project page's opening: the project's mark and name, the question, the answer, the actions. */
+/** A project page's opening: back link, the project's mark and name, the question, the answer, the actions. */
+import { localeOf, localize, tr } from '../../i18n';
 import type { Project } from '../../lib/projects';
+import BackLink from '../BackLink.astro';
 import ProjectMark from '../ProjectMark.astro';
 
 interface Props {
@@ -8,6 +10,9 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+const L = (href: string) => localize(href, locale);
 const stable = project.status === 'stable';
 // The question with its highlighted words split out (they ink in on load, in the page's accent).
 const at = project.highlight ? project.question.lastIndexOf(project.highlight) : -1;
@@ -16,6 +21,9 @@ const [before, marked, after] =
 ---
 
 <div class="intro">
+  <div class="intro__back">
+    <BackLink href={L('/#work')} label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} />
+  </div>
   <p class="intro__kicker">
     <ProjectMark slug={project.slug} />
     <span>{project.name}</span>
@@ -37,18 +45,23 @@ const [before, marked, after] =
     max-width: 52rem;
   }
 
+  .intro__back {
+    margin-bottom: var(--s-5);
+  }
+
   /* Wide screens: the question on the left, the answer and actions beside it, so the stage below
      rises into view instead of leaving an empty half. */
   @media (min-width: 1100px) {
     .intro {
       display: grid;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      grid-template-areas: 'kicker kicker' 'title aside';
+      grid-template-areas: 'back back' 'kicker kicker' 'title aside';
       column-gap: clamp(2.5rem, 5vw, 5rem);
       align-items: end;
       max-width: none;
     }
 
+    .intro__back { grid-area: back; justify-self: start; }
     .intro__kicker { grid-area: kicker; }
     h1 { grid-area: title; }
     .intro__aside { grid-area: aside; padding-bottom: 0.35rem; }

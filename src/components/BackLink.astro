@@ -1,0 +1,67 @@
+---
+/**
+ * Consistent machined back-navigation pill used at the top of detail and destination pages
+ * (/services/, project pages, /contact/, /privacy/, and journal articles).
+ *
+ * Always carries a real `href` so middle-click, direct visits, and no-JS work cleanly.
+ * Pass `smart` when the visitor can arrive from many pages (e.g. /contact/, /privacy/):
+ * scripts/main.ts returns via history.back() for same-origin referrers, falling back to `href`.
+ */
+interface Props {
+  href: string;
+  label: string;
+  smart?: boolean;
+  class?: string;
+}
+
+const { href, label, smart = false, class: className } = Astro.props;
+---
+
+<a class:list={['back-link', className]} href={href} data-back={smart ? '' : undefined}>
+  <span class="back-link__arrow" aria-hidden="true">←</span>
+  <span>{label}</span>
+</a>
+
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 34px;
+    padding: 0 0.875rem 0 0.6875rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.025);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      border-color var(--dur-1),
+      background-color var(--dur-1),
+      color var(--dur-1),
+      transform 120ms var(--ease);
+  }
+
+  .back-link__arrow {
+    color: var(--tint-ink);
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .back-link:hover {
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.065);
+    color: #fff;
+  }
+
+  .back-link:hover .back-link__arrow {
+    transform: translateX(-3px);
+  }
+
+  .back-link:active {
+    transform: scale(0.98);
+  }
+</style>

@@ -8,6 +8,7 @@
  *   a quiet email-app fallback if the visitor prefers or if the API is unreachable.
  */
 import { LIMITS } from '../../worker/src/config';
+import BackLink from '../components/BackLink.astro';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { BOOKING, CONTACT, getEnquiryTypes, getSite, SITE } from '../lib/site';
@@ -47,6 +48,9 @@ const bookingExternal = Boolean(BOOKING.url);
 >
   <div class="container contact" data-tint="azure">
     <header class="contact__head">
+      <div class="contact__back">
+        <BackLink href={L('/')} label={t({ en: 'Back', pt: 'Voltar' })} smart />
+      </div>
       <p class="eyebrow"><b>{t({ en: 'Contact', pt: 'Contacto' })}</b> {site.location}</p>
       <h1>
         {
@@ -282,12 +286,16 @@ const bookingExternal = Boolean(BOOKING.url);
 
 <style>
   .contact {
-    padding-block: calc(var(--header) + clamp(2rem, 4.5vw, 3.5rem)) var(--section);
+    padding-block: calc(var(--header) + clamp(1.5rem, 3.2vw, 2.5rem)) var(--section);
   }
 
   .contact__head {
     max-width: 44rem;
-    margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
+    margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem);
+  }
+
+  .contact__back {
+    margin-bottom: var(--s-5);
   }
 
   .contact__head h1 {
@@ -318,7 +326,7 @@ const bookingExternal = Boolean(BOOKING.url);
       inset 0 0 0 1px rgb(255 255 255 / 0.015),
       0 26px 64px -32px rgb(0 0 0 / 0.94),
       0 6px 18px -10px rgb(0 0 0 / 0.7);
-    scroll-margin-top: calc(var(--header) + 1.5rem);
+    scroll-margin-top: calc(var(--header) + 16rem);
   }
 
   .card--book {
@@ -750,6 +758,14 @@ const bookingExternal = Boolean(BOOKING.url);
   @media (max-width: 900px) {
     .contact__grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card--book {
+      scroll-margin-top: 14rem;
+    }
+
+    .card--message {
+      scroll-margin-top: 0.75rem;
     }
 
     .direct {

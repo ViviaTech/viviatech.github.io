@@ -19,6 +19,40 @@ if (header) {
   update();
 }
 
+// Smart back links (e.g. /contact/, /privacy/): return to the previous same-origin page when
+// sensible, avoiding locale ping-pong or /book/ redirect traps; otherwise follow the real href.
+const stripLocale = (p: string) => p.replace(/^\/pt(?=\/)/, '');
+document.querySelectorAll<HTMLAnchorElement>('a[data-back]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (window.history.length <= 1 || !document.referrer) return;
+    try {
+      const ref = new URL(document.referrer);
+      const refBase = stripLocale(ref.pathname);
+      const curBase = stripLocale(location.pathname);
+      if (ref.origin === location.origin && refBase !== curBase && !/^\/book\/?$/.test(refBase)) {
+        event.preventDefault();
+        window.history.back();
+      }
+    } catch {
+      // Malformed referrer: follow href.
+    }
+  });
+});
+
+// Sticky sub-bars (e.g. /services/ jump rail): mark stuck once their sentinel passes the header.
+const barSentinel = document.querySelector<HTMLElement>('[data-bar-sentinel]');
+const stickyBar = document.querySelector<HTMLElement>('[data-sticky-bar]');
+if (barSentinel && stickyBar && 'IntersectionObserver' in window) {
+  const offset = (header?.offsetHeight ?? 68) + 1;
+  new IntersectionObserver(
+    ([entry]) => {
+      stickyBar.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top <= offset);
+    },
+    { rootMargin: `-${offset}px 0px 0px 0px` },
+  ).observe(barSentinel);
+}
+
 // Project pages: once the hero has gone, the header's centre swaps the site links for the page's
 // sections. Only the shown nav is reachable; the other is inert.
 const sentinel = document.querySelector('[data-header-sentinel]');

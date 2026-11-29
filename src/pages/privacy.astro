@@ -1,4 +1,5 @@
 ---
+import BackLink from '../components/BackLink.astro';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { ANALYTICS, BOOKING, CONTACT, getSite, SITE } from '../lib/site';
@@ -22,8 +23,11 @@ const contactLive = Boolean(CONTACT.api);
   })}
   breadcrumbs={[{ name: t({ en: 'Privacy', pt: 'Privacidade' }), path: L('/privacy/') }]}
 >
-  <article class="container privacy">
+  <article class="container privacy" data-tint="azure">
     <header>
+      <div class="privacy__back">
+        <BackLink href={L('/')} label={t({ en: 'Back', pt: 'Voltar' })} smart />
+      </div>
       <p class="eyebrow"><b>{t({ en: 'Privacy', pt: 'Privacidade' })}</b> {t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
       <h1>{t({ en: 'Privacy, in plain language.', pt: 'Privacidade, em linguagem simples.' })}</h1>
       <p class="privacy__lead">
@@ -144,7 +148,11 @@ const contactLive = Boolean(CONTACT.api);
 <style>
   .privacy {
     max-width: calc(var(--measure) + var(--gutter) * 2);
-    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+    padding-block: calc(var(--header) + clamp(1.75rem, 4vw, 3.25rem)) var(--section);
+  }
+
+  .privacy__back {
+    margin-bottom: var(--s-5);
   }
 
   .privacy h1 {

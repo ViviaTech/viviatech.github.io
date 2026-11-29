@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import BackLink from '../../components/BackLink.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PostCard from '../../components/PostCard.astro';
 import PostCover from '../../components/PostCover.astro';
@@ -41,7 +42,9 @@ const linked = projects.map((slug) => getProject(slug, locale));
 
   <article class="article">
     <header class="container article__head">
-      <a class="back" href={L('/journal/')}><span aria-hidden="true">←</span> {t({ en: 'ViVia Journal', pt: 'Diário ViVia' })}</a>
+      <div class="article__back">
+        <BackLink href={L('/journal/')} label={t({ en: 'ViVia Journal', pt: 'Diário ViVia' })} />
+      </div>
       <h1 lang={enLang}>{title}</h1>
       {locale === 'pt' && <p class="article__lang-note">Este artigo está disponível apenas em inglês.</p>}
       <p class="article__dek" lang={enLang}>{description}</p>
@@ -156,17 +159,8 @@ const linked = projects.map((slug) => getProject(slug, locale));
     margin-bottom: clamp(2rem, 5vw, 3.5rem);
   }
 
-  .back {
-    display: inline-flex;
-    gap: var(--s-2);
-    margin-bottom: var(--s-8);
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-    transition: color var(--dur-1);
-  }
-
-  .back:hover {
-    color: var(--text);
+  .article__back {
+    margin-bottom: var(--s-6);
   }
 
   h1 {
