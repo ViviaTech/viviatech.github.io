@@ -28,31 +28,26 @@ const techCapabilities = [
   {
     id: 'software',
     name: t({ en: 'Software development', pt: 'Desenvolvimento de software' }),
-    line: t({ en: 'Apps, tools and extensions', pt: 'Aplicações, ferramentas e extensões' }),
     icon: 'M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10',
   },
   {
     id: 'hardware',
     name: t({ en: 'Hardware & prototyping', pt: 'Hardware e prototipagem' }),
-    line: t({ en: 'Devices, from concept to working prototype', pt: 'Dispositivos, do conceito ao protótipo funcional' }),
     icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
   },
   {
     id: 'consultancy',
     name: t({ en: 'Technology consultancy', pt: 'Consultoria tecnológica' }),
-    line: t({ en: 'Architecture, stack and what it costs to run', pt: 'Arquitetura, stack e quanto custa manter' }),
     icon: 'M12 4.5a2 2 0 1 0 0 .01M5.5 18a2 2 0 1 0 0 .01M18.5 18a2 2 0 1 0 0 .01M11 6.4L6.7 16.2M13 6.4l4.3 9.8M7.5 18h9',
   },
   {
     id: 'custom',
     name: t({ en: 'Custom solutions', pt: 'Soluções à medida' }),
-    line: t({ en: 'Built around the way you already work', pt: 'Feitas à medida da forma como já trabalha' }),
     icon: 'M4 8h5M13 8h7M9 5v6M4 16h10M18 16h2M14 13v6',
   },
   {
     id: 'rd',
     name: t({ en: 'R&D & proof of concept', pt: 'I&D e prova de conceito' }),
-    line: t({ en: 'Evidence an idea works before a full build', pt: 'Provas de que a ideia funciona antes de a construir' }),
     icon: 'M3 12h4l2.5-6 4 12 2.5-6H21',
   },
 ] as const;
@@ -141,7 +136,6 @@ const tabs = [
       >
         <span class="offer__rim" aria-hidden="true"></span>
         <header class="offer__head">
-          <p class="offer__kicker"><b>01</b><span>{t({ en: 'Engineering & R&D', pt: 'Engenharia & I&D' })}</span></p>
           <h3 id="offer-tech">{TECH.title}</h3>
           <p class="offer__lead">{TECH.line}</p>
         </header>
@@ -155,10 +149,7 @@ const tabs = [
                     <path d={cap.icon} />
                   </svg>
                 </span>
-                <div class="cap__copy">
-                  <span class="cap__name">{cap.name}</span>
-                  <span class="cap__line">{cap.line}</span>
-                </div>
+                <span class="cap__name">{cap.name}</span>
               </li>
             ))
           }
@@ -167,7 +158,6 @@ const tabs = [
         <div class="projects-bay" id="projects">
           <div class="projects-bay__head">
             <h4 id="projects-title">{t({ en: 'Our projects', pt: 'Os nossos projetos' })}</h4>
-            <span class="projects-bay__meta">{t({ en: 'Shipped & in R&D', pt: 'Lançados & em I&D' })}</span>
           </div>
 
           <div class="projects" role="list" aria-labelledby="projects-title">
@@ -238,7 +228,6 @@ const tabs = [
       >
         <span class="offer__rim" aria-hidden="true"></span>
         <header class="offer__head" id="online-presence">
-          <p class="offer__kicker"><b>02</b><span>{t({ en: 'Local businesses · Lisbon', pt: 'Negócios locais · Lisboa' })}</span></p>
           <h3 id="offer-presence">{PRESENCE.title}</h3>
           <p class="offer__lead">
             {
@@ -252,10 +241,6 @@ const tabs = [
 
         <div class="presence-demo" data-presence-demo>
           <div class="presence-stage" data-live aria-hidden="true">
-            <div class="presence-stage__bar">
-              <span class="presence-stage__active" data-presence-label>01 · {presenceItems[0].name}</span>
-              <span class="presence-stage__note">{t({ en: 'Illustration', pt: 'Ilustração' })}</span>
-            </div>
             <div class="presence-stage__art">
               {
                 presenceItems.map((item, i) => (
@@ -275,7 +260,6 @@ const tabs = [
                   class="pitem"
                   aria-pressed={i === 0 ? 'true' : 'false'}
                   data-presence-item={item.id}
-                  data-label={`${String(i + 1).padStart(2, '0')} · ${item.name}`}
                 >
                   <span class="pitem__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -404,22 +388,6 @@ const tabs = [
     scroll-margin-top: calc(var(--header) + 5rem);
   }
 
-  .offer__kicker {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: var(--s-2);
-    color: var(--text-3);
-    font: 500 0.6875rem / 1.4 var(--mono);
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-
-  .offer__kicker b {
-    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-    font-weight: 500;
-  }
-
   .offer__head h3 {
     color: var(--text);
     font-size: var(--fs-h3);
@@ -434,7 +402,7 @@ const tabs = [
     line-height: 1.52;
   }
 
-  /* ---- Pillar 01: Hairline-ruled capability matrix + recessed Our projects tray ---- */
+  /* ---- Pillar 01: Compact hairline-ruled capability matrix + recessed Our projects tray ---- */
   .caps {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -450,9 +418,9 @@ const tabs = [
   .cap {
     grid-column: span 2;
     display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    padding: 0.875rem 0.9375rem;
+    align-items: center;
+    gap: 0.6875rem;
+    padding: 0.8125rem 0.9375rem;
     background: #070910;
     transition: background-color var(--dur-2) var(--ease);
   }
@@ -460,9 +428,6 @@ const tabs = [
   .cap:nth-child(4),
   .cap:nth-child(5) {
     grid-column: span 3;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.75rem;
   }
 
   .cap__icon {
@@ -484,25 +449,13 @@ const tabs = [
     height: 0.9375rem;
   }
 
-  .cap__copy {
-    display: grid;
-    gap: 0.2rem;
-    min-width: 0;
-  }
-
   .cap__name {
+    min-width: 0;
     color: var(--text);
-    font-size: 0.875rem;
-    font-weight: 550;
+    font-size: 0.84375rem;
+    font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.3;
-  }
-
-  .cap__line {
-    color: var(--text-3);
-    font-size: 0.78125rem;
-    letter-spacing: 0.008em;
-    line-height: 1.44;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -550,10 +503,6 @@ const tabs = [
   }
 
   .projects-bay__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
     margin-bottom: var(--s-3);
     padding-inline: 0.125rem;
   }
@@ -563,13 +512,6 @@ const tabs = [
     font-size: 0.84375rem;
     font-weight: 550;
     letter-spacing: -0.01em;
-  }
-
-  .projects-bay__meta {
-    color: var(--text-3);
-    font: 500 0.6875rem / 1.2 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .projects {
@@ -590,9 +532,6 @@ const tabs = [
 
     .cap {
       grid-column: span 1;
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 0.625rem;
       padding: 0.75rem;
     }
 
@@ -654,48 +593,16 @@ const tabs = [
     overflow: hidden;
   }
 
-  .presence-stage__bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
-    padding: 0.5rem 0.875rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.055);
-    background: rgb(255 255 255 / 0.015);
-    font: 500 0.6875rem / 1.2 var(--mono);
-    letter-spacing: 0.04em;
-  }
-
-  .presence-stage__active {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: #d6dde9;
-  }
-
-  .presence-stage__active::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: color-mix(in oklch, var(--pink) 58%, #eef1f7);
-  }
-
-  .presence-stage__note {
-    color: var(--text-3);
-    font-weight: 400;
-  }
-
   .presence-stage__art {
     display: grid;
     place-items: center;
-    padding: 0.625rem 0.875rem 0.75rem;
+    padding: 0.6875rem 0.875rem;
   }
 
   .presence-stage__slide {
     grid-area: 1 / 1;
     width: 100%;
-    max-width: 22rem;
+    max-width: 18.5rem;
     opacity: 0;
     translate: 0 4px;
     pointer-events: none;
@@ -713,7 +620,7 @@ const tabs = [
   }
 
   .presence-stage__slide :global(.sv) {
-    max-height: 10.5rem;
+    max-height: 9rem;
     width: 100%;
     height: auto;
   }
@@ -736,7 +643,7 @@ const tabs = [
     align-items: start;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.6875rem 0.75rem;
+    padding: 0.625rem 0.75rem;
     border: 1px solid transparent;
     border-radius: 8px;
     background: transparent;
@@ -930,8 +837,7 @@ const tabs = [
       visibility 0s var(--dur-exit);
   }
 
-  .offers[data-tabbed] .offer__rim,
-  .offers[data-tabbed] .offer__kicker {
+  .offers[data-tabbed] .offer__rim {
     display: none;
   }
 

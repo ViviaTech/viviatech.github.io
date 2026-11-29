@@ -28,7 +28,7 @@ const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((l) => LOOKS.
 // The card's accent follows the wallpaper on show (for the 3D logo's lean and subtle hover edge).
 // One rule per look, keyed on data-look: no inline styles under the CSP.
 const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.accents[0]}}`).join('');
-const status = project ? (project.version ? `${project.statusLabel} · v${project.version}` : project.statusLabel) : soon!.status;
+const status = project ? project.statusLabel : soon!.status;
 const Tag = project ? 'a' : 'div';
 const sizes = '(max-width: 600px) 112px, 240px';
 ---
@@ -302,6 +302,7 @@ const sizes = '(max-width: 600px) 112px, 240px';
 
     .pcard__media {
       width: 100%;
+      aspect-ratio: 4 / 3;
       border: 0;
       border-bottom: 1px solid rgb(255 255 255 / 0.065);
       border-radius: 0;

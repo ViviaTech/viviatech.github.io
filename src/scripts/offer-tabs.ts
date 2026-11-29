@@ -63,19 +63,17 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-offers]')) {
 for (const demo of document.querySelectorAll<HTMLElement>('[data-presence-demo]')) {
   const buttons = [...demo.querySelectorAll<HTMLButtonElement>('[data-presence-item]')];
   const slides = [...demo.querySelectorAll<HTMLElement>('[data-presence-slide]')];
-  const label = demo.querySelector<HTMLElement>('[data-presence-label]');
   if (buttons.length === 0 || slides.length === 0) continue;
 
-  const activate = (id: string, text?: string) => {
+  const activate = (id: string) => {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.presenceItem === id));
     for (const slide of slides) slide.classList.toggle('is-active', slide.dataset.presenceSlide === id);
-    if (label && text) label.textContent = text;
   };
 
   for (const button of buttons) {
     const pick = () => {
       const id = button.dataset.presenceItem;
-      if (id) activate(id, button.dataset.label);
+      if (id) activate(id);
     };
     button.addEventListener('click', pick);
     button.addEventListener('focus', pick);
