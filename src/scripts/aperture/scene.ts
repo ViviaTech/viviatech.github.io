@@ -687,8 +687,8 @@ export interface Scene {
   state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3; vOut: number };
   /** Tools: which parts to draw (for the fallback stills): the ring, the V. */
   layers(ring: boolean, v: boolean): void;
-  /** Float mode: called once if the device can't keep up (most recent frames late), so the page can fall back to the still. */
-  onSlow(fn: () => void): void;
+  /** Float mode: draw every frame, even at rest (the phone test measures the real frame rate). */
+  setFullRate(on: boolean): void;
   destroy(): void;
   probe(): Promise<number>;
   bench(frames: number): number;
@@ -697,22 +697,16 @@ export interface Scene {
 /**
  * Float mode (phones that can run it, scripts/aperture/index.ts): no section choreography. The logo
  * lifts off the hero and grows into one background pose ('float'), where it drifts, sways and turns
- * slowly, the outer arcs a little faster than the band. At rest it draws at ~30 fps and a fewer
- * pixels, and it reports when frames keep coming in late (onSlow).
+ * slowly, the outer arcs a little faster than the band. At rest it draws at ~30 fps and fewer pixels.
  */
 export interface SceneOptions {
   float?: boolean;
-  /** Float mode: turn entry-level GPUs away (WEAK_GPU). */
-  gpuCheck?: boolean;
 }
-
-// Phone GPUs that can't hold even float mode: old or entry-level Mali, PowerVR, Adreno below the 618 class.
-const WEAK_GPU = /Mali-(?:[1-4]\d\d\b|T\d|G(?:31|51|52|57)\b)|PowerVR|Adreno \(TM\) (?:[1-5]\d\d|60\d|61[0-3])\b/i;
 
 /** Why the last createScene returned null, and the GPU it saw (the ?aperture=debug readout). */
 export const report = { why: '', renderer: '' };
 
-export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, gpuCheck = true }: SceneOptions = {}): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false }: SceneOptions = {}): Scene | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl) return (report.why = 'no WebGL2 context'), null;
   // Software renderers (SwiftShader, llvmpipe) can't hold the frame rate: those visitors get the still.
@@ -721,7 +715,6 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   report.renderer = renderer;
   const forced = /aperture=[^&]*force/.test(location.search);
   if (/swiftshader|llvmpipe|software|basic render/i.test(renderer) && !forced) return (report.why = 'software renderer'), null;
-  if (float && gpuCheck && WEAK_GPU.test(renderer) && !forced) return (report.why = 'weak GPU'), null;
   gl.getExtension('KHR_parallel_shader_compile');
 
   const partData = parts();
@@ -816,9 +809,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let bandDrift = 0;
   let arcDrift = 0;
   let settled = false;
-  // Float mode's watchdog: the last 40 frame intervals at rest, and how many were late.
-  const late: boolean[] = [];
-  let slowHook: (() => void) | null = null;
+  let fullRate = false;
   /** How much of the float is on: none at rest in the hero, all once the logo has lifted off. */
   const amb = () => (float ? smooth(progress) : 0);
 
@@ -1056,22 +1047,9 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   function tick(now: number) {
     frame = 0;
     // Float mode at rest: ~30 fps is plenty for a slow drift (skip frames, cheaply).
-    if (float && settled && last && now - last < 30) {
+    if (float && settled && !fullRate && last && now - last < 30) {
       if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
       return;
-    }
-    if (float && settled && last && slowHook) {
-      // Mostly late frames at rest (over 50 ms; one-off stalls of a second or more don't count): the device can't keep up.
-      const gap = now - last;
-      if (gap < 1000) {
-        late.push(gap > 50);
-        if (late.length > 40) late.shift();
-        if (late.length === 40 && late.filter(Boolean).length > 24) {
-          const fn = slowHook;
-          slowHook = null;
-          fn();
-        }
-      }
     }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
@@ -1214,8 +1192,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       showV = v;
       draw();
     },
-    onSlow(fn) {
-      slowHook = fn;
+    setFullRate(on) {
+      fullRate = on;
     },
     bench(frames) {
       const px = new Uint8Array(4);

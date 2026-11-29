@@ -9,8 +9,12 @@
  * motion switch, no hardware WebGL2), two still layers of the same logo (the ring, the V) stand in, rendered from the scene itself
  * (tools: ?aperture=now,force,still). They drift apart a little as the page scrolls, for depth, and
  * stay still under reduced motion. They're only fetched for those visitors.
+ *
+ * A phone's first visit opens on a loading screen (the V drawing itself) while the live logo is
+ * measured behind it for 3 seconds; the verdict (live or stills) is remembered (scripts/aperture/).
  */
 import { getImage } from 'astro:assets';
+import { uid } from '../lib/uid';
 import landscapeArcs from '../assets/aperture/landscape-arcs.png';
 import landscapeBand from '../assets/aperture/landscape-band.png';
 import portraitArcs from '../assets/aperture/portrait-arcs.png';
@@ -31,12 +35,30 @@ async function sources(portrait: ImageMetadata, landscape: ImageMetadata) {
   return { out, fallback };
 }
 
+// The V's two strokes, as in Logo.astro (viewBox 0 0 310 320).
+const V = ['4,6 57,6 99.5,94 46,94', '254,6 305,6 156.5,314 131,262'];
+const vId = uid('loader');
+
 const layers = [
   { name: 'band', ...(await sources(portraitBand, landscapeBand)) },
   { name: 'arcs', ...(await sources(portraitArcs, landscapeArcs)) },
 ];
 ---
 
+<div class="loader" aria-hidden="true">
+  <svg class="loader__v" viewBox="-6 -6 322 332" focusable="false">
+    <defs>
+      <linearGradient id={vId} gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="314">
+        <stop offset="0" stop-color="#00e4ef" />
+        <stop offset=".3" stop-color="#2a8cff" />
+        <stop offset=".6" stop-color="#7b6ee7" />
+        <stop offset="1" stop-color="#ee72e8" />
+      </linearGradient>
+    </defs>
+    {V.map((points) => <polygon class="loader__fill" points={points} fill={`url(#${vId})`} />)}
+    {V.map((points) => <polygon class="loader__line" points={points} fill="none" stroke={`url(#${vId})`} stroke-width="4" stroke-linejoin="round" pathLength="1" />)}
+  </svg>
+</div>
 <div class="aperture-still" aria-hidden="true">
   {
     layers.map(({ name, out, fallback }) => (
@@ -54,6 +76,79 @@ const layers = [
 <script src="../scripts/aperture/index.ts"></script>
 
 <style>
+  /* The phone test's loading screen (html.logo-test, set before first paint by the prepaint script in
+     layouts/Base.astro; scripts/aperture/index.ts lifts it). The V traces its outline, then fills in
+     and glows, calmly; the page fades in when the test is done. */
+  .loader {
+    display: none;
+  }
+
+  :global(html.logo-test) .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: #05070d;
+    transition: opacity 0.8s ease;
+  }
+
+  :global(html.logo-test-out) .loader {
+    opacity: 0;
+  }
+
+  .loader__v {
+    width: min(26vw, 112px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .loader__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      loader-trace 1.6s cubic-bezier(0.45, 0, 0.25, 1) 0.2s forwards,
+      loader-line-out 0.8s ease 1.9s forwards;
+  }
+
+  .loader__line:last-of-type {
+    animation-delay: 0.45s, 1.9s;
+  }
+
+  .loader__fill {
+    opacity: 0;
+    animation: loader-fill 1s ease 1.4s forwards;
+  }
+
+  .loader__v {
+    filter: drop-shadow(0 0 0 rgba(90, 140, 255, 0));
+    animation: loader-glow 1.2s ease 1.6s forwards;
+  }
+
+  @keyframes loader-trace {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes loader-line-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes loader-fill {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes loader-glow {
+    to {
+      filter: drop-shadow(0 0 14px rgba(90, 140, 255, 0.45));
+    }
+  }
+
   .aperture {
     position: fixed;
     inset: 0;

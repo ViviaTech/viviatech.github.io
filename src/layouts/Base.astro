@@ -30,8 +30,15 @@ const t = tr(locale);
 // It also applies the visitor's motion choice before anything moves (scripts/motion.ts), and in
 // browsers without cross-document view transitions (Firefox) marks a navigation from another page of
 // the site, so that page can settle in (base.css `html.enter`).
+//
+// On the homepage, a phone that hasn't been tested yet gets `logo-test`: a loading screen while the
+// live logo is measured (scripts/aperture/index.ts, same conditions). Failsafe: it lifts after 8 s.
 const PREPAINT =
-  "(d=>{d.classList.add('js','js-reveal');try{var m=localStorage.getItem('vivia-motion');if(m)d.dataset.motion=m==='paused'?'paused':'on'}catch(e){}" +
+  "(d=>{d.classList.add('js','js-reveal');try{var m=localStorage.getItem('vivia-motion');if(m)d.dataset.motion=m==='paused'?'paused':'on';" +
+  "var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s);" +
+  "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&(t||!localStorage.getItem('vivia-logo'))" +
+  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&(m?m!=='paused':!matchMedia('(prefers-reduced-motion: reduce)').matches)){" +
+  "d.classList.add('logo-test');setTimeout(()=>d.classList.remove('logo-test'),8000)}}catch(e){}" +
   "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
   "setTimeout(()=>{if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
 // Pages of the site are fetched when a link is hovered or pressed (Chromium), so the next page is
