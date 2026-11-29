@@ -6,7 +6,9 @@ import { t } from '../i18n/client';
 function placeInk(nav: HTMLElement) {
   const ink = nav.querySelector<HTMLElement>('.nav__ink');
   if (!ink) return;
-  const current = nav.querySelector<HTMLAnchorElement>('a.is-active') ?? nav.querySelector<HTMLAnchorElement>('a[aria-current]');
+  const current =
+    nav.querySelector<HTMLAnchorElement>('a.is-active') ??
+    (nav.dataset.spyIdle ? null : nav.querySelector<HTMLAnchorElement>('a[aria-current]'));
   if (!current || current.offsetWidth === 0) {
     delete nav.dataset.ink;
     return;
@@ -21,7 +23,7 @@ function placeInk(nav: HTMLElement) {
 }
 document.querySelectorAll<HTMLElement>('.nav').forEach((nav) => {
   placeInk(nav);
-  new MutationObserver(() => placeInk(nav)).observe(nav, { subtree: true, attributeFilter: ['class'] });
+  new MutationObserver(() => placeInk(nav)).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'data-spy-idle'] });
   new ResizeObserver(() => placeInk(nav)).observe(nav);
 });
 

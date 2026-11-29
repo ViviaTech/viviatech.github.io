@@ -27,20 +27,20 @@ const t = tr(locale);
 // `js-reveal` lets content below the fold enter gently. If main.ts never confirms (it failed to
 // load), `js-reveal` is removed and everything simply shows.
 //
-// It also applies the visitor's motion choice before anything moves (scripts/motion.ts), and in
-// browsers without cross-document view transitions (Firefox) marks a navigation from another page of
-// the site, so that page can settle in (base.css `html.enter`).
+// On a first visit to `/`, detects Portuguese browser preferences and redirects to `/pt/` before
+// first paint unless the visitor has already chosen a language (`vivia-lang`).
 //
-// On the homepage, a phone that hasn't been tested yet gets `logo-test`: a loading screen while the
-// live logo is measured (scripts/aperture/index.ts, same conditions). Failsafe: it lifts after 8 s.
+// Also marks Firefox/Zen cross-page navigations (`html.enter`) and, on the homepage, gives an
+// untested phone `logo-test` (loading screen while measuring the live logo; failsafe: 8 s).
 const PREPAINT =
-  "(d=>{d.classList.add('js','js-reveal');try{var m=localStorage.getItem('vivia-motion');if(m)d.dataset.motion=m==='paused'?'paused':'on';" +
-  "var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s);" +
+  "(d=>{try{if(!localStorage.getItem('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x);});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return;}}}catch(e){}" +
+  "d.classList.add('js','js-reveal');" +
+  "try{var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s);" +
   "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&(t||!localStorage.getItem('vivia-logo'))" +
-  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&(m?m!=='paused':!matchMedia('(prefers-reduced-motion: reduce)').matches)){" +
-  "d.classList.add('logo-test');setTimeout(()=>d.classList.remove('logo-test'),8000)}}catch(e){}" +
+  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){" +
+  "d.classList.add('logo-test');setTimeout(function(){d.classList.remove('logo-test')},8000)}}catch(e){}" +
   "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
-  "setTimeout(()=>{if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
+  "setTimeout(function(){if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
 // Pages of the site are fetched when a link is hovered or pressed (Chromium), so the next page is
 // usually there before the click lands. Prefetch only: prerendering would run another page's
 // scripts (WebGL, analytics) in the background. Other browsers get a tiny hover prefetch (main.ts).

@@ -74,27 +74,13 @@ const reasons = [
           })
         }
       </p>
-      <a class="link-arrow" href="#projects">{t({ en: 'See the work', pt: 'Ver o trabalho' })}</a>
-      <div class="why__ticks" id="why-ticks" role="group" aria-label={t({ en: 'Highlights', pt: 'Destaques' })}>
-        {
-          reasons.map(({ title }, i) => (
-            <button
-              type="button"
-              class:list={['why__tick', { 'is-focus': i === 0 }]}
-              aria-label={`${String(i + 1).padStart(2, '0')} · ${title}`}
-              aria-pressed={i === 0 ? 'true' : 'false'}
-            >
-              <span class="why__tick-bar" aria-hidden="true" />
-            </button>
-          ))
-        }
-      </div>
+      <a class="link-arrow" href="#contact">{t({ en: 'Start a conversation', pt: 'Iniciar conversa' })}</a>
     </div>
 
-    <ol class="why__list" data-follow="why-ticks">
+    <ol class="why__list">
       {
         reasons.map(({ title, text, icon }, i) => (
-          <li class:list={[{ 'is-focus': i === 0 }]} data-reveal={String((i % 3) + 1)}>
+          <li data-reveal={String((i % 3) + 1)}>
             <span class="why__index">{String(i + 1).padStart(2, '0')}</span>
             <span class="why__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -141,19 +127,14 @@ const reasons = [
   }
 
   /* The five reasons span the logo's gradient, one hue each, cyan to pink. */
-  .why__list li:nth-child(1),
-  .why__ticks .why__tick:nth-child(1) { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
-  .why__list li:nth-child(2),
-  .why__ticks .why__tick:nth-child(2) { --tint: var(--azure); --tint-ink: var(--azure-ink); }
-  .why__list li:nth-child(3),
-  .why__ticks .why__tick:nth-child(3) {
+  .why__list li:nth-child(1) { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
+  .why__list li:nth-child(2) { --tint: var(--azure); --tint-ink: var(--azure-ink); }
+  .why__list li:nth-child(3) {
     --tint: color-mix(in oklch, var(--azure), var(--violet));
     --tint-ink: color-mix(in oklch, var(--azure-ink), var(--violet-ink));
   }
-  .why__list li:nth-child(4),
-  .why__ticks .why__tick:nth-child(4) { --tint: var(--violet); --tint-ink: var(--violet-ink); }
-  .why__list li:nth-child(5),
-  .why__ticks .why__tick:nth-child(5) { --tint: var(--pink); --tint-ink: var(--pink-ink); }
+  .why__list li:nth-child(4) { --tint: var(--violet); --tint-ink: var(--violet-ink); }
+  .why__list li:nth-child(5) { --tint: var(--pink); --tint-ink: var(--pink-ink); }
 
   .why__list li {
     position: relative;
@@ -170,7 +151,7 @@ const reasons = [
     transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
   }
 
-  /* Subtle left accent rail on the active reason. */
+  /* Subtle left accent rail on hover or keyboard focus. */
   .why__list li::before {
     content: '';
     position: absolute;
@@ -181,21 +162,6 @@ const reasons = [
     opacity: 0;
     transform: scaleY(0.4);
     transition: opacity 400ms ease, transform 550ms var(--ease);
-  }
-
-  /* Signal bar along the active reason's lower edge: fills across each cycle when auto-playing. */
-  .why__list li::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint) 35%, transparent) 80%, transparent);
-    transform: scaleX(0);
-    transform-origin: left;
-    opacity: 0;
-    transition: opacity 300ms ease, transform 550ms var(--ease);
   }
 
   .why__index {
@@ -245,103 +211,35 @@ const reasons = [
     transition: color 350ms ease;
   }
 
-  .why__list li:global(.is-focus) {
-    border-color: color-mix(in oklch, var(--tint) 48%, var(--line));
-    background: color-mix(in oklch, var(--tint) 8%, rgb(12 16 26 / 0.84));
-    box-shadow: 0 18px 44px -30px color-mix(in oklch, var(--tint) 55%, transparent);
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .why__list li:hover {
+      border-color: color-mix(in oklch, var(--tint) 48%, var(--line));
+      background: color-mix(in oklch, var(--tint) 8%, rgb(12 16 26 / 0.84));
+      box-shadow: 0 18px 44px -30px color-mix(in oklch, var(--tint) 55%, transparent);
+    }
 
-  .why__list li:global(.is-focus)::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
+    .why__list li:hover::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
 
-  .why__list li:global(.is-focus)::after {
-    opacity: 1;
-    transform: scaleX(1);
-  }
+    .why__list li:hover .why__index {
+      color: var(--tint-ink);
+    }
 
-  .why__list:global([data-playing='1']) li:global(.is-focus)::after {
-    animation: why-sweep 3.8s linear both;
-  }
+    .why__list li:hover .why__icon {
+      border-color: color-mix(in oklch, var(--tint) 70%, transparent);
+      background: color-mix(in oklch, var(--tint) 20%, transparent);
+      box-shadow: 0 0 28px -6px color-mix(in oklch, var(--tint) 75%, transparent);
+    }
 
-  .why__list li:global(.is-focus) .why__index {
-    color: var(--tint-ink);
-  }
+    .why__list li:hover h3 {
+      color: #fff;
+    }
 
-  .why__list li:global(.is-focus) .why__icon {
-    border-color: color-mix(in oklch, var(--tint) 70%, transparent);
-    background: color-mix(in oklch, var(--tint) 20%, transparent);
-    box-shadow: 0 0 28px -6px color-mix(in oklch, var(--tint) 75%, transparent);
-  }
-
-  .why__list li:global(.is-focus) h3 {
-    color: #fff;
-  }
-
-  .why__list li:global(.is-focus) p {
-    color: color-mix(in oklch, var(--text) 84%, var(--text-2));
-  }
-
-  @keyframes why-sweep {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-
-  /* Interactive highlight pills beside the sticky heading. */
-  .why__ticks {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: var(--s-8);
-  }
-
-  .why__tick {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .why__tick-bar {
-    position: relative;
-    display: block;
-    width: 1.4rem;
-    height: 4px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: color-mix(in oklch, var(--tint) 28%, transparent);
-    transition: width 600ms var(--ease), background-color 400ms ease, box-shadow 400ms ease;
-  }
-
-  .why__tick-bar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--tint);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .why__tick:hover .why__tick-bar {
-    background: color-mix(in oklch, var(--tint) 55%, transparent);
-  }
-
-  .why__tick:global(.is-focus) .why__tick-bar {
-    width: 3.25rem;
-    box-shadow: 0 0 12px color-mix(in oklch, var(--tint) 60%, transparent);
-  }
-
-  .why__tick:global(.is-focus) .why__tick-bar::after {
-    transform: scaleX(1);
-  }
-
-  :global([data-playing='1']) .why__tick:global(.is-focus) .why__tick-bar::after,
-  .why__ticks:global([data-playing='1']) .why__tick:global(.is-focus) .why__tick-bar::after {
-    animation: why-sweep 3.8s linear both;
+    .why__list li:hover p {
+      color: color-mix(in oklch, var(--text) 84%, var(--text-2));
+    }
   }
 
   @media (max-width: 900px) {
@@ -351,10 +249,6 @@ const reasons = [
 
     .why__head {
       position: static;
-    }
-
-    .why__ticks {
-      margin-top: var(--s-6);
     }
   }
 

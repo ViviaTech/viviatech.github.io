@@ -33,10 +33,19 @@ const L = (href: string) => localize(href, locale);
 
       <p class="hero__lead">
         {
-          t({
-            en: 'We believe technology should be accessible to everyone, not limited by expensive solutions or unnecessary complexity. From reinventing motion capture to developing innovative hardware and software solutions, we turn ambitious ideas into practical, affordable technology.',
-            pt: 'Acreditamos que a tecnologia deve estar ao alcance de todos, sem ficar limitada por soluções dispendiosas ou complexidade desnecessária. Da reinvenção da captura de movimento ao desenvolvimento de soluções inovadoras de hardware e software, transformamos ideias ambiciosas em tecnologia prática e acessível.',
-          })
+          locale === 'pt' ? (
+            <>
+              Software à medida, prototipagem de hardware e presença online de alto rigor{' '}
+              <span class="hero__sep" aria-hidden="true">|</span>{' '}
+              <span class="hero__origin">De Lisboa, com engenharia real.</span>
+            </>
+          ) : (
+            <>
+              Custom software, hardware prototyping, and high-craft online presence{' '}
+              <span class="hero__sep" aria-hidden="true">|</span>{' '}
+              <span class="hero__origin">From Lisbon, with real engineering.</span>
+            </>
+          )
         }
       </p>
 
@@ -44,26 +53,13 @@ const L = (href: string) => localize(href, locale);
         <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
           {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn btn--ghost" href="#projects">{t({ en: 'Explore Our Projects', pt: 'Explorar projetos' })}</a>
-        <a class="link-arrow" href="#about">{t({ en: 'Discover ViVia', pt: 'Descobrir a ViVia' })}</a>
+        <a class="btn btn--ghost" href="#work">{t({ en: 'See What We Build', pt: 'Ver o que criamos' })}</a>
       </div>
     </div>
 
     <div class="mark" data-circuit-target data-gaps="18,90,162,234,306" data-reach="0.84" data-bay="0.256">
       <Logo variant="ring" />
     </div>
-  </div>
-
-  <div class="container hero__foot">
-    <button class="motion" type="button" data-motion-toggle data-keepout hidden>
-      <svg class="motion__pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <path d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"></path>
-      </svg>
-      <svg class="motion__play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <path d="M3 1.5v9l7.5-4.5z"></path>
-      </svg>
-      <span class="motion__label">{t({ en: 'Motion', pt: 'Animação' })}</span>
-    </button>
   </div>
 </section>
 
@@ -73,8 +69,8 @@ const L = (href: string) => localize(href, locale);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: clamp(640px, 96svh, 920px);
-    padding-block: calc(var(--header) + 2.5rem) 0;
+    min-height: clamp(620px, 92svh, 880px);
+    padding-block: calc(var(--header) + 2rem) clamp(2.5rem, 5vh, 4rem);
     overflow: clip;
     background: radial-gradient(70% 90% at 78% 40%, rgb(42 76 200 / 0.16), transparent 70%);
   }
@@ -92,7 +88,7 @@ const L = (href: string) => localize(href, locale);
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: 30%;
+    height: 28%;
     background: linear-gradient(180deg, transparent, var(--bg));
     pointer-events: none;
   }
@@ -113,6 +109,7 @@ const L = (href: string) => localize(href, locale);
   }
 
   .hero__copy {
+    position: relative;
     max-width: 50rem;
   }
 
@@ -145,9 +142,20 @@ const L = (href: string) => localize(href, locale);
   }
 
   .hero__lead {
-    max-width: 35rem;
-    margin-top: var(--s-6);
+    max-width: 38rem;
+    margin-top: var(--s-5);
+    color: var(--text-2);
     font-size: var(--fs-lead);
+  }
+
+  .hero__sep {
+    margin-inline: 0.35em;
+    color: var(--text-3);
+  }
+
+  .hero__origin {
+    color: var(--text);
+    font-weight: 500;
   }
 
   .hero__actions {
@@ -156,11 +164,6 @@ const L = (href: string) => localize(href, locale);
     align-items: center;
     gap: var(--s-3) var(--s-4);
     margin-top: var(--s-8);
-  }
-
-  .hero__actions .link-arrow {
-    margin-left: var(--s-2);
-    font-size: 0.9375rem;
   }
 
   .mark {
@@ -186,99 +189,21 @@ const L = (href: string) => localize(href, locale);
     height: auto;
   }
 
-  .hero__foot {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-6);
-    margin-top: clamp(2rem, 5vh, 3.5rem);
-    padding-bottom: var(--s-6);
-    pointer-events: none;
-  }
-
-  .hero__foot > * {
-    pointer-events: auto;
-  }
-
-  /*
-    One sequence: the band draws down both sides from the top with the V settling in as it goes,
-    the outer arcs follow in the same order, then the board spreads out from the ring (see intro
-    in board.ts). The fills are `backwards` only, so the logo's resting state is simply solid.
-  */
   @media (prefers-reduced-motion: no-preference) {
     .mark::before {
-      animation: fade-in 3s ease 0.8s backwards;
-    }
-
-    .mark :global(.ring__core) {
-      animation: fade-in 1.6s ease 0.2s backwards;
-    }
-
-    .mark :global(.ring__band) {
-      animation: trace-in 2.6s var(--ease-soft) 0.2s backwards;
-    }
-
-    .mark :global(.ring__arc) {
-      animation: trace-in 2s var(--ease-soft) 1.1s backwards;
-    }
-
-    .mark :global(.ring__arc:nth-child(3)),
-    .mark :global(.ring__arc:nth-child(5)) {
-      animation-delay: 1.3s;
-    }
-
-    .mark :global(.ring__arc:nth-child(1)),
-    .mark :global(.ring__arc:nth-child(2)) {
-      animation-delay: 1.5s;
-    }
-
-    .mark :global(.ring__v) {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: settle-in 1.1s ease-out 0.7s backwards;
+      animation: fade-in 1.4s ease 0.2s backwards;
     }
 
     .hero__copy > * {
-      animation: rise 1.1s var(--ease) backwards;
+      animation: rise 0.75s var(--ease) backwards;
     }
 
     .hero__lead {
-      animation-delay: 0.15s;
+      animation-delay: 0.1s;
     }
 
     .hero__actions {
-      animation-delay: 0.3s;
-    }
-
-    .hero__foot {
-      animation: fade-in 1.4s ease 0.9s backwards;
-    }
-  }
-
-  /* From a point at the middle of the stroke, out to both ends. */
-  @keyframes trace-in {
-    from {
-      opacity: 0;
-      stroke-dasharray: 0 1;
-      stroke-dashoffset: -0.5;
-    }
-
-    15% {
-      opacity: 1;
-    }
-
-    to {
-      stroke-dasharray: 1 0;
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes settle-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
+      animation-delay: 0.2s;
     }
   }
 
@@ -295,62 +220,36 @@ const L = (href: string) => localize(href, locale);
     }
   }
 
-  .motion {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 2.25rem;
-    margin-left: auto;
-    padding: 0 var(--s-3);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgb(5 7 13 / 0.6);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1 var(--mono);
-    transition: border-color var(--dur-1), color var(--dur-1);
-  }
-
-  .motion:hover {
-    border-color: var(--line-3);
-    color: var(--text);
-  }
-
-  .motion svg {
-    width: 0.625rem;
-    height: 0.625rem;
-  }
-
-  .motion[data-paused='false'] .motion__play,
-  .motion[data-paused='true'] .motion__pause {
-    display: none;
-  }
-
   @media (max-width: 900px) {
     .hero {
-      justify-content: flex-start;
-      min-height: 0;
+      justify-content: flex-end;
+      min-height: clamp(560px, 84svh, 760px);
+      padding-block: calc(var(--header) + clamp(5.5rem, 15vh, 8.5rem)) clamp(2.5rem, 6vh, 4rem);
     }
 
     .hero::before {
-      background: linear-gradient(180deg, transparent 6%, rgb(5 7 13 / 0.9) 38%);
+      z-index: 2;
+      background: linear-gradient(180deg, transparent 0%, transparent 32%, rgb(5 7 13 / 0.72) 60%, rgb(5 7 13 / 0.94) 85%, var(--bg) 100%);
     }
 
     .hero__grid {
+      position: static;
+      flex: 0;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-8);
     }
 
+    .hero__copy {
+      z-index: 3;
+    }
+
     .mark {
-      order: -1;
-      justify-self: start;
-      width: clamp(140px, 36vw, 220px);
+      position: absolute;
+      top: calc(var(--header) + 0.5rem);
+      right: clamp(-3.25rem, -7vw, -1rem);
+      z-index: 1;
+      width: clamp(210px, 58vw, 310px);
+      pointer-events: none;
     }
-
-    .hero__foot {
-      align-items: flex-end;
-    }
-
   }
-
 </style>

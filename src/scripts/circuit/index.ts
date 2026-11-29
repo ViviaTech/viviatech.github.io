@@ -1,6 +1,6 @@
 /** Mounts every [data-circuit] canvas and runs them from one animation loop. */
 
-import { motionPaused, onMotionChange, wireMotionToggles } from '../motion';
+import { motionPaused, onMotionChange } from '../motion';
 import { Board } from './board';
 
 const boards: Board[] = [];
@@ -25,7 +25,7 @@ const wake = () => {
 
 document.addEventListener('visibilitychange', wake);
 
-// The site-wide motion switch (scripts/motion.ts) pauses and resumes every board.
+// React to OS reduced-motion changes.
 onMotionChange((value) => {
   paused = value;
   for (const board of boards) board.setStill(paused);
@@ -69,8 +69,6 @@ function mount(canvas: HTMLCanvasElement) {
 }
 
 function start() {
-  // Shown before mounting, so the board routes around it.
-  wireMotionToggles();
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-circuit]').forEach(mount);
 }
 

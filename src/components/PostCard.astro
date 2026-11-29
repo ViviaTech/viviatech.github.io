@@ -35,6 +35,7 @@ const enLang = locale === 'pt' ? 'en' : undefined;
         <time datetime={isoDay(date)}>{formatDate(date, locale)}</time>
         {feature && <span>{readingTime(post, locale)}</span>}
         {stage && <span class="badge badge--plain">{stageLabel(stage, locale)}</span>}
+        {locale === 'pt' && <span class="badge badge--plain" title="Artigo em inglês">EN<span class="sr-only"> (Artigo em inglês)</span></span>}
       </p>
       <Heading class="post__title" lang={enLang}>{title}</Heading>
       <p class="post__summary" lang={enLang}>{description}</p>

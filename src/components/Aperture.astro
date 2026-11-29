@@ -162,7 +162,13 @@ const layers = [
 
   .aperture:global(.is-on) {
     opacity: 1;
-    transition: opacity 1.8s ease;
+    transition: opacity 0.9s ease;
+  }
+
+  @media (min-width: 761px) and (pointer: fine) {
+    .aperture:global(.is-on) {
+      transition: opacity 0.65s ease;
+    }
   }
 
   /* Phones: as tall as the screen with the browser's bars hidden, so showing or hiding them (while
@@ -187,12 +193,12 @@ const layers = [
      flash: the same conditions as the loader's, from the classes the early inline script sets. If the
      live logo can't run, html.aperture-still brings the ring back. */
   @media (min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :global(html.js:not([data-motion='paused']):not(.aperture-still) .hero .mark .ring) {
+    :global(html.js:not(.aperture-still) .hero .mark .ring) {
       visibility: hidden;
     }
 
     /* Failsafe: if the loader never runs (or ?aperture=off), the ring comes back after 4 s. */
-    :global(html.js:not([data-motion='paused']):not(.aperture-still):not(.logo-gl) .hero .mark .ring) {
+    :global(html.js:not(.aperture-still):not(.logo-gl) .hero .mark .ring) {
       animation: ring-back 0s 4s forwards;
     }
   }
@@ -260,7 +266,7 @@ const layers = [
      also fade in past the hero, so the hero looks exactly as it always has. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      :global(html:not([data-motion='paused'])) .aperture-still__layer--band img {
+      .aperture-still__layer--band img {
         /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
         animation-name: still-band;
         animation-timing-function: linear;
@@ -268,7 +274,7 @@ const layers = [
         animation-timeline: scroll(root);
       }
 
-      :global(html:not([data-motion='paused'])) .aperture-still__layer--arcs img {
+      .aperture-still__layer--arcs img {
         /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
         animation-name: still-arcs;
         animation-timing-function: linear;

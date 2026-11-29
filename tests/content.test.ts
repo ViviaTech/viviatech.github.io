@@ -97,7 +97,7 @@ test('booking links are usable when set', () => {
 test('navigation follows the brief', () => {
   assert.deepEqual(
     NAV.map((n) => n.label),
-    ['Home', 'About Us', 'Projects', 'Services', 'ViVia Journal', 'Contact'],
+    ['Home', 'About Us', 'Work & Services', 'Journal', 'Contact'],
   );
   assert.equal(BOOK_HREF, '/book/');
 });

@@ -2,8 +2,9 @@
  * The homepage's Atom Plasma card: a slow cross-fade through real desks on different wallpapers,
  * only while it's on screen and not being pointed at, and never under reduced motion.
  */
+import { motionPaused, onMotionChange } from './motion';
+
 const INTERVAL = 5500;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 document.querySelectorAll<HTMLElement>('[data-card-cycle]').forEach((card) => {
   const frames = [...card.querySelectorAll<HTMLElement>('.pcard__frame')];
@@ -28,7 +29,7 @@ document.querySelectorAll<HTMLElement>('[data-card-cycle]').forEach((card) => {
 
   function schedule() {
     window.clearTimeout(timer);
-    if (inView && !held && !document.hidden && !reduced.matches) timer = window.setTimeout(step, INTERVAL);
+    if (inView && !held && !document.hidden && !motionPaused()) timer = window.setTimeout(step, INTERVAL);
   }
 
   new IntersectionObserver(
@@ -47,6 +48,7 @@ document.querySelectorAll<HTMLElement>('[data-card-cycle]').forEach((card) => {
   card.addEventListener('focusin', () => hold(true));
   card.addEventListener('focusout', () => hold(false));
   document.addEventListener('visibilitychange', schedule);
+  onMotionChange(schedule);
 });
 
 export {};

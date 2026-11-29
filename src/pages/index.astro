@@ -1,26 +1,23 @@
 ---
 import Aperture from '../components/Aperture.astro';
+import Cover from '../components/Cover.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import Services from '../components/Services.astro';
 import Team from '../components/Team.astro';
 import WhyVivia from '../components/WhyVivia.astro';
 import Base from '../layouts/Base.astro';
 import { localeOf, localize, tr } from '../i18n';
-import { getPosts, leadPost } from '../lib/journal';
-import { getProjects } from '../lib/projects';
+import { categoryLabel, getPosts, leadPost } from '../lib/journal';
 
-// The brief's order: welcome, team, projects, why, services, journal, contact, footer. Each section
-// takes the next hue of the logo's gradient (data-tint), so scrolling travels it.
+// Section order: Hero, Team, Work & Services (merged), Why ViVia, Contact, Journal, Footer.
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
-const projects = getProjects(locale);
 const posts = await getPosts();
 const lead = leadPost(posts);
-const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [];
+const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [];
 ---
 
 <Base>
@@ -59,45 +56,19 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     </div>
   </section>
 
-  <section class="section" id="projects" aria-labelledby="projects-title" data-tint="azure">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div>
-          <p class="eyebrow"><b>03</b> {t({ en: 'Projects', pt: 'Projetos' })}</p>
-          <h2 id="projects-title">
-            {
-              locale === 'pt' ? (
-                <>
-                  <span class="hl">Projetos</span> em destaque
-                </>
-              ) : (
-                <>
-                  Featured <span class="hl">Projects</span>
-                </>
-              )
-            }
-          </h2>
-        </div>
-        <p class="team-intro">
-          {
-            t({
-              en: 'Two projects, each with its own page: what it does, what it needs, and exactly where it stands today.',
-              pt: 'Dois projetos, cada um com a sua própria página: o que faz, o que precisa e exatamente em que ponto se encontra hoje.',
-            })
-          }
-        </p>
-      </div>
-      <div class="projects">
-        {projects.map((project, i) => <div data-reveal={String(i + 1)}><ProjectCard project={project} /></div>)}
-      </div>
-    </div>
-  </section>
+  <Services />
 
   <WhyVivia />
 
-  <Services />
+  <CtaBand
+    id="contact"
+    where="home"
+    gradient
+    tint="pink"
+    eyebrow={{ index: '05', label: t({ en: 'Contact', pt: 'Contacto' }) }}
+  />
 
-  <section class="section" id="journal" aria-labelledby="journal-title" data-tint="azure">
+  <section class="section section--journal" id="journal" aria-labelledby="journal-title" data-tint="azure">
     <div class="container">
       <div class="section-head section-head--split">
         <div>
@@ -118,8 +89,8 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
           <p>
             {
               t({
-                en: 'Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together our project updates, technical discoveries, company milestones, and involvement in the wider technology community.',
-                pt: 'As ideias evoluem através da experimentação, da colaboração e da partilha do que aprendemos. O Diário ViVia reúne atualizações de projetos, descobertas técnicas, marcos da empresa e participação na comunidade tecnológica.',
+                en: 'Engineering notes, project releases, and what we are building next.',
+                pt: 'Notas de engenharia, lançamentos e o que estamos a construir a seguir.',
               })
             }
           </p>
@@ -128,13 +99,42 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
           {t({ en: 'Explore the Journal', pt: 'Explorar o Diário' })} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
       </div>
-      <div class="posts" data-count={recent.length}>
+
+      <div class="posts" data-count={recent.length + 1}>
         {recent.map((post, i) => <div data-reveal={String(i + 1)}><PostCard post={post} /></div>)}
+        <div data-reveal={String(recent.length + 1)}>
+          <article class="post post--teaser" data-category="research">
+            <div class="post__cover">
+              <Cover slug="motion-capture-hardware" />
+            </div>
+            <div class="post__body">
+              <p class="post__meta">
+                <span class="post__category">{categoryLabel('research', locale)}</span>
+                <span class="badge badge--plan">{t({ en: 'Coming soon', pt: 'Em breve' })}</span>
+              </p>
+              <h3 class="post__title">
+                {
+                  t({
+                    en: 'Rethinking motion capture from the ground up',
+                    pt: 'Repensar a captura de movimento de raiz',
+                  })
+                }
+              </h3>
+              <p class="post__summary">
+                {
+                  t({
+                    en: 'An upcoming look inside our plug-and-play motion capture hardware — faster, more affordable, and compatible with Steam and every major VR/XR protocol.',
+                    pt: 'Um primeiro olhar sobre o nosso hardware plug-and-play de captura de movimento — mais rápido, acessível e compatível com Steam e os principais protocolos VR/XR.',
+                  })
+                }
+              </p>
+              <span class="post__soon">{t({ en: 'Upcoming', pt: 'Brevemente' })}</span>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
-
-  <CtaBand id="contact" where="home" gradient />
 </Base>
 
 <style>
@@ -157,18 +157,15 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     }
   }
 
-  .projects {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-4);
+  .section--journal {
+    border-top: 1px solid var(--line);
   }
 
-  .projects > div,
   .posts > div {
     display: grid;
   }
 
-  /* Count-aware: two posts share the row evenly, three or more make a three-column grid. */
+  /* Count-aware: three cards (two published + upcoming R&D teaser) sit cleanly in one row. */
   .posts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -183,8 +180,87 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 3) : [
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Non-clickable upcoming article teaser: matches PostCard without interactive affordances. */
+  .post--teaser {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    overflow: hidden;
+    cursor: default;
+    --tint: var(--violet);
+    --tint-ink: var(--violet-ink);
+  }
+
+  .post--teaser .post__cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: #090c15;
+  }
+
+  .post--teaser .post__cover :global(.cover) {
+    opacity: 0.72;
+  }
+
+  .post--teaser .post__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--s-5) var(--s-6) var(--s-6);
+  }
+
+  .post--teaser .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+  }
+
+  .post--teaser .post__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    color: var(--tint-ink);
+  }
+
+  .post--teaser .post__category::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: var(--tint);
+    box-shadow: 0 0 8px var(--tint);
+  }
+
+  .post--teaser .post__title {
+    color: var(--text);
+    font-size: var(--fs-h4);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--lh-snug);
+  }
+
+  .post--teaser .post__summary {
+    margin-top: var(--s-3);
+    font-size: 0.9375rem;
+  }
+
+  .post__soon {
+    margin-top: auto;
+    padding-top: var(--s-5);
+    color: var(--plan);
+    font: 500 var(--fs-label) / 1 var(--mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
   @media (max-width: 900px) {
-    .projects,
     .posts,
     .posts[data-count='2'] {
       grid-template-columns: minmax(0, 1fr);

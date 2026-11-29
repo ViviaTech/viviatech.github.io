@@ -9,6 +9,10 @@ interface Props {
   text?: string;
   /** Where the band sits, for analytics. */
   where: string;
+  /** Optional eyebrow label above the heading. */
+  eyebrow?: { index: string; label: string };
+  /** Optional section tint hue. */
+  tint?: 'cyan' | 'azure' | 'violet' | 'pink';
   /** A live board behind the band (keeps other pages light; the homepage has the Aperture instead). */
   board?: boolean;
   /** The closing word in the brand gradient, answering the hero's "affordable" (homepage). */
@@ -36,6 +40,8 @@ const {
     pt: 'Tem um projeto em mente, precisa de ajuda num desafio técnico ou quer explorar uma parceria? Diga-nos em que está a trabalhar. Teremos todo o gosto em ver como a tecnologia pode ajudar.',
   }),
   where,
+  eyebrow,
+  tint,
   board = false,
   gradient = board,
   types = true,
@@ -50,11 +56,12 @@ const last = words.pop();
 const lead = words.join(' ');
 ---
 
-<section class:list={['cta', { 'cta--board': board }]} id={id} aria-labelledby={`cta-${where}`}>
+<section class:list={['cta', { 'cta--board': board }]} id={id} aria-labelledby={`cta-${where}`} data-tint={tint}>
   {board && <Circuit mode="calm" />}
 
   <div class="container cta__inner">
     <div class="cta__copy" data-keepout>
+      {eyebrow && <p class="eyebrow"><b>{eyebrow.index}</b> {eyebrow.label}</p>}
       <h2 id={`cta-${where}`}>
         <slot name="title">{lead} <span class:list={['hl', { 'hl--gradient': gradient }]}>{last}</span></slot>
       </h2>

@@ -39,6 +39,7 @@ const year = new Date().getFullYear();
               </li>
             ))
           }
+          <li><a class="draw" href={L('/services/')}>{t({ en: 'All services', pt: 'Todos os serviços' })}</a></li>
           <li><a class="draw" href={L('/journal/')}>{t({ en: 'ViVia Journal', pt: 'Diário ViVia' })}</a></li>
         </ul>
       </div>
@@ -59,10 +60,6 @@ const year = new Date().getFullYear();
       <span>© {year} {SITE.name}. {t({ en: 'All rights reserved.', pt: 'Todos os direitos reservados.' })}</span>
       <span>{site.location} · {t({ en: `Est. ${SITE.founded}`, pt: `Desde ${SITE.founded}` })}</span>
       <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
-      <button class="footer__motion" type="button" data-motion-toggle hidden>
-        <span class="footer__motion-dot" aria-hidden="true"></span>
-        <span class="footer__motion-on">{t({ en: 'Motion on', pt: 'Animação ligada' })}</span><span class="footer__motion-off">{t({ en: 'Motion paused', pt: 'Animação em pausa' })}</span>
-      </button>
     </div>
   </div>
 </footer>
@@ -161,41 +158,6 @@ const year = new Date().getFullYear();
 
   .footer__bottom a:hover {
     color: var(--text);
-  }
-  /* The site-wide motion switch (scripts/motion.ts): it pauses the circuit, the Aperture and tours. */
-  .footer__motion {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 32px;
-    margin: -6px 0;
-    padding: 0 var(--s-3);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: none;
-    color: var(--text-3);
-    font: inherit;
-    transition: border-color var(--dur-1), color var(--dur-1);
-  }
-  .footer__motion:hover {
-    border-color: var(--line-3);
-    color: var(--text);
-  }
-  .footer__motion-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--ok) 70%, transparent);
-    transition: background-color var(--dur-2), box-shadow var(--dur-2);
-  }
-  .footer__motion[data-paused='true'] .footer__motion-dot {
-    background: var(--text-3);
-    box-shadow: none;
-  }
-  .footer__motion[data-paused='true'] .footer__motion-on,
-  .footer__motion:not([data-paused='true']) .footer__motion-off {
-    display: none;
   }
 
   @media (max-width: 900px) {

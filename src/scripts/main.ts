@@ -1,7 +1,16 @@
 /** Site-wide behaviour. Everything here is an enhancement: every page works without it. */
-import { motionPaused, onMotionChange, wireMotionToggles } from './motion';
-
 const header = document.querySelector<HTMLElement>('[data-header]');
+
+// Remember explicit language choices so first-visit auto-detection never overrides them.
+document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach((link) => {
+  link.addEventListener('click', () => {
+    try {
+      if (link.dataset.langSwitch) localStorage.setItem('vivia-lang', link.dataset.langSwitch);
+    } catch {
+      // Blocked storage: navigation still works normally.
+    }
+  });
+});
 
 // Header surface appears once the page has scrolled.
 if (header) {
@@ -36,23 +45,39 @@ menu?.addEventListener('click', (event) => {
 
 // Scroll-spy: highlights the nav item for the section in view (homepage anchors, product bar).
 function spy(links: HTMLAnchorElement[]) {
+  const linkTarget = (link: HTMLAnchorElement) => {
+    if (link.hash) return decodeURIComponent(link.hash.slice(1));
+    if (link.pathname.endsWith('/contact/')) return 'contact';
+    return null;
+  };
   const targets = links
-    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .map((link) => {
+      const id = linkTarget(link);
+      return id ? document.getElementById(id) : null;
+    })
     .filter((section): section is HTMLElement => section !== null);
   if (targets.length === 0) return;
+  const nav = links[0]?.closest<HTMLElement>('.nav');
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        // The hero (#top) has no link of its own: entering it clears the highlight.
-        for (const link of links) link.classList.toggle('is-active', link.hash === `#${entry.target.id}`);
+        const id = entry.target.id;
+        // #why sits between Work & Services and Contact; #top restores Home.
+        if (nav) {
+          if (id === 'why') nav.dataset.spyIdle = '1';
+          else delete nav.dataset.spyIdle;
+        }
+        for (const link of links) link.classList.toggle('is-active', linkTarget(link) === id);
       }
     },
     { rootMargin: '-40% 0px -55% 0px' },
   );
   targets.forEach((section) => observer.observe(section));
-  const top = document.getElementById('top');
-  if (top) observer.observe(top);
+  for (const extra of ['top', 'why']) {
+    const el = document.getElementById(extra);
+    if (el) observer.observe(el);
+  }
 }
 spy([...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')]);
 
@@ -143,55 +168,6 @@ if (header && tinted.length > 1) {
   tinted.forEach((section) => observer.observe(section));
 }
 
-// Interactive auto-cycling spotlight (data-follow="<id of its ticks>"): cycles smoothly while in
-// view and motion is on; hovering, focusing or clicking any item or pill selects it and pauses.
-document.querySelectorAll<HTMLElement>('[data-follow]').forEach((list) => {
-  const items = [...list.children] as HTMLElement[];
-  const tickWrap = document.getElementById(list.dataset.follow ?? '');
-  const ticks = [...(tickWrap?.children ?? [])] as HTMLElement[];
-  if (items.length === 0) return;
-  let at = 0;
-  let visible = false;
-  let held = false;
-  let timer = 0;
-
-  const show = (index: number) => {
-    at = ((index % items.length) + items.length) % items.length;
-    items.forEach((item, i) => item.classList.toggle('is-focus', i === at));
-    ticks.forEach((tick, i) => {
-      const on = i === at;
-      tick.classList.toggle('is-focus', on);
-      if (tick.tagName === 'BUTTON') tick.setAttribute('aria-pressed', String(on));
-    });
-  };
-  const sync = () => {
-    clearInterval(timer);
-    timer = 0;
-    const playing = visible && !held && !document.hidden && !motionPaused();
-    list.dataset.playing = playing ? '1' : '0';
-    if (tickWrap) tickWrap.dataset.playing = playing ? '1' : '0';
-    if (playing) timer = window.setInterval(() => show(at + 1), 3800);
-  };
-
-  items.forEach((item, i) => {
-    item.addEventListener('pointerenter', () => { held = true; show(i); sync(); });
-    item.addEventListener('click', () => { show(i); sync(); });
-  });
-  list.addEventListener('pointerleave', () => { held = false; sync(); });
-  ticks.forEach((tick, i) => {
-    tick.addEventListener('click', () => { show(i); sync(); });
-    tick.addEventListener('focus', () => { held = true; show(i); sync(); });
-    tick.addEventListener('blur', () => { held = false; sync(); });
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 }).observe(list);
-  } else visible = true;
-  document.addEventListener('visibilitychange', sync);
-  onMotionChange(sync);
-  show(0);
-  sync();
-});
-
 // Statements that read themselves in ([data-read], components/project/Statement.astro): the words
 // brighten with the scroll position, from when the statement rises past 85% of the screen until
 // its end reaches the middle. Scroll back and they settle again.
@@ -262,10 +238,6 @@ if (bars.length > 0 && !CSS.supports('animation-timeline: scroll()')) {
   window.addEventListener('scroll', update, { passive: true });
   update();
 }
-
-// ---------------------------------------------------------------------------------------------
-// The motion switch (footer, hero): one preference for everything that moves by itself.
-wireMotionToggles();
 
 // Shared-element morphs between pages (Chrome, Edge, Safari): the card you click carries its image
 // into the next page's hero. The name is given to that one element for that one navigation only,

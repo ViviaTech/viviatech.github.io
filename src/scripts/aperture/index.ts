@@ -14,20 +14,21 @@
 import { motionPaused, onMotionChange } from '../motion';
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'deep', 'about', 'projects', 'why', 'services', 'journal', 'contact', 'end'];
+const ANCHORS = ['top', 'deep', 'about', 'projects', 'services', 'why', 'contact', 'journal', 'end'];
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
 const FRAMES: Record<string, string> = {
   top: '.hero .mark',
   deep: '#about .section-head',
   about: '.member__photo',
   projects: '#projects .projects',
+  services: '#online-presence',
   why: '.why__head',
-  services: '.sgroups',
   contact: '.cta__copy',
-  end: '.cta__copy',
+  journal: '#journal .posts',
+  end: '#journal .posts',
 };
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .services__note, .cta__copy';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .work-tech, .presence-card__head, .why__head, .why__list, .cta__copy';
 
 type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 const nav = navigator as Nav;
@@ -177,8 +178,7 @@ else if (phone) {
   const go = () => {
     if (started) return;
     started = true;
-    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1));
-    idle(() => import('./scene').then(({ createScene }) => run(createScene, canvas)).catch(useStill), { timeout: 1500 });
+    import('./scene').then(({ createScene }) => run(createScene, canvas)).catch(useStill);
   };
   // The logo replaces the hero's SVG mark from the start (html.logo-gl hides it) and fades in where
   // the mark sits, as soon as the scene is ready.
@@ -186,7 +186,7 @@ else if (phone) {
     root.classList.add('logo-gl');
     go();
   };
-  // Motion off (reduced motion, or the visitor's switch): the still and the SVG mark, until motion is turned on.
+  // Motion off (reduced motion): the still and the SVG mark, until motion is turned on.
   if (motionPaused() && !forced) {
     useStill();
     const stop = onMotionChange((paused) => {
@@ -198,7 +198,9 @@ else if (phone) {
 }
 
 function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
-  const anchors = ANCHORS.filter((id) => id === 'deep' || (id === 'end' ? document.querySelector('footer') : document.getElementById(id)));
+  const anchorEl = (id: string) =>
+    id === 'end' ? document.querySelector('footer') : id === 'services' ? document.getElementById('online-presence') : document.getElementById(id);
+  const anchors = ANCHORS.filter((id) => id === 'deep' || Boolean(anchorEl(id)));
   const scene = createScene(canvas, anchors);
   if (!scene) return useStill();
   root.classList.remove('aperture-still');
@@ -211,15 +213,18 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
     const y = window.scrollY;
     marks = anchors.map((id) => {
       if (id === 'top' || id === 'deep') return 0;
-      const el = id === 'end' ? document.querySelector('footer')! : document.getElementById(id)!;
+      const el = anchorEl(id)!;
       const box = el.getBoundingClientRect();
       // A section's pose is reached while it's being read, not as its heading arrives.
       return id === 'end' ? Math.max(0, box.bottom + y - vh) : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
     });
-    const ic = anchors.indexOf('contact'), ie = anchors.indexOf('end');
-    if (ic >= 0 && ie > ic) marks[ie] = Math.max(marks[ic] + 1, marks[ie]);
-    // Half-way between the hero and the team: the logo far back, before it frames the team.
+    // Keep anchor scroll marks monotonic across sections.
     const d = anchors.indexOf('deep');
+    for (let k = 1; k < marks.length; k++) {
+      if (k === d) continue;
+      marks[k] = Math.max(marks[k - 1] + 1, marks[k]);
+    }
+    // Half-way between the hero and the team: the logo far back, before it frames the team.
     if (d > 0) marks[d] = marks[d + 1] / 2;
     // Each frame's rect (the union of its elements), as it sits on screen at its anchor.
     const rects: Record<string, [number, number, number, number]> = {};
@@ -295,13 +300,15 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
 
   // A hovered (or focused) project: the logo leans and turns toward it and takes its accent.
   const grid = document.querySelector<HTMLElement>('#projects .projects');
-  for (const card of grid ? grid.querySelectorAll<HTMLElement>('.pcard') : []) {
+  for (const card of grid ? grid.querySelectorAll<HTMLElement>('.pcard:not(.pcard--teaser)') : []) {
     const on = () => {
       const g = grid!.getBoundingClientRect(), c = card.getBoundingClientRect();
       const hex = getComputedStyle(card).getPropertyValue('--pcard-accent').trim();
       const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
       const rgb = m ? ([1, 2, 3].map((k) => parseInt(m[k], 16) / 255) as [number, number, number]) : undefined;
-      scene.setFocus(c.left + c.width / 2 < g.left + g.width / 2 ? -1 : 1, rgb);
+      const dx = (c.left + c.width / 2 - (g.left + g.width / 2)) / Math.max(1, g.width * 0.33);
+      const side = Math.abs(dx) < 0.15 ? 0.18 : Math.max(-1, Math.min(1, dx));
+      scene.setFocus(side, rgb);
     };
     const off = () => scene.setFocus(0);
     card.addEventListener('pointerenter', on);
@@ -322,7 +329,7 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
  * Returns the scene and a way to stop it and go back to the stills, or null.
  */
 function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report, test = false) {
-  const scene = createScene(canvas, ['top', 'float'], { float: true });
+  const scene = createScene(canvas, ['top', 'float1', 'float2', 'float3'], { float: true });
   log(`renderer: ${report.renderer}`);
   if (!scene) {
     log(`no scene: ${report.why}`);
@@ -343,21 +350,25 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
   const mark = document.querySelector<HTMLElement>('.hero .mark');
-  let end = 1;
+  let marks = [0, 1, 2, 3];
   let dead = false;
 
   const measure = () => {
     // The canvas is as tall as the screen with the browser's bars hidden (100lvh), so they never resize it.
     const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight;
     const y = window.scrollY;
-    // The logo has finished lifting off by the time most of the hero has scrolled away.
-    end = Math.max(1, Math.min(hero ? hero.offsetHeight * 0.8 : H * 0.8, H * 0.9));
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - H);
+    // The logo has finished lifting off by the time most of the hero has scrolled away, then drifts subtly down the page.
+    const heroEnd = Math.max(1, Math.min(hero ? hero.offsetHeight * 0.78 : H * 0.75, H * 0.85));
+    const mid = Math.max(heroEnd + 1, heroEnd + (maxScroll - heroEnd) * 0.5);
+    const tail = Math.max(mid + 1, maxScroll);
+    marks = [0, heroEnd, mid, tail];
     const m = mark?.getBoundingClientRect();
     const header = document.querySelector('body > header, .site-header, header');
     scene.setLayout({
       W,
       H,
-      marks: [0, end],
+      marks,
       rects: { top: m ? [m.left, m.top + y, m.right, m.bottom + y] : undefined },
       top: header ? header.getBoundingClientRect().bottom : 64,
     });
@@ -372,7 +383,10 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
     if (dead) return;
     const y = window.scrollY;
     if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
-    scene.setProgress(Math.min(1, y / end));
+    let i = 0;
+    while (i < marks.length - 1 && y >= marks[i + 1]) i++;
+    const span = (marks[i + 1] ?? marks[i] + 1) - marks[i];
+    scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / (span || 1)))));
   };
   const sync = () => {
     if (dead) return;
@@ -402,7 +416,7 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
       root.classList.add('logo-gl');
       root.classList.remove('aperture-still');
     },
-    test ? 0 : 1900,
+    test ? 0 : 1000,
   );
 
   return {

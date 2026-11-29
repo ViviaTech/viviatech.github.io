@@ -579,70 +579,80 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       return { p: pose({ cx: W * 0.5, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: 0, spin: -72, zsep: 0.3, exposure: 0.9 }), pin: 1 };
     }
     case 'projects': {
-      // Large ring encircling and framing both project cards.
+      // Large ring encircling and framing the three project cards.
       const g = rects.projects ?? fallback;
       const [cx, cy] = mid(g);
-      const r = Math.max((g[2] - g[0]) * 0.74, 0.62 * Math.hypot(g[2] - g[0], g[3] - g[1]));
-      return { p: pose({ cx, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
+      const r = Math.max((g[2] - g[0]) * 0.7, 0.58 * Math.hypot(g[2] - g[0], g[3] - g[1]));
+      return { p: pose({ cx, cy, r, tilt: -34, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
     }
     case 'why': {
       // Colossal ring framing the left heading, its right rim sweeping down the gutter beside the list.
       const h = rects.why ?? [W * 0.08, H * 0.25, W * 0.4, H * 0.75];
       const r = Math.min(Math.max(H * 0.56, (h[2] - h[0]) * 1.15), H * 0.68);
       const cx = h[2] - r + Math.min(W * 0.055, 72);
-      return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -144, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0.25 };
+      return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -216, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0.25 };
     }
     case 'services': {
-      // Pieces scatter around the outer sides and corners of the two service banners and float gently.
+      // Pieces scatter around the outer sides and corners of the Online Presence banner and float gently.
       const g = rects.services ?? fallback;
       const cx = (g[0] + g[2]) / 2;
-      const cy = g[1] + Math.min((g[3] - g[1]) * 0.34, H * 0.32);
-      const r = Math.min((g[2] - g[0]) * 0.27, H * 0.36);
-      // Pieces sit a little past the banners' outer edges (scatter x is in half-widths of the banners).
-      const ex = ((g[2] - g[0]) * 0.56) / Math.max(r, 1);
-      const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] - (g[2] - g[0]) * 0.13);
-      const vcy = Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.23, 195));
+      const cy = g[1] + Math.min((g[3] - g[1]) * 0.45, H * 0.36);
+      const r = Math.min((g[2] - g[0]) * 0.25, H * 0.34);
+      const ex = ((g[2] - g[0]) * 0.55) / Math.max(r, 1);
+      const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] - (g[2] - g[0]) * 0.12);
+      const vcy = Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.18, 150));
       return {
         p: pose({
-          cx, cy, r, tilt: -6, spin: -180, ex, ey: 0.4, zsep: 0.8, scatter: 1,
+          cx, cy, r, tilt: -6, spin: -168, ex, ey: 0.4, zsep: 0.8, scatter: 1,
           vcx, vcy, vr: Math.min(s * 0.16, 145), vBack: 0, exposure: 0.96,
         }),
         pin: 1,
       };
     }
-    case 'journal':
-      // Reassembled and lying down into a sleek metallic horizon beneath the Journal.
-      return { p: pose({ cx: W * 0.5, cy: H * 0.8, r: Math.min(W * 0.52, H * 0.86), tilt: -82, yaw: 0, spin: -216, exposure: 0.88, vBack: 4 }), pin: 0.35 };
-    case 'contact':
-    case 'end': {
-      // Colossal ring spanning from just past the left viewport border around the entire closing
-      // copy block (bottom tucked behind the footer); the glowing V stands off to the right.
-      const c = (name === 'end' ? rects.end : rects.contact) ?? rects.contact ?? fallback;
+    case 'contact': {
+      // Colossal ring spanning from just past the left viewport border around the closing copy block;
+      // the glowing V stands off to the right.
+      const c = rects.contact ?? fallback;
       const cw = c[2] - c[0], ch = c[3] - c[1];
       const mcy = (c[1] + c[3]) * 0.5;
       const leftTarget = -W * 0.015;
       const rightTarget = c[2] + Math.max(90, cw * 0.14);
       const r = (rightTarget - leftTarget) * 0.5;
       const cx = (leftTarget + rightTarget) * 0.5;
-      const cy = mcy + ch * 0.28;
+      const cy = mcy + ch * 0.2;
       const ringOuterRight = cx + r * 1.18;
       const vr = Math.min(s * 0.23, Math.max(115, (W - c[2]) * 0.26));
       const vcx = Math.min(W - Math.max(125, vr * 0.95), Math.max(ringOuterRight + vr * 0.62, c[2] + (W - c[0] - c[2]) * 0.68));
       const vcy = Math.max(mcy, (layoutTop ?? 64) + vr * 0.78);
       return {
         p: pose({
-          cx, cy, r, tilt: -18, yaw: 6, spin: -288, zsep: 0.3,
+          cx, cy, r, tilt: -18, yaw: 6, spin: -270, zsep: 0.3,
           vcx, vcy, vr, vBack: 0, vGlow: 1,
-          exposure: name === 'end' ? 0.92 : 0.96,
+          exposure: 0.96,
         }),
         pin: 1,
       };
     }
+    case 'journal':
+      // Reassembled and lying down into a sleek metallic horizon beneath the Journal.
+      return { p: pose({ cx: W * 0.5, cy: H * 0.78, r: Math.min(W * 0.52, H * 0.84), tilt: -82, yaw: 0, spin: -324, exposure: 0.88, vBack: 4 }), pin: 0.35 };
+    case 'end':
+      // Calm dimmed horizon resting at the bottom edge into the footer.
+      return { p: pose({ cx: W * 0.5, cy: H * 0.88, r: Math.min(W * 0.54, H * 0.86), tilt: -84, yaw: 0, spin: -348, exposure: 0.72, vBack: 5 }), pin: 0.2 };
     case 'float':
-      // Phones (float mode): the pose the stills show, big and off to the side, where it stays and floats.
+    case 'float1':
+      // Phones (float mode): calm background drift after lifting off the hero.
       return H >= W
-        ? { p: pose({ cx: W * 0.78, cy: H * 0.5, r: W * 0.62, tilt: -12, yaw: -16, spin: -24, zsep: 1.2, exposure: 0.62, cap: 0.6 }), pin: 0 }
+        ? { p: pose({ cx: W * 0.78, cy: H * 0.46, r: W * 0.58, tilt: -14, yaw: -16, spin: -28, zsep: 1.0, exposure: 0.62, cap: 0.6 }), pin: 0 }
         : { p: pose({ cx: W * 0.5, cy: H * 0.55, r: H * 0.42, tilt: -18, yaw: 12, spin: -24, zsep: 1.2, exposure: 0.62, cap: 0.6 }), pin: 0 };
+    case 'float2':
+      return H >= W
+        ? { p: pose({ cx: W * 0.22, cy: H * 0.56, r: W * 0.54, tilt: -22, yaw: 14, spin: -96, zsep: 1.2, exposure: 0.58, cap: 0.6 }), pin: 0 }
+        : { p: pose({ cx: W * 0.32, cy: H * 0.52, r: H * 0.4, tilt: -22, yaw: -10, spin: -96, zsep: 1.2, exposure: 0.58, cap: 0.6 }), pin: 0 };
+    case 'float3':
+      return H >= W
+        ? { p: pose({ cx: W * 0.58, cy: H * 0.62, r: W * 0.6, tilt: -16, yaw: -8, spin: -168, zsep: 0.9, vGlow: 0.55, exposure: 0.64, cap: 0.6 }), pin: 0 }
+        : { p: pose({ cx: W * 0.64, cy: H * 0.58, r: H * 0.44, tilt: -16, yaw: 8, spin: -168, zsep: 0.9, vGlow: 0.55, exposure: 0.64, cap: 0.6 }), pin: 0 };
     default:
       return { p: pose({ cx: W / 2, cy: H / 2, r: s * 0.3, exposure: 0.6 }), pin: 0 };
   }
@@ -811,7 +821,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let settled = false;
   let fullRate = false;
   /** How much of the float is on: none at rest in the hero, all once the logo has lifted off. */
-  const amb = () => (float ? smooth(progress) : 0);
+  const amb = () => (float ? smooth(Math.min(1, progress)) : 0);
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {

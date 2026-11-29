@@ -33,9 +33,8 @@ export const getSite = (locale: Locale = 'en') => (locale === 'pt' ? { ...SITE, 
 export const NAV = [
   { label: 'Home', pt: 'Início', href: '/' },
   { label: 'About Us', pt: 'Sobre nós', href: '/#about' },
-  { label: 'Projects', pt: 'Projetos', href: '/#projects' },
-  { label: 'Services', pt: 'Serviços', href: '/#services' },
-  { label: 'ViVia Journal', pt: 'Diário ViVia', href: '/#journal' },
+  { label: 'Work & Services', pt: 'Trabalho & Serviços', href: '/#work' },
+  { label: 'Journal', pt: 'Diário', href: '/#journal' },
   { label: 'Contact', pt: 'Contacto', href: '/contact/' },
 ] as const;
 

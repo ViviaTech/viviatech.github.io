@@ -258,12 +258,6 @@ const LOWER_TICKS = Array.from({ length: 12 }, (_, i) => {
     }
   }
 
-  :global(html[data-motion='paused']) .atom-bg__primary,
-  :global(html[data-motion='paused']) .atom-bg__ellipses,
-  :global(html[data-motion='paused']) .atom-bg__secondary {
-    animation-name: none;
-  }
-
   @keyframes atom-bg-drift {
     from { transform: translate(0px, 0px); }
     to { transform: translate(-72px, 56px); }
