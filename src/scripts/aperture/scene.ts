@@ -586,7 +586,7 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       return { p: pose({ cx: W * 0.5, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
     }
     case 'projects': {
-      // Already broken into floating pieces once Technology + the 3 project cards are framed.
+      // Already broken into floating pieces once the 3 project cards are framed.
       const g = rects.projects ?? fallback;
       const cx = (g[0] + g[2]) / 2;
       const cy = (g[1] + g[3]) / 2;
@@ -610,7 +610,7 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -216, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0.25 };
     }
     case 'services': {
-      // Pieces scatter around the outer sides and corners of the Online Presence banner and float gently.
+      // Pieces scatter around the outer sides and corners of the two service panels and float gently.
       const g = rects.services ?? fallback;
       const cx = (g[0] + g[2]) / 2;
       const cy = g[1] + Math.min((g[3] - g[1]) * 0.45, H * 0.36);

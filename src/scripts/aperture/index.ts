@@ -22,14 +22,14 @@ const FRAMES: Record<string, string> = {
   about: '.member__photo',
   work: '#work .section-head',
   projects: '#projects',
-  services: '#online-presence',
+  services: '#services .offers',
   why: '.why__head',
   contact: '.cta__copy',
   journal: '#journal .posts',
   end: '#journal .posts',
 };
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .work-tech, .presence-card__head, .why__head, .why__list, .cta__copy';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .wgroup__head, .why__head, .why__list, .cta__copy';
 
 type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 const nav = navigator as Nav;
@@ -200,7 +200,7 @@ else if (phone) {
 
 function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement) {
   const anchorEl = (id: string) =>
-    id === 'end' ? document.querySelector('footer') : id === 'services' ? document.getElementById('online-presence') : document.getElementById(id);
+    id === 'end' ? document.querySelector('footer') : document.getElementById(id);
   const anchors = ANCHORS.filter((id) => id === 'deep' || Boolean(anchorEl(id)));
   const scene = createScene(canvas, anchors);
   if (!scene) return useStill();

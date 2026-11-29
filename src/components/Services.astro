@@ -1,10 +1,10 @@
 ---
 /**
- * Unified Work & Services section on the homepage:
- * - Track 1 (Technology): compact 5-capability bar directly above the 3 project cards
- *   (Atom Plasma, Git Visualizer, and the non-clickable Motion Capture R&D teaser).
- * - Track 2 (Online Presence): compact panel for local Lisbon businesses, linking to /services/.
- * Full breakdowns live in src/data/services.ts and /services/.
+ * Work & Services on the homepage, the site's main point, kept to two plain rows:
+ * 1. Our projects: a small portfolio of what we've shipped (free, source on GitHub), plus the
+ *    motion-capture hardware as a blurred "Coming soon" teaser (never named beyond "Motion Capture").
+ * 2. Work with us: the two kinds of work we take on, who each is for, and one action each.
+ * Everything longer lives on the project pages and /services/ (src/data/services.ts).
  */
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
@@ -20,124 +20,86 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
 const projects = getProjects(locale);
 const mocapId = uid('mocap');
 
-const capabilities = [
+const offers = [
   {
-    title: t({ en: 'Software development', pt: 'Desenvolvimento de software' }),
-    line: t({ en: 'Apps, tools & extensions', pt: 'Aplicações, ferramentas e extensões' }),
+    id: 'tech',
+    tint: 'cyan',
+    title: TECH.title,
+    line: TECH.line,
+    items: [
+      t({ en: 'Software development', pt: 'Desenvolvimento de software' }),
+      t({ en: 'Hardware prototyping', pt: 'Prototipagem de hardware' }),
+      t({ en: 'Consultancy', pt: 'Consultoria' }),
+      t({ en: 'Custom solutions', pt: 'Soluções à medida' }),
+      t({ en: 'R&D and proof of concept', pt: 'I&D e prova de conceito' }),
+    ],
+    cta: {
+      label: t({ en: 'Discuss a build', pt: 'Discutir um projeto' }),
+      href: L(BOOK_HREF),
+      track: 'book_click',
+      where: 'services-tech',
+    },
   },
   {
-    title: t({ en: 'Hardware & prototyping', pt: 'Hardware e prototipagem' }),
-    line: t({ en: 'Devices from concept to prototype', pt: 'Dispositivos do conceito ao protótipo' }),
-  },
-  {
-    title: t({ en: 'Technology consultancy', pt: 'Consultoria tecnológica' }),
-    line: t({ en: 'Architecture, stack & cost clarity', pt: 'Arquitetura, stack e clareza de custos' }),
-  },
-  {
-    title: t({ en: 'Custom solutions', pt: 'Soluções à medida' }),
-    line: t({ en: 'Built around how you work', pt: 'Moldadas à forma como trabalha' }),
-  },
-  {
-    title: t({ en: 'R&D & proof of concept', pt: 'I&D e prova de conceito' }),
-    line: t({ en: 'Evidence before a full build', pt: 'Provas antes do desenvolvimento total' }),
-  },
-];
-
-const presenceItems = [
-  {
-    id: 'websites',
-    title: t({ en: 'Websites', pt: 'Sites' }),
+    id: 'presence',
+    tint: 'pink',
+    title: PRESENCE.title,
     line: t({
-      en: 'Fast, phone-first sites built to turn visits into calls and quotes.',
-      pt: 'Sites rápidos, pensados para telemóvel, feitos para gerar chamadas e pedidos.',
+      en: 'For local businesses in Lisbon that want to be found and contacted.',
+      pt: 'Para negócios locais em Lisboa que querem ser encontrados e contactados.',
     }),
-  },
-  {
-    id: 'video',
-    title: t({ en: 'Short-form video', pt: 'Vídeo curto' }),
-    line: t({
-      en: 'Vertical Reels, TikToks & Shorts — planned, filmed or edited, ready to post.',
-      pt: 'Reels, TikToks e Shorts verticais — planeados, filmados ou editados, prontos a publicar.',
-    }),
-  },
-  {
-    id: 'google-profile',
-    title: t({ en: 'Google Business Profile', pt: 'Perfil Google' }),
-    line: t({
-      en: 'Accurate hours, photos & one-tap directions for customers nearby.',
-      pt: 'Horários, fotos e direções num toque para clientes por perto.',
-    }),
+    items: [
+      t({ en: 'Websites', pt: 'Sites' }),
+      t({ en: 'Short-form video', pt: 'Vídeo curto' }),
+      t({ en: 'Google Business Profile', pt: 'Perfil Google' }),
+    ],
+    cta: {
+      label: t({ en: 'Start a project', pt: 'Começar um projeto' }),
+      href: L('/contact/?type=presence'),
+      track: 'contact_action',
+      where: 'services',
+    },
   },
 ];
 ---
 
 <section class="section section--work" id="work" aria-labelledby="work-title" data-tint="azure">
   <div class="container">
-    <div class="section-head section-head--split">
-      <div>
-        <p class="eyebrow"><b>03</b> {t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })}</p>
-        <h2 id="work-title">
-          {
-            locale === 'pt' ? (
-              <>
-                O que <span class="hl">construímos</span>.
-              </>
-            ) : (
-              <>
-                What we <span class="hl">build</span>.
-              </>
-            )
-          }
-        </h2>
-        <p>
-          {
-            t({
-              en: 'Custom engineering built from scratch — and the same bar applied to online presence.',
-              pt: 'Engenharia à medida feita de raiz — com o mesmo rigor aplicado à presença online.',
-            })
-          }
-        </p>
-      </div>
-      <a class="btn btn--ghost" href={L('/services/')}>
-        {t({ en: 'All services in detail', pt: 'Todos os serviços em detalhe' })} <span class="btn__arrow" aria-hidden="true">→</span>
-      </a>
+    <div class="section-head">
+      <p class="eyebrow"><b>03</b> {t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })}</p>
+      <h2 id="work-title">
+        {
+          locale === 'pt' ? (
+            <>
+              O que <span class="hl">construímos</span>.
+            </>
+          ) : (
+            <>
+              What we <span class="hl">build</span>.
+            </>
+          )
+        }
+      </h2>
     </div>
 
-    <div class="work-track" id="projects" data-tint="cyan">
-      <div class="work-tech" id="services">
-        <div class="work-tech__bar">
-          <div class="work-tech__title">
-            <span class="sgroup__n">01</span>
-            <h3 id="services-tech"><span class="hl">{TECH.title}</span></h3>
-            <span class="badge badge--ok">{TECH.status}</span>
-          </div>
-          <p class="work-tech__line">{TECH.line}</p>
-          <a class="link-arrow work-tech__cta" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
-            {t({ en: 'Discuss a build', pt: 'Discutir um projeto' })}
-          </a>
-        </div>
-
-        <ul class="cap-strip">
-          {
-            capabilities.map((cap, i) => (
-              <li>
-                <a class="cap-item" href={L('/services/#technology')} data-spot="pool">
-                  <span class="cap-item__i">{String(i + 1).padStart(2, '0')}</span>
-                  <h4>{cap.title}</h4>
-                  <p>{cap.line}</p>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+    <div class="wgroup" id="projects" data-tint="cyan">
+      <div class="wgroup__head">
+        <h3 id="projects-title">{t({ en: 'Our projects', pt: 'Os nossos projetos' })}</h3>
+        <span class="wgroup__note">{t({ en: 'Free · Source on GitHub', pt: 'Gratuitos · Código no GitHub' })}</span>
       </div>
 
-      <div class="projects">
-        {projects.map((project, i) => <div data-reveal={String(i + 1)}><ProjectCard project={project} /></div>)}
-        <div data-reveal={String(projects.length + 1)}>
+      <div class="projects" role="list" aria-labelledby="projects-title">
+        {
+          projects.map((project, i) => (
+            <div role="listitem" data-reveal={String(i + 1)}>
+              <ProjectCard project={project} />
+            </div>
+          ))
+        }
+        <div role="listitem" data-reveal={String(projects.length + 1)}>
           <article class="pcard pcard--teaser" aria-labelledby="pcard-mocap">
-            <div class="pcard__media mocap-art" aria-hidden="true">
-              <svg class="mocap-svg" viewBox="0 0 480 270" fill="none" focusable="false">
+            <div class="pcard__media teaser__media">
+              <svg class="teaser__art" viewBox="0 0 480 270" fill="none" aria-hidden="true" focusable="false">
                 <defs>
                   <linearGradient id={`${mocapId}-g`} x1="60" y1="30" x2="420" y2="240" gradientUnits="userSpaceOnUse">
                     <stop offset="0" stop-color="#00f5eb" />
@@ -164,196 +126,103 @@ const presenceItems = [
                 <circle cx="298" cy="88" r="3.5" fill="#8a6cf0" />
                 <circle cx="168" cy="182" r="4" fill="#070a11" stroke="#8a6cf0" stroke-width="1.6" />
                 <circle cx="312" cy="182" r="4" fill="#070a11" stroke="#f56edb" stroke-width="1.6" />
-                <path d="M56 36h18M56 36v18M424 36h-18M424 36v18M56 234h18M56 234v-18M424 234h-18M424 234v-18" stroke="rgb(255 255 255 / 0.22)" stroke-width="1.2" />
               </svg>
+              <span class="teaser__soon">{t({ en: 'Coming soon', pt: 'Em breve' })}</span>
             </div>
             <div class="pcard__body">
-              <div class="pcard__top">
-                <svg class="project-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                  <defs>
-                    <linearGradient id={`${mocapId}-m`} x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#00f5eb" />
-                      <stop offset=".45" stop-color="#2a8cff" />
-                      <stop offset="1" stop-color="#f56edb" />
-                    </linearGradient>
-                  </defs>
-                  <rect x="0.5" y="0.5" width="47" height="47" rx="12" fill="#0b0f19" stroke="rgb(255 255 255 / 0.14)" />
-                  <circle cx="24" cy="24" r="13" fill="none" stroke={`url(#${mocapId}-m)`} stroke-width="1.4" stroke-opacity=".6" stroke-dasharray="3 3" />
-                  <circle cx="24" cy="24" r="6" fill="none" stroke={`url(#${mocapId}-m)`} stroke-width="1.5" />
-                  <circle cx="24" cy="11" r="2.2" fill="#00f5eb" />
-                  <circle cx="13" cy="31" r="2.2" fill="#2a8cff" />
-                  <circle cx="35" cy="31" r="2.2" fill="#f56edb" />
-                </svg>
-                <span class="badge badge--plan">{t({ en: 'Coming soon', pt: 'Em breve' })}</span>
+              <svg class="project-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id={`${mocapId}-m`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#00f5eb" />
+                    <stop offset=".45" stop-color="#2a8cff" />
+                    <stop offset="1" stop-color="#f56edb" />
+                  </linearGradient>
+                </defs>
+                <rect x="0.5" y="0.5" width="47" height="47" rx="12" fill="#0b0f19" stroke="rgb(255 255 255 / 0.14)" />
+                <circle cx="24" cy="24" r="13" fill="none" stroke={`url(#${mocapId}-m)`} stroke-width="1.4" stroke-opacity=".6" stroke-dasharray="3 3" />
+                <circle cx="24" cy="24" r="6" fill="none" stroke={`url(#${mocapId}-m)`} stroke-width="1.5" />
+                <circle cx="24" cy="11" r="2.2" fill="#00f5eb" />
+                <circle cx="13" cy="31" r="2.2" fill="#2a8cff" />
+                <circle cx="35" cy="31" r="2.2" fill="#f56edb" />
+              </svg>
+              <div class="pcard__id">
+                <h4 id="pcard-mocap">{t({ en: 'Motion Capture', pt: 'Captura de Movimento' })}</h4>
+                <p>{t({ en: 'Plug-and-play hardware', pt: 'Hardware plug-and-play' })}</p>
               </div>
-              <h3 id="pcard-mocap">{t({ en: 'Motion Capture', pt: 'Captura de Movimento' })}</h3>
-              <p class="pcard__text">
-                {
-                  locale === 'pt' ? (
-                    <>
-                      <strong>Novo hardware. Plug and play.</strong> Captura de movimento mais rápida e acessível, compatível com Steam e os principais protocolos VR/XR — de produções de cinema e estúdios indie a gamers.
-                    </>
-                  ) : (
-                    <>
-                      <strong>New hardware. Plug and play.</strong> Faster, more affordable motion capture built for Steam and every major VR/XR protocol — from film sets and indie animation studios to everyday gamers.
-                    </>
-                  )
-                }
-              </p>
-              <p class="pcard__foot">
-                <span>{t({ en: 'Hardware · Steam & VR/XR', pt: 'Hardware · Steam e VR/XR' })}</span>
-                <span class="pcard__soon">{t({ en: 'In R&D', pt: 'Em I&D' })}</span>
-              </p>
             </div>
           </article>
         </div>
       </div>
     </div>
 
-    <article class="presence-card" id="online-presence" aria-labelledby="services-presence" data-tint="pink" data-spot data-lit>
-      <span class="sgroup__signal" aria-hidden="true"></span>
-      <header class="presence-card__head">
-        <div class="presence-card__meta">
-          <span class="sgroup__n">02</span>
-          <span class="presence-card__loc">{t({ en: 'Lisbon · Local businesses', pt: 'Lisboa · Negócios locais' })}</span>
-          <span class="badge badge--ok">{PRESENCE.status}</span>
-        </div>
-        <div class="presence-card__title">
-          <h3 id="services-presence"><span class="hl">{PRESENCE.title}</span></h3>
-          <p>
-            {
-              t({
-                en: 'Built for local businesses that want to be found, trusted, and contacted in one tap.',
-                pt: 'Para negócios locais que querem ser encontrados, inspirar confiança e receber contactos num toque.',
-              })
-            }
-          </p>
-        </div>
-      </header>
+    <div class="wgroup" id="services">
+      <div class="wgroup__head">
+        <h3>{t({ en: 'Work with us', pt: 'Trabalhe connosco' })}</h3>
+        <a class="link-arrow wgroup__more" href={L('/services/')}>{t({ en: 'All services', pt: 'Todos os serviços' })}</a>
+      </div>
 
-      <ol class="presence-card__grid">
+      <div class="offers">
         {
-          presenceItems.map((item, i) => (
-            <li>
-              <a class="pservice" href={L(`/services/#${item.id}`)}>
-                <div class="pservice__top">
-                  <span class="pservice__i">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="pservice__arrow" aria-hidden="true">→</span>
-                </div>
-                <h4>{item.title}</h4>
-                <p>{item.line}</p>
+          offers.map((o, i) => (
+            <article class="offer" data-tint={o.tint} aria-labelledby={`offer-${o.id}`} data-spot data-reveal={String(i + 1)}>
+              <h4 id={`offer-${o.id}`}>{o.title}</h4>
+              <p class="offer__line">{o.line}</p>
+              <ul class="offer__items">
+                {o.items.map((item) => <li>{item}</li>)}
+              </ul>
+              <a class="link-arrow offer__cta" href={o.cta.href} data-track={o.cta.track} data-track-where={o.cta.where}>
+                {o.cta.label}
               </a>
-            </li>
+            </article>
           ))
         }
-      </ol>
-
-      <div class="presence-card__foot">
-        <a class="btn btn--ghost" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
-          {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="link-arrow" href={L('/services/#websites')}>{t({ en: 'Explore details', pt: 'Ver em detalhe' })}</a>
       </div>
-    </article>
+    </div>
   </div>
 </section>
 
 <style>
-  .work-track {
-    display: grid;
-    gap: var(--s-5);
+  .wgroup + .wgroup {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
   }
 
-  .work-tech {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
-    overflow: hidden;
-  }
-
-  .work-tech__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-6);
-    padding: var(--s-5) clamp(1.25rem, 2.5vw, 2rem);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .work-tech__title {
+  /* A labelled hairline: the group's name on the left, a note or a link on the right. */
+  .wgroup__head {
     display: flex;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
   }
 
-  .work-tech__title h3 {
-    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
-    letter-spacing: -0.025em;
+  .wgroup__head::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
 
-  .work-tech__line {
-    flex: 1 1 16rem;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-
-  .work-tech__cta {
-    margin-left: auto;
-    font-size: var(--fs-sm);
-  }
-
-  .sgroup__n {
-    color: var(--tint-ink);
-    font: 500 var(--fs-label) / 1 var(--mono);
-  }
-
-  .cap-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .cap-strip li + li {
-    border-left: 1px solid var(--line);
-  }
-
-  .cap-item {
-    display: grid;
-    align-content: start;
-    gap: var(--s-1);
-    height: 100%;
-    padding: var(--s-4) clamp(1rem, 1.8vw, 1.35rem);
-    transition: background-color var(--dur-1);
-  }
-
-  .cap-item__i {
-    margin-bottom: var(--s-1);
-    color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1 var(--mono);
-  }
-
-  .cap-item h4 {
-    font-size: 0.9375rem;
+  .wgroup__head h3 {
+    font-size: var(--fs-h4);
     font-weight: 600;
-    letter-spacing: -0.015em;
-    transition: color var(--dur-1), translate 400ms var(--ease);
+    letter-spacing: -0.02em;
   }
 
-  .cap-item p {
+  .wgroup__note,
+  .wgroup__more {
+    order: 2;
+    flex: 0 1 auto;
+    text-align: right;
+  }
+
+  .wgroup__note {
     color: var(--text-3);
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.04em;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .cap-item:hover {
-      background: rgb(255 255 255 / 0.025);
-    }
-
-    .cap-item:hover h4 {
-      color: var(--tint-ink);
-      translate: 2px 0;
-    }
+  .wgroup__more {
+    font-size: var(--fs-sm);
   }
 
   .projects {
@@ -366,10 +235,11 @@ const presenceItems = [
     display: grid;
   }
 
-  /* Non-clickable Motion Capture R&D teaser: matches ProjectCard dimensions with no interactive states. */
+  /* Motion Capture: same card, not a link. Its picture is blurred under a "Coming soon" label. */
   .pcard--teaser {
     display: flex;
     flex-direction: column;
+    height: 100%;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
@@ -378,268 +248,154 @@ const presenceItems = [
     cursor: default;
   }
 
-  .pcard--teaser .pcard__media {
+  .teaser__media {
     position: relative;
+    display: grid;
+    place-items: center;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-bottom: 1px solid var(--line);
-    background:
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.024) 0 1px, transparent 1px 44px),
-      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.024) 0 1px, transparent 1px 44px),
-      var(--sunk);
+    background: var(--sunk);
   }
 
-  .mocap-svg {
+  .teaser__art {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    filter: blur(4px) saturate(1.25);
+    opacity: 0.85;
+    scale: 1.12;
+  }
+
+  .teaser__soon {
+    position: relative;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgb(4 6 11 / 0.6);
+    color: var(--text);
+    font: 500 var(--fs-label) / 1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .pcard--teaser .pcard__body {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: clamp(1.25rem, 2.2vw, 1.75rem);
-  }
-
-  .pcard--teaser .pcard__top {
-    display: flex;
     align-items: center;
     gap: var(--s-3);
-    margin-bottom: var(--s-4);
+    padding: var(--s-4) var(--s-5);
   }
 
   .pcard--teaser .project-mark {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
     flex: none;
   }
 
-  .pcard--teaser .pcard__top .badge {
-    margin-left: auto;
+  .pcard--teaser .pcard__id {
+    flex: 1;
+    min-width: 0;
   }
 
-  .pcard--teaser h3 {
-    font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem);
-    letter-spacing: -0.025em;
+  .pcard--teaser h4 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
-  .pcard--teaser .pcard__text {
-    max-width: 34rem;
-    margin-top: var(--s-3);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-
-  .pcard--teaser .pcard__text strong {
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .pcard--teaser .pcard__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
-    margin-top: auto;
-    padding-top: var(--s-6);
+  .pcard--teaser .pcard__id p {
+    margin-top: 2px;
     color: var(--text-3);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
-  .pcard__soon {
-    color: var(--plan);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
   }
 
-  /* Track 2: Online presence */
-  .presence-card {
-    position: relative;
-    margin-top: var(--s-6);
-    padding: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
-    overflow: hidden;
+  .offer {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.2vw, 1.75rem);
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
     background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
   }
 
-  .sgroup__signal {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 2px;
-    background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint) 0%, transparent) 85%);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 1.4s var(--ease-soft) 0.1s;
+  .offer h4 {
+    color: var(--tint-ink);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
   }
 
-  .presence-card.is-lit .sgroup__signal,
-  :global(html:not([data-reveal-ready])) .sgroup__signal {
-    transform: none;
-  }
-
-  .presence-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3);
-  }
-
-  .presence-card__loc {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1 var(--mono);
-    letter-spacing: 0.04em;
-  }
-
-  .presence-card__meta .badge {
-    margin-left: auto;
-  }
-
-  .presence-card__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3) var(--s-8);
-    margin-top: var(--s-4);
-  }
-
-  .presence-card__title h3 {
-    font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.25rem);
-    letter-spacing: -0.03em;
-  }
-
-  .presence-card__title p {
-    max-width: 34rem;
+  .offer__line {
+    margin-top: var(--s-2);
     color: var(--text-2);
     font-size: var(--fs-sm);
   }
 
-  .presence-card__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-3);
-    margin-top: var(--s-6);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--line);
-  }
-
-  .pservice {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: var(--s-5);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: rgb(255 255 255 / 0.015);
-    transition: border-color var(--dur-2), background-color var(--dur-2);
-  }
-
-  .pservice__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--s-3);
-  }
-
-  .pservice__i {
-    color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1 var(--mono);
-  }
-
-  .pservice__arrow {
-    color: var(--text-3);
-    transition: color var(--dur-1), transform var(--dur-2) var(--ease);
-  }
-
-  .pservice h4 {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    transition: color var(--dur-1);
-  }
-
-  .pservice p {
-    margin-top: var(--s-2);
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pservice:hover {
-      border-color: color-mix(in oklch, var(--tint) 45%, var(--line-2));
-      background: rgb(255 255 255 / 0.035);
-    }
-
-    .pservice:hover h4 {
-      color: var(--tint-ink);
-    }
-
-    .pservice:hover .pservice__arrow {
-      color: var(--tint-ink);
-      transform: translateX(3px);
-    }
-  }
-
-  .presence-card__foot {
+  .offer__items {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-6);
-    margin-top: var(--s-6);
+    gap: var(--s-2);
+    margin-top: var(--s-5);
   }
 
-  @media (max-width: 1040px) {
-    .cap-strip {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .cap-strip li + li {
-      border-left: 0;
-    }
-
-    .cap-strip li {
-      border-top: 1px solid var(--line);
-    }
-
-    .cap-strip li:nth-child(-n + 2) {
-      border-top: 0;
-    }
-
-    .cap-strip li:nth-child(even) {
-      border-left: 1px solid var(--line);
-    }
-
-    .cap-strip li:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-      border-left: 0;
-    }
+  .offer__items li {
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
+  .offer__cta {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: var(--s-6);
+    font-size: var(--fs-sm);
+  }
+
+  /* Phones and tablets: the projects become a row you swipe, the next card peeking in. */
   @media (max-width: 900px) {
-    .projects,
-    .presence-card__grid {
+    .projects {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      /* Always leave the next card peeking in, so the row reads as one you can swipe. */
+      grid-auto-columns: 44%;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-bottom: var(--s-2);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .projects::-webkit-scrollbar {
+      display: none;
+    }
+
+    .projects > div {
+      scroll-snap-align: start;
+    }
+
+    .offers {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 560px) {
-    .cap-strip {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .cap-strip li:nth-child(even) {
-      border-left: 0;
-    }
-
-    .cap-strip li:nth-child(2) {
-      border-top: 1px solid var(--line);
-    }
-
-    .work-tech__cta {
-      margin-left: 0;
+  @media (max-width: 640px) {
+    .projects {
+      grid-auto-columns: 80%;
     }
   }
 </style>
