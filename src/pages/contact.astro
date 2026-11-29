@@ -1,7 +1,16 @@
 ---
+/**
+ * Unified Contact & Booking hub (/contact/, with /book/ redirecting to /contact/#book).
+ * Two side-by-side machined obsidian cards:
+ * - Left (#book): 1-click Google Calendar booking + hairline-ruled direct channels (email, phone, base).
+ * - Right (#message): low-friction in-page form posting to our Cloudflare Worker (POST /contact),
+ *   delivered via Cloudflare Email Routing and guarded by lazy-loaded Cloudflare Turnstile, with
+ *   a quiet email-app fallback if the visitor prefers or if the API is unreachable.
+ */
+import { LIMITS } from '../../worker/src/config';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { BOOK_HREF, BOOKING, getEnquiryTypes, getSite, SITE } from '../lib/site';
+import { BOOKING, CONTACT, getEnquiryTypes, getSite, SITE } from '../lib/site';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
@@ -9,109 +18,150 @@ const L = (href: string) => localize(href, locale);
 const site = getSite(locale);
 const enquiryTypes = getEnquiryTypes(locale);
 
-// Until the Google booking page is connected, /book/ arranges meetings by email.
-const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
+const api = (import.meta.env.PUBLIC_CONTACT_API || CONTACT.api).replace(/\/$/, '');
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || CONTACT.turnstileSiteKey;
+const liveForm = Boolean(api);
+
+if (liveForm) {
+  Astro.csp?.insertDirective(`connect-src 'self' ${new URL(api).origin}`);
+  if (siteKey) {
+    // Naming any script source replaces Astro's default 'self', so name it again.
+    Astro.csp?.insertScriptResource("'self'");
+    Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
+    Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
+  }
+}
+
+const mailSubject = encodeURIComponent(t({ en: 'Meeting request', pt: 'Pedido de reunião' }));
+const bookingHref = BOOKING.url || `mailto:${SITE.email}?subject=${mailSubject}`;
+const bookingExternal = Boolean(BOOKING.url);
 ---
 
 <Base
   title={t({ en: 'Contact', pt: 'Contacto' })}
   description={t({
-    en: 'Start a conversation with ViVia Technologies: projects, partnerships, investment or anything else. Book a meeting or write to us.',
-    pt: 'Inicie uma conversa com a ViVia Technologies: projetos, parcerias, investimento ou outro assunto. Marque uma reunião ou escreva-nos.',
+    en: 'Book a Google Meet with ViVia Technologies or send us a message directly. Projects, online presence, partnerships or anything technical.',
+    pt: 'Marque uma reunião no Google Meet com a ViVia Technologies ou envie-nos uma mensagem diretamente. Projetos, presença online, parcerias ou qualquer tema técnico.',
   })}
   breadcrumbs={[{ name: t({ en: 'Contact', pt: 'Contacto' }), path: L('/contact/') }]}
 >
-  <div class="container contact">
+  <div class="container contact" data-tint="azure">
     <header class="contact__head">
       <p class="eyebrow"><b>{t({ en: 'Contact', pt: 'Contacto' })}</b> {site.location}</p>
-      <h1>{t({ en: 'Tell us what you’re working on.', pt: 'Diga-nos em que está a trabalhar.' })}</h1>
-      <p>
+      <h1>
         {
-          t({
-            en: 'Project, partnership and investment enquiries all start here. The quickest route is a short meeting; if you’d rather write, put your message together below and send it from your own email.',
-            pt: 'Pedidos sobre projetos, parcerias e investimento começam todos aqui. O caminho mais rápido é uma breve reunião; se preferir escrever, componha a mensagem abaixo e envie-a a partir do seu email.',
-          })
+          locale === 'pt' ? (
+            <>
+              Inicie uma <span class="hl">conversa</span>.
+            </>
+          ) : (
+            <>
+              Start a <span class="hl">conversation</span>.
+            </>
+          )
         }
-      </p>
+      </h1>
     </header>
 
     <div class="contact__grid">
-      <aside class="contact__side">
-        <a class="meet" href={L(BOOK_HREF)} data-track="book_click" data-track-where="contact">
-          <span class="meet__label">{t({ en: 'Recommended', pt: 'Recomendado' })}</span>
-          <strong>{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</strong>
-          <span>
+      <section class="card card--book" id="book" aria-labelledby="book-title" data-tint="cyan" data-spot>
+        <span class="card__rim" aria-hidden="true"></span>
+        <div class="meet">
+          <div class="meet__head">
+            <h2 id="book-title">{t({ en: 'Book a meeting', pt: 'Marcar reunião' })}</h2>
+            <p class="meet__meta">
+              <span>30 min</span>
+              <span>Google Meet</span>
+              <span>{t({ en: 'Your time zone', pt: 'Seu fuso horário' })}</span>
+            </p>
+          </div>
+          <p class="meet__lead">
             {
-              bookingLive
+              bookingExternal
                 ? t({
-                    en: 'Pick a time that suits you and get a Google Meet link straight away.',
-                    pt: 'Escolha um horário que lhe convenha e receba logo um link do Google Meet.',
+                    en: 'Pick a time that suits you and receive a calendar invite with a Google Meet link right away.',
+                    pt: 'Escolha um horário que lhe convenha e receba de imediato o convite com link do Google Meet.',
                   })
                 : t({
-                    en: 'A short call over Google Meet: suggest a couple of times and we’ll send the invitation.',
-                    pt: 'Uma chamada breve no Google Meet: sugira alguns horários e enviamos o convite.',
+                    en: 'Suggest a couple of times that suit you and we’ll send a calendar invite with a Google Meet link.',
+                    pt: 'Sugira alguns horários que lhe convenham e enviamos um convite com link do Google Meet.',
                   })
             }
-          </span>
-          <span class="meet__go" aria-hidden="true">→</span>
-        </a>
+          </p>
+          <div class="meet__action">
+            <a
+              class="btn btn--primary"
+              href={bookingHref}
+              rel={bookingExternal ? 'noopener' : undefined}
+              target={bookingExternal ? '_blank' : undefined}
+              data-track={bookingExternal ? 'booking_external' : 'booking_email'}
+              data-track-where="contact"
+            >
+              {bookingExternal ? t({ en: 'Choose a time ↗', pt: 'Escolher horário ↗' }) : t({ en: 'Request a time →', pt: 'Pedir horário →' })}
+            </a>
+          </div>
+        </div>
 
-        <dl class="direct">
-          <div>
+        <dl class="direct" aria-label={t({ en: 'Direct contact details', pt: 'Contactos diretos' })}>
+          <div class="direct__row">
             <dt>Email</dt>
             <dd>
               <a href={`mailto:${SITE.email}`} data-track="contact_action" data-track-where="direct-email">{SITE.email}</a>
-              <button class="copy" type="button" data-copy={SITE.email} aria-label={t({ en: 'Copy email address', pt: 'Copiar endereço de email' })}>{t({ en: 'Copy', pt: 'Copiar' })}</button>
+              <button class="copy" type="button" data-copy={SITE.email} aria-label={t({ en: 'Copy email address', pt: 'Copiar endereço de email' })}>
+                {t({ en: 'Copy', pt: 'Copiar' })}
+              </button>
             </dd>
           </div>
-          <div>
+          <div class="direct__row">
             <dt>{t({ en: 'Phone', pt: 'Telefone' })}</dt>
             <dd>
               <a href={SITE.phoneHref} data-track="contact_action" data-track-where="direct-phone">{SITE.phone}</a>
-              <button class="copy" type="button" data-copy={SITE.phone} aria-label={t({ en: 'Copy phone number', pt: 'Copiar número de telefone' })}>{t({ en: 'Copy', pt: 'Copiar' })}</button>
+              <button class="copy" type="button" data-copy={SITE.phone} aria-label={t({ en: 'Copy phone number', pt: 'Copiar número de telefone' })}>
+                {t({ en: 'Copy', pt: 'Copiar' })}
+              </button>
             </dd>
           </div>
-          <div>
+          <div class="direct__row">
             <dt>{t({ en: 'Based in', pt: 'Baseada em' })}</dt>
-            <dd>{site.location}</dd>
+            <dd class="direct__place">
+              <span>{site.location}</span>
+              <span class="direct__tz">WET / WEST</span>
+            </dd>
           </div>
         </dl>
-      </aside>
+      </section>
 
-      <section class="composer" aria-labelledby="composer-title" data-composer data-email={SITE.email}>
-        <h2 id="composer-title">{t({ en: 'Write to us', pt: 'Escreva-nos' })}</h2>
-        <p class="composer__note">
-          {
-            t({
-              en: `Nothing is sent from this page. Your message opens in your email, addressed to ${SITE.email} and ready to send.`,
-              pt: `Nada é enviado a partir desta página. A sua mensagem abre no seu email, endereçada a ${SITE.email} e pronta a enviar.`,
-            })
-          }
-        </p>
+      <section
+        class="card card--message"
+        id="message"
+        aria-labelledby="message-title"
+        data-contact
+        data-api={api}
+        data-sitekey={siteKey}
+        data-email={SITE.email}
+        data-tint="azure"
+        data-spot
+      >
+        <span class="card__rim" aria-hidden="true"></span>
+        <h2 id="message-title">{t({ en: 'Send a message', pt: 'Enviar mensagem' })}</h2>
 
         <noscript>
-          <p class="composer__noscript">
-            {t({ en: 'Write to ', pt: 'Escreva para ' })}
+          <p class="cf__noscript">
+            {t({ en: 'Write directly to ', pt: 'Escreva diretamente para ' })}
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             {t({ en: ' or call ', pt: ' ou ligue para ' })}
-            <a href={SITE.phoneHref}>{SITE.phone}</a>.{' '}
-            {
-              t({
-                en: 'Tell us who you are, your company if you have one, and what you’d like to discuss.',
-                pt: 'Diga-nos quem é, a sua empresa se tiver uma, e o que gostaria de discutir.',
-              })
-            }
+            <a href={SITE.phoneHref}>{SITE.phone}</a>.
           </p>
         </noscript>
 
-        <div class="composer__fields">
-          <fieldset class="types">
-            <legend>{t({ en: 'What is it about?', pt: 'Sobre o que é?' })}</legend>
-            <div class="types__options">
+        <form class="cf" data-contact-form novalidate>
+          <fieldset class="topics">
+            <legend>{t({ en: 'Topic', pt: 'Assunto' })}</legend>
+            <div class="topics__grid">
               {
                 enquiryTypes.map((item, i) => (
                   <label>
-                    <input type="radio" name="type" value={item.id} checked={i === 0} />
+                    <input type="radio" name="topic" value={item.id} checked={i === 0} />
                     <span>{item.label}</span>
                   </label>
                 ))
@@ -119,45 +169,109 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
             </div>
           </fieldset>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="c-name">{t({ en: 'Name', pt: 'Nome' })}</label>
-              <input id="c-name" name="name" autocomplete="name" required aria-describedby="c-name-error" />
-              <p class="field__error" id="c-name-error" hidden>
-                {t({ en: 'Add your name so we know who to reply to.', pt: 'Indique o seu nome para sabermos a quem responder.' })}
-              </p>
-            </div>
+          <div class="cf__row">
             <div class="field">
               <label for="c-email">Email</label>
-              <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-error" />
+              <input
+                id="c-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder={t({ en: 'you@company.com', pt: 'nome@empresa.pt' })}
+                maxlength="254"
+                required
+                aria-describedby="c-email-error"
+              />
               <p class="field__error" id="c-email-error" hidden>
-                {t({ en: 'Add an email address we can reply to, like name@company.com.', pt: 'Indique um endereço de email para resposta, como nome@empresa.pt.' })}
+                {t({ en: 'Enter a valid email address so we can reply.', pt: 'Indique um email válido para podermos responder.' })}
               </p>
             </div>
-          </div>
-
-          <div class="field">
-            <label for="c-company">{t({ en: 'Company', pt: 'Empresa' })} <span>{t({ en: 'optional', pt: 'opcional' })}</span></label>
-            <input id="c-company" name="company" autocomplete="organization" />
+            <div class="field">
+              <label for="c-name">
+                {t({ en: 'Name', pt: 'Nome' })} <span>{t({ en: 'optional', pt: 'opcional' })}</span>
+              </label>
+              <input
+                id="c-name"
+                name="name"
+                autocomplete="name"
+                placeholder={t({ en: 'Your name', pt: 'O seu nome' })}
+                maxlength={LIMITS.name}
+              />
+            </div>
           </div>
 
           <div class="field">
             <label for="c-message">{t({ en: 'Message', pt: 'Mensagem' })}</label>
-            <textarea id="c-message" name="message" rows="6" required aria-describedby="c-message-hint c-message-error"></textarea>
-            <p class="field__hint" id="c-message-hint">
-              {t({ en: 'What you’re working on, what you need, and any timing that matters.', pt: 'Em que está a trabalhar, o que precisa e quaisquer prazos importantes.' })}
-            </p>
+            <textarea
+              id="c-message"
+              name="message"
+              rows="4"
+              maxlength={LIMITS.message}
+              placeholder={t({ en: 'What are you working on, and how can we help?', pt: 'Em que está a trabalhar e como podemos ajudar?' })}
+              required
+              aria-describedby="c-message-error"
+            ></textarea>
             <p class="field__error" id="c-message-error" hidden>
-              {t({ en: 'Add a few words about what you’d like to discuss.', pt: 'Escreva algumas palavras sobre o que gostaria de discutir.' })}
+              {t({ en: 'Add a short note about what you’d like to discuss.', pt: 'Escreva uma breve nota sobre o que gostaria de discutir.' })}
             </p>
           </div>
 
-          <div class="composer__actions">
-            <button class="btn btn--primary" type="button" data-send="mailto">{t({ en: 'Open in Your Email App', pt: 'Abrir na app de email' })}</button>
-            <button class="btn btn--ghost" type="button" data-send="gmail">{t({ en: 'Open in Gmail', pt: 'Abrir no Gmail' })}</button>
-            <button class="btn btn--ghost" type="button" data-send="copy">{t({ en: 'Copy Message', pt: 'Copiar mensagem' })}</button>
+          <!-- Honeypot: invisible to people, catches basic form bots. -->
+          <div class="cf__hp" aria-hidden="true">
+            <label for="c-website">Website</label>
+            <input id="c-website" name="website" tabindex="-1" autocomplete="off" />
           </div>
-          <p class="composer__status" data-status aria-live="polite"></p>
+
+          {liveForm && siteKey && <div class="cf__check" data-turnstile></div>}
+
+          <div class="cf__feedback" data-feedback role="alert" hidden>
+            <p data-feedback-text></p>
+            <div class="cf__fallback" data-fallback hidden>
+              <button class="copy" type="button" data-mailto>{t({ en: 'Open in email app', pt: 'Abrir na app de email' })}</button>
+              <button class="copy" type="button" data-copy-msg>{t({ en: 'Copy message', pt: 'Copiar mensagem' })}</button>
+            </div>
+          </div>
+
+          <div class="cf__foot">
+            <button class="btn btn--obsidian" type="submit" data-submit>
+              <span data-submit-label>{liveForm ? t({ en: 'Send message', pt: 'Enviar mensagem' }) : t({ en: 'Open in email app', pt: 'Abrir na app de email' })}</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </button>
+            {
+              liveForm && (
+                <button class="cf__alt" type="button" data-mailto>
+                  {t({ en: 'Or use your email app', pt: 'Ou usar a app de email' })}
+                </button>
+              )
+            }
+          </div>
+
+          {
+            liveForm && (
+              <p class="cf__fine">
+                {siteKey
+                  ? t({ en: 'Protected by Cloudflare Turnstile · ', pt: 'Protegido por Cloudflare Turnstile · ' })
+                  : ''}
+                <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
+              </p>
+            )
+          }
+        </form>
+
+        <div class="cf__done" data-contact-done hidden tabindex="-1">
+          <span class="cf__tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <h3>{t({ en: 'Message sent.', pt: 'Mensagem enviada.' })}</h3>
+          <p>
+            {t({ en: 'Thanks for reaching out. We’ll reply to ', pt: 'Obrigado pelo contacto. Responderemos para ' })}
+            <b data-done-email></b>.
+          </p>
+          <button class="btn btn--obsidian btn--sm" type="button" data-reset>
+            {t({ en: 'Send another', pt: 'Enviar outra' })}
+          </button>
         </div>
       </section>
     </div>
@@ -168,84 +282,169 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
 
 <style>
   .contact {
-    padding-block: calc(var(--header) + clamp(3rem, 7vw, 5.5rem)) var(--section);
+    padding-block: calc(var(--header) + clamp(2rem, 4.5vw, 3.5rem)) var(--section);
   }
 
   .contact__head {
-    max-width: 48rem;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    max-width: 44rem;
+    margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
   }
 
-  .contact__head > p:last-child {
-    max-width: 40rem;
-    margin-top: var(--s-6);
-    font-size: var(--fs-lead);
+  .contact__head h1 {
+    font-size: clamp(2.25rem, 1.45rem + 2.8vw, 3.4rem);
+    letter-spacing: -0.038em;
   }
 
   .contact__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: var(--s-8) clamp(2rem, 5vw, 4rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: var(--s-5);
+    align-items: stretch;
   }
 
-  .contact__side {
-    display: grid;
-    gap: var(--s-6);
-  }
-
-  .meet {
+  /* Machined obsidian cards, matching Work & Services. */
+  .card {
     position: relative;
-    display: grid;
-    gap: var(--s-2);
-    padding: var(--s-6);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-    transition: border-color var(--dur-2);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.375rem, 2.4vw, 2rem);
+    border: 1px solid rgb(255 255 255 / 0.085);
+    border-radius: 16px;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.085),
+      inset 0 0 0 1px rgb(255 255 255 / 0.015),
+      0 26px 64px -32px rgb(0 0 0 / 0.94),
+      0 6px 18px -10px rgb(0 0 0 / 0.7);
+    scroll-margin-top: calc(var(--header) + 1.5rem);
   }
 
-  .meet:hover {
-    border-color: var(--line-3);
+  .card--book {
+    background:
+      radial-gradient(85% 42% at 14% 0%, color-mix(in oklch, var(--cyan) 3.4%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
   }
 
-  .meet__label {
-    color: var(--text-3);
-    font: 500 0.6875rem / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .card--message {
+    background:
+      radial-gradient(85% 42% at 86% 0%, color-mix(in oklch, var(--azure) 3.8%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 36%),
+      #080a10;
   }
 
-  .meet strong {
+  .card[data-spot]::before {
+    background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.045), transparent 62%);
+  }
+
+  .card[data-spot]::after {
+    background: radial-gradient(
+      18rem circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklch, var(--tint) 32%, rgb(255 255 255 / 0.34)),
+      transparent 72%
+    );
+  }
+
+  .card__rim {
+    position: absolute;
+    inset: -1px 24px auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklch, var(--tint) 22%, rgb(255 255 255 / 0.24)) 22%,
+      rgb(255 255 255 / 0.08) 58%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .card--message .card__rim {
+    background: linear-gradient(
+      270deg,
+      transparent,
+      color-mix(in oklch, var(--tint) 22%, rgb(255 255 255 / 0.24)) 22%,
+      rgb(255 255 255 / 0.08) 58%,
+      transparent
+    );
+  }
+
+  .card h2 {
     color: var(--text);
     font-size: var(--fs-h3);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.026em;
   }
 
-  .meet__go {
-    position: absolute;
-    top: var(--s-6);
-    right: var(--s-6);
-    color: var(--text);
-    font-size: 1.25rem;
+  /* ---- Left card: 1-click meeting + hairline direct channels ---- */
+  .meet {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .meet__head {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .meet__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+    color: var(--text-3);
+    font: 500 0.71875rem / 1.4 var(--mono);
+    letter-spacing: 0.03em;
+  }
+
+  .meet__meta span + span::before {
+    content: '·';
+    margin-right: 0.65rem;
+    color: rgb(255 255 255 / 0.24);
+  }
+
+  .meet__lead {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .meet__action {
+    padding-top: var(--s-1);
   }
 
   .direct {
-    margin: 0;
-    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 1px;
+    margin: auto 0 0;
+    padding-top: var(--s-6);
   }
 
-  .direct > div {
+  .direct__row:first-child {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+  }
+
+  .direct__row:last-child {
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+
+  .direct__row {
     display: grid;
-    gap: var(--s-1);
-    padding-block: var(--s-4);
-    border-bottom: 1px solid var(--line);
+    gap: 0.3rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.075);
+    background: #05070d;
+  }
+
+  .direct__row + .direct__row {
+    margin-top: -1px;
   }
 
   .direct dt {
     color: var(--text-3);
-    font: 500 0.6875rem / 1.4 var(--mono);
+    font: 500 0.6875rem / 1.3 var(--mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -255,9 +454,10 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
+    gap: var(--s-2) var(--s-3);
     margin: 0;
     color: var(--text);
+    font-size: 0.9375rem;
   }
 
   .direct a {
@@ -269,55 +469,45 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
     color: #fff;
   }
 
-  .composer {
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  .direct__tz {
+    color: var(--text-3);
+    font: 400 0.71875rem / 1 var(--mono);
   }
 
-  .composer h2 {
-    font-size: var(--fs-h3);
+  /* ---- Right card: Low-friction in-page form ---- */
+  .cf__noscript {
+    margin-top: var(--s-4);
+    color: var(--text-2);
   }
 
-  .composer__note {
-    margin-top: var(--s-2);
-    font-size: var(--fs-sm);
-  }
-
-  .composer__noscript {
-    margin-top: var(--s-5);
+  .cf__noscript a {
     color: var(--text);
-  }
-
-  .composer__noscript a {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  /* The composer needs JavaScript to put the message together. */
-  :global(html:not(.js)) .composer__fields {
+  :global(html:not(.js)) .cf {
     display: none;
   }
 
-  .composer__fields {
+  .cf {
     display: grid;
-    gap: var(--s-5);
-    margin-top: var(--s-6);
+    gap: var(--s-4);
+    margin-top: var(--s-5);
   }
 
-  .types {
+  .topics {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .types legend,
+  .topics legend,
   .field label {
     display: block;
-    margin-bottom: var(--s-2);
-    color: var(--text);
-    font-size: var(--fs-sm);
+    margin-bottom: 0.4375rem;
+    color: var(--text-2);
+    font-size: 0.8125rem;
     font-weight: 500;
   }
 
@@ -326,123 +516,258 @@ const bookingLive = Boolean(BOOKING.url || BOOKING.embedUrl);
     font-weight: 400;
   }
 
-  .types__options {
+  .topics__grid {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2);
+    gap: 0.4375rem;
   }
 
-  .types label {
+  .topics label {
     position: relative;
   }
 
-  .types input {
+  .topics input {
     position: absolute;
-    opacity: 0;
     inset: 0;
     margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
-  .types span {
+  .topics span {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
-    padding: 0 var(--s-4);
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
+    min-height: 36px;
+    padding: 0 0.8125rem;
+    border: 1px solid rgb(255 255 255 / 0.085);
+    border-radius: 8px;
+    background: #05070d;
+    color: var(--text-3);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1), box-shadow var(--dur-1);
+  }
+
+  .topics label:hover span {
+    border-color: rgb(255 255 255 / 0.16);
     color: var(--text-2);
-    font-size: var(--fs-sm);
-    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1);
   }
 
-  .types input:checked + span {
-    border-color: rgb(255 255 255 / 0.5);
-    background: rgb(255 255 255 / 0.08);
-    color: var(--text);
+  .topics input:checked + span {
+    border-color: rgb(255 255 255 / 0.2);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.04) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    color: #fff;
   }
 
-  .types input:focus-visible + span {
+  .topics input:focus-visible + span {
     outline: 2px solid rgb(255 255 255 / 0.85);
     outline-offset: 2px;
   }
 
-  .field-row {
+  .cf__row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-5);
+    gap: var(--s-4);
   }
 
   .field input,
   .field textarea {
     width: 100%;
-    min-height: 46px;
-    padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-s);
-    background: #070a11;
+    min-height: 44px;
+    padding: 0.6875rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.095);
+    border-radius: 9px;
+    background: #05070d;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.55);
     color: var(--text);
+    font-size: 0.9375rem;
     line-height: 1.5;
-    transition: border-color var(--dur-1);
+    transition: border-color var(--dur-1), background-color var(--dur-1);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: color-mix(in oklch, var(--text-3) 72%, transparent);
   }
 
   .field textarea {
     resize: vertical;
+    min-height: 7.25rem;
   }
 
   .field input:hover,
   .field textarea:hover {
-    border-color: var(--line-3);
+    border-color: rgb(255 255 255 / 0.17);
   }
 
   .field input:focus,
   .field textarea:focus {
-    border-color: rgb(255 255 255 / 0.6);
+    border-color: rgb(255 255 255 / 0.38);
+    background: #070a12;
     outline: none;
   }
 
   .field [aria-invalid='true'] {
-    border-color: #ff8a8a;
+    border-color: #e07b7b;
   }
 
-  .field__hint,
   .field__error {
-    margin-top: var(--s-2);
+    margin-top: 0.375rem;
+    color: #f29b9b;
+    font-size: 0.8125rem;
+  }
+
+  .cf__hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cf__check:empty {
+    display: none;
+  }
+
+  .cf__feedback {
+    display: grid;
+    gap: var(--s-3);
+    padding: 0.75rem 0.9375rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 9px;
+    background: #05070d;
+    color: #f2a2a2;
     font-size: var(--fs-sm);
   }
 
-  .field__hint {
-    color: var(--text-3);
-  }
-
-  .field__error {
-    color: #ff9a9a;
-  }
-
-  .composer__actions {
+  .cf__fallback {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-3);
+    gap: var(--s-2);
   }
 
-  .composer__status {
-    min-height: 1.5em;
-    color: var(--text-2);
+  .cf__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding-top: var(--s-1);
+  }
+
+  .btn--obsidian {
+    border-color: rgb(255 255 255 / 0.16);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.035) 100%);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.15),
+      0 4px 14px -4px rgb(0 0 0 / 0.8);
+  }
+
+  .btn--obsidian:hover {
+    border-color: rgb(255 255 255 / 0.28);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.15) 0%, rgb(255 255 255 / 0.065) 100%);
+  }
+
+  .btn--obsidian[aria-busy='true'] {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .cf__alt {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--text-3);
     font-size: var(--fs-sm);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.16);
+    text-underline-offset: 4px;
+    transition: color var(--dur-1), text-decoration-color var(--dur-1);
+  }
+
+  .cf__alt:hover {
+    color: var(--text);
+    text-decoration-color: rgb(255 255 255 / 0.45);
+  }
+
+  .cf__fine {
+    color: var(--text-3);
+    font-size: 0.75rem;
+  }
+
+  .cf__fine a {
+    color: var(--text-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Confirmation state */
+  .cf__done {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: var(--s-4);
+    flex: 1;
+    padding-block: var(--s-8);
+  }
+
+  .cf__done:focus {
+    outline: none;
+  }
+
+  .cf__tick {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid color-mix(in oklch, var(--ok) 45%, transparent);
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--ok) 10%, transparent);
+    color: var(--ok);
+  }
+
+  .cf__tick svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .cf__done h3 {
+    color: var(--text);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .cf__done p {
+    color: var(--text-2);
+  }
+
+  .cf__done b {
+    color: var(--text);
+    font-weight: 500;
   }
 
   @media (max-width: 900px) {
     .contact__grid {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .direct {
+      padding-top: var(--s-5);
+    }
   }
 
   @media (max-width: 560px) {
-    .field-row {
+    .cf__row {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .composer__actions .btn {
+    .direct dd {
+      font-size: 0.84375rem;
+    }
+
+    .meet__action .btn,
+    .cf__foot .btn {
       width: 100%;
     }
   }

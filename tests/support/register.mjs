@@ -8,6 +8,9 @@ const IMAGE = /\.(jpe?g|png|webp|avif|gif|svg)$/;
 
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === 'cloudflare:email') {
+      return { url: 'virtual:cloudflare-email', shortCircuit: true };
+    }
     if (IMAGE.test(specifier)) {
       return { url: `${new URL(specifier, context.parentURL).href}?image`, shortCircuit: true };
     }
@@ -18,6 +21,13 @@ registerHooks({
     return next(specifier, context);
   },
   load(url, context, next) {
+    if (url === 'virtual:cloudflare-email') {
+      return {
+        format: 'module',
+        shortCircuit: true,
+        source: 'export class EmailMessage { constructor(from, to, raw) { this.from = from; this.to = to; this.raw = raw; } }',
+      };
+    }
     if (url.endsWith('?image')) {
       const path = fileURLToPath(url.slice(0, -'?image'.length));
       const meta = { src: path, fsPath: path, width: 1920, height: 1080, format: 'jpg' };

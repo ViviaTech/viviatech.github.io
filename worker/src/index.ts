@@ -1,24 +1,33 @@
 /**
- * ViVia's booking API, a Cloudflare Worker. The site (static, on GitHub Pages) calls it; it holds
- * the Google credentials, so they never reach a browser.
+ * ViVia's contact & booking API, a Cloudflare Worker. The static site calls it:
  *
- *   GET  /slots  the bookable times for the next few weeks (cached for a minute; ?fresh=1 skips
- *                the cache, which the site uses after a time turned out to be taken)
- *   POST /book   books one: checks it is still free, creates the event with a Google Meet link,
- *                and has Google email the invitation to the visitor
+ *   POST /contact  delivers a contact form message via Cloudflare Email Routing (send_email binding)
+ *                  to CONTACT_TO, with Reply-To set to the visitor's email
+ *   GET  /slots    the bookable times for the next few weeks (cached for a minute; ?fresh=1 skips
+ *                  the cache, which the site uses after a time turned out to be taken)
+ *   POST /book     books one: checks it is still free, creates the event with a Google Meet link,
+ *                  and has Google email the invitation to the visitor
  *
  * Double bookings are guarded twice: the slot is re-checked against the calendar just before the
  * event is made, and after it is made any overlapping booking created first wins (the later one
  * is removed before anyone is invited).
  */
+import { EmailMessage } from 'cloudflare:email';
 import { LIMITS, SCHEDULE, TOPICS } from './config';
+import { buildContactMime } from './email';
 import { busyBetween, deleteEvent, eventsBetween, GoogleError, insertEvent, patchEvent, type CalendarEvent, type GoogleEnv } from './google';
 import { candidateSlots, freeSlots, type Interval } from './slots';
 
 export interface Env extends GoogleEnv {
   /** Comma-separated origins allowed to call the API, e.g. "https://viviatechnologies.com". */
   ALLOWED_ORIGINS: string;
-  /** Cloudflare Turnstile secret. Bookings are refused without it unless ALLOW_NO_TURNSTILE is "1". */
+  /** Cloudflare Email Routing send_email binding for POST /contact. */
+  CONTACT_MAIL?: SendEmail;
+  /** Verified Cloudflare Email Routing destination address (stored as a Worker secret). */
+  CONTACT_TO?: string;
+  /** Sender address on the Email Routing domain, e.g. "contact@viviatechnologies.com". */
+  CONTACT_FROM?: string;
+  /** Cloudflare Turnstile secret. Submissions are refused without it unless ALLOW_NO_TURNSTILE is "1". */
   TURNSTILE_SECRET?: string;
   /** For local development only. */
   ALLOW_NO_TURNSTILE?: string;
@@ -55,12 +64,16 @@ export default {
     }
 
     try {
+      if (url.pathname === '/contact' && request.method === 'POST') {
+        const [status, data] = await contact(request, env);
+        return json(status, data);
+      }
       if (url.pathname === '/slots' && request.method === 'GET') return json(200, JSON.parse(await slots(env, url.searchParams.has('fresh'))));
       if (url.pathname === '/book' && request.method === 'POST') {
         const [status, data] = await book(request, env);
         return json(status, data);
       }
-      if (url.pathname === '/') return json(200, { service: 'vivia-booking', ok: true });
+      if (url.pathname === '/') return json(200, { service: 'vivia-api', ok: true });
       return json(404, { error: 'not-found' });
     } catch (error) {
       console.error(error instanceof GoogleError ? error.message : error);
@@ -86,6 +99,16 @@ async function slots(env: Env, fresh: boolean): Promise<string> {
   return body;
 }
 
+interface ContactRequest {
+  name?: string;
+  email: string;
+  topic: string;
+  message: string;
+  token?: string;
+  /** Honeypot: a field people never see. */
+  website?: string;
+}
+
 interface BookingRequest {
   start: string;
   name: string;
@@ -100,6 +123,51 @@ interface BookingRequest {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
+async function contact(request: Request, env: Env): Promise<[number, unknown]> {
+  if (Number(request.headers.get('Content-Length') ?? 0) > 8192) return [413, { error: 'too-large' }];
+  let input: ContactRequest;
+  try {
+    input = (await request.json()) as ContactRequest;
+  } catch {
+    return [400, { error: 'invalid', field: 'body' }];
+  }
+
+  const name = clean(input.name, LIMITS.name);
+  const email = clean(input.email, 254).toLowerCase();
+  const message = clean(input.message, LIMITS.message);
+  const topic = TOPICS[input.topic] ? input.topic : '';
+  if (input.website) return [400, { error: 'invalid', field: 'website' }];
+  if (!EMAIL.test(email)) return [400, { error: 'invalid', field: 'email' }];
+  if (!topic) return [400, { error: 'invalid', field: 'topic' }];
+  if (!message) return [400, { error: 'invalid', field: 'message' }];
+
+  if (env.TURNSTILE_SECRET) {
+    if (!(await humanCheck(env.TURNSTILE_SECRET, input.token, request.headers.get('CF-Connecting-IP')))) return [403, { error: 'challenge' }];
+  } else if (env.ALLOW_NO_TURNSTILE !== '1') {
+    console.error('TURNSTILE_SECRET is not set: refusing contact messages');
+    return [503, { error: 'unavailable' }];
+  }
+
+  const to = clean(env.CONTACT_TO, 254);
+  const from = clean(env.CONTACT_FROM || 'contact@viviatechnologies.com', 254);
+  if (!env.CONTACT_MAIL || !EMAIL.test(to)) {
+    console.error('CONTACT_MAIL binding or CONTACT_TO secret is not configured');
+    return [503, { error: 'unavailable' }];
+  }
+
+  const raw = buildContactMime({
+    from,
+    to,
+    replyToEmail: email,
+    replyToName: name || undefined,
+    topicLabel: TOPICS[topic],
+    message,
+  });
+
+  await env.CONTACT_MAIL.send(new EmailMessage(from, to, raw));
+  return [200, { ok: true }];
+}
 
 async function book(request: Request, env: Env): Promise<[number, unknown]> {
   if (Number(request.headers.get('Content-Length') ?? 0) > 8192) return [413, { error: 'too-large' }];

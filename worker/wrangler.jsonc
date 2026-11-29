@@ -1,20 +1,30 @@
-// ViVia's booking API (see ../README.md, "Book a Meeting"). Deploy from this folder:
+// ViVia's contact & booking API (Cloudflare Worker). Deploy from this folder:
 //   npx wrangler deploy
-// Secrets are set once with `npx wrangler secret put <NAME>`: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-// GOOGLE_REFRESH_TOKEN and TURNSTILE_SECRET. They never go in this file or in git.
+//
+// Contact form secrets (set once with `npx wrangler secret put <NAME>`):
+//   CONTACT_TO         Verified Cloudflare Email Routing destination inbox (never commit it)
+//   TURNSTILE_SECRET   Cloudflare Turnstile secret key
+//
+// Optional booking secrets (for native /slots + /book calendar flow, see ../book_setup.md):
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "vivia-booking",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "api.viviatechnologies.com", "custom_domain": true }
+  ],
+  "send_email": [
+    { "name": "CONTACT_MAIL" }
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "https://viviatechnologies.com,https://www.viviatechnologies.com",
+    "CONTACT_FROM": "contact@viviatechnologies.com",
     // "primary" is the calendar of the Google account that authorised the token.
     "CALENDAR_ID": "primary",
     // Other calendars that account can see whose busy times should also block slots (comma-separated).
     "BUSY_CALENDARS": ""
   }
-  // Optional: serve it from your own domain instead of *.workers.dev.
-  // "routes": [{ "pattern": "booking.viviatechnologies.com", "custom_domain": true }]
 }

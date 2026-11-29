@@ -38,10 +38,21 @@ export const NAV = [
   { label: 'Journal', pt: 'Diário', href: '/#journal' },
 ] as const;
 
-export const BOOK_HREF = '/book/';
+export const BOOK_HREF = '/contact/#book';
 
 /** Social profiles shown in the footer. Add one here and it appears everywhere. */
 export const SOCIAL = [{ label: 'GitHub', href: SITE.github }] as const;
+
+/**
+ * In-page contact form on /contact/. Submits to our Cloudflare Worker (worker/, POST /contact),
+ * which delivers straight to our inbox via Cloudflare Email Routing and protects against bots with
+ * Cloudflare Turnstile. Leave `api` empty to fall back to the visitor's own email app.
+ * Note: ONLY the public Turnstile site key goes here; the secret key lives in Wrangler secrets.
+ */
+export const CONTACT: { api: string; turnstileSiteKey: string } = {
+  api: 'https://api.viviatechnologies.com',
+  turnstileSiteKey: '0x4AAAAAAGYlFJSW_K2Z-yAz',
+};
 
 /**
  * Booking a meeting. /book/ uses the first of these that is set:

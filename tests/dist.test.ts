@@ -70,7 +70,7 @@ test('every page can reach home, the main navigation and booking', () => {
     const pt = route(f).startsWith('/pt/');
     assert.match(page, pt ? /<nav[^>]*aria-label="Principal"/ : /<nav[^>]*aria-label="Main"/, `${route(f)}: main navigation`);
     assert.match(page, pt ? /href="\/pt\/"/ : /href="\/"/, `${route(f)}: a link home`);
-    assert.match(page, pt ? /href="\/pt\/book\/"/ : /href="\/book\/"/, `${route(f)}: a Book a Meeting link`);
+    assert.match(page, pt ? /href="\/pt\/contact\/#book"/ : /href="\/contact\/#book"/, `${route(f)}: a Book a Meeting link`);
   }
 });
 
@@ -91,7 +91,8 @@ test('the content security policy covers every inline script and style', () => {
       assert.ok(policy.includes(sha(body)), `${route(f)}: inline style is hashed (${body.slice(0, 40)}…)`);
     }
     const framed = policy.includes('frame-src');
-    if (framed) assert.ok(['/book/', '/git-visualizer/'].includes(base), `${route(f)}: only booking and the Git Visualizer demo may frame anything`);
+    if (framed) assert.ok(['/contact/', '/git-visualizer/'].includes(base), `${route(f)}: only contact (Turnstile) and the Git Visualizer demo may frame anything`);
+    if (base === '/contact/' && framed) assert.match(policy, /frame-src https:\/\/challenges\.cloudflare\.com(;|\s*$)/, 'contact may only frame Cloudflare Turnstile');
     if (base === '/git-visualizer/') assert.match(policy, /frame-src 'self'(;|\s*$)/, 'the demo frame is limited to this site');
   }
 });

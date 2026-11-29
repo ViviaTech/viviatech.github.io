@@ -187,3 +187,76 @@ test('refuses to book without Turnstile unless told it is local development', as
   assert.equal((await worker.fetch(booking(), bare)).status, 503);
   assert.equal((await worker.fetch(booking(), { ...bare, ALLOW_NO_TURNSTILE: '1' })).status, 200);
 });
+
+// ── Contact form (Cloudflare Email Routing send_email) ───────────────────────────────────────
+
+const contactReq = (over: Record<string, unknown> = {}, init: RequestInit & { origin?: string | null } = {}) =>
+  request('/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: 'Joao@Example.pt',
+      name: 'João Silva',
+      topic: 'project',
+      message: 'Olá ViVia, precisamos de um protótipo.',
+      token: 'human',
+      ...over,
+    }),
+    ...init,
+  });
+
+test('delivers a contact message via Cloudflare Email Routing with Reply-To and UTF-8', async () => {
+  useGoogle();
+  const sent: { from: string; to: string; raw: string }[] = [];
+  const mailEnv: Env = {
+    ...env,
+    CONTACT_FROM: 'contact@viviatechnologies.com',
+    CONTACT_TO: 'inbox@example.com',
+    CONTACT_MAIL: {
+      send: async (msg) => {
+        sent.push(msg as unknown as { from: string; to: string; raw: string });
+      },
+    },
+  };
+
+  const response = await worker.fetch(contactReq(), mailEnv);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].from, 'contact@viviatechnologies.com');
+  assert.equal(sent[0].to, 'inbox@example.com');
+  assert.match(sent[0].raw, /Reply-To: =\?UTF-8\?B\?.*\?= <joao@example\.pt>\r\n/);
+  assert.match(sent[0].raw, /Content-Type: text\/plain; charset=utf-8\r\n/);
+  const bodyB64 = sent[0].raw.split('\r\n\r\n')[1].replace(/\r\n/g, '');
+  const decoded = Buffer.from(bodyB64, 'base64').toString('utf8');
+  assert.match(decoded, /Olá ViVia, precisamos de um protótipo\./);
+  assert.match(decoded, /Topic: A project/);
+
+  // Name is optional; email + topic + message still succeed.
+  const nameless = await worker.fetch(contactReq({ name: '' }), mailEnv);
+  assert.equal(nameless.status, 200);
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].raw, /Reply-To: joao@example\.pt\r\n/);
+});
+
+test('contact endpoint validates fields, honeypot, origin, Turnstile, and binding config', async () => {
+  useGoogle();
+  const mailEnv: Env = {
+    ...env,
+    CONTACT_TO: 'inbox@example.com',
+    CONTACT_MAIL: { send: async () => {} },
+  };
+
+  assert.equal((await worker.fetch(contactReq({}, { origin: 'https://evil.example' }), mailEnv)).status, 403);
+  assert.equal((await worker.fetch(contactReq({ token: 'bot' }), mailEnv)).status, 403);
+  assert.equal((await worker.fetch(contactReq({ email: 'bad-email' }), mailEnv)).status, 400);
+  assert.equal((await worker.fetch(contactReq({ topic: 'unknown' }), mailEnv)).status, 400);
+  assert.equal((await worker.fetch(contactReq({ message: '   ' }), mailEnv)).status, 400);
+  assert.equal((await worker.fetch(contactReq({ website: 'spam.example' }), mailEnv)).status, 400);
+
+  // Missing CONTACT_MAIL or CONTACT_TO returns 503.
+  assert.equal((await worker.fetch(contactReq(), env)).status, 503);
+  const { TURNSTILE_SECRET: _, ...noTs } = mailEnv;
+  assert.equal((await worker.fetch(contactReq(), noTs)).status, 503);
+  assert.equal((await worker.fetch(contactReq(), { ...noTs, ALLOW_NO_TURNSTILE: '1' })).status, 200);
+});

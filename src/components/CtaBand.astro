@@ -46,7 +46,7 @@ const {
   gradient = board,
   types = true,
   primary = { label: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), href: BOOK_HREF, track: 'book_click' },
-  secondary = { label: t({ en: 'Contact ViVia', pt: 'Contactar a ViVia' }), href: '/contact/' },
+  secondary = { label: t({ en: 'Contact ViVia', pt: 'Contactar a ViVia' }), href: '/contact/#message' },
   extra = [],
 } = Astro.props;
 // The closing word carries the highlight: the page's hue, or the brand gradient on the homepage,
@@ -90,7 +90,7 @@ const lead = words.join(' ');
             <ul>
               {enquiryTypes.map((item) => (
                 <li>
-                  <a href={L(`/contact/?type=${item.id}`)}>{item.label}</a>
+                  <a href={L(`/contact/?type=${item.id}#message`)}>{item.label}</a>
                 </li>
               ))}
             </ul>

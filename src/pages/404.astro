@@ -1,6 +1,7 @@
 ---
 import Circuit from '../components/Circuit.astro';
 import Base from '../layouts/Base.astro';
+import { BOOK_HREF } from '../lib/site';
 ---
 
 <Base title="Page not found" description="This page doesn't exist." noindex>
@@ -13,7 +14,7 @@ import Base from '../layouts/Base.astro';
         <p>The page you're after isn't here. It may have moved, or the link may be wrong.</p>
         <div class="lost__actions">
           <a class="btn btn--primary" href="/">Back to ViVia</a>
-          <a class="btn btn--ghost" href="/book/" data-track="book_click" data-track-where="404">Book a Meeting</a>
+          <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="404">Book a Meeting</a>
           <a class="link-arrow" href="/journal/">Read the Journal</a>
         </div>
       </div>

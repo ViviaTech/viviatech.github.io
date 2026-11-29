@@ -11,7 +11,7 @@ import { COLS, NETS, PRESETS } from '../src/lib/lab.ts';
 import { LOOKS } from '../src/data/projects/atomplasma-looks.ts';
 import { contrast, liftForDark, paletteOf } from '../src/lib/palette.ts';
 import { PROJECTS } from '../src/lib/projects.ts';
-import { ANALYTICS, BOOKING, EMBED_PREFIX, NAV, BOOK_HREF } from '../src/lib/site.ts';
+import { ANALYTICS, BOOKING, CONTACT, EMBED_PREFIX, NAV, BOOK_HREF } from '../src/lib/site.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 
@@ -84,12 +84,16 @@ test('palette accents read on the dark surfaces', async () => {
   }
 });
 
-test('booking links are usable when set', () => {
+test('booking and contact links are usable when set', () => {
   if (BOOKING.embedUrl) assert.ok(BOOKING.embedUrl.startsWith(EMBED_PREFIX), 'embedUrl must be the iframe src, not a short link');
   if (BOOKING.url) assert.ok(BOOKING.url.startsWith('https://'), 'url must be https');
   if (BOOKING.api) {
-    assert.ok(/^https:\/\/[^/]+$/.test(BOOKING.api), 'api must be the Worker origin: https, no path or trailing slash');
+    assert.ok(/^https:\/\/[^/]+$/.test(BOOKING.api), 'booking api must be the Worker origin: https, no path or trailing slash');
     assert.ok(BOOKING.turnstileSiteKey, 'the booking flow needs a Turnstile site key too');
+  }
+  if (CONTACT.api) {
+    assert.ok(/^https:\/\/[^/]+$/.test(CONTACT.api), 'contact api must be the Worker origin: https, no path or trailing slash');
+    assert.ok(CONTACT.turnstileSiteKey, 'the contact form needs a Turnstile site key too');
   }
   if (ANALYTICS.websiteId) assert.ok(ANALYTICS.host.startsWith('https://'), 'analytics host must be https');
 });
@@ -99,7 +103,7 @@ test('navigation follows the brief', () => {
     NAV.map((n) => n.label),
     ['Home', 'About Us', 'Work & Services', 'Contact', 'Journal'],
   );
-  assert.equal(BOOK_HREF, '/book/');
+  assert.equal(BOOK_HREF, '/contact/#book');
 });
 
 test('the concept graph only turns at 45°', () => {

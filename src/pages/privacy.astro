@@ -1,16 +1,17 @@
 ---
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { ANALYTICS, BOOKING, getSite, SITE } from '../lib/site';
+import { ANALYTICS, BOOKING, CONTACT, getSite, SITE } from '../lib/site';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
 const site = getSite(locale);
-const UPDATED = t({ en: '28 November 2026', pt: '28 de novembro de 2026' });
+const UPDATED = t({ en: '29 November 2026', pt: '29 de novembro de 2026' });
 const analyticsOn = Boolean(ANALYTICS.websiteId);
 const bookingLive = Boolean(BOOKING.api);
 const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
+const contactLive = Boolean(CONTACT.api);
 ---
 
 <Base
@@ -98,10 +99,15 @@ const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
       <h2>{t({ en: 'Contacting us', pt: 'Contactar-nos' })}</h2>
       <p>
         {
-          t({
-            en: 'Nothing is sent from the contact page itself: it puts your message together and opens it in your own email (or copies it), so you decide when to send it. We use what you send us only to reply and to follow up on your enquiry, and delete it when it’s no longer needed.',
-            pt: 'Nada é enviado diretamente a partir da página de contacto: esta apenas compõe a mensagem e abre-a no seu próprio email (ou copia-a), pelo que decide quando a enviar. Usamos o que nos envia apenas para responder e dar seguimento ao seu pedido, e apagamo-lo quando deixar de ser necessário.',
-          })
+          contactLive
+            ? t({
+                en: 'When you send a message from the contact page, the details you enter (your email, your name if you give one, the topic and your message) go through our Cloudflare Worker and are delivered directly to our inbox via Cloudflare Email Routing. Cloudflare Turnstile checks that submissions come from a person; it loads only once you start using the form, and Cloudflare’s privacy policy applies to it. Nothing is stored in a database, and we use your message only to reply and follow up on your enquiry.',
+                pt: 'Quando envia uma mensagem através da página de contacto, os dados que introduz (email, nome se indicar, assunto e mensagem) passam pelo nosso Cloudflare Worker e são entregues diretamente na nossa caixa de entrada via Cloudflare Email Routing. O Cloudflare Turnstile verifica se o envio provém de uma pessoa; só carrega quando começa a usar o formulário, aplicando-se a política de privacidade da Cloudflare. Nada é guardado numa base de dados e usamos a sua mensagem apenas para responder e dar seguimento ao seu pedido.',
+              })
+            : t({
+                en: 'Nothing is sent from the contact page itself: it puts your message together and opens it in your own email (or copies it), so you decide when to send it. We use what you send us only to reply and to follow up on your enquiry, and delete it when it’s no longer needed.',
+                pt: 'Nada é enviado diretamente a partir da página de contacto: esta apenas compõe a mensagem e abre-a no seu próprio email (ou copia-a), pelo que decide quando a enviar. Usamos o que nos envia apenas para responder e dar seguimento ao seu pedido, e apagamo-lo quando deixar de ser necessário.',
+              })
         }
       </p>
 

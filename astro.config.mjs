@@ -23,8 +23,10 @@ export default defineConfig({
   i18n: { defaultLocale: 'en', locales: ['en', 'pt'], routing: { prefixDefaultLocale: false } },
   // Shiki colours code with inline styles, which the CSP blocks. Code blocks stay plain.
   markdown: { syntaxHighlight: false },
-  // Journal posts retired in the 2026 refactor. Their links were shared, so they land somewhere useful.
+  // Retired routes & unified contact hub redirects so shared links always land cleanly.
   redirects: {
+    '/book/': '/contact/#book',
+    '/pt/book/': '/pt/contact/#book',
     '/journal/meet-the-team/': '/#about',
     '/journal/quietly-powerful/': '/journal/',
     '/journal/tools-we-take/': '/journal/',
