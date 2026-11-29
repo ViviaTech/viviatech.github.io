@@ -1,11 +1,14 @@
 ---
 /**
- * Work & Services on the homepage, the site's main point, in two plain rows:
- * 1. Our projects: small tiles for what we've shipped (free, source on GitHub), plus the
- *    motion-capture hardware blurred under "Coming soon" (never named beyond "Motion Capture").
- * 2. Work with us: the two kinds of work we take on. Each panel says who it's for, lists what's in
- *    it with one line each, and ends in one action and a link to the details on /services/.
- *    Up to 900px wide the two panels share one card with a switch on top (scripts/offer-tabs.ts).
+ * Work & Services on the homepage, built as two side-by-side pillars so neither desktop nor mobile
+ * turns into a long vertical scroll:
+ * 1. Technology (cyan/azure): engineering capabilities directly connected to Our projects (shipped
+ *    software plus the blurred Motion Capture hardware R&D teaser) inside one unified showcase.
+ * 2. Online presence (pink/violet): its own standalone pillar for local businesses in Lisbon, with
+ *    a live interactive illustration stage (ServiceVisual) driven by its three services.
+ *
+ * Up to 960px wide, the two pillars share one card with a gliding two-way switch on top
+ * (scripts/offer-tabs.ts). Full service breakdowns live on /services/.
  */
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
@@ -13,6 +16,7 @@ import { getProjects } from '../lib/projects';
 import { BOOK_HREF } from '../lib/site';
 import { uid } from '../lib/uid';
 import ProjectCard from './ProjectCard.astro';
+import ServiceVisual from './ServiceVisual.astro';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
@@ -21,72 +25,73 @@ const { tech: TECH, presence: PRESENCE } = getServices(locale);
 const projects = getProjects(locale);
 const mocapId = uid('mocap');
 
-const offers = [
+const techCapabilities = [
   {
-    id: 'tech',
-    tint: 'cyan',
-    title: TECH.title,
-    line: TECH.line,
-    items: [
-      {
-        name: t({ en: 'Software development', pt: 'Desenvolvimento de software' }),
-        line: t({ en: 'Apps, tools and extensions', pt: 'Aplicações, ferramentas e extensões' }),
-      },
-      {
-        name: t({ en: 'Hardware & prototyping', pt: 'Hardware e prototipagem' }),
-        line: t({ en: 'Devices, from concept to working prototype', pt: 'Dispositivos, do conceito ao protótipo funcional' }),
-      },
-      {
-        name: t({ en: 'Technology consultancy', pt: 'Consultoria tecnológica' }),
-        line: t({ en: 'Architecture, stack and what it costs to run', pt: 'Arquitetura, stack e quanto custa manter' }),
-      },
-      {
-        name: t({ en: 'Custom solutions', pt: 'Soluções à medida' }),
-        line: t({ en: 'Built around the way you already work', pt: 'Feitas à medida da forma como já trabalha' }),
-      },
-      {
-        name: t({ en: 'R&D & proof of concept', pt: 'I&D e prova de conceito' }),
-        line: t({ en: 'Evidence an idea works before a full build', pt: 'Provas de que a ideia funciona antes de a construir' }),
-      },
-    ],
-    cta: { label: t({ en: 'Discuss a build', pt: 'Discutir um projeto' }), href: L(BOOK_HREF), track: 'book_click', where: 'services-tech' },
-    details: L('/services/#technology'),
+    id: 'software',
+    name: t({ en: 'Software development', pt: 'Desenvolvimento de software' }),
+    line: t({ en: 'Apps, tools and extensions', pt: 'Aplicações, ferramentas e extensões' }),
+    icon: 'M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10',
   },
   {
-    id: 'presence',
-    tint: 'pink',
-    title: PRESENCE.title,
+    id: 'hardware',
+    name: t({ en: 'Hardware & prototyping', pt: 'Hardware e prototipagem' }),
+    line: t({ en: 'Devices, from concept to working prototype', pt: 'Dispositivos, do conceito ao protótipo funcional' }),
+    icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  },
+  {
+    id: 'consultancy',
+    name: t({ en: 'Technology consultancy', pt: 'Consultoria tecnológica' }),
+    line: t({ en: 'Architecture, stack and what it costs to run', pt: 'Arquitetura, stack e quanto custa manter' }),
+    icon: 'M12 4.5a2 2 0 1 0 0 .01M5.5 18a2 2 0 1 0 0 .01M18.5 18a2 2 0 1 0 0 .01M11 6.4L6.7 16.2M13 6.4l4.3 9.8M7.5 18h9',
+  },
+  {
+    id: 'custom',
+    name: t({ en: 'Custom solutions', pt: 'Soluções à medida' }),
+    line: t({ en: 'Built around the way you already work', pt: 'Feitas à medida da forma como já trabalha' }),
+    icon: 'M4 8h5M13 8h7M9 5v6M4 16h10M18 16h2M14 13v6',
+  },
+  {
+    id: 'rd',
+    name: t({ en: 'R&D & proof of concept', pt: 'I&D e prova de conceito' }),
+    line: t({ en: 'Evidence an idea works before a full build', pt: 'Provas de que a ideia funciona antes de a construir' }),
+    icon: 'M3 12h4l2.5-6 4 12 2.5-6H21',
+  },
+] as const;
+
+const presenceItems = [
+  {
+    id: 'websites' as const,
+    name: t({ en: 'Websites', pt: 'Sites' }),
     line: t({
-      en: 'For local businesses in Lisbon that want to be found and contacted.',
-      pt: 'Para negócios locais em Lisboa que querem ser encontrados e contactados.',
+      en: 'Fast, phone-first sites that turn visits into calls and quote requests',
+      pt: 'Sites rápidos, pensados para telemóvel, que geram chamadas e pedidos de orçamento',
     }),
-    items: [
-      {
-        name: t({ en: 'Websites', pt: 'Sites' }),
-        line: t({
-          en: 'Fast, phone-first sites that turn visits into calls and quote requests',
-          pt: 'Sites rápidos, pensados para telemóvel, que geram chamadas e pedidos de orçamento',
-        }),
-      },
-      {
-        name: t({ en: 'Short-form video', pt: 'Vídeo curto' }),
-        line: t({
-          en: 'Reels, TikToks and Shorts: planned, filmed or edited, ready to post',
-          pt: 'Reels, TikToks e Shorts: planeados, filmados ou editados, prontos a publicar',
-        }),
-      },
-      {
-        name: t({ en: 'Google Business Profile', pt: 'Perfil Google' }),
-        line: t({
-          en: 'The right hours, photos and one-tap directions for people nearby',
-          pt: 'Horários, fotos e direções num toque, certos, para quem está por perto',
-        }),
-      },
-    ],
-    cta: { label: t({ en: 'Start a project', pt: 'Começar um projeto' }), href: L('/contact/?type=presence'), track: 'contact_action', where: 'services' },
-    details: L('/services/#websites'),
+    icon: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 17.5h2',
+  },
+  {
+    id: 'video' as const,
+    name: t({ en: 'Short-form video', pt: 'Vídeo curto' }),
+    line: t({
+      en: 'Reels, TikToks and Shorts: planned, filmed or edited, ready to post',
+      pt: 'Reels, TikToks e Shorts: planeados, filmados ou editados, prontos a publicar',
+    }),
+    icon: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 9l5 3-5 3z',
+  },
+  {
+    id: 'google-profile' as const,
+    name: t({ en: 'Google Business Profile', pt: 'Perfil Google' }),
+    line: t({
+      en: 'The right hours, photos and one-tap directions for people nearby',
+      pt: 'Horários, fotos e direções num toque, certos, para quem está por perto',
+    }),
+    icon: 'M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11zM12 10a2 2 0 1 0 0 .01',
   },
 ];
+
+const tabs = [
+  { id: 'tech', tint: 'cyan', label: TECH.title },
+  { id: 'presence', tint: 'pink', label: PRESENCE.title },
+] as const;
 ---
 
 <section class="section section--work" id="work" aria-labelledby="work-title" data-tint="azure">
@@ -108,116 +113,195 @@ const offers = [
       </h2>
     </div>
 
-    <div class="wgroup" id="projects" data-tint="cyan">
-      <div class="wgroup__head">
-        <h3 id="projects-title">{t({ en: 'Our projects', pt: 'Os nossos projetos' })}</h3>
-        <span class="wgroup__note">{t({ en: 'Free · Source on GitHub', pt: 'Gratuitos · Código no GitHub' })}</span>
-      </div>
-
-      <div class="projects" role="list" aria-labelledby="projects-title">
+    <div class="offers" id="services" data-offers data-reveal="1">
+      <div class="seg" role="tablist" aria-label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} hidden>
         {
-          projects.map((project, i) => (
-            <div role="listitem" data-reveal={String(i + 1)}>
-              <ProjectCard project={project} />
-            </div>
+          tabs.map((tab, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`offer-tab-${tab.id}`}
+              aria-controls={`offer-panel-${tab.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-tint={tab.tint}
+            >
+              {tab.label}
+            </button>
           ))
         }
-        <div role="listitem" data-reveal={String(projects.length + 1)}>
-          <ProjectCard
-            soon={{
-              id: 'mocap',
-              name: t({ en: 'Motion Capture', pt: 'Captura de Movimento' }),
-              kind: t({ en: 'Plug-and-play hardware', pt: 'Hardware plug-and-play' }),
-              status: t({ en: 'In R&D', pt: 'Em I&D' }),
-            }}
-          >
-            <svg viewBox="0 0 480 300" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
-              <defs>
-                <linearGradient id={`${mocapId}-g`} x1="60" y1="30" x2="420" y2="270" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stop-color="#00f5eb" />
-                  <stop offset=".45" stop-color="#2a8cff" />
-                  <stop offset=".75" stop-color="#8a6cf0" />
-                  <stop offset="1" stop-color="#f56edb" />
-                </linearGradient>
-                <radialGradient id={`${mocapId}-r`} cx="240" cy="150" r="170" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stop-color="#2a8cff" stop-opacity=".3" />
-                  <stop offset=".6" stop-color="#8a6cf0" stop-opacity=".1" />
-                  <stop offset="1" stop-color="#070a11" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-              <rect width="480" height="300" fill={`url(#${mocapId}-r)`} />
-              <circle cx="240" cy="150" r="76" stroke={`url(#${mocapId}-g)`} stroke-opacity=".45" stroke-width="3" />
-              <ellipse cx="240" cy="150" rx="150" ry="50" transform="rotate(-18 240 150)" stroke={`url(#${mocapId}-g)`} stroke-opacity=".4" stroke-width="3" />
-              <path d="M160 204L200 144L240 118L280 144L320 204M240 82V118M200 144L176 100M280 144L304 100" stroke={`url(#${mocapId}-g)`} stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="240" cy="82" r="10" fill="#00f5eb" />
-              <circle cx="240" cy="118" r="10" fill="#2a8cff" />
-              <circle cx="176" cy="100" r="8" fill="#00f5eb" />
-              <circle cx="304" cy="100" r="8" fill="#8a6cf0" />
-              <circle cx="160" cy="204" r="9" fill="#8a6cf0" />
-              <circle cx="320" cy="204" r="9" fill="#f56edb" />
-            </svg>
-          </ProjectCard>
-        </div>
-      </div>
-    </div>
-
-    <div class="wgroup" id="services">
-      <div class="wgroup__head">
-        <h3>{t({ en: 'Work with us', pt: 'Trabalhe connosco' })}</h3>
       </div>
 
-      <div class="offers" data-offers data-reveal="1">
-        <div class="seg" role="tablist" aria-label={t({ en: 'Services', pt: 'Serviços' })} hidden>
+      <article
+        class="offer offer--tech"
+        id="offer-panel-tech"
+        data-tint="cyan"
+        aria-labelledby="offer-tech"
+        data-heading="offer-tech"
+        data-spot
+      >
+        <span class="offer__signal" aria-hidden="true"></span>
+        <header class="offer__head">
+          <p class="offer__kicker"><b>01</b> {t({ en: 'Engineering & R&D', pt: 'Engenharia & I&D' })}</p>
+          <h3 id="offer-tech">{TECH.title}</h3>
+          <p class="offer__lead">{TECH.line}</p>
+        </header>
+
+        <ul class="caps" aria-label={t({ en: 'Technology capabilities', pt: 'Capacidades tecnológicas' })}>
           {
-            offers.map((o, i) => (
-              <button
-                type="button"
-                role="tab"
-                id={`offer-tab-${o.id}`}
-                aria-controls={`offer-panel-${o.id}`}
-                aria-selected={i === 0 ? 'true' : 'false'}
-                tabindex={i === 0 ? 0 : -1}
-                data-tint={o.tint}
-              >
-                {o.title}
-              </button>
+            techCapabilities.map((cap) => (
+              <li class="cap" data-cap={cap.id}>
+                <span class="cap__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d={cap.icon} />
+                  </svg>
+                </span>
+                <div class="cap__copy">
+                  <span class="cap__name">{cap.name}</span>
+                  <span class="cap__line">{cap.line}</span>
+                </div>
+              </li>
             ))
           }
+        </ul>
+
+        <div class="projects-bay" id="projects">
+          <div class="projects-bay__head">
+            <h4 id="projects-title">{t({ en: 'Our projects', pt: 'Os nossos projetos' })}</h4>
+            <span class="projects-bay__meta">{t({ en: 'Shipped & in R&D', pt: 'Lançados & em I&D' })}</span>
+          </div>
+
+          <div class="projects" role="list" aria-labelledby="projects-title">
+            {
+              projects.map((project) => (
+                <div role="listitem">
+                  <ProjectCard project={project} />
+                </div>
+              ))
+            }
+            <div role="listitem">
+              <ProjectCard
+                soon={{
+                  id: 'mocap',
+                  name: t({ en: 'Motion Capture', pt: 'Captura de Movimento' }),
+                  kind: t({ en: 'Plug-and-play hardware', pt: 'Hardware plug-and-play' }),
+                  status: t({ en: 'In R&D', pt: 'Em I&D' }),
+                }}
+              >
+                <svg viewBox="0 0 480 300" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
+                  <defs>
+                    <linearGradient id={`${mocapId}-g`} x1="60" y1="30" x2="420" y2="270" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#00f5eb" />
+                      <stop offset=".45" stop-color="#2a8cff" />
+                      <stop offset=".75" stop-color="#8a6cf0" />
+                      <stop offset="1" stop-color="#f56edb" />
+                    </linearGradient>
+                    <radialGradient id={`${mocapId}-r`} cx="240" cy="150" r="185" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#2a8cff" stop-opacity=".36" />
+                      <stop offset=".55" stop-color="#8a6cf0" stop-opacity=".14" />
+                      <stop offset="1" stop-color="#070a11" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <rect width="480" height="300" fill="#060912" />
+                  <rect width="480" height="300" fill={`url(#${mocapId}-r)`} />
+                  <circle cx="240" cy="150" r="82" stroke={`url(#${mocapId}-g)`} stroke-opacity=".5" stroke-width="3" />
+                  <ellipse cx="240" cy="150" rx="158" ry="52" transform="rotate(-18 240 150)" stroke={`url(#${mocapId}-g)`} stroke-opacity=".42" stroke-width="3" />
+                  <path d="M160 206L200 144L240 116L280 144L320 206M240 80V116M200 144L174 98M280 144L306 98" stroke={`url(#${mocapId}-g)`} stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="240" cy="80" r="10.5" fill="#00f5eb" />
+                  <circle cx="240" cy="116" r="10.5" fill="#2a8cff" />
+                  <circle cx="174" cy="98" r="8.5" fill="#00f5eb" />
+                  <circle cx="306" cy="98" r="8.5" fill="#8a6cf0" />
+                  <circle cx="160" cy="206" r="9.5" fill="#8a6cf0" />
+                  <circle cx="320" cy="206" r="9.5" fill="#f56edb" />
+                </svg>
+              </ProjectCard>
+            </div>
+          </div>
         </div>
-        {
-          offers.map((o) => (
-            <article
-              class="offer"
-              id={`offer-panel-${o.id}`}
-              data-tint={o.tint}
-              aria-labelledby={`offer-${o.id}`}
-              data-heading={`offer-${o.id}`}
-              data-spot
-            >
-              <header class="offer__head">
-                <h4 id={`offer-${o.id}`}>{o.title}</h4>
-                <p>{o.line}</p>
-              </header>
-              <ul class="offer__items">
-                {o.items.map((item) => (
-                  <li>
-                    <span class="offer__name">{item.name}</span>
-                    <span class="offer__line">{item.line}</span>
-                  </li>
-                ))}
-              </ul>
-              <div class="offer__foot">
-                <a class="btn btn--ghost btn--sm" href={o.cta.href} data-track={o.cta.track} data-track-where={o.cta.where}>
-                  {o.cta.label} <span class="btn__arrow" aria-hidden="true">→</span>
-                </a>
-                <a class="link-arrow offer__more" href={o.details} aria-label={`${t({ en: 'Details', pt: 'Detalhes' })}: ${o.title}`}>
-                  {t({ en: 'Details', pt: 'Detalhes' })}
-                </a>
-              </div>
-            </article>
-          ))
-        }
-      </div>
+
+        <div class="offer__foot">
+          <a class="btn btn--pillar btn--sm" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
+            {t({ en: 'Discuss a build', pt: 'Discutir um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="link-arrow offer__more" href={L('/services/#technology')} aria-label={`${t({ en: 'Details', pt: 'Detalhes' })}: ${TECH.title}`}>
+            {t({ en: 'Details', pt: 'Detalhes' })}
+          </a>
+        </div>
+      </article>
+
+      <article
+        class="offer offer--presence"
+        id="offer-panel-presence"
+        data-tint="pink"
+        aria-labelledby="offer-presence"
+        data-heading="offer-presence"
+        data-spot
+      >
+        <span class="offer__signal" aria-hidden="true"></span>
+        <header class="offer__head" id="online-presence">
+          <p class="offer__kicker"><b>02</b> {t({ en: 'Local businesses · Lisbon', pt: 'Negócios locais · Lisboa' })}</p>
+          <h3 id="offer-presence">{PRESENCE.title}</h3>
+          <p class="offer__lead">
+            {
+              t({
+                en: 'For local businesses in Lisbon that want to be found and contacted.',
+                pt: 'Para negócios locais em Lisboa que querem ser encontrados e contactados.',
+              })
+            }
+          </p>
+        </header>
+
+        <div class="presence-demo" data-presence-demo>
+          <div class="presence-stage" data-live aria-hidden="true">
+            <div class="presence-stage__bar">
+              <span class="presence-stage__active" data-presence-label>01 · {presenceItems[0].name}</span>
+              <span class="presence-stage__note">{t({ en: 'Illustration', pt: 'Ilustração' })}</span>
+            </div>
+            <div class="presence-stage__art">
+              {
+                presenceItems.map((item, i) => (
+                  <div class:list={['presence-stage__slide', { 'is-active': i === 0 }]} data-presence-slide={item.id}>
+                    <ServiceVisual id={item.id} />
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="presence-list" role="group" aria-label={PRESENCE.title}>
+            {
+              presenceItems.map((item, i) => (
+                <button
+                  type="button"
+                  class="pitem"
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  data-presence-item={item.id}
+                  data-label={`${String(i + 1).padStart(2, '0')} · ${item.name}`}
+                >
+                  <span class="pitem__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <span class="pitem__copy">
+                    <span class="pitem__name">{item.name}</span>
+                    <span class="pitem__line">{item.line}</span>
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="offer__foot">
+          <a class="btn btn--pillar btn--sm" href={L('/contact/?type=presence')} data-track="contact_action" data-track-where="services">
+            {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="link-arrow offer__more" href={L('/services/#websites')} aria-label={`${t({ en: 'Details', pt: 'Detalhes' })}: ${PRESENCE.title}`}>
+            {t({ en: 'Details', pt: 'Detalhes' })}
+          </a>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -225,179 +309,573 @@ const offers = [
 <script src="../scripts/offer-tabs.ts"></script>
 
 <style>
-  .wgroup + .wgroup {
-    margin-top: clamp(2.5rem, 5vw, 4rem);
+  .section--work .section-head {
+    margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
   }
 
-  /* A labelled hairline: the group's name on the left, a note on the right. */
-  .wgroup__head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    margin-bottom: var(--s-5);
-  }
-
-  .wgroup__head::after {
-    content: '';
-    order: 1;
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-  }
-
-  .wgroup__head h3 {
-    font-size: var(--fs-h4);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .wgroup__note {
-    order: 2;
-    flex: 0 1 auto;
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.04em;
-    text-align: right;
-  }
-
-  /* Projects: three small tiles in a row on wide screens, a short list of rows below that. */
-  .projects {
+  /* Two distinct pillars side by side on desktop: Technology (+ Projects) on the left,
+     Online presence as its own standalone showcase on the right. */
+  .offers {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-3);
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: stretch;
   }
 
-  .projects > div {
-    display: grid;
-  }
-
-  @media (min-width: 1100px) {
-    .projects {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 1120px) {
+    .offers {
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
       gap: var(--s-4);
     }
   }
 
-  /* Services: the substance. Two panels, each a short, complete answer. */
-  .offers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
   .offer {
-    container-type: inline-size;
+    position: relative;
     display: flex;
     flex-direction: column;
-    padding: clamp(1.25rem, 2.4vw, 2rem);
+    padding: clamp(1.25rem, 2.2vw, 1.75rem);
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 24px 56px -30px rgb(0 0 0 / 0.88);
   }
 
-  .offer__head h4 {
-    color: var(--tint-ink);
-    font-size: var(--fs-h3);
-    letter-spacing: -0.025em;
+  .offer--tech {
+    container: tech / inline-size;
+    background:
+      radial-gradient(85% 44% at 14% 0%, color-mix(in oklch, var(--cyan) 9%, transparent), transparent 70%),
+      radial-gradient(62% 38% at 90% 100%, color-mix(in oklch, var(--azure) 6%, transparent), transparent 72%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.036) 0%, transparent 42%),
+      var(--surface);
   }
 
-  .offer__head p {
-    margin-top: var(--s-2);
-    color: var(--text-2);
-    font-size: 0.9375rem;
+  .offer--presence {
+    container: presence / inline-size;
+    background:
+      radial-gradient(90% 44% at 86% 0%, color-mix(in oklch, var(--pink) 10%, transparent), transparent 70%),
+      radial-gradient(64% 38% at 14% 100%, color-mix(in oklch, var(--violet) 6.5%, transparent), transparent 72%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.036) 0%, transparent 42%),
+      var(--surface);
   }
 
-  .offer__items {
-    margin-top: var(--s-6);
-    border-top: 1px solid var(--line);
+  /* Specular top-edge hairline signal in each pillar's hue. */
+  .offer__signal {
+    position: absolute;
+    inset: -1px var(--radius-l) auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint) 38%, transparent) 55%, transparent);
+    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--tint) 75%, transparent));
+    pointer-events: none;
   }
 
-  /* Name and one line side by side; stacked when the panel is narrow. */
-  .offer__items li {
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.2fr);
-    align-items: baseline;
-    gap: var(--s-1) var(--s-5);
-    padding-block: 0.8125rem;
-    border-bottom: 1px solid var(--line);
+  .offer--presence .offer__signal {
+    background: linear-gradient(270deg, var(--tint), color-mix(in oklch, var(--tint) 38%, transparent) 55%, transparent);
   }
 
-  .offer__name {
+  .offer__kicker {
     display: flex;
     align-items: center;
-    gap: var(--s-3);
-    color: var(--text);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    gap: 0.5rem;
+    margin-bottom: var(--s-2);
+    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
+    font: 500 0.6875rem / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  /* A lit pad in the panel's hue, as in the eyebrows. */
-  .offer__name::before {
+  .offer__kicker::before {
     content: '';
     flex: none;
     width: 5px;
     height: 5px;
     border-radius: 1.5px;
     background: var(--tint);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 60%, transparent);
-    translate: 0 -1px;
+    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
   }
 
-  .offer__line {
-    color: var(--text-3);
-    font-size: 0.875rem;
+  .offer__kicker b {
+    color: var(--tint-ink);
+    font-weight: 500;
+  }
+
+  .offer__head {
+    scroll-margin-top: calc(var(--header) + 5rem);
+  }
+
+  .offer__head h3 {
+    color: var(--text);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+  }
+
+  .offer__lead {
+    margin-top: var(--s-2);
+    color: var(--text-2);
+    font-size: 0.9375rem;
     line-height: 1.5;
   }
 
-  @container (max-width: 30rem) {
-    .offer__items li {
-      grid-template-columns: minmax(0, 1fr);
+  /* ---- Pillar 01: Technology capabilities + connected Our projects bay ---- */
+  .caps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+  }
+
+  .cap {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, transparent 60%), rgb(255 255 255 / 0.015);
+    transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+  }
+
+  .cap:nth-child(4),
+  .cap:nth-child(5) {
+    grid-column: span 3;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .cap__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 1px solid color-mix(in oklch, var(--tint) 32%, transparent);
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--tint) 10%, transparent);
+    color: var(--tint-ink);
+    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+  }
+
+  .cap__icon svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .cap__copy {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .cap__name {
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+
+  .cap__line {
+    color: var(--text-3);
+    font-size: 0.78125rem;
+    line-height: 1.42;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cap:hover {
+      border-color: color-mix(in oklch, var(--tint) 40%, var(--line-2));
+      background: color-mix(in oklch, var(--tint) 5%, rgb(255 255 255 / 0.02));
     }
 
-    .offer__line {
-      padding-left: calc(5px + var(--s-3));
+    .cap:hover .cap__icon {
+      border-color: color-mix(in oklch, var(--tint) 65%, transparent);
+      background: color-mix(in oklch, var(--tint) 18%, transparent);
+      box-shadow: 0 0 16px -4px color-mix(in oklch, var(--tint) 70%, transparent);
+    }
+
+    /* Subtle cross-highlighting linking Technology capabilities and the projects that prove them. */
+    .offer--tech:has([data-cap='software']:hover) :global(:is(.pcard--atomplasma, .pcard--git-visualizer)),
+    .offer--tech:has([data-cap='hardware']:hover) :global(.pcard--mocap),
+    .offer--tech:has([data-cap='rd']:hover) :global(.pcard--mocap) {
+      border-color: color-mix(in oklch, var(--cyan) 50%, var(--line-2));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 24px -12px color-mix(in oklch, var(--cyan) 50%, transparent);
+    }
+
+    .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'],
+    .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) {
+      border-color: color-mix(in oklch, var(--cyan) 44%, var(--line-2));
+      background: color-mix(in oklch, var(--cyan) 5.5%, rgb(255 255 255 / 0.02));
+    }
+
+    .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'] .cap__icon,
+    .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) .cap__icon {
+      border-color: color-mix(in oklch, var(--cyan) 65%, transparent);
+      background: color-mix(in oklch, var(--cyan) 18%, transparent);
     }
   }
 
+  /* Recessed bay connecting Our projects directly inside Technology. */
+  .projects-bay {
+    container: projects / inline-size;
+    margin-top: var(--s-4);
+    padding: 0.875rem;
+    border: 1px solid color-mix(in oklch, var(--cyan) 16%, var(--line));
+    border-radius: var(--radius-m);
+    background:
+      linear-gradient(180deg, color-mix(in oklch, var(--cyan) 4.5%, transparent) 0%, transparent 45%),
+      var(--sunk);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .projects-bay__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-3);
+    padding-inline: 0.125rem;
+  }
+
+  .projects-bay__head h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .projects-bay__head h4::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--cyan) 70%, transparent);
+  }
+
+  .projects-bay__meta {
+    color: var(--text-3);
+    font: 500 0.6875rem / 1.2 var(--mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .projects > div {
+    display: grid;
+    min-width: 0;
+  }
+
+  @container tech (max-width: 33.99rem) {
+    .caps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cap {
+      grid-column: span 1;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.6875rem 0.75rem;
+    }
+
+    .cap:nth-child(4) {
+      grid-column: span 1;
+    }
+
+    .cap:nth-child(5) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container tech (max-width: 23rem) {
+    .caps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.375rem;
+    }
+
+    .cap,
+    .cap:nth-child(4),
+    .cap:nth-child(5) {
+      grid-column: span 1;
+      padding: 0.5625rem 0.75rem;
+    }
+
+    .cap__icon {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+
+    .projects-bay {
+      padding: 0.75rem;
+    }
+  }
+
+  @container projects (min-width: 32rem) {
+    .projects {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+  }
+
+  /* ---- Pillar 02: Standalone Online presence + live interactive visual stage ---- */
+  .presence-demo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+
+  .presence-stage {
+    padding: 0.75rem 0.875rem 0.625rem;
+    border: 1px solid color-mix(in oklch, var(--pink) 20%, var(--line));
+    border-radius: var(--radius-m);
+    background:
+      radial-gradient(85% 95% at 50% 45%, color-mix(in oklch, var(--pink) 11%, transparent), transparent 76%),
+      var(--sunk);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045);
+  }
+
+  .presence-stage__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-2);
+    font: 500 0.6875rem / 1.2 var(--mono);
+    letter-spacing: 0.04em;
+  }
+
+  .presence-stage__active {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--pink-ink);
+  }
+
+  .presence-stage__active::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--pink) 80%, transparent);
+  }
+
+  .presence-stage__note {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .presence-stage__art {
+    display: grid;
+    place-items: center;
+  }
+
+  .presence-stage__slide {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: 22rem;
+    opacity: 0;
+    translate: 0 4px;
+    pointer-events: none;
+    transition: opacity var(--dur-exit) ease, translate var(--dur-exit) ease;
+  }
+
+  .presence-stage__slide.is-active {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity var(--dur-enter) var(--ease), translate var(--dur-enter) var(--ease);
+  }
+
+  .presence-stage__slide:not(.is-active) :global(*) {
+    animation-play-state: paused;
+  }
+
+  .presence-stage__slide :global(.sv) {
+    max-height: 10.5rem;
+    width: 100%;
+    height: auto;
+  }
+
+  .presence-list {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .pitem {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6875rem 0.875rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, transparent 60%), rgb(255 255 255 / 0.015);
+    text-align: left;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease);
+  }
+
+  /* Left pink accent rail when active or hovered. */
+  .pitem::before {
+    content: '';
+    position: absolute;
+    inset: 18% auto 18% 0;
+    width: 2.5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--tint);
+    opacity: 0;
+    transform: scaleY(0.45);
+    transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease);
+  }
+
+  .pitem[aria-pressed='true'] {
+    border-color: color-mix(in oklch, var(--tint) 42%, var(--line));
+    background: color-mix(in oklch, var(--tint) 7.5%, var(--surface-2));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .pitem[aria-pressed='true']::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  .pitem:hover {
+    border-color: color-mix(in oklch, var(--tint) 36%, var(--line-2));
+  }
+
+  .pitem:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .pitem__icon {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 1px solid color-mix(in oklch, var(--tint) 30%, transparent);
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--tint) 9%, transparent);
+    color: var(--tint-ink);
+    transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+  }
+
+  .pitem[aria-pressed='true'] .pitem__icon {
+    border-color: color-mix(in oklch, var(--tint) 65%, transparent);
+    background: color-mix(in oklch, var(--tint) 18%, transparent);
+    box-shadow: 0 0 16px -4px color-mix(in oklch, var(--tint) 70%, transparent);
+  }
+
+  .pitem__icon svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .pitem__copy {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .pitem__name {
+    color: var(--text);
+    font-size: 0.90625rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+
+  .pitem__line {
+    color: var(--text-3);
+    font-size: 0.8125rem;
+    line-height: 1.44;
+  }
+
+  .pitem[aria-pressed='true'] .pitem__line {
+    color: var(--text-2);
+  }
+
+  /* ---- Shared pillar footer ---- */
   .offer__foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-3) var(--s-6);
     margin-top: auto;
-    padding-top: var(--s-6);
+    padding-top: var(--s-5);
+  }
+
+  /* Pillar-tinted action button: distinct per pillar, calm next to the Hero/Contact primary buttons. */
+  .btn--pillar {
+    border-color: color-mix(in oklch, var(--tint) 36%, var(--line-2));
+    background: color-mix(in oklch, var(--tint) 11%, var(--surface-2));
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .btn--pillar:hover {
+    border-color: color-mix(in oklch, var(--tint) 68%, var(--line-3));
+    background: color-mix(in oklch, var(--tint) 18%, var(--surface-2));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 22px -8px color-mix(in oklch, var(--tint) 55%, transparent);
+  }
+
+  .btn--pillar .btn__arrow {
+    color: var(--tint-ink);
   }
 
   .offer__more {
     font-size: var(--fs-sm);
   }
 
-  @media (max-width: 900px) {
+  /* ---- Phones & tablets (<= 960px): one unified card with a gliding hue switch ---- */
+  @media (max-width: 960px) {
     .offers {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* Phones and tablets (scripts/offer-tabs.ts): one card, a switch on top, one panel at a time.
-     The panels share a grid cell, so the card keeps the taller one's height and nothing below
-     moves; the one leaving goes quickly, the one arriving settles in calmly. */
   .offers[data-tabbed] {
+    --tint: var(--cyan);
+    --tint-ink: var(--cyan-ink);
+    position: relative;
     display: grid;
     gap: 0;
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
+    background:
+      radial-gradient(90% 34% at 50% 0%, color-mix(in oklch, var(--tint) 9%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.035) 0%, transparent 40%),
+      var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 24px 56px -30px rgb(0 0 0 / 0.88);
+  }
+
+  .offers[data-tabbed][data-active='1'] {
+    --tint: var(--pink);
+    --tint-ink: var(--pink-ink);
   }
 
   .offers[data-tabbed] .offer {
     grid-area: 2 / 1;
-    padding-top: var(--s-5);
+    padding-top: var(--s-4);
     border: 0;
     background: none;
     box-shadow: none;
+  }
+
+  .offers[data-tabbed][data-ready] .offer {
     transition:
       opacity var(--dur-enter) var(--ease),
       translate var(--dur-enter) var(--ease),
@@ -408,20 +886,32 @@ const offers = [
     opacity: 0;
     translate: 0 6px;
     visibility: hidden;
+  }
+
+  .offers[data-tabbed][data-ready] .offer[data-off] {
     transition:
       opacity var(--dur-exit) ease,
       translate var(--dur-exit) ease,
       visibility 0s var(--dur-exit);
   }
 
-  /* The switch already names the panel. */
-  .offers[data-tabbed] .offer__head h4 {
+  .offers[data-tabbed] .offer__signal,
+  .offers[data-tabbed] .offer__kicker {
+    display: none;
+  }
+
+  /* The switch already names the active pillar visually; keep the heading for screen readers. */
+  .offers[data-tabbed] .offer__head h3 {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .offers[data-tabbed] .offer__lead {
+    margin-top: 0;
   }
 
   .seg {
@@ -448,10 +938,10 @@ const offers = [
     position: absolute;
     inset: 4px auto 4px 4px;
     width: calc(50% - 4px);
-    border: 1px solid color-mix(in oklch, var(--tint) 45%, transparent);
+    border: 1px solid color-mix(in oklch, var(--tint) 48%, transparent);
     border-radius: 999px;
-    background: color-mix(in oklch, var(--tint) 13%, var(--surface-2));
-    box-shadow: 0 0 18px -6px color-mix(in oklch, var(--tint) 55%, transparent);
+    background: color-mix(in oklch, var(--tint) 14%, var(--surface-2));
+    box-shadow: 0 0 18px -6px color-mix(in oklch, var(--tint) 60%, transparent);
     transition:
       translate 480ms var(--ease),
       background-color var(--dur-glide) ease,
@@ -488,22 +978,28 @@ const offers = [
   @media (prefers-reduced-motion: reduce) {
     .offers[data-tabbed] .offer,
     .offers[data-tabbed] .offer[data-off],
-    .seg::before {
+    .seg::before,
+    .presence-stage__slide {
       transition: none;
     }
   }
 
   @media (max-width: 640px) {
-    .offer__items {
-      margin-top: var(--s-5);
+    .offer {
+      padding: var(--s-4);
     }
 
-    .offer__items li {
-      padding-block: 0.6875rem;
+    .caps,
+    .presence-demo {
+      margin-top: var(--s-4);
     }
 
-    .offer__line {
-      font-size: 0.8125rem;
+    .pitem {
+      padding: 0.6875rem 0.75rem;
+    }
+
+    .pitem__line {
+      font-size: 0.78125rem;
     }
   }
 </style>

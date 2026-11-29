@@ -14,22 +14,21 @@
 import { motionPaused, onMotionChange } from '../motion';
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'deep', 'about', 'work', 'projects', 'services', 'why', 'contact', 'journal', 'end'];
+const ANCHORS = ['top', 'deep', 'about', 'work', 'services', 'why', 'contact', 'journal', 'end'];
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
 const FRAMES: Record<string, string> = {
   top: '.hero .mark',
   deep: '#about .section-head',
   about: '.member__photo',
   work: '#work .section-head',
-  projects: '#projects',
-  services: '#services .offers',
+  services: '#services',
   why: '.why__head',
   contact: '.cta__copy',
   journal: '#journal .posts',
   end: '#journal .posts',
 };
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .wgroup__head, .why__head, .why__list, .cta__copy';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .cta__copy';
 
 type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 const nav = navigator as Nav;
@@ -217,7 +216,6 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
       const el = anchorEl(id)!;
       const box = el.getBoundingClientRect();
       if (id === 'work') return box.top + y - vh * 0.48;
-      if (id === 'projects') return box.top + y - vh * 0.14;
       // A section's pose is reached while it's being read, not as its heading arrives.
       return id === 'end' ? Math.max(0, box.bottom + y - vh) : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
     });
