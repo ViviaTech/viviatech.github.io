@@ -1,83 +1,105 @@
 ---
 /**
- * A homepage project card, kept small: the picture, then the mark, name, one-line kind and status.
- * Atom Plasma's picture cross-fades between real desks on different wallpapers (scripts/card-cycle.ts);
- * other projects show their real cover capture. The long copy lives on each project's page.
+ * A homepage project tile, kept small: a thumbnail, then the name, what it is, and its status.
+ * Atom Plasma's thumbnail cross-fades between real desks on different wallpapers
+ * (scripts/card-cycle.ts); other projects show their real cover capture. The long copy lives on
+ * each project's page.
+ *
+ * `soon` draws a project that isn't out yet: not a link, its picture (the default slot) blurred
+ * under a "Coming soon" label.
  */
 import { Picture } from 'astro:assets';
 import { LOOKS } from '../data/projects/atomplasma-looks';
 import { localeOf, localize, tr } from '../i18n';
 import { projectUrl, type Project } from '../lib/projects';
-import GitGraph from './GitGraph.astro';
 import InlineStyle from './InlineStyle.astro';
-import ProjectMark from './ProjectMark.astro';
 
-interface Props {
-  project: Project;
-}
+type Props = { project: Project; soon?: never } | { project?: never; soon: { id: string; name: string; kind: string; status: string } };
 
-const { project } = Astro.props;
+const { project, soon } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
-const stable = project.status === 'stable';
-const isAtom = project.slug === 'atomplasma';
-const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((id) => LOOKS.find((l) => l.id === id)!) : [];
-// The card's accent follows the wallpaper on show (hover border, spotlight, the logo's lean).
-// One rule per look, keyed on the card's data-look: no inline styles under the CSP.
+const id = project ? project.slug : soon!.id;
+const stable = project?.status === 'stable';
+const isAtom = id === 'atomplasma';
+const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((l) => LOOKS.find((look) => look.id === l)!) : [];
+// The tile's accent follows the wallpaper on show (hover border, spotlight, the logo's lean).
+// One rule per look, keyed on the tile's data-look: no inline styles under the CSP.
 const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.accents[0]}}`).join('');
+const status = project ? (project.version ? `${project.statusLabel} · v${project.version}` : project.statusLabel) : soon!.status;
+const Tag = project ? 'a' : 'div';
+const sizes = '128px';
 ---
 
-<InlineStyle css={css} />
+{css && <InlineStyle css={css} />}
 
-<article class:list={['pcard', `pcard--${project.slug}`]} data-look={looks[0]?.id} data-card-cycle={isAtom ? '' : undefined} data-spot data-tilt>
-  <a class="pcard__link" href={localize(projectUrl(project), locale)} aria-labelledby={`pcard-${project.slug}`} data-morph>
-    <div class="pcard__media" data-morph-source>
+<article
+  class:list={['pcard', `pcard--${id}`, { 'pcard--teaser': soon }]}
+  aria-labelledby={soon ? `pcard-${id}` : undefined}
+  data-look={looks[0]?.id}
+  data-card-cycle={isAtom ? '' : undefined}
+  data-spot
+>
+  <Tag
+    class="pcard__link"
+    href={project ? localize(projectUrl(project), locale) : undefined}
+    aria-labelledby={project ? `pcard-${id}` : undefined}
+    data-morph={project ? '' : undefined}
+  >
+    <div class="pcard__media" data-morph-source={project ? '' : undefined}>
       {
-        isAtom ? (
+        isAtom &&
           looks.map((look, i) => (
             <div class:list={['pcard__frame', { 'is-active': i === 0 }]} data-look={look.id}>
-              <Picture src={look.desk} alt="" formats={['avif', 'webp']} widths={[480, 640, 960]} sizes="(max-width: 900px) 80vw, 400px" loading="lazy" />
+              <Picture src={look.desk} alt="" formats={['avif', 'webp']} widths={[240, 360]} sizes={sizes} loading="lazy" />
             </div>
           ))
-        ) : project.cover ? (
+      }
+      {
+        project && !isAtom && project.cover && (
           <div class="pcard__frame is-active">
-            <Picture src={project.cover.image} alt="" formats={['avif', 'webp']} widths={[480, 640, 960]} sizes="(max-width: 900px) 80vw, 400px" loading="lazy" />
-          </div>
-        ) : (
-          <div class="pcard__graph">
-            <GitGraph window={[3, 9]} labels={false} draw="view" signals="hover" />
-            <p class="pcard__caption">{t({ en: 'Concept illustration', pt: 'Ilustração conceptual' })}</p>
+            <Picture src={project.cover.image} alt="" formats={['avif', 'webp']} widths={[240, 360]} sizes={sizes} loading="lazy" />
           </div>
         )
       }
-      <span class:list={['badge', 'pcard__status', stable ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
+      {
+        soon && (
+          <>
+            <div class="pcard__blur" aria-hidden="true">
+              <slot />
+            </div>
+            <span class="pcard__soon">{t({ en: 'Coming soon', pt: 'Em breve' })}</span>
+          </>
+        )
+      }
     </div>
 
     <div class="pcard__body">
-      <ProjectMark slug={project.slug} />
-      <div class="pcard__id">
-        <h4 id={`pcard-${project.slug}`}>{project.name}</h4>
-        <p>{project.kind}</p>
-      </div>
+      <h4 id={`pcard-${id}`}>
+        {project ? project.name : soon!.name}
+        {project && <span class="pcard__arrow" aria-hidden="true">→</span>}
+      </h4>
+      <p class="pcard__kind">{project ? (project.shortKind ?? project.kind) : soon!.kind}</p>
+      <p class:list={['pcard__status', stable ? 'is-ok' : 'is-plan']}>{status}</p>
     </div>
-  </a>
+  </Tag>
 </article>
 
 {isAtom && <script src="../scripts/card-cycle.ts"></script>}
 
 <style>
   .pcard {
+    container: pcard / inline-size;
     height: 100%;
-    overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
-    transition: border-color var(--dur-2), transform 700ms var(--ease);
+    border-radius: var(--radius-m);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.03) 0%, transparent 60%), var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -28px rgb(0 0 0 / 0.85);
+    transition: border-color var(--dur-2);
   }
 
-  .pcard:hover,
-  .pcard:focus-within {
+  .pcard:not(.pcard--teaser):hover,
+  .pcard:not(.pcard--teaser):focus-within {
     border-color: var(--line-3);
   }
 
@@ -91,26 +113,61 @@ const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.acc
     --tint: var(--pcard-accent, var(--cyan));
   }
 
-  .pcard--git-visualizer {
+  .pcard--git-visualizer,
+  .pcard--teaser {
     --tint: var(--violet);
   }
 
+  .pcard--teaser {
+    cursor: default;
+  }
+
+  /* Thumbnail on the left, three short lines beside it, centred on it. A wide tile (a list row on
+     tablets) moves the status to the far right. */
   .pcard__link {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: 'media .' 'media name' 'media kind' 'media status' 'media .';
+    column-gap: var(--s-4);
     height: 100%;
+    padding: var(--s-3);
+    padding-right: var(--s-4);
+    border-radius: inherit;
+  }
+
+  .pcard__body {
+    display: contents;
+  }
+
+  @container pcard (min-width: 34rem) {
+    .pcard__link {
+      grid-template-columns: 8rem minmax(0, 1fr) auto;
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas: 'media . .' 'media name status' 'media kind status' 'media . .';
+      column-gap: var(--s-5);
+      padding-right: var(--s-6);
+    }
+
+    .pcard__status {
+      align-self: center;
+    }
   }
 
   .pcard__link:focus-visible {
     outline-offset: -3px;
-    border-radius: var(--radius-l);
   }
 
   .pcard__media {
+    grid-area: media;
+    align-self: center;
     position: relative;
-    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-bottom: 1px solid var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
     background: var(--sunk);
   }
 
@@ -132,82 +189,95 @@ const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.acc
     transition: scale 1.8s var(--ease);
   }
 
-  /* The picture settles into its frame as the card arrives, and leans in a little on hover. */
   :global(html.js-reveal[data-reveal-ready] [data-reveal]:not(.is-in)) .pcard__frame :global(img) {
     scale: 1.08;
   }
 
   @media (hover: hover) {
     .pcard:hover .pcard__frame :global(img) {
-      scale: 1.03;
+      scale: 1.06;
     }
   }
 
-  .pcard__caption {
+  /* Not out yet: the picture is blurred out under the label. */
+  .pcard__blur {
     position: absolute;
-    left: var(--s-4);
-    bottom: var(--s-3);
-    color: var(--text-3);
-    font: 400 0.625rem / 1 var(--mono);
+    inset: -12%;
+    filter: blur(5px) saturate(1.3);
+    opacity: 0.9;
+  }
+
+  .pcard__blur :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pcard__soon {
+    position: relative;
+    padding: 0.3125rem 0.5625rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgb(4 6 11 / 0.66);
+    color: var(--text);
+    font: 500 0.625rem / 1 var(--mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-  }
-
-  .pcard__graph {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    background: radial-gradient(60% 80% at 50% 50%, rgb(138 108 240 / 0.17), transparent 70%), #070a11;
-  }
-
-  /* Icon, name and kind, status: an app-listing row everyone already knows how to read. */
-  .pcard__body {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-4) var(--s-5);
-  }
-
-  .pcard__body :global(.project-mark) {
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: none;
-  }
-
-  .pcard__id {
-    flex: 1;
-    min-width: 0;
+    white-space: nowrap;
   }
 
   .pcard h4 {
-    font-size: 1.0625rem;
+    grid-area: name;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     line-height: 1.3;
-    transition: color var(--dur-1);
   }
 
-  .pcard__id p {
-    margin-top: 2px;
+  .pcard__arrow {
+    color: var(--tint-ink);
+    font-weight: 400;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .pcard__kind {
+    grid-area: kind;
+    margin-top: 3px;
     color: var(--text-3);
     font-size: 0.8125rem;
     line-height: 1.4;
+    text-wrap: balance;
   }
 
-  /* Status sits on the picture's corner, on a solid chip so any screenshot reads under it. */
   .pcard__status {
-    position: absolute;
-    top: var(--s-3);
-    left: var(--s-3);
-    z-index: 1;
-    border-color: var(--line-2);
-    background: rgb(4 6 11 / 0.78);
-    color: var(--text);
+    grid-area: status;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 6px;
+    color: var(--text-2);
+    font: 500 0.6875rem / 1.3 var(--mono);
+    letter-spacing: 0.03em;
+  }
+
+  .pcard__status::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--plan);
+  }
+
+  .pcard__status.is-ok::before {
+    background: var(--ok);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .pcard:hover h4 {
-      color: #fff;
+    .pcard:hover .pcard__arrow {
+      transform: translateX(3px);
     }
   }
 </style>

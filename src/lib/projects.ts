@@ -80,6 +80,8 @@ export interface Project {
   name: string;
   /** Short product category, e.g. "KDE Plasma desktop". */
   kind: string;
+  /** A shorter `kind` for the homepage tile, when `kind` runs past one line there. */
+  shortKind?: string;
   tagline: string;
   question: string;
   /** The words of the question that carry the page's highlight (must appear in it verbatim). */

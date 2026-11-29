@@ -4,6 +4,7 @@ import type { Project } from '../../lib/projects';
 
 const projectPt: DeepPartial<Project> = {
   kind: 'Personalização do ambiente KDE Plasma',
+  shortKind: 'Personalização do KDE Plasma',
   tagline: 'O seu computador. O seu estilo. As suas regras.',
   question: 'Porquê contentar-se com um ambiente de trabalho igual ao de toda a gente?',
   highlight: 'toda a gente?',

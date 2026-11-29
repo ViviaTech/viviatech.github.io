@@ -28,6 +28,7 @@ export const STAGE_VIEWS_PT: DeepPartial<GitStageView[]> = [
 
 const projectPt: DeepPartial<Project> = {
   kind: 'Extensão para Visual Studio Code',
+  shortKind: 'Extensão para VS Code',
   tagline: 'Menos navegação na linha de comandos. Mais compreensão visual.',
   question: 'E se compreender o histórico Git fosse tão simples como olhar para uma linha temporal?',
   highlight: 'uma linha temporal?',

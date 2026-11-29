@@ -23,6 +23,7 @@ const project: Project = {
   slug: 'atomplasma',
   name: 'Atom Plasma',
   kind: 'KDE Plasma desktop customization',
+  shortKind: 'KDE Plasma customization',
   tagline: 'Your computer. Your style. Your rules.',
   question: 'Why settle for a desktop that looks like everyone else’s?',
   highlight: 'everyone else’s?',

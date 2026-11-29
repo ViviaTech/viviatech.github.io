@@ -77,6 +77,7 @@ const project: Project = {
   slug: 'git-visualizer',
   name: 'Git Visualizer',
   kind: 'Visual Studio Code extension',
+  shortKind: 'VS Code extension',
   tagline: 'Less command-line navigation. More visual understanding.',
   question: 'What if understanding your Git history was as simple as looking at a timeline?',
   highlight: 'a timeline?',
