@@ -142,7 +142,26 @@ limit churn.
 - **Services:** pieces ~12 % bigger (r = min(0.27 w, 0.36 H)), pushed out (`ex` from 0.56 of the banners'
   width, right band half at 0.92) and spread a little further apart.
 
-- `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus.
+## Round 10 (owner feedback, 2026-12-01)
+
+- **More things move it.** Hovering (or focusing) any of the three project cards (Motion Capture too), any
+  of the three Online presence services, or a teammate. Projects and services lean and turn it toward
+  them (services also nod toward their row); a teammate only changes its light, so About stays level.
+  The light is now two colours (`setFocus(side, a, { accent2, lift, mix })`): the channel's gradient runs
+  from one to the other, and it glides from one target's colours to the next. Colours live in CSS as
+  `--ring-a` / `--ring-b` on the element (Rodrigo white→grey, Miguel deep→light blue, Samir mulberry→
+  lavender; projects from `--pcard-accent(-2)`; services pink→violet / peach / azure). The wiring is
+  `scripts/aperture/focus.ts`, loaded with the scene (the page's own JS stays inside its budget).
+- **Idle motion (desktop), so a held frame never reads as a picture:** the five outer arcs turn slowly
+  clockwise (2.4°/s), the light breathes (7.5 s) while the arcs ease out 1.2 % and back, a soft glint
+  circles the channel clockwise (one lap in 22 s) and the ring nods ±0.9° (19 s). Off in the hero (the
+  circuit's traces meet the arcs' gaps) and in Services (the pieces float there); it fades in and out
+  with them (`idleK()`). The arcs take the colour of the band beside them while they turn (`uArcRot`),
+  so a whole 72° step looks the same and the turn wraps there. Draws every frame while idle (the scene
+  still stops when the tab is hidden or Motion is paused).
+
+- `src/scripts/aperture/scene.ts`: geometry (parts), shader, screen-space poses, springs, hover focus, idle motion.
+- `src/scripts/aperture/focus.ts`: what the logo reacts to (projects, services, team) and their colours.
 - `src/scripts/aperture/index.ts`: anchors (`deep` added), layout rects per anchor, hover wiring, handoff
   class `html.logo-flight`, circuit fade (`--hero-fade`).
 - `src/components/Aperture.astro`: CSS for the handoff (hide `.mark .ring`, fade glow, hero bottom fade,
@@ -186,8 +205,12 @@ drifting, swaying and turning slowly (band −1.5°/s, outer arcs +4°/s). No se
   Save-Data, reduced motion or a paused motion switch (stills, nothing saved). The prepaint script in
   Base.astro sets `html.logo-test` before first paint (failsafe: lifts after 8 s); if the scene can't
   load in 6 s the loader lifts with no verdict. `?aperture=test` reruns it (on desktop too).
-- **Handoff (tested phones)**: phones start on the stills and the SVG mark with its intro. After the
-  intro (3.8 s) or the first scroll, the scene loads on idle, fades in over both (1.8 s), then they're dropped.
+- **Phones that passed the test (2026-12-01, owner: the 2D mark and the 3D logo showed together)**: only
+  the live logo, as on desktop. The prepaint script sets `html.logo-live` (verdict `live`), CSS hides the
+  hero's SVG ring from the first paint (failsafe: back after 6 s if the loader never runs), and the scene
+  loads at once and fades in where the mark sits; no stills, no 2D intro. A phone with no verdict
+  (storage blocked, test skipped) keeps the old handoff: the stills and the SVG mark with its intro, then
+  after 3.8 s or the first scroll the scene loads on idle and fades in over both.
 - **Cost**: ≤ 0.9 MP backing store; ~30 fps once settled, full rate while the logo moves.
 - **Mobile bars**: the canvas and stills are `100lvh` tall, so the browser's bars showing or hiding
   never resizes them (no jump, no redraw); size-unchanged resizes don't reallocate the canvas.

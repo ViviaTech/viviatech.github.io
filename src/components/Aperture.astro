@@ -204,6 +204,16 @@ const layers = [
     }
   }
 
+  /* Phones that passed the test (html.logo-live, prepaint script in layouts/Base.astro): the same, so
+     the 2D mark and its intro never show beside the live logo. Failsafe as above, a little later. */
+  :global(html.logo-live:not(.aperture-still) .hero .mark .ring) {
+    visibility: hidden;
+  }
+
+  :global(html.logo-live:not(.aperture-still):not(.logo-gl) .hero .mark .ring) {
+    animation: ring-back 0s 6s forwards;
+  }
+
   @keyframes ring-back {
     to {
       visibility: visible;

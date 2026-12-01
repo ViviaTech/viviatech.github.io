@@ -255,3 +255,11 @@ contact 100s (69 KB). Desktop: home 100s (LCP 0.3 s, 193 KB), atomplasma 100/99/
 - Homepage services: two side-by-side panels with display-size titles (−45 % height). Their foot is a
   `div`: a `<footer>` there was picked up as the page footer by `querySelector('footer')`.
 
+### Project cards, ring reactions, idle motion, phone logo (2026-12-01)
+- Owner: visitors didn't see that the project cards open. Live cards are now raised and end on a
+  "● Stable · View project →" line (white text, tinted arrow: the page's "Details →" language; "View →"
+  on tight tiles); the Motion Capture teaser sits flat in the tray. Hover: 2 px lift, edge in the
+  project's accent.
+- The homepage logo also reacts to the Motion Capture card, the Online presence services and the team
+  (two-colour light per person), and moves on its own while a section is read (LOGO_FLIGHT.md Round 10).
+- Phones that passed the logo test show only the live logo (no 2D mark or stills beside it).

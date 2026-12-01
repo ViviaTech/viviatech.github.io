@@ -31,14 +31,16 @@ const t = tr(locale);
 // first paint unless the visitor has already chosen a language (`vivia-lang`).
 //
 // Also marks Firefox/Zen cross-page navigations (`html.enter`) and, on the homepage, gives an
-// untested phone `logo-test` (loading screen while measuring the live logo; failsafe: 8 s).
+// untested phone `logo-test` (loading screen while measuring the live logo; failsafe: 8 s), and a phone
+// that passed it `logo-live` (its hero shows only the live logo, never the 2D mark: Aperture.astro).
 const PREPAINT =
   "(d=>{var mp=false;try{mp=localStorage.getItem('vivia-motion')==='paused';if(!localStorage.getItem('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x);});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return;}}}catch(e){}" +
   "d.dataset.motion=mp?'paused':'on';d.classList.add('js','js-reveal');" +
-  "try{var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s);" +
-  "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&(t||!localStorage.getItem('vivia-logo'))" +
-  "&&(t||matchMedia('(max-width: 760px), (pointer: coarse)').matches)&&!mp){" +
-  "d.classList.add('logo-test');setTimeout(function(){d.classList.remove('logo-test')},8000)}}catch(e){}" +
+  "try{var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s),v=localStorage.getItem('vivia-logo')," +
+  "ph=matchMedia('(max-width: 760px), (pointer: coarse)').matches;" +
+  "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&!mp){" +
+  "if(t||(!v&&ph)){d.classList.add('logo-test');setTimeout(function(){d.classList.remove('logo-test')},8000)}" +
+  "else if(v==='live'&&ph)d.classList.add('logo-live')}}catch(e){}" +
   "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
   "setTimeout(function(){if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
 // Pages of the site are fetched when a link is hovered or pressed (Chromium), so the next page is

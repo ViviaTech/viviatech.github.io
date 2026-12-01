@@ -636,6 +636,23 @@ const tabs = [
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
   }
 
+  /* Pointing at a service tints the homepage's 3D logo (scripts/aperture/index.ts): each starts from
+     the pillar's pink and ends on its own hue. */
+  .pitem[data-presence-item='websites'] {
+    --ring-a: #f56edb;
+    --ring-b: #8a6cf0;
+  }
+
+  .pitem[data-presence-item='video'] {
+    --ring-a: #f56edb;
+    --ring-b: #ffab91;
+  }
+
+  .pitem[data-presence-item='google-profile'] {
+    --ring-a: #f58be2;
+    --ring-b: #2a8cff;
+  }
+
   .pitem {
     position: relative;
     display: grid;

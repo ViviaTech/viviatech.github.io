@@ -108,6 +108,12 @@ const team = [
   .member--miguel .member__photo :global(img) { object-position: center 20%; }
   .member--samir .member__photo :global(img) { object-position: center 18%; }
 
+  /* Pointing at someone tints the homepage's 3D logo (scripts/aperture/index.ts): its light runs
+     between their two colours. Only the light changes, so the ring around the team stays level. */
+  .member--rodrigo { --ring-a: #f4f7fb; --ring-b: #8a909b; } /* white to grey */
+  .member--miguel { --ring-a: #1d4ed8; --ring-b: #8fd0ff; } /* deep blue to light blue */
+  .member--samir { --ring-a: #8e2a73; --ring-b: #c9b6ff; } /* mulberry to lavender */
+
   /* A soft edge vignette so bright backgrounds settle into the page. */
   .member__photo::after {
     content: '';

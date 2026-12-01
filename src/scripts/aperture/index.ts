@@ -9,7 +9,8 @@
  * visit (no verdict saved), a loading screen covers the page (the V drawing itself, LogoLoader in
  * Aperture.astro) while the scene runs behind it at full rate for 3 seconds. An average of at least
  * PHONE_FPS keeps the live logo; below that, the stills. The verdict is saved in the browser
- * (localStorage `vivia-logo`), so later visits skip the test. `?aperture=test` runs it again.
+ * (localStorage `vivia-logo`), so later visits skip the test. `?aperture=test` runs it again. A phone
+ * that passed shows only the live logo, like desktop: never the hero's 2D mark beside it.
  */
 import { motionPaused, onMotionChange } from '../motion';
 
@@ -114,7 +115,7 @@ else if (root.classList.contains('logo-test')) {
     .then(({ createScene, report }) => {
       window.clearTimeout(giveUp);
       if (late || !root.classList.contains('logo-test')) return;
-      const scene = float(createScene, canvas, report, true);
+      const scene = float(createScene, canvas, report, true, 'phone-test');
       if (!scene) {
         save('static');
         return endTest();
@@ -142,7 +143,32 @@ else if (root.classList.contains('logo-test')) {
       endTest();
     });
 } else if ((saveData || (phone && verdict === 'static')) && !forced) useStill(saveData ? 'saveData' : 'phone verdict=static');
-else if (phone) {
+else if (phone && (verdict === 'live' || forced)) {
+  // A phone that passed the test: only the live logo, as on desktop. The hero's 2D mark stays hidden
+  // from the first paint (html.logo-live, prepaint script in Base.astro) and the live logo fades in in
+  // its place; no stills, no 2D intro.
+  const start = () => {
+    root.classList.add('logo-gl');
+    log('phone (live): loading the scene');
+    import('./scene')
+      .then(({ createScene, report }) => {
+        if (!float(createScene, canvas, report, true, 'phone-live')) useStill(report.why || 'createScene null');
+      })
+      .catch((e) => {
+        log(`failed: ${String(e?.stack || e)}`);
+        useStill('import failed');
+      });
+  };
+  if (motionPaused() && !forced) {
+    useStill('motion paused');
+    const stop = onMotionChange((paused) => {
+      if (paused) return;
+      stop();
+      start();
+    });
+  } else start();
+} else if (phone) {
+  // No verdict yet (storage blocked, or the test was skipped): the 2D mark's intro, then the live logo.
   useStill('phone intro');
   let started = false;
   const go = () => {
@@ -308,39 +334,23 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
     root.addEventListener('pointerleave', () => scene.setPointer(null, null));
   }
 
-  // A hovered (or focused) project: the logo leans and turns toward it and takes its accent.
-  const grid = document.querySelector<HTMLElement>('#projects .projects');
-  for (const card of grid ? grid.querySelectorAll<HTMLElement>('.pcard:not(.pcard--teaser)') : []) {
-    const on = () => {
-      const g = grid!.getBoundingClientRect(), c = card.getBoundingClientRect();
-      const hex = getComputedStyle(card).getPropertyValue('--pcard-accent').trim();
-      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
-      const rgb = m ? ([1, 2, 3].map((k) => parseInt(m[k], 16) / 255) as [number, number, number]) : undefined;
-      const dx = (c.left + c.width / 2 - (g.left + g.width / 2)) / Math.max(1, g.width * 0.33);
-      const side = Math.abs(dx) < 0.15 ? 0.18 : Math.max(-1, Math.min(1, dx));
-      scene.setFocus(side, rgb);
-    };
-    const off = () => scene.setFocus(0);
-    card.addEventListener('pointerenter', on);
-    card.addEventListener('pointerleave', off);
-    card.addEventListener('focusin', on);
-    card.addEventListener('focusout', off);
-  }
+  // What the logo reacts to (projects, services, the team): loaded with the scene, not the page.
+  import('./focus').then(({ wireFocus }) => wireFocus(scene));
 
   scene.setPaused(motionPaused());
   onMotionChange((paused) => scene.setPaused(paused));
   canvas.classList.add('is-on');
 }
 
-/** Phones: float mode (see the top of this file). The stills stay on until the live logo has faded in over them. */
 /**
- * Phones: float mode (see the top of this file). Normally the stills stay on until the live logo has
- * faded in over them; during the phone test (`test`) it takes over at once, behind the loading screen.
+ * Phones: float mode (see the top of this file). On a phone whose verdict isn't known yet, the stills
+ * stay on until the live logo has faded in over them. A phone that passed the test (`instant`), and the
+ * test itself (behind the loading screen), skip that: the live logo takes over at once.
  * Returns the scene and a way to stop it and go back to the stills, or null.
  */
-function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report, test = false) {
+function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report, instant = false, label = 'phone-float') {
   const scene = createScene(canvas, ['top', 'float1', 'float2', 'float3'], { float: true });
-  dbg?.then((d) => d.logScene(canvas, scene, report, test ? 'phone-test' : 'phone-float'));
+  dbg?.then((d) => d.logScene(canvas, scene, report, label));
   if (!scene) return null;
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -411,7 +421,7 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
       root.classList.add('logo-gl');
       root.classList.remove('aperture-still');
     },
-    test ? 0 : 1000,
+    instant ? 0 : 1000,
   );
 
   return {

@@ -4,10 +4,13 @@
  * lathe-brushed gunmetal with a thin glowing gradient channel along the band, and frames each section
  * from behind: a level orbit around the team while the V lands in the heading's "ViVia", the ring
  * around the projects (turning toward the one you point at), the ring opened around the services, and
- * whole again around the closing invitation. The V always moves as one piece.
+ * whole again around the closing invitation. The V always moves as one piece. Pointing at a project,
+ * a service or a teammate tints its light (focus.ts), and while a section is read it idles: the outer
+ * arcs turn slowly and the light breathes.
  *
  * Poses are written in screen space (centre and band radius in CSS px) and converted to camera depth
- * each frame. Raw WebGL2, no post-processing, and it only renders while something is changing.
+ * each frame. Raw WebGL2, no post-processing; it renders while something is changing or idling, and
+ * stops when the tab is hidden or Motion is paused.
  */
 
 type Vec3 = [number, number, number];
@@ -50,6 +53,11 @@ const rotZ = (a: number) => {
 const rotX = (a: number) => {
   const m = mat(), c = Math.cos(a), s = Math.sin(a);
   m.set([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
+  return m;
+};
+const scaleXY = (k: number) => {
+  const m = mat();
+  m.set([k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   return m;
 };
 const rotY = (a: number) => {
@@ -321,8 +329,8 @@ precision highp float;
 in vec3 vPos,vNor,vLocal,vLocalNor;
 out vec4 o;
 uniform mat4 uModel;
-uniform vec3 uCam,uBg,uAccent,uLight,uCentre;
-uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow,uScatter;
+uniform vec3 uCam,uBg,uAccent,uAccent2,uLight,uCentre;
+uniform float uAccentMix,uExposure,uFog,uFogNear,uCap,uCapMix,uFeather,uFlat,uVGlow,uScatter,uBreath,uGlint,uGlintAmt,uArcRot;
 uniform int uKind,uRectCount;
 uniform vec4 uRects[16];
 vec3 ring(float t){
@@ -380,9 +388,22 @@ void main(){
   float a=r>1e-4?atan(vLocal.y,vLocal.x)*57.29578:0.;
   float da=min(fwidth(a),fwidth(mod(a+360.,360.)));
   float hd=${(BAND_D / 2).toFixed(4)};
-  float ysvg=-vLocal.y*(uKind==2?${BAND_R.toFixed(2)}/max(r,1e-4):1.)*${U.toFixed(1)};
-  vec3 g=(uKind==1||uKind==3)?vee(clamp((ysvg+140.)/308.,0.,1.)):ring(clamp((ysvg+368.)/736.,0.,1.));
-  vec3 ch=mix(g,uAccent,uAccentMix);
+  // Where the gradient is read: the mesh's own position, except on the outer arcs while they idle-turn
+  // (uArcRot), which take the light of the band beside them, so their colours hold still as they glide.
+  float cr=cos(uArcRot),sr=sin(uArcRot);
+  vec2 cp=vec2(cr*vLocal.x-sr*vLocal.y,sr*vLocal.x+cr*vLocal.y);
+  float ysvg=-cp.y*(uKind==2?${BAND_R.toFixed(2)}/max(r,1e-4):1.)*${U.toFixed(1)};
+  float gt=(uKind==1||uKind==3)?clamp((ysvg+140.)/308.,0.,1.):clamp((ysvg+368.)/736.,0.,1.);
+  vec3 g=(uKind==1||uKind==3)?vee(gt):ring(gt);
+  // A pointed-at project, service or teammate: the light runs between its two colours instead.
+  vec3 ch=mix(g,mix(uAccent,uAccent2,gt),uAccentMix);
+  // Idle: the light breathes, and a soft glint circles the channel clockwise.
+  float glint=0.;
+  if(uGlintAmt>0.&&r>1e-4){
+    float gd=abs(mod(atan(cp.y,cp.x)*57.29578-uGlint+540.,360.)-180.);
+    glint=exp(-sq(gd/24.))*uGlintAmt;
+  }
+  ch*=uBreath+glint;
   // Additive multi-scale optical bloom: pass 2 for the band's channel, pass 3 for the V's backlit perimeter.
   if(uKind==2||uKind==3){
     float d,edge,amp;
@@ -785,8 +806,13 @@ export interface Scene {
   setLayout(layout: Layout): void;
   /** Pointer in -1..1 (x right, y down), or null when it leaves. */
   setPointer(x: number | null, y: number | null): void;
-  /** A hovered project: which side it is on (-1, 1, or 0 for none) and its accent colour (0..1). */
-  setFocus(side: number, accent?: Vec3): void;
+  /**
+   * Something the reader points at (a project, a service, a teammate): the logo leans and turns toward
+   * its side (-1 left … 1 right; 0 stays level), nods toward its height (lift, -1 up … 1 down), and its
+   * light runs between two colours (0..1 RGB; accent2 defaults to accent) by `mix` (default 0.6).
+   * No accent lets go.
+   */
+  setFocus(side: number, accent?: Vec3, more?: { accent2?: Vec3; lift?: number; mix?: number }): void;
   /** Called each frame with how far the V is out of the ring (0..1). */
   onV(fn: (v: number) => void): void;
   /** Text blocks to keep dark behind, in document CSS px: [left, top, right, bottom]. */
@@ -796,7 +822,7 @@ export interface Scene {
   /** Debug: render one exact pose. */
   pose(p: Partial<Pose>): void;
   /** Debug: where the logo is now. */
-  state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3; vOut: number };
+  state(): { pose: Pose; progress: number; focus: number[]; accent: Vec3; accent2: Vec3; idle: number; vOut: number };
   /** Tools: which parts to draw (for the fallback stills): the ring, the V. */
   layers(ring: boolean, v: boolean): void;
   /** Float mode: draw every frame, even at rest (the phone test measures the real frame rate). */
@@ -931,11 +957,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   // into register when you stop, like an iris.
   let arcSpin = current[SPIN];
   let arcVel = 0;
-  // Hover on a project: lean, turn and take its accent.
-  let focus = [0, 0, 0];
-  let focusVel = [0, 0, 0];
-  let focusGoal = [0, 0, 0];
-  let accent: Vec3 = [1, 1, 1];
+  // Something pointed at: lean, turn and nod toward it ([yaw°, spin°, light, tilt°]), while the light
+  // glides to its two colours.
+  let focus = [0, 0, 0, 0];
+  let focusVel = [0, 0, 0, 0];
+  let focusGoal = [0, 0, 0, 0];
+  let colors = [1, 1, 1, 1, 1, 1];
+  let colorVel = colors.map(() => 0);
+  let colorGoal = [...colors];
   let frame = 0;
   let last = 0;
   let floatT = 0;
@@ -947,6 +976,23 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let fullRate = false;
   /** How much of the ambient drift is on: ramps in out of the hero in float mode, always on in ambient mode. */
   const amb = () => (float ? smooth(Math.min(1, progress)) : ambient ? 1 : 0);
+
+  // Idle (the homepage on desktop): while the logo holds a pose, the outer arcs turn slowly clockwise,
+  // the light breathes, a glint circles the channel and the ring nods a little, so a held frame never
+  // reads as a picture. Off in the hero (the circuit's traces meet the arcs' gaps there) and in
+  // Services (the pieces float there).
+  const idle = !float && !ambient && !still;
+  /** Seconds of idle motion (its phase). */
+  let idleT = 0;
+  /** The arcs' idle turn in degrees, applied times idleK(). */
+  let idleArc = 0;
+  /** Arcs' turn (°/s, clockwise), breath and nod periods (s), and one lap of the glint (s). */
+  const IDLE_ARC = 2.4;
+  const IDLE_BREATH = 7.5;
+  const IDLE_NOD = 19;
+  const IDLE_GLINT = 22;
+  /** How much of the idle motion is on now (0..1). */
+  const idleK = () => (idle && !override ? smooth(progress / 0.6) * (1 - Math.max(0, Math.min(1, current[SCATTER]))) : 0);
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
@@ -1040,11 +1086,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       p.yaw += Math.cos(floatT * 0.24) * (portrait ? 4.2 : 2.2);
       p.spin += bandDrift;
     }
+    const k = idleK();
+    const breath = Math.sin((idleT * 2 * Math.PI) / IDLE_BREATH);
+    p.tilt += Math.sin((idleT * 2 * Math.PI) / IDLE_NOD) * 0.9 * k;
     const centre = place(p.cx, p.cy, p.r);
     // Far enough for the V as a letter: small things sit far back (a 40 px V is ~400 units away on a 1440p screen).
     const proj = perspective(FOV, width / height, 0.5, 6000);
     const vp = multiply(proj, translate(0, 0, -EYE_Z));
-    const tilt = deg(p.tilt) + look[1] * deg(2.5);
+    const tilt = deg(p.tilt + focus[3]) + look[1] * deg(2.5);
     // Keep wide close-up rings (About Us) visually level even when the pointer is near the screen edge.
     const yawScale = Math.min(1, 500 / Math.max(p.r, 1));
     const yaw = deg(p.yaw + focus[0]) + look[0] * deg(3 * yawScale);
@@ -1075,8 +1124,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     gl!.uniform3f(u.uCam, 0, 0, EYE_Z);
     gl!.uniform3fv(u.uBg, BG);
     gl!.uniform3fv(u.uLight, light);
-    gl!.uniform3fv(u.uAccent, accent);
-    gl!.uniform1f(u.uAccentMix, focus[2] * 0.6);
+    gl!.uniform3f(u.uAccent, colors[0], colors[1], colors[2]);
+    gl!.uniform3f(u.uAccent2, colors[3], colors[4], colors[5]);
+    gl!.uniform1f(u.uAccentMix, Math.max(0, Math.min(1, focus[2])));
+    gl!.uniform1f(u.uBreath, 1 + 0.1 * breath * k);
+    gl!.uniform1f(u.uGlint, -(idleT * 360) / IDLE_GLINT);
     gl!.uniform1f(u.uFog, 0.044);
     gl!.uniform1f(u.uCap, 0.16);
     gl!.uniform1f(u.uFeather, 130 * dpr);
@@ -1127,7 +1179,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
         if (part.kind === 1 && vf > 0.2) gl!.clear(gl!.DEPTH_BUFFER_BIT);
         m = vee;
       } else {
-        const spin = deg((part.arc ? arcSpin + arcDrift : p.spin) + focus[1]);
+        const spin = deg((part.arc ? arcSpin + arcDrift + idleArc * k : p.spin) + focus[1]);
         const oz = part.arc ? -p.zsep : -p.zsep * 0.5;
         const fx = sc * Math.sin(floatT * 0.54 + part.phase) * 0.55;
         const fy = sc * Math.cos(floatT * 0.43 + part.phase * 1.3) * 0.65;
@@ -1140,11 +1192,15 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
         const srz = sc * (deg(part.scatterRot[2]) + Math.sin(floatT * 0.27 + part.phase * 1.4) * deg(4));
         const local = sc > 1e-4 ? multiply(rotY(sry), multiply(rotX(srx), rotZ(spin + srz))) : rotZ(spin);
         m = multiply(logo, multiply(translate(sx, sy, sz), local));
+        // Idle: the arcs ease out a little as the light swells, and back.
+        if (part.arc && k > 1e-3) m = multiply(m, scaleXY(1 + 0.012 * breath * k));
       }
       gl!.colorMask(shown, shown, shown, shown);
       gl!.uniformMatrix4fv(u.uModel, false, m);
       gl!.uniform3fv(u.uCentre, isV ? vAt : centre);
       gl!.uniform1i(u.uKind, part.kind);
+      gl!.uniform1f(u.uArcRot, part.arc ? deg(idleArc * k) : 0);
+      gl!.uniform1f(u.uGlintAmt, isV ? 0 : 0.45 * k);
       gl!.uniform1f(u.uFlat, isV ? vFlat : flat);
       // On its own, the V is a letter in a heading: full light, no fog, no dimming behind text.
       gl!.uniform1f(u.uExposure, isV ? p.exposure + (1 - p.exposure) * vf : p.exposure);
@@ -1183,6 +1239,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     arcVel = av[0];
     moving = spring(look, lookVel, pointer, 2.6, dt) || moving;
     moving = spring(focus, focusVel, focusGoal, 3.2, dt) || moving;
+    moving = spring(colors, colorVel, colorGoal, 4, dt) || moving;
     const vo = [vOut], vv = [vOutVel];
     moving = spring(vo, vv, [vGoal()], 9, dt) || moving;
     vOut = vo[0];
@@ -1201,8 +1258,17 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     last = now;
     const moving = step(dt);
     settled = !moving;
-    const floating = (float || ambient || current[SCATTER] > 0.01) && !paused && !still;
+    const k = idleK();
+    const floating = (float || ambient || current[SCATTER] > 0.01 || k > 1e-3) && !paused && !still;
     if (floating) floatT += dt;
+    // The arcs' idle turn. A whole step of the five arcs (72°) looks the same, so it wraps, but only at
+    // full strength: at part strength the jump would show (it stops at 108° instead).
+    if (k <= 1e-3) idleArc = 0;
+    else if (floating) {
+      idleT += dt;
+      idleArc -= dt * IDLE_ARC * k;
+      idleArc = k > 0.999 ? idleArc % 72 : Math.max(-108, idleArc);
+    }
     if ((float || ambient) && floating) {
       const a = amb();
       const portrait = height >= width;
@@ -1222,6 +1288,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     arcSpin = current[SPIN];
     arcVel = 0;
     focus = [...focusGoal];
+    colors = [...colorGoal];
+    colorVel = colors.map(() => 0);
     vOut = vGoal();
     vOutVel = 0;
   }
@@ -1294,9 +1362,17 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       pointer = x === null || y === null ? [0, 0] : [x, y];
       wake();
     },
-    setFocus(side, rgb) {
-      if (rgb) accent = rgb;
-      focusGoal = side ? [side * 10, side * 40, 1] : [0, 0, 0];
+    setFocus(side, rgb, more = {}) {
+      if (!rgb) focusGoal = [0, 0, 0, 0];
+      else {
+        colorGoal = [...rgb, ...(more.accent2 ?? rgb)];
+        // From rest, take the new colours at once; from one target to the next, glide between them.
+        if (focus[2] < 0.05) {
+          colors = [...colorGoal];
+          colorVel = colors.map(() => 0);
+        }
+        focusGoal = [side * 10, side * 40, more.mix ?? 0.6, (more.lift ?? 0) * 5];
+      }
       wake();
     },
     onV(fn) {
@@ -1326,7 +1402,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
       draw();
     },
     state() {
-      return { pose: unflatten(current), progress, focus, accent, vOut };
+      return { pose: unflatten(current), progress, focus, accent: colors.slice(0, 3) as Vec3, accent2: colors.slice(3) as Vec3, idle: idleK(), vOut };
     },
     destroy() {
       cancelAnimationFrame(frame);
