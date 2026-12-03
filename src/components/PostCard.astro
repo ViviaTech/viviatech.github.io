@@ -113,19 +113,7 @@ const enLang = locale === 'pt' ? 'en' : undefined;
   .post[data-category='community'] { --tint: var(--pink); --tint-ink: var(--pink-ink); }
 
   .post__category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
     color: var(--tint-ink);
-  }
-
-  .post__category::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 1.5px;
-    background: var(--tint);
-    box-shadow: 0 0 8px var(--tint);
   }
 
   .post__title {

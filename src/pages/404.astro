@@ -9,9 +9,8 @@ import { BOOK_HREF } from '../lib/site';
     <Circuit mode="broken" />
     <div class="container lost__inner">
       <div data-keepout>
-        <p class="eyebrow"><b>404</b> Not found</p>
         <h1>This trace doesn't <span class="gradient-text">connect.</span></h1>
-        <p>The page you're after isn't here. It may have moved, or the link may be wrong.</p>
+        <p class="lost__lead">Error 404 — the page you're after isn't here. It may have moved, or the link may be wrong.</p>
         <div class="lost__actions">
           <a class="btn btn--primary" href="/">Back to ViVia</a>
           <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="404">Book a Meeting</a>
@@ -54,7 +53,7 @@ import { BOOK_HREF } from '../lib/site';
     font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.75rem);
   }
 
-  p:not(.eyebrow) {
+  .lost__lead {
     margin-top: 1.25rem;
     font-size: var(--fs-lead);
   }

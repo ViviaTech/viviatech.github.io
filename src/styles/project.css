@@ -143,7 +143,7 @@ html:has(.product--git-visualizer) {
   margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
-.psec__head > p:not(.eyebrow) {
+.psec__head > p {
   margin-top: var(--s-5);
   font-size: var(--fs-lead);
 }

@@ -28,7 +28,6 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [
     <div class="container" id="team">
       <div class="section-head section-head--split">
         <div>
-          <p class="eyebrow"><b>02</b> {t({ en: 'About us', pt: 'Sobre nós' })}</p>
           <h2 id="team-title">
             {
               locale === 'pt' ? (
@@ -65,14 +64,12 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [
     where="home"
     gradient
     tint="pink"
-    eyebrow={{ index: '05', label: t({ en: 'Contact', pt: 'Contacto' }) }}
   />
 
   <section class="section section--journal" id="journal" aria-labelledby="journal-title" data-tint="azure">
     <div class="container">
       <div class="section-head section-head--split">
         <div>
-          <p class="eyebrow"><b>06</b> {t({ en: 'Journal', pt: 'Diário' })}</p>
           <h2 id="journal-title">
             {
               locale === 'pt' ? (
@@ -153,7 +150,7 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [
 
   @media (min-width: 900px) {
     .team-intro {
-      padding-top: 2.6rem;
+      padding-top: 0.35rem;
     }
   }
 
@@ -224,19 +221,7 @@ const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [
   }
 
   .post--teaser .post__category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
     color: var(--tint-ink);
-  }
-
-  .post--teaser .post__category::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 1.5px;
-    background: var(--tint);
-    box-shadow: 0 0 8px var(--tint);
   }
 
   .post--teaser .post__title {

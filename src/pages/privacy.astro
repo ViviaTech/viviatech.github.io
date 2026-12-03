@@ -28,7 +28,6 @@ const contactLive = Boolean(CONTACT.api);
       <div class="privacy__back">
         <BackLink href={L('/')} label={t({ en: 'Back', pt: 'Voltar' })} smart />
       </div>
-      <p class="eyebrow"><b>{t({ en: 'Privacy', pt: 'Privacidade' })}</b> {t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
       <h1>{t({ en: 'Privacy, in plain language.', pt: 'Privacidade, em linguagem simples.' })}</h1>
       <p class="privacy__lead">
         {
@@ -38,6 +37,7 @@ const contactLive = Boolean(CONTACT.api);
           })
         }
       </p>
+      <p class="privacy__meta">{t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
     </header>
 
     <div class="prose">
@@ -162,6 +162,12 @@ const contactLive = Boolean(CONTACT.api);
   .privacy__lead {
     margin-top: var(--s-6);
     font-size: var(--fs-lead);
+  }
+
+  .privacy__meta {
+    margin-top: var(--s-5);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
   }
 
   .prose {

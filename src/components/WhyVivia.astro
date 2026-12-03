@@ -52,7 +52,6 @@ const reasons = [
 <section class="section" id="why" aria-labelledby="why-title" data-tint="violet">
   <div class="container why">
     <div class="why__head">
-      <p class="eyebrow"><b>04</b> {t({ en: 'Why ViVia', pt: 'Porquê a ViVia' })}</p>
       <h2 id="why-title">
         {
           locale === 'pt' ? (
@@ -111,7 +110,7 @@ const reasons = [
     top: calc(var(--header) + var(--s-8));
   }
 
-  .why__head > p:not(.eyebrow) {
+  .why__head > p {
     max-width: 26rem;
     margin-top: var(--s-5);
     font-size: var(--fs-lead);

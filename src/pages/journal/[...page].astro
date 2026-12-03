@@ -40,17 +40,18 @@ const title = first
 >
   <div class="container journal">
     <header class="journal__head">
-      <p class="eyebrow">
-        <b>{t({ en: 'Journal', pt: 'Diário' })}</b> {total} {total === 1 ? t({ en: 'article', pt: 'artigo' }) : t({ en: 'articles', pt: 'artigos' })} · <a href="/rss.xml">RSS</a>
-      </p>
       <h1>{title}</h1>
-      <p>
+      <p class="journal__lead">
         {
           t({
             en: 'Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together our project updates, technical discoveries, company milestones, and involvement in the wider technology community.',
             pt: 'As ideias evoluem através da experimentação, da colaboração e da partilha do que aprendemos. O Diário ViVia reúne atualizações de projetos, descobertas técnicas, marcos da empresa e participação na comunidade tecnológica.',
           })
         }
+      </p>
+      <p class="journal__meta">
+        <span>{total} {total === 1 ? t({ en: 'article', pt: 'artigo' }) : t({ en: 'articles', pt: 'artigos' })}</span>
+        <a href="/rss.xml">RSS</a>
       </p>
     </header>
 
@@ -123,16 +124,26 @@ const title = first
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
 
-  .journal__head .eyebrow a {
-    color: var(--text-2);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .journal__head > p:last-child {
+  .journal__lead {
     max-width: 40rem;
     margin-top: var(--s-6);
     font-size: var(--fs-lead);
+  }
+
+  .journal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-5);
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.5 var(--mono);
+  }
+
+  .journal__meta a {
+    color: var(--text-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .journal__recent {

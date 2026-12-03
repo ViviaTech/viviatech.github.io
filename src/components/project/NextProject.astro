@@ -30,12 +30,9 @@ const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
             <Picture src={next.cover.image} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 720px" loading="lazy" />
           </div>
           <div class="next__body">
-            <p class="eyebrow">
-              <b>{t({ en: 'Next', pt: 'Seguinte' })}</b> {t({ en: `Also by ViVia · ${nextAt + 1} of ${projects.length}`, pt: `Também da ViVia · ${nextAt + 1} de ${projects.length}` })}
-            </p>
             <h2 id="next-title">{next.name}</h2>
             <p class="next__summary">{next.summary}</p>
-            <span class="link-arrow next__go">{t({ en: `Explore ${next.name}`, pt: `Explorar ${next.name}` })}</span>
+            <span class="link-arrow next__go">{t({ en: 'Explore next project', pt: 'Explorar projeto seguinte' })}</span>
           </div>
         </a>
       </div>

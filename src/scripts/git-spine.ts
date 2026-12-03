@@ -47,7 +47,7 @@ if (product && svg) {
     show = window.innerWidth >= 1100 && x >= 18;
     labels = x >= 132;
     nodes = [...document.querySelectorAll<HTMLElement>('[data-commit]')].map((section) => {
-      const anchor = section.querySelector<HTMLElement>('.eyebrow, .intro__kicker') ?? section;
+      const anchor = section.querySelector<HTMLElement>('h2, .intro__kicker') ?? section;
       const r = anchor.getBoundingClientRect();
       return { el: section, y: Math.round(r.top + window.scrollY - top + r.height / 2), msg: section.dataset.commit ?? '', tag: section.dataset.tag, next: section.hasAttribute('data-next') };
     });

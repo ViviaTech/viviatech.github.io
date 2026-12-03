@@ -31,7 +31,6 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
     <div class="shead__back">
       <BackLink href={L('/#work')} label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} />
     </div>
-    <p class="eyebrow"><b>{t({ en: 'Services', pt: 'Serviços' })}</b> {t({ en: 'What we do', pt: 'O que fazemos' })}</p>
     <h1>
       {
         locale === 'pt' ? (
@@ -74,7 +73,6 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
   <section class="section" id="technology" aria-labelledby="technology-title" data-tint="azure">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow"><b>01</b> {TECH.status}</p>
         <h2 id="technology-title"><span class="hl">{TECH.title}</span></h2>
         <p>
           {TECH.line}{' '}
@@ -118,9 +116,6 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
       <section class="section offer-page" id={s.id} aria-labelledby={`${s.id}-title`} data-tint={HUES[i]}>
         <div class="container offer-page__grid">
           <div class="offer-page__aside" data-live>
-            <p class="eyebrow">
-              <b>{String(i + 2).padStart(2, '0')}</b> {PRESENCE.title} · {PRESENCE.status}
-            </p>
             <h2 id={`${s.id}-title`}>{s.name}</h2>
             <p class="offer-page__promise">{s.promise}</p>
             <figure class="offer-page__visual">
@@ -193,7 +188,6 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
   <section class="section" aria-labelledby="promise-title" data-tint="violet">
     <div class="container promise-wrap">
       <div>
-        <p class="eyebrow">{PRESENCE.title}</p>
         <h2 id="promise-title">
           {
             locale === 'pt' ? (

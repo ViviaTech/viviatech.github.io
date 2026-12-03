@@ -128,31 +128,6 @@
     transform: scaleX(0);
   }
 
-  /* Mono label above a heading: "02 · The team". */
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    margin-bottom: var(--s-5);
-    color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  /* A lit pad, as on the board: the section's hue at a glance. */
-  .eyebrow::before {
-    content: '';
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 1.5px;
-    background: var(--tint);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--tint) 16%, transparent), 0 0 12px color-mix(in oklch, var(--tint) 65%, transparent);
-  }
-
-  .eyebrow b { color: var(--tint-ink); font-weight: 500; }
-
   /* One highlighted word in a heading. The section's hue inks in from the left when the heading
      scrolls into view, once (scripts/main.ts); without the script it is simply coloured. */
   .hl {
@@ -215,7 +190,7 @@
   }
 
   .section-head { max-width: 48rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  .section-head > p:not(.eyebrow) { margin-top: var(--s-5); font-size: var(--fs-lead); }
+  .section-head > p { margin-top: var(--s-5); font-size: var(--fs-lead); }
 
   /* Head with an action on the right (e.g. "Explore the Journal"). */
   .section-head--split {
@@ -228,7 +203,7 @@
   }
 
   .section-head--split > div { max-width: 48rem; }
-  .section-head--split > div > p:not(.eyebrow) { margin-top: var(--s-5); font-size: var(--fs-lead); }
+  .section-head--split > div > p { margin-top: var(--s-5); font-size: var(--fs-lead); }
 
   .gradient-text {
     background: var(--gradient);
