@@ -44,7 +44,7 @@ const contactLive = Boolean(CONTACT.api);
       <h2>{t({ en: 'Who we are', pt: 'Quem somos' })}</h2>
       <p>
         {SITE.name}, {t({ en: `based in ${site.location}. For anything about your data, write to `, pt: `com sede em ${site.location}. Para qualquer assunto sobre os seus dados, escreva para ` })}
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
       </p>
 
       <h2>{t({ en: 'No cookies', pt: 'Sem cookies' })}</h2>
@@ -133,7 +133,7 @@ const contactLive = Boolean(CONTACT.api);
             pt: 'Ao abrigo do RGPD, pode perguntar que dados guardamos sobre si, pedir a sua correção ou eliminação. Escreva para ',
           })
         }
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
         {
           t({
             en: ' and we’ll respond. You can also contact the Portuguese data protection authority, the CNPD.',

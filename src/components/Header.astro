@@ -6,7 +6,7 @@
  */
 import { getProjects, projectUrl } from '../lib/projects';
 import { counterpart, LANG_NAMES, localeOf, localize, tr } from '../i18n';
-import { BOOK_HREF, NAV, SITE } from '../lib/site';
+import { BOOK_HREF, getSite, NAV, SITE } from '../lib/site';
 import Logo from './Logo.astro';
 import ProjectMark from './ProjectMark.astro';
 
@@ -24,6 +24,7 @@ const { project } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
+const site = getSite(locale);
 const other = locale === 'en' ? 'pt' : 'en';
 const path = Astro.url.pathname;
 // Compare against the English path, so /pt/journal/… is "the Journal" too.
@@ -177,7 +178,7 @@ const isCurrent = (label: string, href: string) =>
     </section>
   </div>
   <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="menu">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
-  <p class="menu__foot"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p class="menu__foot"><a href={`mailto:${site.email}`}>{site.email}</a></p>
 </dialog>
 
 <style>

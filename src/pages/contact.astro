@@ -35,7 +35,7 @@ if (liveForm) {
 }
 
 const mailSubject = encodeURIComponent(t({ en: 'Meeting request', pt: 'Pedido de reunião' }));
-const bookingHref = BOOKING.url || `mailto:${SITE.email}?subject=${mailSubject}`;
+const bookingHref = BOOKING.url || `mailto:${site.email}?subject=${mailSubject}`;
 const bookingExternal = Boolean(BOOKING.url);
 ---
 
@@ -112,8 +112,8 @@ const bookingExternal = Boolean(BOOKING.url);
           <div class="direct__row">
             <dt>Email</dt>
             <dd>
-              <a href={`mailto:${SITE.email}`} data-track="contact_action" data-track-where="direct-email">{SITE.email}</a>
-              <button class="copy" type="button" data-copy={SITE.email} aria-label={t({ en: 'Copy email address', pt: 'Copiar endereço de email' })}>
+              <a href={`mailto:${site.email}`} data-track="contact_action" data-track-where="direct-email">{site.email}</a>
+              <button class="copy" type="button" data-copy={site.email} aria-label={t({ en: 'Copy email address', pt: 'Copiar endereço de email' })}>
                 {t({ en: 'Copy', pt: 'Copiar' })}
               </button>
             </dd>
@@ -144,7 +144,7 @@ const bookingExternal = Boolean(BOOKING.url);
         data-contact
         data-api={api}
         data-sitekey={siteKey}
-        data-email={SITE.email}
+        data-email={site.email}
         data-tint="azure"
         data-spot
       >
@@ -154,7 +154,7 @@ const bookingExternal = Boolean(BOOKING.url);
         <noscript>
           <p class="cf__noscript">
             {t({ en: 'Write directly to ', pt: 'Escreva diretamente para ' })}
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
             {t({ en: ' or call ', pt: ' ou ligue para ' })}
             <a href={SITE.phoneHref}>{SITE.phone}</a>.
           </p>

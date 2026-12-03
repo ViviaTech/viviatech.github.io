@@ -45,7 +45,7 @@ const organization = {
   slogan: site.slogan,
   url: SITE.url,
   logo: new URL('/apple-touch-icon.png', SITE.url).href,
-  email: SITE.email,
+  email: site.email,
   telephone: SITE.phone.replaceAll(' ', ''),
   foundingDate: String(SITE.founded),
   address: { '@type': 'PostalAddress', addressLocality: 'Lisbon', addressCountry: 'PT' },

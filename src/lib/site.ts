@@ -11,6 +11,7 @@ export const SITE = {
   /** Footer and RSS: one line about the company. */
   summary: 'A technology company in Lisbon turning ambitious ideas into practical, affordable technology.',
   email: 'general@viviatechnologies.com',
+  infoEmail: 'info@viviatechnologies.com',
   phone: '+351 928 214 629',
   phoneHref: 'tel:+351928214629',
   github: 'https://github.com/ViviaTech',
@@ -24,6 +25,7 @@ const SITE_PT = {
   description:
     'A ViVia Technologies é uma empresa de tecnologia em Lisboa. Da reinvenção da captura de movimento ao desenvolvimento de soluções tecnológicas acessíveis, transformamos ideias ambiciosas em inovações práticas.',
   summary: 'Uma empresa de tecnologia em Lisboa que transforma ideias ambiciosas em tecnologia prática e acessível.',
+  email: 'geral@viviatechnologies.com',
   location: 'Lisboa, Portugal',
 } as const;
 

@@ -47,7 +47,8 @@ const year = new Date().getFullYear();
       <div>
         <p class="footer__label">{t({ en: 'Contact', pt: 'Contacto' })}</p>
         <ul>
-          <li><a class="draw" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><a class="draw" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="draw" href={`mailto:${SITE.infoEmail}`}>{SITE.infoEmail}</a></li>
           <li><a class="draw" href={SITE.phoneHref}>{SITE.phone}</a></li>
           <li><a class="draw" href={L(BOOK_HREF)} data-track="book_click" data-track-where="footer-list">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a></li>
           {SOCIAL.map(({ label, href }) => <li><a class="draw" href={href} rel="noopener" data-track="outbound_github">{label}</a></li>)}

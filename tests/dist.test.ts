@@ -74,6 +74,22 @@ test('every page can reach home, the main navigation and booking', () => {
   }
 });
 
+test('localized email addresses appear in the right language, with info in the footer', () => {
+  for (const f of pages) {
+    const page = read(f);
+    const pt = route(f).startsWith('/pt/');
+    const primary = pt ? 'geral@viviatechnologies.com' : 'general@viviatechnologies.com';
+    const other = pt ? 'general@viviatechnologies.com' : 'geral@viviatechnologies.com';
+    assert.ok(page.includes(`mailto:${primary}`), `${route(f)}: links to ${primary}`);
+    assert.ok(!page.includes(other), `${route(f)}: does not leak ${other}`);
+    const footer = /<footer\b[\s\S]*?<\/footer>/.exec(page)?.[0] ?? '';
+    assert.ok(footer.includes(`mailto:${primary}`), `${route(f)}: footer has ${primary}`);
+    assert.ok(footer.includes('mailto:info@viviatechnologies.com'), `${route(f)}: footer has info@viviatechnologies.com`);
+    // info@ only belongs in the footer, not elsewhere on the page.
+    assert.ok(!page.replace(footer, '').includes('info@viviatechnologies.com'), `${route(f)}: info@ only appears in the footer`);
+  }
+});
+
 test('the content security policy covers every inline script and style', () => {
   for (const f of pages) {
     const page = read(f);

@@ -7,7 +7,7 @@
  */
 import { LIMITS, SCHEDULE } from '../../worker/src/config';
 import { localeOf, localize, tr } from '../i18n';
-import { getEnquiryTypes, SITE } from '../lib/site';
+import { getEnquiryTypes, getSite, SITE } from '../lib/site';
 
 interface Props {
   api: string;
@@ -21,6 +21,7 @@ const { api, siteKey, fallbackUrl, mailto } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
+const site = getSite(locale);
 const enquiryTypes = getEnquiryTypes(locale);
 ---
 
@@ -125,7 +126,7 @@ const enquiryTypes = getEnquiryTypes(locale);
       {t({ en: 'The invitation is on its way to ', pt: 'O convite está a caminho de ' })}<b data-bk-email></b>{t({
         en: ', with the Google Meet link inside. Accept it to add the meeting to your calendar. To change or cancel, reply to the invitation or write to ',
         pt: ', com o link do Google Meet incluído. Aceite-o para adicionar a reunião ao seu calendário. Para alterar ou cancelar, responda ao convite ou escreva para ',
-      })}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      })}<a href={`mailto:${site.email}`}>{site.email}</a>.
     </p>
   </section>
 
@@ -149,7 +150,7 @@ const enquiryTypes = getEnquiryTypes(locale);
       <h2 class="bk__title">{t({ en: 'Arrange it by email', pt: 'Marcar por email' })}</h2>
       <p>
         {t({ en: 'Choosing a time here needs JavaScript. Email ', pt: 'Escolher um horário aqui requer JavaScript. Escreva para ' })}
-        <a href={mailto}>{SITE.email}</a>
+        <a href={mailto}>{site.email}</a>
         {t({ en: ' with a couple of times that suit you, or call ', pt: ' com alguns horários que lhe convenham, ou ligue para ' })}
         <a href={SITE.phoneHref}>{SITE.phone}</a>.
       </p>
