@@ -578,7 +578,8 @@ const pose = (p: Partial<Pose> & { cx: number; cy: number; r: number }): Pose =>
 });
 
 /** Each anchor's pose and how much it follows the page while that section is read (pin). */
-function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Pose; pin: number } {
+function poseFor(name: string, layout: Layout, index = 0): { p: Pose; pin: number } {
+  const { W, H, rects, top: layoutTop } = layout;
   const s = Math.min(W, H);
   const fallback: Rect = [W * 0.2, H * 0.3, W * 0.8, H * 0.7];
   switch (name) {
@@ -599,41 +600,25 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
     }
     case 'about': {
       // The ring tilts straight back into a level, wide orbit around the team's photos, mostly
-      // beyond the screen's edges, while the V is up in the heading.
+      // beyond the screen's edges, while the V docks cleanly on the heading's "ViVia".
       const ph = rects.about ?? fallback;
       const [, cy] = mid(ph);
-      return { p: pose({ cx: W * 0.5, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: 0, spin: -72, zsep: 0.3, exposure: 0.9 }), pin: 1 };
-    }
-    case 'work': {
-      // Intact ring bridging About Us and Work & Services.
-      const h = rects.work ?? fallback;
-      const cy = h[1] + H * 0.22;
-      const r = Math.min(W * 0.46, H * 0.72);
-      return { p: pose({ cx: W * 0.5, cy, r, tilt: -30, spin: -108, zsep: 0.4, exposure: 0.92 }), pin: 1 };
-    }
-    case 'projects': {
-      // Already broken into floating pieces once the 3 project cards are framed.
-      const g = rects.projects ?? fallback;
-      const cx = (g[0] + g[2]) / 2;
-      const cy = (g[1] + g[3]) / 2;
-      const r = Math.min((g[2] - g[0]) * 0.27, H * 0.36);
-      const ex = ((g[2] - g[0]) * 0.56) / Math.max(r, 1);
-      const vcx = Math.min(W - Math.max(105, s * 0.13), g[2] + Math.max(40, (W - g[2]) * 0.35));
-      const vcy = Math.max((layoutTop ?? 64) + 110, g[1] + Math.min(H * 0.12, 95));
+      const L = layout.letter;
+      const lr = L ? L[2] / V_H : Math.min(s * 0.16, 145);
+      const vTarget = L
+        ? { vcx: L[0] - V_CX * lr, vcy: L[1] - (layout.marks[index] ?? 0) - V_CY * lr, vr: lr }
+        : { vr: lr };
       return {
-        p: pose({
-          cx, cy, r, tilt: -8, spin: -144, ex, ey: 0.38, zsep: 0.8, scatter: 1,
-          vcx, vcy, vr: Math.min(s * 0.15, 138), vBack: 0, exposure: 0.96,
-        }),
+        p: pose({ cx: W * 0.5, cy, r: Math.min((ph[2] - ph[0]) * 0.9, W * 0.95), tilt: -58, yaw: 0, spin: -72, zsep: 0.3, exposure: 0.9, ...vTarget }),
         pin: 1,
       };
     }
     case 'why': {
-      // Colossal ring framing the left heading, its right rim sweeping down the gutter beside the list.
+      // Colossal ring framing the sticky left heading, its right rim sweeping down the gutter beside the list.
       const h = rects.why ?? [W * 0.08, H * 0.25, W * 0.4, H * 0.75];
       const r = Math.min(Math.max(H * 0.56, (h[2] - h[0]) * 1.15), H * 0.68);
       const cx = h[2] - r + Math.min(W * 0.055, 72);
-      return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -216, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0.25 };
+      return { p: pose({ cx, cy: H * 0.56, r, tilt: -14, yaw: 18, spin: -216, zsep: 0.4, exposure: 0.92, vBack: 6 }), pin: 0 };
     }
     case 'services': {
       // Pieces scatter around the outer sides and corners of the two service panels and float gently.
@@ -677,23 +662,14 @@ function poseFor(name: string, { W, H, rects, top: layoutTop }: Layout): { p: Po
       };
     }
     case 'journal': {
-      // Wide lying-down metallic arch crowning above The ViVia Journal and wrapping past all three cards.
+      // Wide lying-down metallic arch crowning above The ViVia Journal and wrapping past all three cards;
+      // gentle pin keeps the arch framed cleanly even when scrolled down to the footer.
       const j = rects.journal ?? fallback;
       const r = Math.min(W * 0.54, H * 0.96);
       const cy = j[1] + (j[3] - j[1]) * 0.22;
       return {
         p: pose({ cx: W * 0.5, cy, r, tilt: -60, yaw: 0, spin: -324, zsep: 0.35, exposure: 0.9, vBack: 6 }),
-        pin: 1,
-      };
-    }
-    case 'end': {
-      // Stays elevated above the footer so its arch keeps framing the Journal cards while the lower rim tucks cleanly behind the footer.
-      const e = rects.end ?? rects.journal ?? fallback;
-      const r = Math.min(W * 0.54, H * 0.96);
-      const cy = Math.max(H * 0.38, Math.min(H * 0.56, e[1] + (e[3] - e[1]) * 0.4));
-      return {
-        p: pose({ cx: W * 0.5, cy, r, tilt: -60, yaw: 0, spin: -348, zsep: 0.35, exposure: 0.84, vBack: 6 }),
-        pin: 1,
+        pin: 0.4,
       };
     }
     case 'contact-page': {
@@ -843,12 +819,14 @@ export interface SceneOptions {
   ambient?: boolean;
   /** Cap pixel budget to 0.9 MP for phones/tablets without forcing homepage float mode. */
   mobile?: boolean;
+  /** Switch directly between section poses on trigger rather than scrubbing intermediate scroll frames. */
+  discrete?: boolean;
 }
 
 /** Why the last createScene returned null, and the GPU it saw (the ?aperture=debug readout). */
 export const report = { why: '', renderer: '', vendor: '', glError: 0, fallbackCtx: false };
 
-export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, ambient = false, mobile = false }: SceneOptions = {}): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, anchors: string[], { float = false, ambient = false, mobile = false, discrete = false }: SceneOptions = {}): Scene | null {
   report.why = '';
   report.renderer = '';
   report.vendor = '';
@@ -928,7 +906,8 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let showRing = true, showV = true;
   let width = 0, height = 0, dpr = 1;
   let layout: Layout = { W: 1, H: 1, marks: anchors.map(() => 0), rects: {} };
-  let built = anchors.map((name) => poseFor(name, layout));
+  let built = anchors.map((name, i) => poseFor(name, layout, i));
+  const aboutIndex = anchors.indexOf('about');
   // Until the first progress after the first layout, the logo jumps to its place instead of flying there.
   let fresh = true;
   let blocks: Rect[] = [];
@@ -975,7 +954,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   let settled = false;
   let fullRate = false;
   /** How much of the ambient drift is on: ramps in out of the hero in float mode, always on in ambient mode. */
-  const amb = () => (float ? smooth(Math.min(1, progress)) : ambient ? 1 : 0);
+  const amb = () => (float ? (discrete ? 1 - Math.max(0, Math.min(1, current[FLAT])) : smooth(Math.min(1, progress))) : ambient ? 1 : 0);
 
   // Idle (the homepage on desktop): while the logo holds a pose, the outer arcs turn slowly clockwise,
   // the light breathes, a glint circles the channel and the ring nods a little, so a held frame never
@@ -992,7 +971,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   const IDLE_NOD = 19;
   const IDLE_GLINT = 22;
   /** How much of the idle motion is on now (0..1). */
-  const idleK = () => (idle && !override ? smooth(progress / 0.6) * (1 - Math.max(0, Math.min(1, current[SCATTER]))) : 0);
+  const idleK = () =>
+    idle && !override
+      ? (discrete ? 1 - Math.max(0, Math.min(1, current[FLAT])) : smooth(progress / 0.6)) * (1 - Math.max(0, Math.min(1, current[SCATTER])))
+      : 0;
 
   /** A pose at the current scroll: pinned poses move with the page while their section is read. */
   function at(i: number) {
@@ -1003,6 +985,10 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
 
   function target() {
     if (override) return flatten(override);
+    if (discrete) {
+      const i = Math.max(0, Math.min(anchors.length - 1, Math.round(progress)));
+      return at(i);
+    }
     const i = Math.max(0, Math.min(anchors.length - 1, Math.floor(progress)));
     const j = Math.min(anchors.length - 1, i + 1);
     // Out of the hero there's no hold: the logo lifts off as soon as the page moves.
@@ -1015,12 +1001,14 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   }
 
   /**
-   * How far the V should be out on its letter (0..1), from the scroll. It arrives as the heading comes up the screen (done at 62 % of its height), stays on the letter while
-   * the heading is read, and goes back to the ring only as the heading slides under the header.
+   * How far the V should be out on its letter (0..1). In discrete mode this is a pure binary trigger
+   * (1 while the About section is active, 0 everywhere else), so the spring always flies directly
+   * between the ring and "ViVia" without stalling mid-air.
    */
   function vGoal() {
     const L = layout.letter;
     if (!L || still || override) return 0;
+    if (discrete) return aboutIndex >= 0 && Math.round(progress) === aboutIndex ? 1 : 0;
     const y = window.scrollY;
     const ly = L[1] - y;
     const top = layout.top ?? 64;
@@ -1029,8 +1017,7 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     // Never out of the ring at rest at the top (tall screens show the heading at load).
     return arrive * leave * smooth(y / 160);
   }
-  // How far the V is out on its letter runs on its own spring, so leaving the heading (a 50 px window
-  // that a quick scroll crosses in one frame) is a short eased flight, not a jump back to the ring.
+  // How far the V is out on its letter runs on its own spring, flying cleanly between 0 and 1.
   // Its endpoints stay live: docked, it sits exactly on the letter as the page moves.
   let vOut = 0;
   let vOutVel = 0;
@@ -1038,9 +1025,11 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
   /** Where the V is drawn (centre and radius in px) and how far it is out on its letter. */
   function vPlace(p: Pose): [number, number, number, number] {
     const L = layout.letter;
-    const f = Math.max(0, Math.min(1, vOut));
-    if (!L || still || override || f <= 1e-3) return [0, p.vcx, p.vcy, p.vr];
-    const ly = L[1] - window.scrollY;
+    const f = vOut > 0.998 ? 1 : vOut < 0.002 ? 0 : Math.max(0, Math.min(1, vOut));
+    if (!L || still || override || f <= 0) return [0, p.vcx, p.vcy, p.vr];
+    const rawLy = L[1] - window.scrollY;
+    // Track the exact letter while docked/arriving; clamp when leaving after a large jump so it enters cleanly.
+    const ly = vGoal() > 0.5 ? rawLy : Math.max(-height * 0.25, Math.min(height * 1.25, rawLy));
     const lr = L[2] / V_H;
     const tx = L[0] - V_CX * lr, ty = ly - V_CY * lr;
     // Scale in log space, so the size change reads as travelling in depth.
@@ -1231,17 +1220,21 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     return moving;
   }
 
+  const poseW = discrete && !float ? 4.0 : 2.6;
+  const arcW = discrete && !float ? 2.5 : 1.6;
+  const vW = discrete ? 6.5 : 9;
+
   function step(dt: number) {
-    let moving = spring(current, velocity, target(), 2.6, dt);
+    let moving = spring(current, velocity, target(), poseW, dt);
     const a = [arcSpin], av = [arcVel];
-    moving = spring(a, av, [current[SPIN]], 1.6, dt) || moving;
+    moving = spring(a, av, [current[SPIN]], arcW, dt) || moving;
     arcSpin = a[0];
     arcVel = av[0];
     moving = spring(look, lookVel, pointer, 2.6, dt) || moving;
     moving = spring(focus, focusVel, focusGoal, 3.2, dt) || moving;
     moving = spring(colors, colorVel, colorGoal, 4, dt) || moving;
     const vo = [vOut], vv = [vOutVel];
-    moving = spring(vo, vv, [vGoal()], 9, dt) || moving;
+    moving = spring(vo, vv, [vGoal()], vW, dt) || moving;
     vOut = vo[0];
     vOutVel = vv[0];
     return moving;
@@ -1350,9 +1343,9 @@ export function createScene(canvas: HTMLCanvasElement, anchors: string[], { floa
     },
     setLayout(l) {
       layout = l;
-      built = anchors.map((name) => poseFor(name, l));
-      // A new layout (fonts arriving, a resize) while in the hero: jump, don't drift there.
-      if (progress < 0.05) {
+      built = anchors.map((name, i) => poseFor(name, l, i));
+      // A new layout (fonts arriving, a resize) while settled in the hero: jump, don't drift there.
+      if (progress < 0.05 && (fresh || current[FLAT] > 0.95)) {
         snap();
         draw();
       }

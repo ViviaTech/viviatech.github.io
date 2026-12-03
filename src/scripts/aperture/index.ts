@@ -21,19 +21,53 @@ const log = (msg: string) => {
 };
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'deep', 'about', 'work', 'services', 'why', 'contact', 'journal', 'end'];
+const ANCHORS = ['top', 'about', 'services', 'why', 'contact', 'journal'];
+/** Section element whose vertical range triggers each stage. */
+const SECTIONS: Record<string, string> = {
+  top: 'top',
+  about: 'about',
+  services: 'work',
+  why: 'why',
+  contact: 'contact',
+  journal: 'journal',
+};
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
 const FRAMES: Record<string, string> = {
   top: '.hero .mark',
-  deep: '#about .section-head',
   about: '.member__photo',
-  work: '#work .section-head',
   services: '#services',
   why: '.why__head',
   contact: '.cta__copy',
   journal: '#journal .posts',
-  end: '#journal .posts',
 };
+
+/** Resolve the active discrete stage from scrollY, with hysteresis so boundaries never flicker. */
+function pickStage(active: number, y: number, cuts: number[], hys: number) {
+  if (y <= 4) return 0;
+  if (active < 0) {
+    let i = 0;
+    while (i < cuts.length && y >= cuts[i]) i++;
+    return i;
+  }
+  while (active < cuts.length && y >= cuts[active] + hys) active++;
+  while (active > 0 && y < cuts[active - 1] - hys) active--;
+  return active;
+}
+
+/** Keep trigger boundaries monotonic, separated by the hysteresis band, and reachable before maxScroll. */
+function clampCuts(cuts: number[], hys: number, maxScroll: number) {
+  const minCut = hys + 16;
+  const gap = hys * 2 + 2;
+  for (let k = 0; k < cuts.length; k++) {
+    cuts[k] = Math.max(k === 0 ? minCut : cuts[k - 1] + gap, cuts[k]);
+  }
+  if (cuts.length && maxScroll > 0 && cuts[cuts.length - 1] + hys > maxScroll) {
+    cuts[cuts.length - 1] = Math.min(cuts[cuts.length - 1], Math.max(minCut, maxScroll - hys - 4));
+    for (let k = cuts.length - 2; k >= 0; k--) {
+      cuts[k] = Math.min(cuts[k], Math.max(minCut, cuts[k + 1] - gap));
+    }
+  }
+}
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
 const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .cta__copy';
 
@@ -232,36 +266,48 @@ else if (phone && (verdict === 'live' || forced)) {
 }
 
 function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report) {
-  const anchorEl = (id: string) =>
-    id === 'end' ? document.querySelector('footer') : document.getElementById(id);
-  const anchors = ANCHORS.filter((id) => id === 'deep' || Boolean(anchorEl(id)));
-  const scene = createScene(canvas, anchors);
+  const anchorEl = (id: string) => document.getElementById(id);
+  const sectionEl = (id: string) => document.getElementById(SECTIONS[id] ?? id);
+  const anchors = ANCHORS.filter((id) => Boolean(anchorEl(id)) && Boolean(sectionEl(id)));
+  const scene = createScene(canvas, anchors, { discrete: true });
   dbg?.then((d) => d.logScene(canvas, scene, report, 'desktop'));
   if (!scene) return useStill(report.why || 'createScene null');
   root.classList.remove('aperture-still');
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
+  const letter = document.querySelector<HTMLElement>('#team-title .logo-v');
 
   let marks: number[] = [];
+  let cuts: number[] = [];
+  let hys = 40;
+  let active = -1;
+
   const measure = () => {
     const vh = window.innerHeight;
     const y = window.scrollY;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
     marks = anchors.map((id) => {
-      if (id === 'top' || id === 'deep') return 0;
-      const el = anchorEl(id)!;
-      const box = el.getBoundingClientRect();
-      if (id === 'work') return box.top + y - vh * 0.48;
-      // A section's pose is reached while it's being read, not as its heading arrives.
-      return id === 'end' ? Math.max(0, box.bottom + y - vh) : box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5;
+      if (id === 'top') return 0;
+      const box = anchorEl(id)!.getBoundingClientRect();
+      // Canonical reading scrollY for measuring each section's frame rect.
+      return Math.max(0, box.top + y + Math.min(box.height * 0.35, vh * 0.4) - vh * 0.5);
     });
-    // Keep anchor scroll marks monotonic across sections.
-    const d = anchors.indexOf('deep');
-    for (let k = 1; k < marks.length; k++) {
-      if (k === d) continue;
-      marks[k] = Math.max(marks[k - 1] + 1, marks[k]);
+    for (let k = 1; k < marks.length; k++) marks[k] = Math.max(marks[k - 1] + 1, marks[k]);
+
+    // Trigger lines between consecutive sections: point A -> point B directly, no mid-scroll scrub poses.
+    hys = Math.min(44, Math.round(vh * 0.05));
+    cuts = [];
+    for (let k = 0; k < anchors.length - 1; k++) {
+      const nextTop = sectionEl(anchors[k + 1])!.getBoundingClientRect().top + y;
+      if (k === 0) {
+        const heroH = hero ? hero.offsetHeight : vh * 0.9;
+        cuts.push(Math.max(Math.min(heroH * 0.22, 190), nextTop - vh * 0.68));
+      } else {
+        cuts.push(nextTop - vh * 0.52);
+      }
     }
-    // Half-way between the hero and the team: the logo far back, before it frames the team.
-    if (d > 0) marks[d] = marks[d + 1] / 2;
+    clampCuts(cuts, hys, maxScroll);
+
     // Each frame's rect (the union of its elements), as it sits on screen at its anchor.
     const rects: Record<string, [number, number, number, number]> = {};
     anchors.forEach((id, i) => {
@@ -290,19 +336,16 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
   };
 
   // The V lands on the first V of "ViVia" in the team's heading: the letter gives way as it arrives.
-  const letter = document.querySelector<HTMLElement>('#team-title .logo-v');
   scene.onV((v) => {
     if (letter) letter.style.opacity = String(1 - Math.max(0, Math.min(1, (v - 0.7) / 0.3)));
   });
 
   const progress = () => {
     const y = window.scrollY;
-    // The circuit fades as the logo leaves it (its traces point at where the logo was).
-    if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
-    let i = 0;
-    while (i < marks.length - 1 && y >= marks[i + 1]) i++;
-    const span = (marks[i + 1] ?? marks[i] + 1) - marks[i];
-    scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / (span || 1)))));
+    active = pickStage(active, y, cuts, hys);
+    // The circuit fades cleanly out once the logo lifts off the hero, and returns when it docks back.
+    if (hero) root.style.setProperty('--hero-fade', active === 0 ? '1' : '0');
+    scene.setProgress(active);
   };
   const sync = () => {
     scene.resize();
@@ -349,13 +392,16 @@ function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanv
  * Returns the scene and a way to stop it and go back to the stills, or null.
  */
 function float(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report, instant = false, label = 'phone-float') {
-  const scene = createScene(canvas, ['top', 'float1', 'float2', 'float3'], { float: true });
+  const scene = createScene(canvas, ['top', 'float1', 'float2', 'float3'], { float: true, discrete: true });
   dbg?.then((d) => d.logScene(canvas, scene, report, label));
   if (!scene) return null;
   (window as unknown as { __aperture: typeof scene }).__aperture = scene;
   const hero = document.querySelector<HTMLElement>('.hero');
   const mark = document.querySelector<HTMLElement>('.hero .mark');
   let marks = [0, 1, 2, 3];
+  let cuts = [120, 400, 800];
+  let hys = 36;
+  let active = -1;
   let dead = false;
 
   const measure = () => {
@@ -363,11 +409,13 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
     const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight;
     const y = window.scrollY;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - H);
-    // The logo has finished lifting off by the time most of the hero has scrolled away, then drifts subtly down the page.
-    const heroEnd = Math.max(1, Math.min(hero ? hero.offsetHeight * 0.78 : H * 0.75, H * 0.85));
-    const mid = Math.max(heroEnd + 1, heroEnd + (maxScroll - heroEnd) * 0.5);
-    const tail = Math.max(mid + 1, maxScroll);
-    marks = [0, heroEnd, mid, tail];
+    const heroCut = Math.max(80, Math.min(hero ? hero.offsetHeight * 0.26 : H * 0.25, 180));
+    const mid = heroCut + (maxScroll - heroCut) * 0.42;
+    const tail = heroCut + (maxScroll - heroCut) * 0.78;
+    marks = [0, heroCut, mid, maxScroll];
+    hys = Math.min(36, Math.round(H * 0.045));
+    cuts = [heroCut, mid, tail];
+    clampCuts(cuts, hys, maxScroll);
     const m = mark?.getBoundingClientRect();
     const header = document.querySelector('body > header, .site-header, header');
     scene.setLayout({
@@ -387,11 +435,9 @@ function float(createScene: typeof import('./scene').createScene, canvas: HTMLCa
   const progress = () => {
     if (dead) return;
     const y = window.scrollY;
-    if (hero) root.style.setProperty('--hero-fade', String(Math.max(0, 1 - y / (hero.offsetHeight * 0.6)).toFixed(3)));
-    let i = 0;
-    while (i < marks.length - 1 && y >= marks[i + 1]) i++;
-    const span = (marks[i + 1] ?? marks[i] + 1) - marks[i];
-    scene.setProgress(Math.min(marks.length - 1, i + Math.max(0, Math.min(1, (y - marks[i]) / (span || 1)))));
+    active = pickStage(active, y, cuts, hys);
+    if (hero) root.style.setProperty('--hero-fade', active === 0 ? '1' : '0');
+    scene.setProgress(active);
   };
   const sync = () => {
     if (dead) return;
