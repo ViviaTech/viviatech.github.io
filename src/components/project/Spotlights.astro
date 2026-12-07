@@ -1,7 +1,9 @@
 ---
 /**
  * The bento: real screenshots, each showing one implemented feature, in tiles of varied width.
- * A tile crops its image toward the detail; selecting it shows the whole capture.
+ * Each tile reads top-to-bottom as title -> capture -> description, framed as a self-contained
+ * card so side-by-side rows align cleanly and never bleed together. Selecting a capture opens
+ * the full uncropped image in the lightbox.
  */
 import { Picture } from 'astro:assets';
 import { localeOf, tr } from '../../i18n';
@@ -30,8 +32,17 @@ const css = spotlights
 <ul class="bento">
   {
     spotlights.map((s, i) => (
-      <li class:list={['tile', `tile--${s.span}`, `spot-${i}`]} data-reveal={String((i % 2) + 1)}>
-        <button class:list={['tile__media', { 'tile__media--stack': s.images.length > 1 }]} type="button" data-zoom={s.title} aria-label={t({ en: `View “${s.title}” full size`, pt: `Ver “${s.title}” em tamanho real` })}>
+      <li class:list={['tile', `tile--${s.span}`, `spot-${i}`]} data-reveal={String((i % 2) + 1)} data-spot>
+        <div class="tile__head">
+          <span class="tile__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+        </div>
+        <button
+          class:list={['tile__media', { 'tile__media--stack': s.images.length > 1 }]}
+          type="button"
+          data-zoom={s.title}
+          aria-label={t({ en: `View “${s.title}” full size`, pt: `Ver “${s.title}” em tamanho real` })}
+        >
           {s.images.map((img) => (
             <figure>
               <Picture
@@ -45,11 +56,13 @@ const css = spotlights
               {img.label && <figcaption>{img.label}</figcaption>}
             </figure>
           ))}
+          <span class="tile__expand" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35">
+              <path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path>
+            </svg>
+          </span>
         </button>
-        <div class="tile__text">
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-        </div>
+        <p class="tile__desc">{s.text}</p>
       </li>
     ))
   }
@@ -59,27 +72,70 @@ const css = spotlights
   .bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--s-6) var(--s-4);
+    gap: 0.875rem var(--s-5);
   }
 
   .tile {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
     align-content: start;
-    gap: var(--s-4);
+    gap: 0.875rem;
+    margin-bottom: 0.625rem;
+    padding: clamp(1rem, 1.6vw, 1.25rem);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--surface) 88%, var(--a-page, var(--bg)));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    transition: border-color var(--dur-2);
+  }
+
+  /* Align title, capture, and description tracks across side-by-side tiles in every row. */
+  @media (min-width: 901px) {
+    @supports (grid-template-rows: subgrid) {
+      .tile {
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        align-content: stretch;
+      }
+    }
   }
 
   .tile--5 { grid-column: span 5; }
   .tile--6 { grid-column: span 6; }
   .tile--7 { grid-column: span 7; }
 
+  .tile__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    align-content: start;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .tile__num {
+    color: var(--tint-ink);
+    font: 500 var(--fs-label) / 1 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile h3 {
+    font-size: var(--fs-h4);
+    line-height: var(--lh-snug);
+    text-wrap: balance;
+  }
+
   .tile__media {
     position: relative;
     display: block;
-    height: clamp(220px, 24vw, 340px);
+    width: 100%;
+    min-height: clamp(210px, 23vw, 330px);
+    height: 100%;
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 10px;
     background: #070a11;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
     cursor: zoom-in;
@@ -87,10 +143,12 @@ const css = spotlights
   }
 
   .tile__media:hover {
-    border-color: color-mix(in oklch, var(--accent, #fff) 40%, var(--line-2));
+    border-color: color-mix(in oklch, var(--accent, #fff) 45%, var(--line-2));
   }
 
-  .tile__media figure {
+  .tile__media:not(.tile__media--stack) figure {
+    position: absolute;
+    inset: 0;
     height: 100%;
   }
 
@@ -109,8 +167,8 @@ const css = spotlights
   .tile__media--stack {
     display: grid;
     align-content: center;
-    gap: var(--s-5);
-    padding: var(--s-5);
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-5);
     background:
       radial-gradient(70% 90% at 50% 50%, color-mix(in oklch, var(--accent, #fff) 10%, transparent), transparent 70%),
       #070a11;
@@ -139,25 +197,55 @@ const css = spotlights
     text-align: left;
   }
 
-  .tile__text {
+  .tile__expand {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    z-index: 2;
     display: grid;
-    gap: var(--s-1);
-    max-width: 34rem;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 8px;
+    background: rgb(5 7 13 / 0.72);
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), border-color var(--dur-2);
   }
 
-  .tile h3 {
-    font-size: var(--fs-h4);
+  .tile__expand svg {
+    width: 0.6875rem;
+    height: 0.6875rem;
   }
 
-  .tile p {
-    color: var(--text-3);
+  .tile__media:is(:hover, :focus-visible) .tile__expand {
+    opacity: 1;
+    transform: none;
+    border-color: color-mix(in oklch, var(--accent, #fff) 45%, rgb(255 255 255 / 0.25));
+  }
+
+  .tile__desc {
+    align-self: start;
+    max-width: 40rem;
+    color: var(--text-2);
     font-size: 0.9375rem;
+    line-height: 1.56;
   }
 
   @media (max-width: 900px) {
     .bento {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-8);
+      gap: var(--s-5);
+    }
+
+    .tile {
+      grid-row: auto;
+      grid-template-rows: auto;
+      align-content: start;
+      margin-bottom: 0;
     }
 
     .tile--5,
@@ -167,6 +255,7 @@ const css = spotlights
     }
 
     .tile__media {
+      min-height: 0;
       height: auto;
       aspect-ratio: 16 / 9;
     }
