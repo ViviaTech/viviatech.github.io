@@ -29,7 +29,7 @@ const t = tr(locale);
 const id = project ? project.slug : soon!.id;
 const stable = project?.status === 'stable';
 const isAtom = id === 'atom';
-const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((l) => LOOKS.find((look) => look.id === l)!) : [];
+const looks = isAtom ? ['aurora', 'summit', 'dunes', 'snow'].map((l) => LOOKS.find((look) => look.id === l)!) : [];
 // The card's accent follows the wallpaper on show (the 3D logo's light and the hover edge).
 // One rule per look, keyed on data-look: no inline styles under the CSP.
 const css = looks.map((l) => `.pcard[data-look="${l.id}"]{--pcard-accent:${l.accents[0]};--pcard-accent-2:${l.accents[2]}}`).join('');

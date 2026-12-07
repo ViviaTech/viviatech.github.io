@@ -1,16 +1,30 @@
 {
-  "syncedAt": "2026-12-07T00:52:43.770Z",
+  "syncedAt": "2026-12-07T13:28:23.113Z",
   "projects": {
     "atom": {
       "repo": "ViviaTech/atom-desktop",
-      "version": "1.1.5",
-      "released": "2026-12-02",
+      "version": "1.2.0",
+      "released": "2026-12-07",
       "latestByChannel": {
-        "stable": "1.1.5",
-        "beta": "1.1.5",
-        "alpha": "1.1.5"
+        "stable": "1.2.0",
+        "beta": "1.2.0",
+        "alpha": "1.2.0"
       },
       "releases": [
+        {
+          "version": "1.2.0",
+          "tag": "v1.2.0",
+          "refSha": "0bd35987cc9561c70f4f24dcf744ecb8f7ff1cb2",
+          "date": "2026-12-07",
+          "channel": "stable",
+          "summary": "Atom Desktop rebrand, three-tier modules, Atom Settings, TV focus mode, Voice Agent with Horizon filament light, and KWin reload reliability.",
+          "highlights": [
+            "Atom Plasma is now Atom Desktop: a desktop shell built on KDE Plasma.",
+            "The atom command: atom doctor, atom random, atom displays... the same commands as rice.py.",
+            "Modules come in three tiers: Core; Native and Optional, plus your own drop-ins in ~/.config/atom-plasma/modules/.",
+            "System Settings in Atom's glass: KDE's own settings pages in an Atom window, Atom's pages first, an explicit Apply with a confirmation when you leave…"
+          ]
+        },
         {
           "version": "1.1.5",
           "tag": "v1.1.5",
@@ -104,17 +118,7 @@
             "Atom Home: a full-screen launcher with Home, Games, Apps and a Theme page, driven by keyboard, pointer or a game controller; its search replaces KRunner."
           ]
         }
-      ],
-      "unreleased": {
-        "updated": "2026-12-07",
-        "commit": "3659628",
-        "items": [
-          "Atom Desktop: Atom Plasma is now Atom Desktop: a desktop shell built on KDE Plasma.",
-          "Atom Desktop: The atom command: atom doctor, atom random, atom displays... the same commands as rice.py.",
-          "Atom Settings: System Settings in Atom's glass.",
-          "TV focus mode: tv-focus on keeps only the TV lit and tucks the other screens' windows away; tv-focus off brings back the exact layout and every window."
-        ]
-      }
+      ]
     },
     "git-visualizer": {
       "repo": "ViviaTech/git-visualizer",
