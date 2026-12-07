@@ -1,8 +1,8 @@
 /**
- * Atom Plasma's wallpaper palettes as page CSS, and the CSP hash helper for generated styles.
+ * Atom's wallpaper palettes as page CSS, and the CSP hash helper for generated styles.
  */
 import { createHash } from 'node:crypto';
-import { LOOKS } from '../data/projects/atomplasma-looks';
+import { LOOKS } from '../data/projects/atom-looks';
 import { liftForDark } from './palette';
 
 /**

@@ -1,19 +1,34 @@
 {
-  "syncedAt": "2026-11-29T19:26:01.264Z",
+  "syncedAt": "2026-12-07T00:52:43.770Z",
   "projects": {
-    "atomplasma": {
-      "repo": "ViviaTech/Atom-Plasma",
-      "version": "1.1.4",
-      "released": "2026-11-29",
+    "atom": {
+      "repo": "ViviaTech/atom-desktop",
+      "version": "1.1.5",
+      "released": "2026-12-02",
       "latestByChannel": {
-        "stable": "1.1.4",
-        "beta": "1.1.4",
-        "alpha": "1.1.4"
+        "stable": "1.1.5",
+        "beta": "1.1.5",
+        "alpha": "1.1.5"
       },
       "releases": [
         {
+          "version": "1.1.5",
+          "tag": "v1.1.5",
+          "refSha": "e1d85b2600bae4d29094393e52946bc50cdcd90d",
+          "date": "2026-12-02",
+          "channel": "stable",
+          "summary": "Fixes: per-screen taskbar size toggle, floating KRunner finder in Atom style, tight search cursor, and full-size search icons.",
+          "highlights": [
+            "Theme → Desktop: screens with their own pinned taskbar size now show and edit that size directly on the Taskbar size slider via a This screen toggle.",
+            "KRunner in Atom's launcher style opens a standalone floating glass finder over your open windows instead of popping up the full fullscreen launcher; open…",
+            "Atom's in-launcher search cursor sits tightly against the typed query instead of drifting ~3 spaces to the right, stays solid while typing, and clips…",
+            "Searched app icons in Atom's search ring and KRunner finder now render at full crisp size."
+          ]
+        },
+        {
           "version": "1.1.4",
           "tag": "v1.1.4",
+          "refSha": "f070a94c43597ee1748d44a8364dc5b8231583d1",
           "date": "2026-11-29",
           "channel": "stable",
           "summary": "Fixes: the tiling button works again, the liquid bar docks cleanly under maximized windows, and Clawd no longer floats over the bar.",
@@ -26,6 +41,7 @@
         {
           "version": "1.1.3",
           "tag": "v1.1.3",
+          "refSha": "88f78e377285603d90d22c3e2fe00967fca40601",
           "date": "2026-11-29",
           "channel": "stable",
           "summary": "Hotpatch: scrolling over the launcher pill no longer changes the wallpaper",
@@ -36,6 +52,7 @@
         {
           "version": "1.1.2",
           "tag": "v1.1.2",
+          "refSha": "400d79838367ca6c7b5c7b63cb98b10282b27c63",
           "date": "2026-11-25",
           "channel": "stable",
           "summary": "Liquid Glass & 7-material gallery, Misc Modules (Claude & Gemini), faster launcher & fixes",
@@ -49,6 +66,7 @@
         {
           "version": "1.1.1",
           "tag": "v1.1.1",
+          "refSha": "105e0a9ae3281bc08926ef08b9e3e47bab4a7afb",
           "date": "2026-11-23",
           "channel": "stable",
           "summary": "Continuous Atom rings, vivid light-theme game art, input-mode hint fixes, Meta focus fix, and updater reliability fixes.",
@@ -62,6 +80,7 @@
         {
           "version": "1.1.0",
           "tag": "v1.1.0",
+          "refSha": "c7a90461d981afc1069a6de5c120d5a170cb9175",
           "date": "2026-11-23",
           "channel": "stable",
           "summary": "Atom Manager, self-updates with release channels, a one-line installer, and a polished launcher.",
@@ -75,6 +94,7 @@
         {
           "version": "1.0.0",
           "tag": "v1.0.0",
+          "refSha": "0f8e6aa5ecab14372a9f82e5596894d19f19f026",
           "date": "2026-11-15",
           "channel": "stable",
           "highlights": [
@@ -86,12 +106,13 @@
         }
       ],
       "unreleased": {
-        "updated": "2026-11-29",
-        "commit": "f4d6d47",
+        "updated": "2026-12-07",
+        "commit": "3659628",
         "items": [
-          "Room: The Room panel drives a Bluetooth pixel screen next to the lamp: switch, brightness, and what it shows, with a way into the Room service's pixel studio.",
-          "Update check: Updates are graded on three levels instead of \"very important or nothing\": recommended, important and URGENT.",
-          "Update check: It now notices when updates pile up."
+          "Atom Desktop: Atom Plasma is now Atom Desktop: a desktop shell built on KDE Plasma.",
+          "Atom Desktop: The atom command: atom doctor, atom random, atom displays... the same commands as rice.py.",
+          "Atom Settings: System Settings in Atom's glass.",
+          "TV focus mode: tv-focus on keeps only the TV lit and tucks the other screens' windows away; tv-focus off brings back the exact layout and every window."
         ]
       }
     },

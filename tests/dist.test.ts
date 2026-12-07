@@ -36,7 +36,7 @@ const baseRoute = (r: string) => r.replace(/^\/pt(?=\/)/, '');
 test('the build produced the pages the briefs ask for', () => {
   for (const path of [
     '/',
-    '/atomplasma/',
+    '/atom/',
     '/git-visualizer/',
     '/services/',
     '/journal/',
@@ -44,7 +44,7 @@ test('the build produced the pages the briefs ask for', () => {
     '/book/',
     '/privacy/',
     '/pt/',
-    '/pt/atomplasma/',
+    '/pt/atom/',
     '/pt/git-visualizer/',
     '/pt/services/',
     '/pt/journal/',
@@ -174,9 +174,9 @@ test('pages stay inside their JavaScript budget', () => {
   // Gzipped JS per page. Critical: what loads with the page; the homepage and product/lab pages
   // carry the circuit and exhibits. Deferred: what a page may load later (the Aperture, Atom's
   // theme engine, Git Visualizer's log); budgets in REDESIGN_PLAN.md.
-  const heavy = ['/', '/atomplasma/', '/git-visualizer/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
+  const heavy = ['/', '/atom/', '/git-visualizer/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
   // /contact/ shares the Aperture scene chunk with / (cached from the homepage) plus the contact composer.
-  const deferredBudget: Record<string, number> = { '/': 14_000, '/contact/': 17_000, '/atomplasma/': 18_000, '/git-visualizer/': 8_000 };
+  const deferredBudget: Record<string, number> = { '/': 14_000, '/contact/': 17_000, '/atom/': 18_000, '/git-visualizer/': 8_000 };
   for (const f of pages) {
     const page = read(f);
     const seen = new Set<string>();

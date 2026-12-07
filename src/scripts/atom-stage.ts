@@ -1,5 +1,5 @@
 /**
- * Atom Plasma's real hero stage (components/project/AtomStage.astro): six wallpapers × desktop/launcher.
+ * Atom's real hero stage (components/project/AtomStage.astro): six wallpapers × desktop/launcher.
  * Tours calmly while in view (honoring the site motion preference) until the visitor picks a look or
  * interacts with the Palette Lab below. Synchronizes bidirectionally with atom-lab.ts via atom:pick / atom:look.
  */

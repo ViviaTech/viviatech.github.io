@@ -4,17 +4,19 @@ description: A KDE Plasma 6 desktop that themes itself from your wallpaper, on e
 category: projects
 date: 2026-11-27
 featured: true
-projects: [atomplasma]
+projects: [atom]
 resources:
-  - label: Atom Plasma on GitHub
-    href: https://github.com/ViviaTech/Atom-Plasma
+  - label: Atom Desktop on GitHub
+    href: https://github.com/ViviaTech/atom-desktop
   - label: Full changelog
-    href: https://github.com/ViviaTech/Atom-Plasma/blob/main/CHANGELOG.md
+    href: https://github.com/ViviaTech/atom-desktop/blob/main/CHANGELOG.md
   - label: Architecture notes
-    href: https://github.com/ViviaTech/Atom-Plasma/blob/main/docs/ARCHITECTURE.md
-cover: ../../assets/projects/atomplasma/desks/dunes.jpg
-coverAlt: An Atom Plasma desktop on sand dunes at sunrise, with glass islands along the bottom edge
+    href: https://github.com/ViviaTech/atom-desktop/blob/main/docs/ARCHITECTURE.md
+cover: ../../assets/projects/atom/desks/dunes.jpg
+coverAlt: Atom Desktop on sand dunes at sunrise, with glass islands along the bottom edge
 ---
+
+*Update, December 2026: Atom Plasma is now [Atom Desktop](/atom/), a desktop shell built on KDE Plasma. It outgrew the customization layer this post introduces: today it also replaces the bar, launcher, notifications and System Settings.*
 
 A Linux desktop can look like anything. Getting it to look like *one thing* is the hard part. Colors, panels, window borders, the terminal, the editor, the browser and the login screen are all themed in different places, and the result tends to come apart the moment you change the wallpaper or plug in another monitor.
 

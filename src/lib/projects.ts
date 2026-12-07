@@ -5,8 +5,8 @@
  * version, changelog and install sections.
  */
 import type { ImageMetadata } from 'astro';
-import atomplasma from '../data/projects/atomplasma';
-import atomplasmaPt from '../data/projects/atomplasma-pt';
+import atom from '../data/projects/atom';
+import atomPt from '../data/projects/atom-pt';
 import gitVisualizer from '../data/projects/git-visualizer';
 import gitVisualizerPt from '../data/projects/git-visualizer-pt';
 import releasesSnapshot from '../data/projects/releases.json' with { type: 'json' };
@@ -117,7 +117,7 @@ export interface Project {
   version?: string;
   released?: string;
   channel?: string;
-  /** Multi-channel tracks for projects with per-channel releases (e.g. Atom Plasma). */
+  /** Multi-channel tracks for projects with per-channel releases (e.g. Atom). */
   channels?: ReleaseChannel[];
   license?: string;
   compatibility: string;
@@ -217,10 +217,10 @@ function applySyncedReleases(project: Project): Project {
   };
 }
 
-const RAW_PROJECTS: Project[] = [atomplasma, gitVisualizer];
+const RAW_PROJECTS: Project[] = [atom, gitVisualizer];
 
 const PROJECT_PT: Record<string, DeepPartial<Project>> = {
-  atomplasma: atomplasmaPt,
+  atom: atomPt,
   'git-visualizer': gitVisualizerPt,
 };
 

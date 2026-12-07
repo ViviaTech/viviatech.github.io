@@ -469,7 +469,7 @@ const tabs = [
     }
 
     /* Quiet cross-highlighting linking capabilities and the projects that prove them. */
-    .offer--tech:has([data-cap='software']:hover) :global(:is(.pcard--atomplasma, .pcard--git-visualizer)),
+    .offer--tech:has([data-cap='software']:hover) :global(:is(.pcard--atom, .pcard--git-visualizer)),
     .offer--tech:has([data-cap='hardware']:hover) :global(.pcard--mocap),
     .offer--tech:has([data-cap='rd']:hover) :global(.pcard--mocap) {
       border-color: rgb(255 255 255 / 0.24);
@@ -478,12 +478,12 @@ const tabs = [
         0 14px 32px -20px rgb(0 0 0 / 0.95);
     }
 
-    .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'],
+    .offer--tech:has(:global(:is(.pcard--atom, .pcard--git-visualizer)):hover) [data-cap='software'],
     .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) {
       background: #0d111c;
     }
 
-    .offer--tech:has(:global(:is(.pcard--atomplasma, .pcard--git-visualizer)):hover) [data-cap='software'] .cap__icon,
+    .offer--tech:has(:global(:is(.pcard--atom, .pcard--git-visualizer)):hover) [data-cap='software'] .cap__icon,
     .offer--tech:has(:global(.pcard--mocap):hover) :is([data-cap='hardware'], [data-cap='rd']) .cap__icon {
       border-color: rgb(255 255 255 / 0.2);
       color: #fff;

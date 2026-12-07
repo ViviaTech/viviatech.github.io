@@ -1,5 +1,5 @@
 /*
- * Atom Plasma's Palette & Material Lab (components/project/AtomLab.astro, scripts/atom-lab.ts).
+ * Atom's Palette & Material Lab (components/project/AtomLab.astro, scripts/atom-lab.ts).
  * Grounded editorial workbench: zero fake OS chrome, driven by Atom's real OKLab tokens (--a-*, --atom-*).
  */
 
@@ -736,15 +736,15 @@ html:has(.atomlab) body {
   transition: background-color var(--dur-glide) ease;
 }
 
-.product--atomplasma .phero .project-mark stop:nth-child(1) { stop-color: var(--a-1); }
-.product--atomplasma .phero .project-mark stop:nth-child(2) { stop-color: var(--a-2); }
-.product--atomplasma .phero .project-mark stop:nth-child(3) { stop-color: var(--a-3); }
-.product--atomplasma .phero .project-mark rect {
+.product--atom .phero .project-mark stop:nth-child(1) { stop-color: var(--a-1); }
+.product--atom .phero .project-mark stop:nth-child(2) { stop-color: var(--a-2); }
+.product--atom .phero .project-mark stop:nth-child(3) { stop-color: var(--a-3); }
+.product--atom .phero .project-mark rect {
   fill: color-mix(in oklch, var(--a-surface) 75%, #080b13);
   stroke: color-mix(in oklch, var(--atom-1) 35%, var(--line-2));
 }
 
-.product--atomplasma .phero h1 .hl {
+.product--atom .phero h1 .hl {
   --hl-fill: var(--atom-grad);
 }
 

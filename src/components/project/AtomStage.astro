@@ -1,11 +1,11 @@
 ---
 /**
- * Atom Plasma's hero stage: unretouched captures of Atom Plasma on six copyright-free wallpapers,
+ * Atom's hero stage: unretouched captures of Atom on six copyright-free wallpapers,
  * switching cleanly between Desktop and Launcher. Picking a wallpaper cross-fades the real capture
  * and glides the entire page's three extracted accents (syncing with AtomLab below).
  */
 import { Picture } from 'astro:assets';
-import { getLooks } from '../../data/projects/atomplasma-looks';
+import { getLooks } from '../../data/projects/atom-looks';
 import { localeOf, tr } from '../../i18n';
 
 interface Props {
@@ -106,8 +106,8 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
     <span class="caption__lead">
       {
         t({
-          en: `Unretouched Atom Plasma ${version} captures. Pick a wallpaper to re-theme the page.`,
-          pt: `Capturas reais do Atom Plasma ${version}. Escolha um papel de parede para adaptar a página.`,
+          en: `Unretouched Atom Desktop ${version} captures. Pick a wallpaper to re-theme the page.`,
+          pt: `Capturas reais do Atom Desktop ${version}. Escolha um papel de parede para adaptar a página.`,
         })
       }
     </span>

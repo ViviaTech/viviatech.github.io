@@ -2,7 +2,7 @@
 /**
  * The frame every project page shares: the header with the page's sections, structured data, the
  * closing call to action and a full-size viewer. Each page composes its own sections in between
- * (src/pages/atomplasma.astro, git-visualizer.astro), from the components in components/project/.
+ * (src/pages/atom.astro, git-visualizer.astro), from the components in components/project/.
  */
 import '../styles/project.css';
 import CtaBand from '../components/CtaBand.astro';
@@ -22,7 +22,7 @@ interface Props {
   cta: { primary: Action; secondary: Action; extra: { label: string; href: string }[] };
   /** Social preview for projects without a screenshot. */
   ogImage?: string;
-  /** Atom Plasma: the wallpaper the page opens in, and the CSS for every wallpaper's palette. */
+  /** Atom: the wallpaper the page opens in, and the CSS for every wallpaper's palette. */
   scene?: string;
   sceneCss?: string;
 }

@@ -4,7 +4,7 @@
  * Adapts to its parent bay width via CSS container queries: a vertical showcase card with a crisp
  * 16:10 preview on wide layouts, or a compact horizontal tile on tighter columns and phones.
  *
- * Atom Plasma's preview cross-fades between real desks on different wallpapers
+ * Atom's preview cross-fades between real desks on different wallpapers
  * (scripts/card-cycle.ts); other projects show their real cover capture.
  *
  * `soon` draws a project that isn't out yet: not a link, its picture (the default slot) blurred
@@ -16,7 +16,7 @@
  * (--ring-a / --ring-b, scripts/aperture/index.ts).
  */
 import { Picture } from 'astro:assets';
-import { LOOKS } from '../data/projects/atomplasma-looks';
+import { LOOKS } from '../data/projects/atom-looks';
 import { localeOf, localize, tr } from '../i18n';
 import { projectUrl, type Project } from '../lib/projects';
 import InlineStyle from './InlineStyle.astro';
@@ -28,7 +28,7 @@ const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const id = project ? project.slug : soon!.id;
 const stable = project?.status === 'stable';
-const isAtom = id === 'atomplasma';
+const isAtom = id === 'atom';
 const looks = isAtom ? ['aurora', 'summit', 'dunes', 'forest'].map((l) => LOOKS.find((look) => look.id === l)!) : [];
 // The card's accent follows the wallpaper on show (the 3D logo's light and the hover edge).
 // One rule per look, keyed on data-look: no inline styles under the CSP.

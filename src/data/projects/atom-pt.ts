@@ -1,26 +1,26 @@
-/** European Portuguese overrides for Atom Plasma; merged onto atomplasma.ts by lib/projects.ts. */
+/** European Portuguese overrides for Atom; merged onto atom.ts by lib/projects.ts. */
 import type { DeepPartial } from '../../i18n/index';
 import type { Project } from '../../lib/projects';
 
 const projectPt: DeepPartial<Project> = {
-  kind: 'Personalização do ambiente KDE Plasma',
-  shortKind: 'Personalização do KDE Plasma',
-  tagline: 'O seu computador. O seu estilo. As suas regras.',
+  kind: 'Shell de ambiente de trabalho sobre o KDE Plasma',
+  shortKind: 'Shell para o KDE Plasma',
+  tagline: 'Cada superfície redesenhada. O KDE por baixo.',
   question: 'Um ambiente moldado pelo seu papel de parede.',
   highlight: 'papel de parede.',
-  summary: 'Ilhas de vidro, lançador, aplicações e luzes do teclado — com o tema de cada papel de parede.',
+  summary: 'Uma nova barra, lançador, notificações e definições no KDE Plasma, com o tema do papel de parede de cada ecrã.',
   description:
-    'O Atom Plasma adapta o KDE Plasma 6 ao seu papel de parede, em todos os ecrãs: ilhas de vidro, lançador orbital, aplicações, terminais e iluminação. Gratuito e de código aberto.',
-  card: 'Um projeto de personalização do ambiente de trabalho Linux, criado para dar aos utilizadores mais controlo sobre o aspeto e comportamento do seu sistema.',
+    'O Atom Desktop é uma shell de ambiente de trabalho construída sobre o KDE Plasma: uma nova barra, lançador, notificações e definições, com aplicações, terminais e luzes a seguir o papel de parede de cada ecrã. Gratuito e de código aberto.',
+  card: 'Uma shell de ambiente de trabalho construída sobre o KDE Plasma: tudo o que toca, redesenhado e com o tema do seu papel de parede, com o KWin e o KDE Frameworks por baixo.',
   statement: [
     'Cada ecrã tem o seu próprio papel de parede.',
-    'O Atom extrai uma paleta percetual de cada imagem, e o Plasma, aplicações, terminais, login e luzes acompanham.',
+    'O Atom extrai uma paleta percetual de cada imagem, e a shell, as aplicações, os terminais, o login e as luzes acompanham.',
   ],
   statusLabel: 'Estável',
   channel: 'Estável, beta, alpha',
   compatibility: 'KDE Plasma 6.8 em Wayland',
   cover: {
-    alt: 'Um ambiente de trabalho Atom Plasma com aurora boreal sobre uma cordilheira, com ilhas de vidro na margem inferior',
+    alt: 'Um ambiente de trabalho Atom Desktop com aurora boreal sobre uma cordilheira, com ilhas de vidro na margem inferior',
   },
   spotlights: [
     {
@@ -56,14 +56,14 @@ const projectPt: DeepPartial<Project> = {
       title: 'Void, para céus noturnos',
       text: 'Papéis de parede quase negros ativam o Void: tons prateados e vidro discreto.',
       images: [
-        { alt: 'Atom Plasma sobre a Via Láctea acima de arcos rochosos, com ilhas cinzento-prateadas' },
+        { alt: 'Atom Desktop sobre a Via Láctea acima de arcos rochosos, com ilhas cinzento-prateadas' },
       ],
     },
     {
       title: 'Soft, para céus claros',
       text: 'Tons azul-lavanda retirados de um cume nevado, aplicados a cada ilha.',
       images: [
-        { alt: 'Atom Plasma sobre um cume nevado acima das nuvens, com detalhes azul-lavanda' },
+        { alt: 'Atom Desktop sobre um cume nevado acima das nuvens, com detalhes azul-lavanda' },
       ],
     },
   ],

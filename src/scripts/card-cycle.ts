@@ -1,5 +1,5 @@
 /**
- * The homepage's Atom Plasma card: a slow cross-fade through real desks on different wallpapers,
+ * The homepage's Atom card: a slow cross-fade through real desks on different wallpapers,
  * only while it's on screen and not being pointed at, and never under reduced motion.
  */
 import { motionPaused, onMotionChange } from './motion';

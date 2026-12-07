@@ -25,6 +25,8 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
   // Retired routes & unified contact hub redirects so shared links always land cleanly.
   redirects: {
+    '/atomplasma/': '/atom/',
+    '/pt/atomplasma/': '/pt/atom/',
     '/book/': '/contact/#book',
     '/pt/book/': '/pt/contact/#book',
     '/journal/meet-the-team/': '/#about',

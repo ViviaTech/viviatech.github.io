@@ -1,13 +1,13 @@
 ---
 /**
- * Atom Plasma's Palette & Material Lab: an honest, grounded interactive workbench running Atom's
+ * Atom's Palette & Material Lab: an honest, grounded interactive workbench running Atom's
  * real OKLab theme engine (lib/atom-engine.ts) and ported WebGL2 optical glass shader (atom-glass.ts).
  * Zero fake OS chrome: inspect the 3 extracted accents, 5 moods, generated surface ramp, and all 7
  * surface materials on any built-in wallpaper or your own dropped image, re-theming the entire page.
  */
 import { Picture } from 'astro:assets';
 import { join } from 'node:path';
-import { getLooks } from '../../data/projects/atomplasma-looks';
+import { getLooks } from '../../data/projects/atom-looks';
 import { localeOf, tr } from '../../i18n';
 import { buildScheme, schemeVars, toOklch } from '../../lib/atom-engine';
 import { analyse } from '../../lib/palette';
@@ -18,7 +18,7 @@ const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const LOOKS = getLooks(locale);
 
-const dir = join(process.cwd(), 'src/assets/projects/atomplasma/wallpapers');
+const dir = join(process.cwd(), 'src/assets/projects/atom/wallpapers');
 const analyses = Object.fromEntries(await Promise.all(LOOKS.map(async (l) => [l.id, await analyse(join(dir, `${l.id}.jpg`))] as const)));
 const round = (v: unknown): unknown =>
   typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : Array.isArray(v) ? v.map(round) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v;

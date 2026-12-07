@@ -18,7 +18,7 @@ const projects = getProjects(locale);
 const at = projects.findIndex((p) => p.slug === current.slug);
 const nextAt = (at + 1) % projects.length;
 const next = projects[nextAt];
-const tint = next.slug === 'atomplasma' ? 'cyan' : 'violet';
+const tint = next.slug === 'atom' ? 'cyan' : 'violet';
 ---
 
 {

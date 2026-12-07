@@ -1,5 +1,5 @@
 /**
- * The browser port of Atom Plasma's theme engine (src/lib/atom-engine.ts) must agree with Atom itself.
+ * The browser port of Atom's theme engine (src/lib/atom-engine.ts) must agree with Atom itself.
  * tests/fixtures/atom-golden.json is Atom's own Python (atom/palette.py: analyse + build_v2, light_ui on)
  * run on the page's six wallpapers, with the exact thumbnail pixels it analysed.
  *
@@ -15,7 +15,7 @@ import { analysePixels, buildScheme, lin, oklab, type Mood } from '../src/lib/at
 import { analyse } from '../src/lib/palette.ts';
 
 const golden = JSON.parse(readFileSync(new URL('./fixtures/atom-golden.json', import.meta.url), 'utf8'));
-const dir = new URL('../src/assets/projects/atomplasma/wallpapers/', import.meta.url).pathname;
+const dir = new URL('../src/assets/projects/atom/wallpapers/', import.meta.url).pathname;
 const key = (s: string) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase()) as 'primary';
 
 function dE(a: string, b: string) {

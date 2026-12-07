@@ -7,7 +7,7 @@ import InstallGuide from '../components/project/InstallGuide.astro';
 import Intro from '../components/project/Intro.astro';
 import Release from '../components/project/Release.astro';
 import Spotlights from '../components/project/Spotlights.astro';
-import { LOOKS } from '../data/projects/atomplasma-looks';
+import { LOOKS } from '../data/projects/atom-looks';
 import { localeOf, localize, tr } from '../i18n';
 import ProjectPage from '../layouts/ProjectPage.astro';
 import { lookCss } from '../lib/atom-palettes';
@@ -17,7 +17,7 @@ import { BOOK_HREF } from '../lib/site';
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
-const project = getProject('atomplasma', locale);
+const project = getProject('atom', locale);
 const oneLine = project.install[0].steps[0].commands![0];
 const listed = project.features.filter((f) => (f.shownIn ?? 'list') === 'list');
 const doctorCmd = '~/.config/plasma-rice/rice.py doctor';
@@ -86,8 +86,8 @@ const CHANNELS = [
         <p>
           {
             t({
-              en: 'Each screen’s wallpaper drives Plasma, apps, and lighting. Pick one or drop your own to test Atom’s OKLab engine live.',
-              pt: 'Cada ecrã adapta o Plasma, as aplicações e as luzes ao seu papel de parede. Escolha um ou largue a sua imagem para testar o motor OKLab.',
+              en: 'Each screen’s wallpaper drives the shell, apps, and lighting. Pick one or drop your own to test Atom’s OKLab engine live.',
+              pt: 'Cada ecrã adapta a shell, as aplicações e as luzes ao seu papel de parede. Escolha um ou largue a sua imagem para testar o motor OKLab.',
             })
           }
         </p>
@@ -389,7 +389,7 @@ const CHANNELS = [
 
           <div class="arch-card repo-dossier">
             <div class="repo-dossier__head">
-              <span class="repo-dossier__slug">ViviaTech/Atom-Plasma</span>
+              <span class="repo-dossier__slug">ViviaTech/atom-desktop</span>
               <span class="repo-dossier__meta">
                 <span>v{project.version}</span>
                 {project.released && <span>{formatDay(project.released, locale)}</span>}

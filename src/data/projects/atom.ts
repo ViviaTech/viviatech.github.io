@@ -1,38 +1,38 @@
 /**
- * Atom Plasma. Facts come from github.com/ViviaTech/Atom-Plasma (release metadata is refreshed
+ * Atom. Facts come from github.com/ViviaTech/atom-desktop (release metadata is refreshed
  * automatically by `scripts/sync-releases.mjs` into `releases.json`). Screenshots are clean
- * captures of the real shell on copyright-free wallpapers (see atomplasma-looks.ts).
+ * captures of the real shell on copyright-free wallpapers (see atom-looks.ts).
  */
-import deskClock from '../../assets/projects/atomplasma/desk-clock.jpg';
-import aurora from '../../assets/projects/atomplasma/desks/aurora.jpg';
-import milkyway from '../../assets/projects/atomplasma/desks/milkyway.jpg';
-import summit from '../../assets/projects/atomplasma/desks/summit.jpg';
-import islandsDark from '../../assets/projects/atomplasma/islands-dark.jpg';
-import islandsLight from '../../assets/projects/atomplasma/islands-light.jpg';
-import launcherAurora from '../../assets/projects/atomplasma/launcher/aurora.jpg';
-import launcherForest from '../../assets/projects/atomplasma/launcher/forest.jpg';
+import deskClock from '../../assets/projects/atom/desk-clock.jpg';
+import aurora from '../../assets/projects/atom/desks/aurora.jpg';
+import milkyway from '../../assets/projects/atom/desks/milkyway.jpg';
+import summit from '../../assets/projects/atom/desks/summit.jpg';
+import islandsDark from '../../assets/projects/atom/islands-dark.jpg';
+import islandsLight from '../../assets/projects/atom/islands-light.jpg';
+import launcherAurora from '../../assets/projects/atom/launcher/aurora.jpg';
+import launcherForest from '../../assets/projects/atom/launcher/forest.jpg';
 import type { Project } from '../../lib/projects';
 
-const REPO = 'https://github.com/ViviaTech/Atom-Plasma';
-const INSTALL_URL = 'https://raw.githubusercontent.com/ViviaTech/Atom-Plasma/main/install.sh';
+const REPO = 'https://github.com/ViviaTech/atom-desktop';
+const INSTALL_URL = 'https://raw.githubusercontent.com/ViviaTech/atom-desktop/main/install.sh';
 
 const issue = (title: string) => `${REPO}/issues/new?title=${encodeURIComponent(title)}`;
 
 const project: Project = {
-  slug: 'atomplasma',
-  name: 'Atom Plasma',
-  kind: 'KDE Plasma desktop customization',
-  shortKind: 'KDE Plasma customization',
-  tagline: 'Your computer. Your style. Your rules.',
+  slug: 'atom',
+  name: 'Atom Desktop',
+  kind: 'Desktop shell built on KDE Plasma',
+  shortKind: 'KDE Plasma desktop shell',
+  tagline: 'Every surface redrawn. KDE underneath.',
   question: 'A desktop shaped by your wallpaper.',
   highlight: 'your wallpaper.',
-  summary: 'Glass islands, launcher, apps, and keyboard lighting — themed per screen from your wallpaper.',
+  summary: 'A new bar, launcher, notifications and settings on KDE Plasma, themed per screen from your wallpaper.',
   description:
-    'Atom Plasma themes KDE Plasma 6 from your wallpaper, on every screen: glass islands, an orbital launcher, apps, terminals and lighting. Free and open source.',
-  card: 'A Linux desktop customization project designed to give users more control over the look and feel of their desktop environment.',
+    'Atom Desktop is a desktop shell built on KDE Plasma: a new bar, launcher, notifications and settings, with apps, terminals and lighting themed from each screen’s wallpaper. Free and open source.',
+  card: 'A desktop shell built on KDE Plasma: everything you touch, redrawn and themed from your wallpaper, with KWin and KDE Frameworks underneath.',
   statement: [
     'Every screen gets its own wallpaper.',
-    'Atom extracts a perceptual palette from each one, and Plasma, apps, terminals, login, and lighting all follow.',
+    'Atom extracts a perceptual palette from each one, and the shell, apps, terminals, login, and lighting all follow.',
   ],
   status: 'stable',
   statusLabel: 'Stable',
@@ -42,7 +42,7 @@ const project: Project = {
   channels: ['stable', 'beta', 'alpha'],
   license: 'GPL-3.0-or-later',
   compatibility: 'KDE Plasma 6.8 on Wayland',
-  cover: { image: aurora, alt: 'An Atom Plasma desktop on the northern lights over a mountain range, with glass islands along the bottom edge' },
+  cover: { image: aurora, alt: 'Atom Desktop on the northern lights over a mountain range, with glass islands along the bottom edge' },
   spotlights: [
     {
       title: 'Orbital launcher',
@@ -78,14 +78,14 @@ const project: Project = {
     {
       title: 'Void, for night skies',
       text: 'Near-black wallpapers pick Void: silver accents and quiet glass.',
-      images: [{ image: milkyway, alt: 'Atom Plasma on the Milky Way over rock arches, with silver-grey islands' }],
+      images: [{ image: milkyway, alt: 'Atom Desktop on the Milky Way over rock arches, with silver-grey islands' }],
       span: 6,
       focus: '50% 80%',
     },
     {
       title: 'Soft, for pale skies',
       text: 'Periwinkle tones pulled from a snowy summit, carried across every island.',
-      images: [{ image: summit, alt: 'Atom Plasma on a snowy summit above the clouds, with periwinkle accents' }],
+      images: [{ image: summit, alt: 'Atom Desktop on a snowy summit above the clouds, with periwinkle accents' }],
       span: 6,
       focus: '50% 70%',
     },
@@ -181,7 +181,7 @@ const project: Project = {
       label: 'Inspect first',
       intro: 'Clone, preview every change with a dry run, then install. Safe to re-run; root commands are printed for you.',
       steps: [
-        { title: 'Clone the repository', commands: [`git clone ${REPO}.git`, 'cd Atom-Plasma'] },
+        { title: 'Clone the repository', commands: [`git clone ${REPO}.git`, 'cd atom-desktop'] },
         { title: 'Preview, then install', commands: ['./rice.py install --dry-run', './rice.py install'] },
         { title: 'Log out and back in, then finish', commands: ['./rice.py setup', './rice.py random', './rice.py doctor'] },
         {

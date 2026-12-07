@@ -5,7 +5,7 @@
  *
  * Sources (per repo, in priority order):
  *   1. Git tags matching semver (`vX.Y.Z` or `vX.Y.Z-(alpha|beta).N`) + annotated tag metadata
- *      (`Summary:`, `Critical:`, tagger date) — matching Atom Plasma's atom/version.py spec.
+ *      (`Summary:`, `Critical:`, tagger date) — matching Atom's atom/version.py spec.
  *   2. GitHub Releases (notes, publish date, prerelease flags) when published.
  *   3. CHANGELOG.md on `main` (dated version sections + `## Unreleased` ongoing work).
  *   4. package.json `version` + latest `main` commits (for repos before their first git tag).
@@ -31,9 +31,9 @@ const RANK = { alpha: 0, beta: 1, stable: 2 };
 
 const REPOS = [
   {
-    slug: 'atomplasma',
+    slug: 'atom',
     owner: 'ViviaTech',
-    repo: 'Atom-Plasma',
+    repo: 'atom-desktop',
     branch: 'main',
     defaultChannel: 'stable',
     channels: ['stable', 'beta', 'alpha'],
@@ -390,7 +390,7 @@ async function syncRepo(cfg, cached) {
   // Sort strictly newest date first, then highest semver first (matches tests/content.test.ts).
   releases.sort((a, b) => b.date.localeCompare(a.date) || cmpSemverDesc(a.version, b.version));
 
-  // Compute per-channel latest using Atom Plasma's exact allowed(v, channel) + semver max.
+  // Compute per-channel latest using Atom's exact allowed(v, channel) + semver max.
   let latestByChannel;
   if (cfg.channels) {
     latestByChannel = {};

@@ -1,5 +1,5 @@
 /**
- * Atom Plasma's optical glass, ported from its own shader (qml/Atom/liquid_glass.frag) to WebGL2 for
+ * Atom's optical glass, ported from its own shader (qml/Atom/liquid_glass.frag) to WebGL2 for
  * the Palette & Material Lab: Liquid glass (plano-convex bevel, Snell refraction with Cauchy RGB
  * dispersion, Schlick Fresnel) and Aurora silk, drawn behind the lab's specimen card and optical
  * medallion. Costs 0% GPU while idle: only redraws when the wallpaper, scheme, material or size changes.

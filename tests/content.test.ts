@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, layout } from '../src/lib/dag.ts';
 import { COLS, NETS, PRESETS } from '../src/lib/lab.ts';
-import { LOOKS } from '../src/data/projects/atomplasma-looks.ts';
+import { LOOKS } from '../src/data/projects/atom-looks.ts';
 import { contrast, liftForDark, paletteOf } from '../src/lib/palette.ts';
 import { PROJECTS } from '../src/lib/projects.ts';
 import { ANALYTICS, BOOKING, CONTACT, EMBED_PREFIX, NAV, BOOK_HREF } from '../src/lib/site.ts';
@@ -74,7 +74,7 @@ test('the wallpaper looks are complete and readable', () => {
 });
 
 test('palette accents read on the dark surfaces', async () => {
-  const dir = join(ROOT, 'src/assets/projects/atomplasma/desks');
+  const dir = join(ROOT, 'src/assets/projects/atom/desks');
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.jpg'))) {
     const palette = await paletteOf(join(dir, file));
     for (const accent of palette.accents) {

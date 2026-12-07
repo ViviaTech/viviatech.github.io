@@ -1,9 +1,9 @@
 /**
- * Atom Plasma's theme engine, ported from `atom/palette.py` (github.com/ViviaTech/Atom-Plasma): the
+ * Atom's theme engine, ported from `atom/palette.py` (github.com/ViviaTech/atom-desktop): the
  * same OKLab analysis of a wallpaper (`analyse`), the same mood (`mood_of`), the same accent hues
  * (`_accent_hues`) and the same scheme builder (`build_v2`: accents, a surface ladder per mood, text
  * colours). No DOM and no Node APIs, so it runs at build time (lib/palette.ts feeds it pixels from
- * sharp) and in the browser (the Atom Plasma page feeds it a canvas), and the tests compare it with
+ * sharp) and in the browser (the Atom page feeds it a canvas), and the tests compare it with
  * Atom's own output.
  */
 
@@ -290,7 +290,7 @@ export function buildScheme(a: Analysis, override?: Mood, { lightUi = true, soft
   };
 }
 
-/** A scheme as CSS custom properties (the Atom Plasma page's --a-* tokens). */
+/** A scheme as CSS custom properties (the Atom page's --a-* tokens). */
 export function schemeVars(s: Scheme): [string, string][] {
   return [
     ['--a-1', s.primary], ['--a-2', s.secondary], ['--a-3', s.tertiary], ['--a-on-1', s.onPrimary],

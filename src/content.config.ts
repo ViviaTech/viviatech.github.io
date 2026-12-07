@@ -19,7 +19,7 @@ const journal = defineCollection({
         /** Be honest about where the work stands. Shown as a badge when set. */
         stage: z.enum(['finished', 'experimental', 'planned']).optional(),
         /** Related projects, by slug (src/data/projects). */
-        projects: z.array(z.enum(['atomplasma', 'git-visualizer'])).default([]),
+        projects: z.array(z.enum(['atom', 'git-visualizer'])).default([]),
         /** Further reading shown beside the article. */
         resources: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
         /** Cover image, relative to the post. Without one, a circuit is generated from the slug. */

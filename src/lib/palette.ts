@@ -1,5 +1,5 @@
 /**
- * Wallpaper → palette, ported from Atom Plasma's own engine (`atom/palette.py`: analyse, mood_of, _accent_hues).
+ * Wallpaper → palette, ported from Atom's own engine (`atom/palette.py`: analyse, mood_of, _accent_hues).
  *
  * Atom reads each wallpaper in OKLab, a colour space built around how people perceive colour: mean lightness and
  * chroma, how much of it is vivid, which way its colour points, and six k-means clusters seeded from lightness

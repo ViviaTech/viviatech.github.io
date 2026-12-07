@@ -31,7 +31,7 @@ export interface PresenceService {
   visual: string;
 }
 
-const atom = getProject('atomplasma');
+const atom = getProject('atom');
 const gv = getProject('git-visualizer');
 
 export const TECH = {

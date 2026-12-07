@@ -59,10 +59,10 @@ Events: `book_click` (with where), `booking_time` and `booking_done` (topic) in 
 
 ## Projects
 
-Each project is one typed file in `src/data/projects/`. That file feeds the homepage card, the project page (`/atomplasma/`, `/git-visualizer/`), the footer, the structured data and the tests. The pages themselves (`src/pages/atomplasma.astro`, `git-visualizer.astro`) compose sections from `src/components/project/` inside `src/layouts/ProjectPage.astro`, which adds the header's section links, the closing call to action and a full-size image viewer.
+Each project is one typed file in `src/data/projects/`. That file feeds the homepage card, the project page (`/atom/`, `/git-visualizer/`), the footer, the structured data and the tests. The pages themselves (`src/pages/atom.astro`, `git-visualizer.astro`) compose sections from `src/components/project/` inside `src/layouts/ProjectPage.astro`, which adds the header's section links, the closing call to action and a full-size image viewer.
 
 - Only features marked `implemented` are shown as available; the tests fail if a project without a release claims one or shows screenshots.
-- **Atom Plasma** (`/atomplasma/`) is a live recreation: the hero is a desktop (`components/project/AtomDesk.astro`, `scripts/atom-live.ts`, `styles/atom-desk.css`) themed by a TypeScript port of Atom's own engine (`src/lib/atom-engine.ts`, from `atom/palette.py`; `tests/atom-engine.test.ts` compares it with Atom's Python output in `tests/fixtures/atom-golden.json`). Liquid glass and Aurora on the desk are Atom's shader ported to WebGL2 (`scripts/atom-glass.ts`). The real captures follow in "Real desktop" (`AtomStage`).
+- **Atom Desktop** (`/atom/`) is a live recreation: the hero is a desktop (`components/project/AtomDesk.astro`, `scripts/atom-live.ts`, `styles/atom-desk.css`) themed by a TypeScript port of Atom's own engine (`src/lib/atom-engine.ts`, from `atom/palette.py`; `tests/atom-engine.test.ts` compares it with Atom's Python output in `tests/fixtures/atom-golden.json`). Liquid glass and Aurora on the desk are Atom's shader ported to WebGL2 (`scripts/atom-glass.ts`). The real captures follow in "Real desktop" (`AtomStage`).
 - **Git Visualizer** (`/git-visualizer/`, `v0.4.0`, beta): "Try it live" frames the extension's real webview from `public/demo/git-visualizer/` (see below), and the page reads as a repository (`GitSpine.astro`, `scripts/git-spine.ts`: sections are commits, `data-branch` blocks are side topics, `/` opens the log).
 - Every project page ends with the next project (`components/project/NextProject.astro`); the header's breadcrumb opens a project switcher.
 
@@ -77,15 +77,15 @@ node scripts/gv-demo/build.mjs ./git-visualizer
 
 It bundles the extension's webview from its source, copies its CSS, and stores its fictional sample repository (`dev/make-test-repo.mjs`) as `data.json`. `demo.js` stands in for VS Code and computes commit details, line stats and two-commit comparisons in the browser. The page has its own strict CSP and is the only thing `/git-visualizer/` may frame.
 
-### Atom Plasma's captures
+### Atom's captures
 
-The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atomplasma-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
+The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atom-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
 
 ```sh
 atom-showcase-clean.sh wallpaper.jpg out/   # → out/desk.png, out/home.png (2560×1440)
 ```
 
-Crop the 16 px band off the top. Never capture the calendar or control centre (calendar events, Wi-Fi and Bluetooth names). Add the look to `atomplasma-looks.ts` with the accents Atom printed, and a 1920×1080 copy of the wallpaper to `src/assets/projects/atomplasma/wallpapers/` (the live desk); then regenerate `tests/fixtures/atom-golden.json` with Atom's Python (see the test's header).
+Crop the 16 px band off the top. Never capture the calendar or control centre (calendar events, Wi-Fi and Bluetooth names). Add the look to `atom-looks.ts` with the accents Atom printed, and a 1920×1080 copy of the wallpaper to `src/assets/projects/atom/wallpapers/` (the live desk); then regenerate `tests/fixtures/atom-golden.json` with Atom's Python (see the test's header).
 
 ## Add a Journal article
 
@@ -99,7 +99,7 @@ category: updates     # projects, updates, engineering, community, milestones or
 date: 2026-12-01
 featured: false       # the newest featured article leads the Journal and the homepage
 stage: experimental   # optional: finished, experimental or planned
-projects: [atomplasma]
+projects: [atom]
 resources:
   - label: Something worth reading
     href: https://example.com/

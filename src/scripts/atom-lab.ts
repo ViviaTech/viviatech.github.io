@@ -1,5 +1,5 @@
 /**
- * Atom Plasma's Palette & Material Lab (components/project/AtomLab.astro).
+ * Atom's Palette & Material Lab (components/project/AtomLab.astro).
  * Runs Atom's exact OKLab palette engine (lib/atom-engine.ts), updates all 3 extracted accents across
  * the entire display page, handles local image drop/paste/pick, copies hex swatches, lazily loads
  * Atom's WebGL2 optical glass shader when the lab nears view, and stays synced with AtomStage above.
