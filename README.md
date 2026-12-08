@@ -116,7 +116,7 @@ The Journal page, homepage, related articles, RSS feed and sitemap update themse
 
 Clients live in `src/data/clients.ts`, only with their OK. Each one has a light logo, captures of their live site and a line on what we actually did, in English and Portuguese. One entry feeds:
 
-- **The homepage**, at the end of Why ViVia (`components/ClientWork.astro`). A `featured` client gets a case card with the capture. Hovering it lights the 3D logo in the client's `accent` colours.
+- **The homepage**, at the end of Why ViVia (`components/ClientWork.astro`). A `featured` client gets a case card with their logo; the captures of their site are on `/services/`. Hovering it lights the 3D logo in the client's `accent` colours.
 - **The logo wall** above the case cards. It turns on by itself once there are `WALL_MIN` (4) clients, because one or two logos look thinner than none.
 - **`/services/`**, as "Client work" under the service the work belongs to (`service`).
 

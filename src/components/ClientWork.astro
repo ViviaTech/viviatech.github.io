@@ -1,12 +1,13 @@
 ---
 /**
  * Client work, under the five reasons in Why ViVia ("the work that backs it up").
- * - Each `featured` client gets a case card: a capture of their live site, who they are and what we
- *   did. Hovering it gives the homepage's 3D logo the client's colours (scripts/aperture/focus.ts).
+ * - Each `featured` client gets a case card: their logo, who they are and what we did (the captures of
+ *   their site live on /services/). Hovering it gives the homepage's 3D logo the client's colours
+ *   (scripts/aperture/focus.ts).
  * - The logo wall appears once there are WALL_MIN clients (a row of one or two logos reads thinner
  *   than none), so until then it renders nothing. Adding clients in src/data/clients.ts turns it on.
  */
-import { Image, Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { CLIENTS, WALL_MIN, hostOf } from '../data/clients';
 import { localeOf, tr } from '../i18n';
 import InlineStyle from './InlineStyle.astro';
@@ -49,15 +50,8 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
           data-track-where="why"
           aria-labelledby={`client-${c.id} client-${c.id}-site`}
         >
-          <span class="client-case__shot">
-            <Picture
-              src={c.shots.desktop}
-              alt={t(c.shots.alt)}
-              formats={['avif', 'webp']}
-              widths={[320, 480, 640, 960]}
-              sizes="(max-width: 600px) calc(100vw - 4.5rem), 320px"
-              loading="lazy"
-            />
+          <span class="client-case__brand">
+            <Image src={c.logo} alt="" width={240} densities={[1, 2]} loading="lazy" />
           </span>
           <span class="client-case__body">
             <span class="client-case__meta">
@@ -173,21 +167,23 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
     transition: opacity 400ms ease, transform 550ms var(--ease);
   }
 
-  .client-case__shot {
-    display: block;
+  /* The client's logo on a recessed panel, where a project card would show its picture. */
+  .client-case__brand {
+    display: grid;
+    place-items: center;
     aspect-ratio: 16 / 10;
-    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--sunk);
+    background: radial-gradient(70% 80% at 50% 50%, rgb(255 255 255 / 0.035), transparent 75%), var(--sunk);
   }
 
-  .client-case__shot :global(img) {
+  .client-case__brand img {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 900ms var(--ease);
+    width: 60%;
+    max-width: 11rem;
+    height: auto;
+    opacity: 0.85;
+    transition: opacity 450ms ease;
   }
 
   .client-case__body {
@@ -254,8 +250,8 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
       transform: scaleY(1);
     }
 
-    .client-case:hover .client-case__shot :global(img) {
-      transform: scale(1.03);
+    .client-case:hover .client-case__brand img {
+      opacity: 1;
     }
 
     .client-case:hover .client-case__site span {
@@ -267,6 +263,16 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
     .client-case {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-4);
+    }
+
+    .client-case__brand {
+      aspect-ratio: auto;
+      height: 7.5rem;
+    }
+
+    .client-case__brand img {
+      width: 50%;
+      max-width: 10rem;
     }
 
     .client-case__body {
