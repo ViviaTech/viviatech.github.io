@@ -77,6 +77,17 @@ node scripts/gv-demo/build.mjs ./git-visualizer
 
 It bundles the extension's webview from its source, copies its CSS, and stores its fictional sample repository (`dev/make-test-repo.mjs`) as `data.json`. `demo.js` stands in for VS Code and computes commit details, line stats and two-commit comparisons in the browser. The page has its own strict CSP and is the only thing `/git-visualizer/` may frame.
 
+### The air-conditioning demo site
+
+`/demo/climatizacao/` is a demo of the Websites service: a made-up air-conditioning company's site, built by Miguel in [Migalhassss/ViviaSite](https://github.com/Migalhassss/ViviaSite) (React + Vite). It's generated and committed, like the Git Visualizer demo:
+
+```sh
+git clone https://github.com/Migalhassss/ViviaSite.git && (cd ViviaSite && npm ci --ignore-scripts)
+node scripts/climatizacao-demo/build.mjs ./ViviaSite
+```
+
+The script builds it under that path, recompresses the photos and self-hosts its Google Fonts (the privacy page promises nothing loads from other companies). It also adds `noindex` and a bar saying the company, projects and testimonials are fictional. It leaves the checkout as it was. `/demo/` is kept out of the sitemap and the page tests.
+
 ### Atom's captures
 
 The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atom-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
