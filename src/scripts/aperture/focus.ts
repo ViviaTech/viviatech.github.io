@@ -1,7 +1,7 @@
 /**
  * What the homepage's live logo reacts to, hovered or focused (desktop; LOGO_FLIGHT.md): the projects
  * (all three) and the Online presence services lean and turn it toward them; a teammate only changes
- * its light, so the ring around the team stays level. The light runs between the element's --ring-a
+ * its light, so the ring around the team stays level, and so does a client's card or logo in Why ViVia. The light runs between the element's --ring-a
  * and --ring-b (set in its CSS). Loaded with the scene, so the page's own script stays small.
  */
 import type { Scene } from './scene';
@@ -51,4 +51,6 @@ export function wireFocus(scene: Scene) {
     }, 0.65);
   // The team: light only, in each person's two colours.
   react(document.querySelectorAll<HTMLElement>('#about .member'), () => [0, 0], 0.9);
+  // Clients (Why ViVia): light only, in their brand colours.
+  react(document.querySelectorAll<HTMLElement>('#why [data-client]'), () => [0, 0], 0.9);
 }

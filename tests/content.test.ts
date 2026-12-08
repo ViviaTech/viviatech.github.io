@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, layout } from '../src/lib/dag.ts';
 import { COLS, NETS, PRESETS } from '../src/lib/lab.ts';
+import { CLIENTS, WALL_MIN } from '../src/data/clients.ts';
 import { LOOKS } from '../src/data/projects/atom-looks.ts';
 import { contrast, liftForDark, paletteOf } from '../src/lib/palette.ts';
 import { PROJECTS } from '../src/lib/projects.ts';
@@ -129,10 +130,30 @@ test('lab presets never cover a net’s pads', () => {
   }
 });
 
+test('clients are real, linked, described and in both languages', () => {
+  const ids = new Set<string>();
+  const fsPath = (img: unknown) => (img as { fsPath: string }).fsPath;
+  for (const c of CLIENTS) {
+    assert.ok(!ids.has(c.id), `${c.id}: unique id`);
+    ids.add(c.id);
+    assert.ok(/^https:\/\/[^/]+\//.test(c.href), `${c.id}: links to their site over https`);
+    assert.ok(existsSync(fsPath(c.logo)), `${c.id}: logo exists`);
+    assert.ok(existsSync(fsPath(c.shots.desktop)), `${c.id}: desktop capture exists`);
+    if (c.shots.phone) assert.ok(existsSync(fsPath(c.shots.phone)) && c.shots.phoneAlt, `${c.id}: phone capture exists and is described`);
+    for (const w of [c.who, c.work, c.shots.alt, ...(c.shots.phoneAlt ? [c.shots.phoneAlt] : [])]) {
+      assert.ok(w.en.trim() && w.pt.trim() && w.en !== w.pt, `${c.id}: "${w.en}" has its Portuguese`);
+    }
+    assert.ok(c.shots.alt.en.length > 20, `${c.id}: the capture has a real description`);
+    for (const hex of c.accent) assert.ok(/^#[0-9a-f]{6}$/i.test(hex), `${c.id}: accent ${hex} is #rrggbb`);
+  }
+  assert.ok(WALL_MIN >= 3, 'the logo wall waits for enough clients to read as a wall');
+});
+
 test('no placeholders in published content', () => {
   const files = [
     ...readdirSync(join(ROOT, 'src/content/journal')).map((f) => join(ROOT, 'src/content/journal', f)),
     ...readdirSync(join(ROOT, 'src/data/projects')).map((f) => join(ROOT, 'src/data/projects', f)),
+    join(ROOT, 'src/data/clients.ts'),
   ];
   for (const file of files) {
     const text = readFileSync(file, 'utf8');

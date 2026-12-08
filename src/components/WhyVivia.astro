@@ -1,5 +1,6 @@
 ---
 import { localeOf, tr } from '../i18n';
+import ClientWork from './ClientWork.astro';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
@@ -76,24 +77,27 @@ const reasons = [
       <a class="link-arrow" href="#contact">{t({ en: 'Start a conversation', pt: 'Iniciar conversa' })}</a>
     </div>
 
-    <ol class="why__list">
-      {
-        reasons.map(({ title, text, icon }, i) => (
-          <li data-reveal={String((i % 3) + 1)}>
-            <span class="why__index">{String(i + 1).padStart(2, '0')}</span>
-            <span class="why__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d={icon} />
-              </svg>
-            </span>
-            <div class="why__copy">
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="why__body">
+      <ol class="why__list">
+        {
+          reasons.map(({ title, text, icon }, i) => (
+            <li data-reveal={String((i % 3) + 1)}>
+              <span class="why__index">{String(i + 1).padStart(2, '0')}</span>
+              <span class="why__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+              </span>
+              <div class="why__copy">
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <ClientWork />
+    </div>
   </div>
 </section>
 
@@ -118,6 +122,10 @@ const reasons = [
 
   .why__head .link-arrow {
     margin-top: var(--s-6);
+  }
+
+  .why__body {
+    min-width: 0;
   }
 
   .why__list {

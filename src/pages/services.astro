@@ -4,9 +4,11 @@
  * for, what you get, what it isn't, how it works and our rules. Anchors are shareable
  * (/services/#websites). Content: src/data/services.ts.
  */
+import { Picture } from 'astro:assets';
 import BackLink from '../components/BackLink.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ServiceVisual from '../components/ServiceVisual.astro';
+import { clientsFor, hostOf } from '../data/clients';
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
@@ -148,6 +150,43 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
                 ))}
               </ul>
             </div>
+            {clientsFor(s.id).length > 0 && (
+              <div class="block">
+                <h3>{t({ en: 'Client work', pt: 'Trabalho para clientes' })}</h3>
+                {clientsFor(s.id).map((c) => (
+                  <figure class="work">
+                    <div class="work__shots">
+                      <Picture
+                        class="work__desktop"
+                        src={c.shots.desktop}
+                        alt={t(c.shots.alt)}
+                        formats={['avif', 'webp']}
+                        widths={[480, 720, 960, 1280]}
+                        sizes="(max-width: 900px) calc(100vw - 2.5rem), 560px"
+                        loading="lazy"
+                      />
+                      {c.shots.phone && c.shots.phoneAlt && (
+                        <Picture
+                          class="work__phone"
+                          src={c.shots.phone}
+                          alt={t(c.shots.phoneAlt)}
+                          formats={['avif', 'webp']}
+                          widths={[120, 180, 240, 300]}
+                          sizes="(max-width: 900px) 24vw, 136px"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                    <figcaption>
+                      <strong>{c.name}</strong> · {t(c.who)}. {t(c.work)}{' '}
+                      <a href={c.href} rel="noopener" data-track="outbound_client" data-track-where={`services-${s.id}`}>
+                        {hostOf(c.href)} <span aria-hidden="true">↗</span>
+                      </a>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
             {s.isnt && (
               <div class="block">
                 <h3>{t({ en: 'What it isn’t', pt: 'O que não é' })}</h3>
@@ -469,6 +508,54 @@ const HUES = ['cyan', 'violet', 'pink'] as const;
 
   .block p + p {
     margin-top: var(--s-4);
+  }
+
+  /* Client work: the live site on a computer, the phone version over its corner. */
+  .work__shots {
+    position: relative;
+    margin-bottom: calc(var(--s-10) + var(--s-5));
+    padding-right: 8%;
+  }
+
+  .work__shots :global(.work__desktop) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-m);
+    box-shadow: 0 26px 60px -34px rgb(0 0 0 / 0.95);
+  }
+
+  .work__shots :global(.work__phone) {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--s-10) * -1);
+    width: 24%;
+    height: auto;
+    border: 1px solid var(--line-3);
+    border-radius: 12px;
+    box-shadow: 0 22px 44px -18px rgb(0 0 0 / 0.95), 0 0 0 4px rgb(5 7 14 / 0.9);
+  }
+
+  .work figcaption {
+    max-width: 30rem;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .work figcaption strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .work figcaption a {
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .work figcaption a span {
+    color: var(--tint-ink);
   }
 
   .ticks {

@@ -112,12 +112,23 @@ The article, in Markdown.
 
 The Journal page, homepage, related articles, RSS feed and sitemap update themselves. Topic filters appear once there are 6 articles across 3 topics, and pages of 9 once there are more than 10. Without a `cover`, an article gets a circuit board generated from its filename.
 
+## Clients
+
+Clients live in `src/data/clients.ts`, only with their OK. Each one has a light logo, captures of their live site and a line on what we actually did, in English and Portuguese. One entry feeds:
+
+- **The homepage**, at the end of Why ViVia (`components/ClientWork.astro`). A `featured` client gets a case card with the capture. Hovering it lights the 3D logo in the client's `accent` colours.
+- **The logo wall** above the case cards. It turns on by itself once there are `WALL_MIN` (4) clients, because one or two logos look thinner than none.
+- **`/services/`**, as "Client work" under the service the work belongs to (`service`).
+
+To add one, put the assets in `src/assets/clients/<id>/`: `logo.png` (white or pale, transparent), `desktop.jpg` (the 1440×900 fold) and optionally `phone.jpg` (390×844). Then add the entry. `tests/content.test.ts` checks the link, the files and both languages.
+
 ## Where things live
 
 | To change | Edit |
 | --- | --- |
 | Email, phone, nav, booking, analytics | `src/lib/site.ts` |
 | A project's facts, versions, install steps | `src/data/projects/*.ts` |
+| Clients (case cards, logo wall, client work on /services/) | `src/data/clients.ts` and `src/assets/clients/` |
 | Team names, roles, bios, photos | `src/components/Team.astro` and `src/assets/team/` |
 | Colors, type, spacing, motion | `src/styles/tokens.css` |
 | A section's hue, a heading's highlighted word, card spotlights | `data-tint="cyan\|azure\|violet\|pink"`, `<span class="hl">`, `data-spot` (styles in `src/styles/base.css`, behaviour in `src/scripts/main.ts`) |

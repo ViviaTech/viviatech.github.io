@@ -1,0 +1,276 @@
+---
+/**
+ * Client work, under the five reasons in Why ViVia ("the work that backs it up").
+ * - Each `featured` client gets a case card: a capture of their live site, who they are and what we
+ *   did. Hovering it gives the homepage's 3D logo the client's colours (scripts/aperture/focus.ts).
+ * - The logo wall appears once there are WALL_MIN clients (a row of one or two logos reads thinner
+ *   than none), so until then it renders nothing. Adding clients in src/data/clients.ts turns it on.
+ */
+import { Image, Picture } from 'astro:assets';
+import { CLIENTS, WALL_MIN, hostOf } from '../data/clients';
+import { localeOf, tr } from '../i18n';
+import InlineStyle from './InlineStyle.astro';
+
+const t = tr(localeOf(Astro.currentLocale));
+const featured = CLIENTS.filter((c) => c.featured);
+const wall = CLIENTS.length >= WALL_MIN;
+// Each client's colours, keyed on data-client: no inline styles under the CSP.
+const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};--ring-b:${c.accent[1]}}`).join('');
+---
+
+{
+  (wall || featured.length > 0) && (
+    <div class="clients">
+      <InlineStyle css={css} />
+      {wall && (
+        <div class="clients__wall">
+          <h3 class="clients__label" id="clients-title">
+            {t({ en: 'Clients', pt: 'Clientes' })}
+          </h3>
+          <ul class="clients__logos" aria-labelledby="clients-title">
+            {CLIENTS.map((c) => (
+              <li>
+                <a href={c.href} rel="noopener" data-client={c.id} data-track="outbound_client" data-track-where="wall">
+                  <Image src={c.logo} alt={c.name} height={64} densities={[1, 2]} loading="lazy" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {featured.map((c) => (
+        <a
+          class="client-case"
+          href={c.href}
+          rel="noopener"
+          data-client={c.id}
+          data-reveal="1"
+          data-track="outbound_client"
+          data-track-where="why"
+          aria-labelledby={`client-${c.id} client-${c.id}-site`}
+        >
+          <span class="client-case__shot">
+            <Picture
+              src={c.shots.desktop}
+              alt={t(c.shots.alt)}
+              formats={['avif', 'webp']}
+              widths={[320, 480, 640, 960]}
+              sizes="(max-width: 600px) calc(100vw - 4.5rem), 320px"
+              loading="lazy"
+            />
+          </span>
+          <span class="client-case__body">
+            <span class="client-case__meta">
+              {t({ en: 'Client', pt: 'Cliente' })} · {t({ en: 'Website', pt: 'Site' })}
+            </span>
+            <span class="client-case__name" id={`client-${c.id}`}>
+              {c.name}
+            </span>
+            <span class="client-case__who">{t(c.who)}</span>
+            <span class="client-case__work">{t(c.work)}</span>
+            <span class="client-case__site" id={`client-${c.id}-site`}>
+              {hostOf(c.href)} <span aria-hidden="true">↗</span>
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .clients {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+
+  /* ---- The wall: a quiet row of client logos, lit on hover ---- */
+  .clients__wall {
+    margin-bottom: var(--s-5);
+  }
+
+  .clients__label {
+    margin-bottom: var(--s-4);
+    color: var(--text-3);
+    font: 500 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Equal tiles, so a last row that isn't full still looks deliberate. */
+  .clients__logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: var(--s-3);
+  }
+
+  .clients__logos li {
+    display: grid;
+  }
+
+  .clients__logos a {
+    --tint: var(--ring-a);
+    display: grid;
+    place-items: center;
+    height: 4.5rem;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: rgb(8 11 19 / 0.72);
+    transition: border-color 450ms ease, background-color 450ms ease;
+  }
+
+  .clients__logos img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 1.75rem;
+    opacity: 0.55;
+    transition: opacity 450ms ease;
+  }
+
+  .clients__logos a:hover,
+  .clients__logos a:focus-visible {
+    border-color: color-mix(in oklch, var(--tint) 40%, var(--line));
+    background: color-mix(in oklch, var(--tint) 5%, rgb(10 14 24 / 0.88));
+  }
+
+  .clients__logos a:hover img,
+  .clients__logos a:focus-visible img {
+    opacity: 1;
+  }
+
+  /* ---- A featured client: their live site beside who they are and what we did ---- */
+  .client-case {
+    --tint: var(--ring-a);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+    padding: var(--s-4);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 50%), rgb(8 11 19 / 0.72);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
+  }
+
+  /* The same accent rail as the reasons above, in the client's own colour. */
+  .client-case::before {
+    content: '';
+    position: absolute;
+    inset: 14% auto 14% 0;
+    width: 2.5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--tint);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity 400ms ease, transform 550ms var(--ease);
+  }
+
+  .client-case__shot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--sunk);
+  }
+
+  .client-case__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease);
+  }
+
+  .client-case__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-right: var(--s-2);
+  }
+
+  .client-case__meta {
+    color: var(--text-3);
+    font: 400 var(--fs-label) / 1.4 var(--mono);
+    letter-spacing: 0.04em;
+  }
+
+  .client-case__name {
+    margin-top: var(--s-2);
+    color: var(--text);
+    font-size: clamp(1.15rem, 1.04rem + 0.42vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--lh-snug);
+  }
+
+  .client-case__who {
+    margin-top: var(--s-1);
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .client-case__work {
+    margin-top: var(--s-3);
+    color: var(--text-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .client-case__site {
+    margin-top: var(--s-4);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .client-case__site span {
+    color: var(--text-3);
+    transition: color 350ms ease;
+  }
+
+  .client-case:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .client-case:hover {
+      border-color: color-mix(in oklch, var(--tint) 48%, var(--line));
+      background: color-mix(in oklch, var(--tint) 6%, rgb(10 14 24 / 0.88));
+      box-shadow: 0 18px 44px -30px color-mix(in oklch, var(--tint) 55%, transparent);
+    }
+
+    .client-case:hover::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .client-case:hover .client-case__shot :global(img) {
+      transform: scale(1.03);
+    }
+
+    .client-case:hover .client-case__site span {
+      color: var(--tint);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .client-case {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+
+    .client-case__body {
+      padding: 0 var(--s-2) var(--s-2);
+    }
+  }
+</style>
