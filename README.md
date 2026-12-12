@@ -94,6 +94,12 @@ The script builds it under that path, recompresses the photos and self-hosts its
 
 Like the air-conditioning demo, it's `noindex`, its fonts (Geist, Geist Mono, Instrument Serif) are served from `fonts/` rather than Google Fonts, and it says throughout that it's a demonstration: a bar at the top, demo tags on the address, phone, email and map, testimonials marked as fictional, and a booking form that only simulates the request (nothing leaves the browser). The real ViVia contacts are kept in a separate, labelled card. The photos are from Unsplash (free licence), recompressed to WebP at 800 and 1600 px.
 
+### The dental clinic demo site
+
+`/demo/clinica-dentaria/` is a third demo of the Websites service: a made-up dental clinic under the ViVia name, in European Portuguese. Like the restaurant, it's plain HTML, CSS and JavaScript with no build step, so the folder is its own source; edit it in place. The treatment details shown in the "Saber Mais" dialogs and the legal texts live in `assets/js/main.js` (`TREATMENTS`, `LEGAL`).
+
+It follows the same rules as the other demos: `noindex`, fonts served from `fonts/` (the restaurant's Geist, Geist Mono and Instrument Serif), and it says throughout that it's a demonstration: a bar at the top, "Perfil demonstrativo" badges and "(exemplo)" credentials on the team, testimonials marked as fictional, placeholder address, phone (`+351 210 000 000`) and email (`.example`), an illustrative map, and an appointment form that validates everything but only simulates the request (nothing leaves the browser, and the confirmation says no appointment was booked). The photos are from Unsplash (free licence), as WebP.
+
 ### Atom's captures
 
 The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atom-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
