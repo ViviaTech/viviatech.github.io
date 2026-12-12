@@ -1,0 +1,115 @@
+/**
+ * The websites on the Portuguese homepage's showcase (/pt/, components/sales/SiteShowcase.astro).
+ * Portuguese only: the commercial homepage exists in Portuguese only.
+ *
+ * Each entry is one slide. To add a website, add an entry (and replace a `soon` one):
+ * - A demo or template we built: put its build in public/demo/<id>/ (like scripts/climatizacao-demo/)
+ *   and set `live` to its path. Visitors try it inside the slide (framed from this site).
+ * - A client's site: set `href` (their site) and full-page captures in `pages` (desktop 1280 px wide,
+ *   phone 390 px wide at 1.4x, so no side is over 16 383 px). Their site is never framed here: it would
+ *   load another company's scripts and cookies, which the privacy page promises we don't. Visitors
+ *   scroll the captures instead, and the "Visitar o site" button opens the real one.
+ * - `shots` are the fold captures the slide shows before it's tried: desktop 1280×800 at 1.5x and phone
+ *   390×844 at 2x (the capture tool's settings are in the README, "Website showcase").
+ * - `accent`: two colours of the site (#rrggbb): the slide's hover light and the 3D logo's light.
+ *
+ * A `soon` entry is a placeholder slide ("Em breve"): no captures, no buttons.
+ */
+import type { ImageMetadata } from 'astro';
+import climaDesktop from '../assets/showcase/climatizacao/desktop.jpg';
+import climaPhone from '../assets/showcase/climatizacao/phone.jpg';
+import pbxPageDesktop from '../assets/showcase/pbx/page-desktop.jpg';
+import pbxPagePhone from '../assets/showcase/pbx/page-phone.jpg';
+import pbxDesktop from '../assets/clients/pbx/desktop.jpg';
+import pbxPhone from '../assets/clients/pbx/phone.jpg';
+
+interface Shots {
+  desktop: ImageMetadata;
+  phone: ImageMetadata;
+  /** What the captures show, for screen readers. */
+  alt: string;
+}
+
+interface Base {
+  id: string;
+  name: string;
+  /** What kind of business it is for: shown above the name. */
+  category: string;
+  /** One line about it. */
+  summary: string;
+  accent: [string, string];
+}
+
+export interface DemoSite extends Base {
+  kind: 'demo';
+  /** Where its build is served (public/demo/<id>/). */
+  live: string;
+  shots: Shots;
+}
+
+export interface ClientSite extends Base {
+  kind: 'client';
+  /** Their site (https). */
+  href: string;
+  shots: Shots;
+  /** Full-page captures, scrolled inside the slide. */
+  pages: { desktop: ImageMetadata; phone: ImageMetadata };
+}
+
+export interface SoonSite extends Base {
+  kind: 'soon';
+}
+
+export type ShowcaseSite = DemoSite | ClientSite | SoonSite;
+
+export const SHOWCASE: ShowcaseSite[] = [
+  {
+    id: 'climatizacao',
+    kind: 'demo',
+    name: 'Climatização & AVAC',
+    category: 'Template · Serviços técnicos',
+    summary: 'Site para uma empresa de ar condicionado: serviços, projetos, processo e pedido de orçamento.',
+    live: '/demo/climatizacao/',
+    shots: {
+      desktop: climaDesktop,
+      phone: climaPhone,
+      alt: 'Página inicial do template de climatização: título “Engenharia térmica de precisão para espaços modernos”, botão Pedir Orçamento e a foto de uma sala com ar condicionado embutido no teto.',
+    },
+    accent: ['#3d8fc4', '#1e4d6b'],
+  },
+  {
+    id: 'pbx',
+    kind: 'client',
+    name: 'Pedro Brito Xavier',
+    category: 'Cliente · Formação e consultoria',
+    summary: 'A nossa equipa desenhou o site completo: cursos online, formação ao vivo e para equipas, consultoria e artigos.',
+    href: 'https://www.pedrobritoxavier.pt/',
+    shots: {
+      desktop: pbxDesktop,
+      phone: pbxPhone,
+      alt: 'Página inicial de pedrobritoxavier.pt: o logótipo PBX, o menu e um retrato a preto e branco de Pedro Brito Xavier.',
+    },
+    pages: { desktop: pbxPageDesktop, phone: pbxPagePhone },
+    accent: ['#c9a227', '#efe3bf'],
+  },
+  {
+    id: 'brevemente-1',
+    kind: 'soon',
+    name: 'Novo template',
+    category: 'Em breve',
+    summary: 'Mais um site a caminho desta montra.',
+    accent: ['#00f5eb', '#2a8cff'],
+  },
+  {
+    id: 'brevemente-2',
+    kind: 'soon',
+    name: 'Novo template',
+    category: 'Em breve',
+    summary: 'Mais um site a caminho desta montra.',
+    accent: ['#8a6cf0', '#f56edb'],
+  },
+];
+
+/** A site's address without the protocol, for the slide's address bar. */
+export const addressOf = (site: ShowcaseSite) =>
+  site.kind === 'client' ? new URL(site.href).host.replace(/^www\./, '') : site.kind === 'demo' ? `viviatechnologies.com${site.live}` : 'em-breve';

@@ -170,6 +170,23 @@ limit churn.
   `redesign/tools/logostills.mjs`. Screenshots per anchor: `redesign/tools/logoshots.mjs <out> [w] [h] [ids]`
   (`STATE=1` prints `__aperture.state()`).
 
+## The Portuguese homepage's flight (2026-12-12)
+
+`/pt/` became a commercial page (websites, videos, call to action, contact); the company homepage moved to
+`/pt/sobre/` and keeps the choreography above. The new page has its own (`<Aperture flight="sales" />`; stages,
+sections and frames in `FLIGHTS`, `Aperture.astro`, written on the canvas as JSON so a page carries only its own):
+
+| Anchor | Section | Pose (`scene.ts`) |
+|---|---|---|
+| top | hero (short intro) | the hero's mark, as on the homepage |
+| sites | `#sites` | the ring tipped back (−66°) into an orbit around the carousel's middle window; V resting behind it |
+| reels | `#presenca` | the Services pose on the row of videos (the logo apart, pieces floating); V higher, clear of the heading's button |
+| strategy | `#estrategia` | the Contact pose on the call to action (ring around the copy, glowing V beside it) |
+| reach | `#contacto` | the Journal pose on the two cards (an arch lying back over them); a small V behind the About card |
+
+Hovering a website's window or a video card lights the logo in its colours (`focus.ts`). Phones use float mode,
+as everywhere. A stage is measured at the element with its name, else its section (`anchorEl`, `index.ts`).
+
 ## Status
 
 - [x] Decisions

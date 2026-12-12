@@ -672,6 +672,33 @@ function poseFor(name: string, layout: Layout, index = 0): { p: Pose; pin: numbe
         pin: 0.4,
       };
     }
+    // ---- The Portuguese commercial homepage (flight 'sales', index.ts) ----
+    case 'sites': {
+      // The websites: the ring tips back into a wide orbit around the window in the middle of the
+      // carousel (the row's centre; the window sits above the slide's caption), its near rim passing
+      // under the window and its far rim above it; the V rests in the ring, behind the window.
+      const g = rects.sites ?? [W * 0.1, H * 0.2, W * 0.9, H * 0.85];
+      const r = Math.min((g[2] - g[0]) * 0.5, W * 0.6);
+      const cy = g[1] + (g[3] - g[1]) * 0.42;
+      return { p: pose({ cx: (g[0] + g[2]) / 2, cy, r, tilt: -66, yaw: 0, spin: -64, zsep: 0.4, exposure: 0.88, vBack: 8 }), pin: 1 };
+    }
+    case 'reels': {
+      // The videos: the logo comes apart around the row of phones (the Services pose, on this row),
+      // the V standing higher, clear of the heading's button.
+      const base = poseFor('services', { ...layout, rects: { ...rects, services: rects.reels } }, index);
+      const g = rects.reels ?? fallback;
+      return { ...base, p: { ...base.p, vcy: Math.max((layoutTop ?? 64) + 110, g[1] - Math.min(H * 0.32, 270)) } };
+    }
+    case 'strategy':
+      // The call to action: whole again around its copy, the V glowing beside it (the Contact pose).
+      return poseFor('contact', { ...layout, rects: { ...rects, contact: rects.strategy } }, index);
+    case 'reach': {
+      // Contact and About: a wide arch lying back over the two cards (the Journal pose, here), the V
+      // resting behind the About card rather than in the gap between the two.
+      const base = poseFor('journal', { ...layout, rects: { ...rects, journal: rects.reach } }, index);
+      const g = rects.reach ?? fallback;
+      return { ...base, p: { ...base.p, vcx: g[0] + (g[2] - g[0]) * 0.76, vcy: (g[1] + g[3]) / 2, vr: Math.min(s * 0.12, (g[3] - g[1]) * 0.28) } };
+    }
     case 'contact-page': {
       // Dedicated /contact/ backdrop: a grand, nearly face-on halo centered around both cards.
       const g = rects['contact-page'];

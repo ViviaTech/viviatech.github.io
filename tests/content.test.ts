@@ -12,7 +12,10 @@ import { CLIENTS, WALL_MIN } from '../src/data/clients.ts';
 import { LOOKS } from '../src/data/projects/atom-looks.ts';
 import { contrast, liftForDark, paletteOf } from '../src/lib/palette.ts';
 import { PROJECTS } from '../src/lib/projects.ts';
-import { ANALYTICS, BOOKING, CONTACT, EMBED_PREFIX, NAV, BOOK_HREF } from '../src/lib/site.ts';
+import { ANALYTICS, BOOKING, CONTACT, EMBED_PREFIX, NAV, NAV_PT, BOOK_HREF, SITE } from '../src/lib/site.ts';
+import { SHOWCASE } from '../src/data/showcase.ts';
+import { REELS } from '../src/data/reels.ts';
+import { localize, counterpart } from '../src/i18n/index.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 
@@ -105,6 +108,54 @@ test('navigation follows the brief', () => {
     ['Home', 'About Us', 'Work & Services', 'Contact', 'Journal'],
   );
   assert.equal(BOOK_HREF, '/contact/#book');
+  // Portuguese: the commercial homepage's brief (2026-12-12).
+  assert.deepEqual(
+    NAV_PT.map((n) => n.pt),
+    ['Início', 'Os nossos sites', 'Presença online', 'Sobre nós', 'Contacto'],
+  );
+});
+
+test('the Portuguese company page takes the homepage sections', () => {
+  // A Portuguese link to a section of the company page goes to /pt/sobre/; the commercial homepage's own stay.
+  assert.equal(localize('/#work', 'pt'), '/pt/sobre/#work');
+  assert.equal(localize('/#journal', 'pt'), '/pt/sobre/#journal');
+  assert.equal(localize('/#sites', 'pt'), '/pt/#sites');
+  assert.equal(localize('/#work', 'en'), '/#work');
+  // Its language switch goes to the English homepage, which is the same page.
+  assert.equal(counterpart('/pt/sobre/', 'pt'), '/');
+  assert.equal(counterpart('/pt/atom/', 'pt'), '/atom/');
+  assert.equal(SITE.whatsapp, `https://wa.me/${SITE.phone.replace(/\D/g, '')}`, 'WhatsApp opens a chat with the site\'s number');
+});
+
+test('the website showcase is complete', () => {
+  const ids = new Set<string>();
+  const fsPath = (img: unknown) => (img as { fsPath: string }).fsPath;
+  for (const site of SHOWCASE) {
+    assert.ok(!ids.has(site.id), `${site.id}: unique id`);
+    ids.add(site.id);
+    assert.ok(site.name.trim() && site.category.trim() && site.summary.trim(), `${site.id}: named, with a category and a line`);
+    for (const hex of site.accent) assert.ok(/^#[0-9a-f]{6}$/i.test(hex), `${site.id}: accent ${hex} is #rrggbb`);
+    if (site.kind === 'soon') continue;
+    assert.ok(existsSync(fsPath(site.shots.desktop)) && existsSync(fsPath(site.shots.phone)), `${site.id}: captures exist`);
+    assert.ok(site.shots.alt.length > 30, `${site.id}: the capture is described`);
+    if (site.kind === 'demo') {
+      assert.match(site.live, /^\/demo\/[a-z0-9-]+\/$/, `${site.id}: the demo is served from /demo/<id>/`);
+      assert.ok(existsSync(join(ROOT, 'public', site.live, 'index.html')), `${site.id}: public${site.live}index.html exists`);
+    } else {
+      assert.ok(/^https:\/\/[^/]+\//.test(site.href), `${site.id}: links to their site over https`);
+      // (The build fails on a capture with a side over 16 383 px, which WebP can't encode.)
+      for (const page of [site.pages.desktop, site.pages.phone]) assert.ok(existsSync(fsPath(page)), `${site.id}: full-page capture exists`);
+    }
+  }
+});
+
+test('online presence videos are served from this site', () => {
+  for (const reel of REELS) {
+    if (!reel.video) continue;
+    assert.match(reel.video, /^\/videos\/[^/]+\.mp4$/, `${reel.id}: an MP4 in public/videos/`);
+    assert.ok(existsSync(join(ROOT, 'public', reel.video)), `${reel.id}: public${reel.video} exists`);
+    assert.ok(reel.poster, `${reel.id}: has a still to show before it plays`);
+  }
 });
 
 test('the concept graph only turns at 45°', () => {

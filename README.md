@@ -139,11 +139,39 @@ Clients live in `src/data/clients.ts`, only with their OK. Each one has a light 
 
 To add one, put the assets in `src/assets/clients/<id>/`: `logo.png` (white or pale, transparent), `desktop.jpg` (the 1440×900 fold) and optionally `phone.jpg` (390×844). Then add the entry. `tests/content.test.ts` checks the link, the files and both languages.
 
+## The Portuguese homepage (commercial)
+
+`/pt/` is a commercial page of its own, in Portuguese only (`src/pages/pt/index.astro`): a short intro, **Os nossos sites**, **Presença online**, the strategy call to action, then contact (WhatsApp, email) and about side by side. The company homepage (the English `/`) is `/pt/sobre/` in Portuguese. Portuguese links to its sections go there by themselves (`localize('/#work', 'pt')` → `/pt/sobre/#work`, `src/i18n/`), and its language switch goes to `/`. The Portuguese menu is `NAV_PT` in `src/lib/site.ts`; the WhatsApp number is `SITE.whatsapp`.
+
+### Website showcase
+
+A carousel of websites that visitors try in the slide (`components/sales/SiteShowcase.astro`, `scripts/sales/`). Each slide is an entry in `src/data/showcase.ts`; the two `soon` entries are placeholders ("Em breve"). To add a site, replace one:
+
+- **A demo or template we built**: put its build in `public/demo/<id>/` (like the air-conditioning demo above), then capture its fold from the preview server and add a `kind: 'demo'` entry with `live: '/demo/<id>/'`. It runs framed in the slide, at computer or phone width; links that leave it open in a new tab.
+- **A client's site** (with their OK): capture its fold and its full page, and add a `kind: 'client'` entry with `href` and `pages`. It is never framed (it would load their scripts and cookies): visitors scroll the full-page capture, and "Visitar o site" opens the real one.
+
+```sh
+node scripts/showcase-capture.mjs http://localhost:4321/demo/<id>/ <id>       # fold: desktop.jpg, phone.jpg
+node scripts/showcase-capture.mjs https://their-site.pt/ <id> full            # full page: page-desktop.jpg, page-phone.jpg
+```
+
+Captures land in `src/assets/showcase/<id>/`. `tests/content.test.ts` checks the files, the demo's path and the link.
+
+### Online presence videos
+
+The 9:16 shelf (`components/sales/ReelShelf.astro`) reads `src/data/reels.ts`; an entry without `video` is a placeholder card. To publish a video, put the file in `public/videos/` and a still of it in `src/assets/reels/`, then fill in the entry's `video`, `poster` (imported at the top of the file) and `alt`. Videos are served from this site, never another platform's player, and only load when someone presses play. Make them small:
+
+```sh
+ffmpeg -i in.mov -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280" -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 128k -movflags +faststart public/videos/<name>.mp4
+ffmpeg -ss 1 -i public/videos/<name>.mp4 -frames:v 1 -q:v 3 src/assets/reels/<name>.jpg
+```
+
 ## Where things live
 
 | To change | Edit |
 | --- | --- |
-| Email, phone, nav, booking, analytics | `src/lib/site.ts` |
+| Email, phone, WhatsApp, nav (`NAV`, Portuguese `NAV_PT`), booking, analytics | `src/lib/site.ts` |
+| The Portuguese homepage's websites and videos | `src/data/showcase.ts`, `src/data/reels.ts` |
 | A project's facts, versions, install steps | `src/data/projects/*.ts` |
 | Clients (case cards, logo wall, client work on /services/) | `src/data/clients.ts` and `src/assets/clients/` |
 | Team names, roles, bios, photos | `src/components/Team.astro` and `src/assets/team/` |
@@ -157,7 +185,7 @@ To add one, put the assets in `src/assets/clients/<id>/`: `logo.png` (white or p
 
 - **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default, the visitor's choice (footer, hero) wins and is remembered. The circuit, the logo flight and the service drawings follow it.
 - **Page transitions**: cross-document view transitions (Chrome, Edge, Safari) with a card → hero morph (`data-morph`, `data-morph-source`, `data-morph-target`); Firefox gets a short entrance (`html.enter`). Links prefetch on hover (speculation rules, or `enhance.ts`).
-- **The logo flight** (`scripts/aperture/`, `components/Aperture.astro`, spec in `LOGO_FLIGHT.md`): the ViVia logo itself, raw WebGL2. It takes over from the hero's SVG mark on the first scroll and frames each section (the V around the team, the ring around the projects and turning toward the hovered one, an exploded view around the services, the ring around the invitation). Poses are in screen space in `scene.ts` (`poseFor`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times, `__aperture.state()` and `__aperture.pose({...})` help tuning. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`: ring, V), re-rendered with `?aperture=now,force,still` and the redesign tools' `logostills.mjs`.
+- **The logo flight** (`scripts/aperture/`, `components/Aperture.astro`, spec in `LOGO_FLIGHT.md`): the ViVia logo itself, raw WebGL2. It takes over from the hero's SVG mark on the first scroll and frames each section (the V around the team, the ring around the projects and turning toward the hovered one, an exploded view around the services, the ring around the invitation). The Portuguese homepage has its own choreography (`<Aperture flight="sales" />`: around the website being shown, apart around the videos, around the call to action, an arch over contact and about); the stages are `FLIGHTS` in `Aperture.astro`. Poses are in screen space in `scene.ts` (`poseFor`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times, `__aperture.state()` and `__aperture.pose({...})` help tuning. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`: ring, V), re-rendered with `?aperture=now,force,still` and the redesign tools' `logostills.mjs`.
 - **Services** come from `src/data/services.ts` (homepage section and `/services/`).
 
 ## The circuit

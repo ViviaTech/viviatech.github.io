@@ -1,5 +1,89 @@
 ---
-import Page from '../index.astro';
+/**
+ * The Portuguese homepage: a commercial page for the market we're active in (brief of 2026-12-12).
+ * It exists in Portuguese only; the English homepage stays the company page, which in Portuguese is
+ * /pt/sobre/ (pt/sobre.astro).
+ *
+ * Order: a short intro (the hero, sales variant), our websites (an interactive carousel), online
+ * presence (short videos), the strategy call to action, then contact and about side by side.
+ * The 3D logo flies through these sections too (Aperture flight="sales", LOGO_FLIGHT.md).
+ */
+import Aperture from '../../components/Aperture.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Hero from '../../components/Hero.astro';
+import ReachOut from '../../components/sales/ReachOut.astro';
+import ReelShelf from '../../components/sales/ReelShelf.astro';
+import SiteShowcase from '../../components/sales/SiteShowcase.astro';
+import Base from '../../layouts/Base.astro';
 ---
 
-<Page />
+<Base
+  title="Sites e presença online para o seu negócio"
+  description="A ViVia Technologies cria sites e vídeos para redes sociais que trazem clientes a negócios em Portugal. Experimente os nossos sites, veja os nossos vídeos e fale connosco pelo WhatsApp ou por email."
+>
+  <Aperture slot="backdrop" flight="sales" />
+  <Hero variant="sales" />
+
+  <section class="section section--sites" id="sites" aria-labelledby="sites-title" data-tint="cyan">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="sites-title">Os nossos <span class="hl">sites</span></h2>
+          <p>Experimente-os aqui mesmo: navegue, abra os menus e veja como ficam no computador e no telemóvel.</p>
+        </div>
+        <a class="btn btn--ghost" href="/pt/services/#websites">
+          Ver o serviço <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <SiteShowcase />
+    </div>
+  </section>
+
+  <section class="section section--presence" id="presenca" aria-labelledby="presenca-title" data-tint="violet">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="presenca-title">Presença <span class="hl">online</span></h2>
+          <p>Vídeos curtos para TikTok, Reels e Shorts que põem o seu negócio à frente de quem procura.</p>
+        </div>
+        <a class="btn btn--ghost" href="/pt/services/#video">
+          Ver o serviço <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ReelShelf />
+    </div>
+  </section>
+
+  <CtaBand
+    id="estrategia"
+    where="home-strategy"
+    tint="pink"
+    gradient
+    types={false}
+    title="Vamos encontrar a melhor estratégia para o seu negócio."
+    text="Não sabe bem do que o seu negócio precisa? Falemos dos seus objetivos e encontramos juntos as soluções digitais certas para crescer."
+    secondary={{ label: 'Enviar mensagem', href: '/contact/#message' }}
+  />
+
+  <section class="section section--reach" id="contacto" aria-labelledby="contacto-title" data-tint="azure">
+    <div class="container">
+      <h2 class="sr-only" id="contacto-title">Contacto e sobre nós</h2>
+      <ReachOut />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section--sites {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .section--sites .section-head,
+  .section--presence .section-head {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .section--reach {
+    padding-top: clamp(3rem, 6vw, 5rem);
+  }
+</style>

@@ -14,6 +14,8 @@ export const SITE = {
   infoEmail: 'info@viviatechnologies.com',
   phone: '+351 928 214 629',
   phoneHref: 'tel:+351928214629',
+  /** The same number on WhatsApp: opens a chat, no message filled in. */
+  whatsapp: 'https://wa.me/351928214629',
   github: 'https://github.com/ViviaTech',
   location: 'Lisbon, Portugal',
   timezone: 'Europe/Lisbon',
@@ -31,7 +33,7 @@ const SITE_PT = {
 
 export const getSite = (locale: Locale = 'en') => (locale === 'pt' ? { ...SITE, ...SITE_PT } : SITE);
 
-/** The brief's navigation, identical on every page. */
+/** The brief's navigation, identical on every English page. */
 export const NAV = [
   { label: 'Home', pt: 'Início', href: '/' },
   { label: 'About Us', pt: 'Sobre nós', href: '/#about' },
@@ -39,6 +41,21 @@ export const NAV = [
   { label: 'Contact', pt: 'Contacto', href: '/contact/' },
   { label: 'Journal', pt: 'Diário', href: '/#journal' },
 ] as const;
+
+/**
+ * The Portuguese site's navigation (brief of 2026-12-12): /pt/ is the commercial homepage (our
+ * websites, online presence, contact) and the company page moved to /pt/sobre/. Paths are written
+ * without /pt/, like NAV; localize() adds it.
+ */
+export const NAV_PT = [
+  { label: 'Home', pt: 'Início', href: '/' },
+  { label: 'Our Websites', pt: 'Os nossos sites', href: '/#sites' },
+  { label: 'Online Presence', pt: 'Presença online', href: '/#presenca' },
+  { label: 'About Us', pt: 'Sobre nós', href: '/sobre/' },
+  { label: 'Contact', pt: 'Contacto', href: '/#contacto' },
+] as const;
+
+export const getNav = (locale: Locale = 'en') => (locale === 'pt' ? NAV_PT : NAV);
 
 export const BOOK_HREF = '/contact/#book';
 

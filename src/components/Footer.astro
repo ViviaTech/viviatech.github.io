@@ -1,7 +1,7 @@
 ---
 import { localeOf, localize, tr } from '../i18n';
 import { getProjects, projectUrl } from '../lib/projects';
-import { BOOK_HREF, getSite, NAV, SITE, SOCIAL } from '../lib/site';
+import { BOOK_HREF, getNav, getSite, SITE, SOCIAL } from '../lib/site';
 import Wordmark from './Wordmark.astro';
 
 const locale = localeOf(Astro.currentLocale);
@@ -24,7 +24,7 @@ const year = new Date().getFullYear();
       <nav aria-label={t({ en: 'Footer', pt: 'Rodapé' })}>
         <p class="footer__label">{t({ en: 'Explore', pt: 'Explorar' })}</p>
         <ul>
-          {NAV.map(({ label, pt, href }) => <li><a class="draw" href={L(href)}>{t({ en: label, pt })}</a></li>)}
+          {getNav(locale).map(({ label, pt, href }) => <li><a class="draw" href={L(href)}>{t({ en: label, pt })}</a></li>)}
         </ul>
       </nav>
 

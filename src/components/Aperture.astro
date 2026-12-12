@@ -14,6 +14,47 @@
  * measured behind it for 3 seconds; the verdict (live or stills) is remembered (scripts/aperture/).
  */
 import { getImage } from 'astro:assets';
+
+interface Props {
+  /**
+   * Which choreography the logo follows (scripts/aperture/index.ts): `home`, the company homepage
+   * (English /, Portuguese /pt/sobre/); `sales`, the Portuguese commercial homepage (/pt/).
+   */
+  flight?: 'home' | 'sales';
+}
+const { flight = 'home' } = Astro.props;
+
+/**
+ * The choreographies: the stages in order, the section whose vertical range triggers each (by id), and
+ * what each pose frames (scene.ts poseFor), measured at that section's anchor. Written on the canvas
+ * as JSON for scripts/aperture/index.ts, so the page carries only its own.
+ */
+const FLIGHTS = {
+  home: {
+    anchors: ['top', 'about', 'services', 'why', 'contact', 'journal'],
+    sections: { top: 'top', about: 'about', services: 'work', why: 'why', contact: 'contact', journal: 'journal' },
+    frames: {
+      top: '.hero .mark',
+      about: '.member__photo',
+      services: '#services',
+      why: '.why__head',
+      contact: '.cta__copy',
+      journal: '#journal .posts',
+    },
+  },
+  // The websites, the videos, the strategy call, then contact and about.
+  sales: {
+    anchors: ['top', 'sites', 'reels', 'strategy', 'reach'],
+    sections: { top: 'top', sites: 'sites', reels: 'presenca', strategy: 'estrategia', reach: 'contacto' },
+    frames: {
+      top: '.hero .mark',
+      sites: '#sites .showcase__viewport',
+      reels: '#presenca .reels__track',
+      strategy: '#estrategia .cta__copy',
+      reach: '#contacto .reach',
+    },
+  },
+};
 import { uid } from '../lib/uid';
 import landscapeArcs from '../assets/aperture/landscape-arcs.png';
 import landscapeBand from '../assets/aperture/landscape-band.png';
@@ -71,7 +112,7 @@ const layers = [
     ))
   }
 </div>
-<canvas class="aperture" data-aperture aria-hidden="true"></canvas>
+<canvas class="aperture" data-aperture data-flight={JSON.stringify(FLIGHTS[flight])} aria-hidden="true"></canvas>
 
 <script src="../scripts/aperture/index.ts"></script>
 

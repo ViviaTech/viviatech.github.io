@@ -1,0 +1,280 @@
+---
+/**
+ * "Presença online" on the Portuguese homepage: a shelf of short vertical videos (9:16) we made
+ * (src/data/reels.ts). A card with a video shows its still; pressing play loads and plays it in the
+ * card, with sound and controls, and only one plays at a time (scripts/sales/carousel.ts). A card
+ * without a video yet is a placeholder in one of the logo's hues ("Em breve").
+ *
+ * The videos are files on this site, never another platform's player, so no other company's scripts
+ * or cookies load (privacy page).
+ */
+import { getImage } from 'astro:assets';
+import { REELS } from '../../data/reels';
+import CarouselControls from './CarouselControls.astro';
+
+const cards = await Promise.all(
+  REELS.map(async (reel) => ({
+    reel,
+    poster: reel.video && reel.poster ? await getImage({ src: reel.poster, format: 'webp', width: 540 }) : null,
+  })),
+);
+---
+
+<div class="reels" data-carousel="shelf">
+  <div class="reels__viewport">
+    <ul class="reels__track" data-track aria-label="Vídeos" tabindex="0">
+      {
+        cards.map(({ reel, poster }) => (
+          <li class:list={['reel', `reel--${reel.hue}`, { 'reel--soon': !reel.video }]} data-slide data-reel={reel.id}>
+            <div class="reel__frame">
+              {reel.video ? (
+                <>
+                  <video
+                    class="reel__video"
+                    src={reel.video}
+                    poster={poster?.src}
+                    preload="none"
+                    playsinline
+                    width="720"
+                    height="1280"
+                    aria-label={reel.alt ?? reel.title}
+                  />
+                  <button type="button" class="reel__play" data-play data-track="reel_play" data-track-where={reel.id} aria-label={`Ver o vídeo: ${reel.title}`}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M5 3.5v9l7-4.5z" />
+                    </svg>
+                  </button>
+                </>
+              ) : (
+                <div class="reel__soon">
+                  <span class="reel__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                      <path d="M5 3.5v9l7-4.5z" />
+                    </svg>
+                  </span>
+                  <span class="badge badge--plan">Em breve</span>
+                  <span class="reel__lines" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                </div>
+              )}
+              <span class="reel__platform">{reel.platform}</span>
+            </div>
+            <h3 class="reel__title">{reel.title}</h3>
+            {reel.client && <p class="reel__client">{reel.client}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <CarouselControls labels={[]} prev="Vídeos anteriores" next="Mais vídeos" />
+</div>
+
+<style>
+  .reels__viewport {
+    margin-inline: calc(var(--gutter) * -0.5);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  }
+
+  .reels__track {
+    display: flex;
+    gap: clamp(0.875rem, 1.8vw, 1.5rem);
+    margin: 0;
+    padding: var(--s-2) calc(var(--gutter) * 0.5) var(--s-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    list-style: none;
+    scroll-padding-inline: calc(var(--gutter) * 0.5);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .reels__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reels__track:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 4px;
+    border-radius: 24px;
+  }
+
+  .reels__track:global(.is-dragging) {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* Each card's hue; --ring-a/b also light the 3D logo when the card is hovered (aperture/focus.ts). */
+  .reel--cyan { --tint: var(--cyan); --ring-a: var(--cyan); --ring-b: var(--azure); }
+  .reel--azure { --tint: var(--azure); --ring-a: var(--azure); --ring-b: var(--violet); }
+  .reel--violet { --tint: var(--violet); --ring-a: var(--violet); --ring-b: var(--pink); }
+  .reel--pink { --tint: var(--pink); --ring-a: var(--pink); --ring-b: var(--violet); }
+
+  .reel {
+    flex: 0 0 clamp(12.5rem, 21vw, 16.25rem);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* A phone-shaped card, 9:16. */
+  .reel__frame {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 55% at 50% 30%, color-mix(in oklch, var(--tint) 16%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in oklch, var(--tint) 7%, var(--surface-2)), var(--sunk));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 24px 56px -30px rgb(0 0 0 / 0.9);
+    transition: border-color 500ms ease, translate 600ms var(--ease);
+  }
+
+  .reel:hover .reel__frame {
+    border-color: color-mix(in oklch, var(--tint) 38%, var(--line-2));
+    translate: 0 -3px;
+  }
+
+  .reel__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+
+  .reel__play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: linear-gradient(0deg, rgb(4 6 11 / 0.55), transparent 45%);
+    cursor: pointer;
+  }
+
+  .reel__play svg,
+  .reel__glyph svg {
+    width: 22px;
+    height: 22px;
+    fill: var(--text);
+  }
+
+  .reel__play svg {
+    box-sizing: content-box;
+    padding: 18px 16px 18px 20px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 50%;
+    background: rgb(8 11 19 / 0.6);
+    backdrop-filter: blur(6px);
+    transition: background-color 300ms ease, scale 400ms var(--ease);
+  }
+
+  .reel__play:hover svg {
+    background: rgb(8 11 19 / 0.85);
+    scale: 1.06;
+  }
+
+  .reel__play[hidden] {
+    display: none;
+  }
+
+  /* Placeholder: a quiet sketch of a short video (a play mark, two caption lines). */
+  .reel__soon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+  }
+
+  .reel__glyph {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 1px solid color-mix(in oklch, var(--tint) 40%, var(--line-2));
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .reel__glyph svg {
+    width: 18px;
+    height: 18px;
+    translate: 2px 0;
+    fill: color-mix(in oklch, var(--tint) 60%, var(--text-2));
+  }
+
+  .reel__lines {
+    position: absolute;
+    inset: auto 1.1rem 1.4rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .reel__lines i {
+    height: 7px;
+    border-radius: 99px;
+    background: color-mix(in oklch, var(--tint) 18%, var(--line));
+  }
+
+  .reel__lines i:last-child {
+    width: 60%;
+  }
+
+  .reel__platform {
+    position: absolute;
+    top: 0.875rem;
+    left: 0.875rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(4 6 11 / 0.6);
+    color: var(--text);
+    font: 500 0.6875rem / 1 var(--mono);
+    letter-spacing: 0.03em;
+    pointer-events: none;
+  }
+
+
+  .reel__title {
+    margin-top: var(--s-4);
+    padding-inline: var(--s-1);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .reel--soon .reel__title {
+    color: var(--text-2);
+  }
+
+  .reel__client {
+    margin-top: var(--s-1);
+    padding-inline: var(--s-1);
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 760px) {
+    .reels__viewport {
+      margin-inline: calc(var(--gutter) * -1);
+      mask-image: none;
+    }
+
+    .reels__track {
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .reel {
+      flex-basis: 62%;
+    }
+  }
+</style>

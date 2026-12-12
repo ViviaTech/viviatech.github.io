@@ -19,7 +19,7 @@ const OUT = new URL('../.verify/', import.meta.url).pathname;
 const PAGES = [
   '/', '/atom/', '/git-visualizer/', '/services/', '/journal/', '/journal/introducing-atom-plasma/',
   '/journal/how-our-homepage-routes-its-own-circuit/', '/contact/', '/privacy/', '/does-not-exist/',
-  '/pt/', '/pt/atom/', '/pt/git-visualizer/', '/pt/services/', '/pt/journal/', '/pt/contact/', '/pt/privacy/',
+  '/pt/', '/pt/sobre/', '/pt/atom/', '/pt/git-visualizer/', '/pt/services/', '/pt/journal/', '/pt/contact/', '/pt/privacy/',
 ];
 const WIDTHS = [375, 768, 1024, 1440, 2560];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',

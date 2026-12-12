@@ -21,25 +21,15 @@ const log = (msg: string) => {
 };
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-aperture]');
-const ANCHORS = ['top', 'about', 'services', 'why', 'contact', 'journal'];
+
+/** The page's choreography (Aperture.astro writes it on the canvas: FLIGHTS there). */
+type Flight = { anchors: string[]; sections: Record<string, string>; frames: Record<string, string> };
+const flight: Flight = canvas?.dataset.flight ? JSON.parse(canvas.dataset.flight) : { anchors: [], sections: {}, frames: {} };
+const ANCHORS = flight.anchors;
 /** Section element whose vertical range triggers each stage. */
-const SECTIONS: Record<string, string> = {
-  top: 'top',
-  about: 'about',
-  services: 'work',
-  why: 'why',
-  contact: 'contact',
-  journal: 'journal',
-};
+const SECTIONS: Record<string, string> = flight.sections;
 /** What each pose frames (scene.ts poseFor), measured at that section's anchor. */
-const FRAMES: Record<string, string> = {
-  top: '.hero .mark',
-  about: '.member__photo',
-  services: '#services',
-  why: '.why__head',
-  contact: '.cta__copy',
-  journal: '#journal .posts',
-};
+const FRAMES: Record<string, string> = flight.frames;
 
 /** Resolve the active discrete stage from scrollY, with hysteresis so boundaries never flicker. */
 function pickStage(active: number, y: number, cuts: number[], hys: number) {
@@ -69,7 +59,7 @@ function clampCuts(cuts: number[], hys: number, maxScroll: number) {
   }
 }
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .clients, .cta__copy';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .clients, .cta__copy, .site__meta, .reel__title';
 
 type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 const nav = navigator as Nav;
@@ -266,8 +256,9 @@ else if (phone && (verdict === 'live' || forced)) {
 }
 
 function run(createScene: typeof import('./scene').createScene, canvas: HTMLCanvasElement, report: typeof import('./scene').report) {
-  const anchorEl = (id: string) => document.getElementById(id);
   const sectionEl = (id: string) => document.getElementById(SECTIONS[id] ?? id);
+  // Where a stage is measured: the element with the stage's name (home's #services), else its section.
+  const anchorEl = (id: string) => document.getElementById(id) ?? sectionEl(id);
   const anchors = ANCHORS.filter((id) => Boolean(anchorEl(id)) && Boolean(sectionEl(id)));
   const scene = createScene(canvas, anchors, { discrete: true });
   dbg?.then((d) => d.logScene(canvas, scene, report, 'desktop'));

@@ -5,8 +5,8 @@
  * to the page's own sections (main.ts). Book a Meeting never moves.
  */
 import { getProjects, projectUrl } from '../lib/projects';
-import { counterpart, LANG_NAMES, localeOf, localize, tr } from '../i18n';
-import { BOOK_HREF, getSite, NAV, SITE } from '../lib/site';
+import { counterpart, LANG_NAMES, localeOf, localize, stripLocale, tr } from '../i18n';
+import { BOOK_HREF, getNav, getSite, SITE } from '../lib/site';
 import Logo from './Logo.astro';
 import ProjectMark from './ProjectMark.astro';
 
@@ -27,19 +27,26 @@ const L = (href: string) => localize(href, locale);
 const site = getSite(locale);
 const other = locale === 'en' ? 'pt' : 'en';
 const path = Astro.url.pathname;
-// Compare against the English path, so /pt/journal/… is "the Journal" too.
-const basePath = locale === 'pt' ? counterpart(path, 'pt') : path;
+// Compare against the path without /pt, so /pt/journal/… is "the Journal" too.
+const basePath = stripLocale(path);
+const NAV = getNav(locale);
 // There is no /pt/404 page: from 404, the language switch goes straight to the Portuguese home.
 const langHref = /^\/404(\.html|\/)?$/.test(path) ? '/pt/' : counterpart(path, locale);
 const projects = getProjects(locale);
 const onHome = basePath === '/';
 const onJournal = basePath.startsWith('/journal/');
+// The Portuguese company page (/pt/sobre/) is the English homepage: same hero, same header.
+const homeLike = onHome || (locale === 'pt' && basePath === '/sobre/');
 const current = (href: string) => (href === '/' ? onHome : !href.includes('#') && basePath.startsWith(href));
+// Projects and the Journal belong to Work & Services and Journal; in Portuguese, to the company page.
 const isCurrent = (label: string, href: string) =>
-  current(href) || ((Boolean(project) || basePath.startsWith('/services/')) && label === 'Work & Services') || (onJournal && label === 'Journal');
+  current(href) ||
+  (locale === 'en' && (Boolean(project) || basePath.startsWith('/services/')) && label === 'Work & Services') ||
+  (locale === 'en' && onJournal && label === 'Journal') ||
+  (locale === 'pt' && (Boolean(project) || onJournal) && label === 'About Us');
 ---
 
-<header class:list={['header', { 'header--project': project, 'header--home': onHome }]} data-header data-mode="site">
+<header class:list={['header', { 'header--project': project, 'header--home': homeLike }]} data-header data-mode="site">
   <div class="container header__row">
     <div class="header__left">
       <a class="brand" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}>

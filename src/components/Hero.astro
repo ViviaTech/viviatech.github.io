@@ -4,12 +4,22 @@ import { BOOK_HREF } from '../lib/site';
 import Circuit from './Circuit.astro';
 import Logo from './Logo.astro';
 
+interface Props {
+  /**
+   * `sales`: the Portuguese homepage's short intro (src/pages/pt/index.astro), which hands over to the
+   * websites and videos right below. Same mark, circuit and logo flight; less copy, less height.
+   */
+  variant?: 'home' | 'sales';
+}
+
+const { variant = 'home' } = Astro.props;
+const sales = variant === 'sales';
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
 ---
 
-<section class="hero" id="top">
+<section class:list={['hero', { 'hero--sales': sales }]} id="top">
   <Circuit mode="hero" />
 
   <div class="container hero__grid">
@@ -33,7 +43,9 @@ const L = (href: string) => localize(href, locale);
 
       <p class="hero__lead">
         {
-          locale === 'pt' ? (
+          sales ? (
+            <>Criamos sites e vídeos para redes sociais que põem o seu negócio à vista e trazem clientes.</>
+          ) : locale === 'pt' ? (
             <>
               Software à medida, prototipagem de hardware e presença online de alto rigor{' '}
               <span class="hero__sep" aria-hidden="true">|</span>{' '}
@@ -49,12 +61,25 @@ const L = (href: string) => localize(href, locale);
         }
       </p>
 
-      <div class="hero__actions">
-        <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
-          {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="btn btn--ghost" href="#work">{t({ en: 'See What We Build', pt: 'Ver o que criamos' })}</a>
-      </div>
+      {
+        sales ? (
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#sites">
+              Ver o nosso trabalho <span class="btn__arrow btn__arrow--down" aria-hidden="true">↓</span>
+            </a>
+            <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
+              Marcar reunião
+            </a>
+          </div>
+        ) : (
+          <div class="hero__actions">
+            <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
+              {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn--ghost" href="#work">{t({ en: 'See What We Build', pt: 'Ver o que criamos' })}</a>
+          </div>
+        )
+      }
     </div>
 
     <div class="mark" data-circuit-target data-gaps="18,90,162,234,306" data-reach="0.84" data-bay="0.256">
@@ -223,6 +248,29 @@ const L = (href: string) => localize(href, locale);
     }
   }
 
+  /* The short intro: the websites start right below the fold. */
+  .hero--sales {
+    min-height: clamp(520px, 74svh, 720px);
+  }
+
+  .hero--sales .hero__slogan {
+    font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.5rem);
+  }
+
+  @media (min-width: 901px) {
+    .hero--sales .mark {
+      width: min(100%, 22rem);
+    }
+  }
+
+  .btn__arrow--down {
+    display: inline-block;
+  }
+
+  .btn:hover .btn__arrow--down {
+    transform: translateY(2.5px);
+  }
+
   @media (max-width: 900px) {
     .hero {
       justify-content: flex-end;
@@ -244,6 +292,11 @@ const L = (href: string) => localize(href, locale);
 
     .hero__copy {
       z-index: 3;
+    }
+
+    /* Phones keep the full hero: the copy sits under the mark, not over it. */
+    .hero--sales {
+      min-height: clamp(560px, 84svh, 760px);
     }
 
     .mark {

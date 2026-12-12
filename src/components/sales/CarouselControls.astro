@@ -1,0 +1,107 @@
+---
+/**
+ * The arrows and dots under a carousel on the Portuguese homepage (scripts/sales/carousel.ts wires
+ * them: [data-prev], [data-next], [data-dot]). Hidden without JavaScript, where the row just scrolls.
+ */
+interface Props {
+  /** One label per slide, for its dot. */
+  labels: string[];
+  prev: string;
+  next: string;
+}
+const { labels, prev, next } = Astro.props;
+---
+
+<div class="cc" data-js>
+  <button type="button" class="cc__arrow" data-prev aria-label={prev} disabled>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"></path></svg>
+  </button>
+  <div class="cc__dots">
+    {labels.map((label, i) => <button type="button" class="cc__dot" data-dot={i} aria-label={label} aria-current={i === 0 ? 'true' : undefined} />)}
+  </div>
+  <button type="button" class="cc__arrow" data-next aria-label={next}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"></path></svg>
+  </button>
+</div>
+
+<style>
+  .cc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+  }
+
+  :global(html:not(.js)) .cc {
+    display: none;
+  }
+
+  .cc__arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 300ms ease, background-color 300ms ease, opacity 300ms ease;
+  }
+
+  .cc__arrow svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cc__arrow:hover:not(:disabled) {
+    border-color: color-mix(in oklch, var(--tint) 50%, var(--line-3));
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .cc__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .cc__dots {
+    display: flex;
+    align-items: center;
+  }
+
+  /* 24 px targets around small marks. */
+  .cc__dot {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .cc__dot::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--line-3);
+    transition: width 500ms var(--ease), background-color 500ms ease;
+  }
+
+  .cc__dot:hover::before {
+    background: var(--text-3);
+  }
+
+  .cc__dot[aria-current='true']::before {
+    width: 20px;
+    background: var(--tint);
+  }
+</style>

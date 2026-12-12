@@ -12,6 +12,12 @@ import { localeOf, localize, tr } from '../i18n';
 import { categoryLabel, getPosts, leadPost } from '../lib/journal';
 
 // Section order: Hero, Team, Work & Services (merged), Why ViVia, Contact, Journal, Footer.
+// Also the Portuguese company page (/pt/sobre/), which gives it its own title and description.
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
@@ -20,7 +26,7 @@ const lead = leadPost(posts);
 const recent = lead ? [lead, ...posts.filter((p) => p !== lead)].slice(0, 2) : [];
 ---
 
-<Base>
+<Base title={title} description={description}>
   <Aperture slot="backdrop" />
   <Hero />
 

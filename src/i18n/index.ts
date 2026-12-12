@@ -18,15 +18,34 @@ export const tr =
 /** Paths that exist in one language only (files, feeds, the demo). */
 const SHARED = /^\/(demo|og|_astro)\/|\.(xml|txt|png|jpe?g|svg|json|webp|avif)$/;
 
+/**
+ * The Portuguese homepage (/pt/) is a commercial page of its own (src/pages/pt/index.astro); the
+ * company page that the English homepage is lives at /pt/sobre/, with its sections' anchors. So a
+ * Portuguese link to a homepage section goes there ('/#work' → '/pt/sobre/#work'), unless it is one
+ * of the Portuguese homepage's own sections, listed here.
+ */
+export const PT_HOME_IDS = ['top', 'sites', 'presenca', 'estrategia', 'contacto'];
+
+/** Portuguese pages with no English twin, and where their language switch goes instead. */
+const PT_ONLY: Record<string, string> = { '/pt/sobre/': '/' };
+
+/** Pages with the same content in both languages (search engines get them as alternates). */
+export const hasCounterpart = (pathname: string) => !(pathname in PT_ONLY);
+
+/** A path without its /pt prefix: '/pt/atom/' → '/atom/'. */
+export const stripLocale = (pathname: string) => pathname.replace(/^\/pt(?=\/)/, '') || '/';
+
 /** A site path in this locale: '/services/#video' → '/pt/services/#video'. Other URLs pass through. */
 export function localize(href: string, locale: Locale) {
   if (locale === 'en' || !href.startsWith('/') || href.startsWith('/pt/') || SHARED.test(href.split(/[?#]/)[0])) return href;
+  const section = /^\/#(.+)$/.exec(href);
+  if (section && !PT_HOME_IDS.includes(section[1])) return `/pt/sobre/#${section[1]}`;
   return `/pt${href}`;
 }
 
 /** The same page in the other language. */
 export function counterpart(pathname: string, locale: Locale) {
-  if (locale === 'pt') return pathname.replace(/^\/pt(?=\/)/, '') || '/';
+  if (locale === 'pt') return PT_ONLY[pathname] ?? stripLocale(pathname);
   return localize(pathname, 'pt');
 }
 
