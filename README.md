@@ -151,7 +151,7 @@ To add one, put the assets in `src/assets/clients/<id>/`: `logo.png` (white or p
 
 ### Website showcase
 
-A carousel of websites that visitors try in the slide (`components/sales/SiteShowcase.astro`, `scripts/sales/`). Each slide is an entry in `src/data/showcase.ts`; the two `soon` entries are placeholders ("Em breve"). To add a site, replace one:
+A carousel of websites that visitors try in the slide (`components/sales/SiteShowcase.astro`, `scripts/sales/`). Each slide is an entry in `src/data/showcase.ts`; a `soon` entry is a placeholder ("Em breve"). To add a site, add an entry (or replace a `soon` one):
 
 - **A demo we built** (a concept for a made-up business; the site never calls it a template, since nothing ViVia makes is one): put its build in `public/demo/<id>/` (like the air-conditioning demo above), then capture its fold from the preview server and add a `kind: 'demo'` entry with `live: '/demo/<id>/'`. It runs framed in the slide, at computer or phone width; links that leave it open in a new tab.
 - **A client's site** (with their OK): capture its fold and its full page, and add a `kind: 'client'` entry with `href` and `pages`. It is never framed (it would load their scripts and cookies): visitors scroll the full-page capture, and "Visitar o site" opens the real one.

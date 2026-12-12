@@ -22,6 +22,8 @@ import climaDesktop from '../assets/showcase/climatizacao/desktop.jpg';
 import climaPhone from '../assets/showcase/climatizacao/phone.jpg';
 import restDesktop from '../assets/showcase/restaurante/desktop.jpg';
 import restPhone from '../assets/showcase/restaurante/phone.jpg';
+import dentDesktop from '../assets/showcase/clinica-dentaria/desktop.jpg';
+import dentPhone from '../assets/showcase/clinica-dentaria/phone.jpg';
 import pbxPageDesktop from '../assets/showcase/pbx/page-desktop.jpg';
 import pbxPagePhone from '../assets/showcase/pbx/page-phone.jpg';
 import pbxDesktop from '../assets/clients/pbx/desktop.jpg';
@@ -83,6 +85,20 @@ export const SHOWCASE: ShowcaseSite[] = [
     accent: ['#c9a227', '#efe3bf'],
   },
   {
+    id: 'clinica-dentaria',
+    kind: 'demo',
+    name: 'Clínica Dentária',
+    category: 'Saúde',
+    summary: 'Conceito para uma clínica dentária em Lisboa: tratamentos, equipa, o espaço da clínica e marcação de consultas.',
+    live: '/demo/clinica-dentaria/',
+    shots: {
+      desktop: dentDesktop,
+      phone: dentPhone,
+      alt: 'Página inicial da demo de clínica dentária: título “Um sorriso saudável começa com tempo para si.” ao lado da foto de um médico dentista a conversar com uma paciente, com o botão Marcar Consulta.',
+    },
+    accent: ['#1ea49c', '#0e1a2c'],
+  },
+  {
     id: 'restaurante',
     kind: 'demo',
     name: 'Restaurante',
@@ -109,14 +125,6 @@ export const SHOWCASE: ShowcaseSite[] = [
       alt: 'Página inicial da demo de climatização: título “Engenharia térmica de precisão para espaços modernos”, botão Pedir Orçamento e a foto de uma sala com ar condicionado embutido no teto.',
     },
     accent: ['#3d8fc4', '#1e4d6b'],
-  },
-  {
-    id: 'brevemente-2',
-    kind: 'soon',
-    name: 'Novo site',
-    category: 'Próximo projeto',
-    summary: 'Mais um site a caminho desta montra.',
-    accent: ['#8a6cf0', '#f56edb'],
   },
 ];
 
