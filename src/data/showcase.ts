@@ -18,6 +18,8 @@
 import type { ImageMetadata } from 'astro';
 import climaDesktop from '../assets/showcase/climatizacao/desktop.jpg';
 import climaPhone from '../assets/showcase/climatizacao/phone.jpg';
+import restDesktop from '../assets/showcase/restaurante/desktop.jpg';
+import restPhone from '../assets/showcase/restaurante/phone.jpg';
 import pbxPageDesktop from '../assets/showcase/pbx/page-desktop.jpg';
 import pbxPagePhone from '../assets/showcase/pbx/page-phone.jpg';
 import pbxDesktop from '../assets/clients/pbx/desktop.jpg';
@@ -64,6 +66,20 @@ export type ShowcaseSite = DemoSite | ClientSite | SoonSite;
 
 export const SHOWCASE: ShowcaseSite[] = [
   {
+    id: 'restaurante',
+    kind: 'demo',
+    name: 'Restaurante',
+    category: 'Template · Restauração',
+    summary: 'Site para um restaurante: menu, galeria, história da casa e reserva de mesa.',
+    live: '/demo/restaurante/',
+    shots: {
+      desktop: restDesktop,
+      phone: restPhone,
+      alt: 'Página inicial do template de restaurante: título “Sabores do Atlântico, servidos sem pressa.” sobre a foto de um prato numa mesa posta, com os botões Reservar Mesa e Descobrir Menu.',
+    },
+    accent: ['#d9b56c', '#a48cf6'],
+  },
+  {
     id: 'climatizacao',
     kind: 'demo',
     name: 'Climatização & AVAC',
@@ -91,14 +107,6 @@ export const SHOWCASE: ShowcaseSite[] = [
     },
     pages: { desktop: pbxPageDesktop, phone: pbxPagePhone },
     accent: ['#c9a227', '#efe3bf'],
-  },
-  {
-    id: 'brevemente-1',
-    kind: 'soon',
-    name: 'Novo template',
-    category: 'Em breve',
-    summary: 'Mais um site a caminho desta montra.',
-    accent: ['#00f5eb', '#2a8cff'],
   },
   {
     id: 'brevemente-2',
