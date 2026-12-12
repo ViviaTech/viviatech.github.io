@@ -2,8 +2,10 @@
  * The websites on the Portuguese homepage's showcase (/pt/, components/sales/SiteShowcase.astro).
  * Portuguese only: the commercial homepage exists in Portuguese only.
  *
- * Each entry is one slide. To add a website, add an entry (and replace a `soon` one):
- * - A demo or template we built: put its build in public/demo/<id>/ (like scripts/climatizacao-demo/)
+ * Each entry is one slide, in this order (clients first: real work for real businesses leads). To add a
+ * website, add an entry (and replace a `soon` one). Every site here is designed from scratch for its
+ * business, never a template, which is why no two look alike; the copy says "demo", never "template".
+ * - A demo we built (a concept for a made-up business): put its build in public/demo/<id>/ (like scripts/climatizacao-demo/)
  *   and set `live` to its path. Visitors try it inside the slide (framed from this site).
  * - A client's site: set `href` (their site) and full-page captures in `pages` (desktop 1280 px wide,
  *   phone 390 px wide at 1.4x, so no side is over 16 383 px). Their site is never framed here: it would
@@ -35,7 +37,7 @@ interface Shots {
 interface Base {
   id: string;
   name: string;
-  /** What kind of business it is for: shown above the name. */
+  /** The business's sector, shown above the name after the kind's label (Cliente, Demo or Em breve). */
   category: string;
   /** One line about it. */
   summary: string;
@@ -66,38 +68,10 @@ export type ShowcaseSite = DemoSite | ClientSite | SoonSite;
 
 export const SHOWCASE: ShowcaseSite[] = [
   {
-    id: 'restaurante',
-    kind: 'demo',
-    name: 'Restaurante',
-    category: 'Template · Restauração',
-    summary: 'Site para um restaurante: menu, galeria, história da casa e reserva de mesa.',
-    live: '/demo/restaurante/',
-    shots: {
-      desktop: restDesktop,
-      phone: restPhone,
-      alt: 'Página inicial do template de restaurante: título “Sabores do Atlântico, servidos sem pressa.” sobre a foto de um prato numa mesa posta, com os botões Reservar Mesa e Descobrir Menu.',
-    },
-    accent: ['#d9b56c', '#a48cf6'],
-  },
-  {
-    id: 'climatizacao',
-    kind: 'demo',
-    name: 'Climatização & AVAC',
-    category: 'Template · Serviços técnicos',
-    summary: 'Site para uma empresa de ar condicionado: serviços, projetos, processo e pedido de orçamento.',
-    live: '/demo/climatizacao/',
-    shots: {
-      desktop: climaDesktop,
-      phone: climaPhone,
-      alt: 'Página inicial do template de climatização: título “Engenharia térmica de precisão para espaços modernos”, botão Pedir Orçamento e a foto de uma sala com ar condicionado embutido no teto.',
-    },
-    accent: ['#3d8fc4', '#1e4d6b'],
-  },
-  {
     id: 'pbx',
     kind: 'client',
     name: 'Pedro Brito Xavier',
-    category: 'Cliente · Formação e consultoria',
+    category: 'Formação e consultoria',
     summary: 'A nossa equipa desenhou o site completo: cursos online, formação ao vivo e para equipas, consultoria e artigos.',
     href: 'https://www.pedrobritoxavier.pt/',
     shots: {
@@ -109,10 +83,38 @@ export const SHOWCASE: ShowcaseSite[] = [
     accent: ['#c9a227', '#efe3bf'],
   },
   {
+    id: 'restaurante',
+    kind: 'demo',
+    name: 'Restaurante',
+    category: 'Restauração',
+    summary: 'Conceito para um restaurante de cozinha portuguesa em Lisboa: menu, galeria, a história da casa e reserva de mesa.',
+    live: '/demo/restaurante/',
+    shots: {
+      desktop: restDesktop,
+      phone: restPhone,
+      alt: 'Página inicial da demo de restaurante: título “Sabores do Atlântico, servidos sem pressa.” sobre a foto de um prato numa mesa posta, com os botões Reservar Mesa e Descobrir Menu.',
+    },
+    accent: ['#d9b56c', '#a48cf6'],
+  },
+  {
+    id: 'climatizacao',
+    kind: 'demo',
+    name: 'Climatização & AVAC',
+    category: 'Serviços técnicos',
+    summary: 'Conceito para uma empresa de climatização: serviços, projetos, processo e pedido de orçamento.',
+    live: '/demo/climatizacao/',
+    shots: {
+      desktop: climaDesktop,
+      phone: climaPhone,
+      alt: 'Página inicial da demo de climatização: título “Engenharia térmica de precisão para espaços modernos”, botão Pedir Orçamento e a foto de uma sala com ar condicionado embutido no teto.',
+    },
+    accent: ['#3d8fc4', '#1e4d6b'],
+  },
+  {
     id: 'brevemente-2',
     kind: 'soon',
-    name: 'Novo template',
-    category: 'Em breve',
+    name: 'Novo site',
+    category: 'Próximo projeto',
     summary: 'Mais um site a caminho desta montra.',
     accent: ['#8a6cf0', '#f56edb'],
   },

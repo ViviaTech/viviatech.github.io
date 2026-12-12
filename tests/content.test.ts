@@ -135,6 +135,9 @@ test('the website showcase is complete', () => {
     ids.add(site.id);
     assert.ok(site.name.trim() && site.category.trim() && site.summary.trim(), `${site.id}: named, with a category and a line`);
     for (const hex of site.accent) assert.ok(/^#[0-9a-f]{6}$/i.test(hex), `${site.id}: accent ${hex} is #rrggbb`);
+    // Nothing ViVia builds is a template: our own concepts are "demos".
+    const words = [site.name, site.category, site.summary, site.kind === 'soon' ? '' : site.shots.alt].join(' ');
+    assert.doesNotMatch(words, /template/i, `${site.id}: says "demo", never "template"`);
     if (site.kind === 'soon') continue;
     assert.ok(existsSync(fsPath(site.shots.desktop)) && existsSync(fsPath(site.shots.phone)), `${site.id}: captures exist`);
     assert.ok(site.shots.alt.length > 30, `${site.id}: the capture is described`);
@@ -147,6 +150,10 @@ test('the website showcase is complete', () => {
       for (const page of [site.pages.desktop, site.pages.phone]) assert.ok(existsSync(fsPath(page)), `${site.id}: full-page capture exists`);
     }
   }
+  // Clients' real sites lead, then our demos, then the "Em breve" slots.
+  const rank = { client: 0, demo: 1, soon: 2 } as const;
+  const ranks = SHOWCASE.map((site) => rank[site.kind]);
+  assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b), 'clients first, then demos, then "Em breve"');
 });
 
 test('online presence videos are served from this site', () => {

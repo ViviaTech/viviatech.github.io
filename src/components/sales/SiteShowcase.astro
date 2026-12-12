@@ -49,6 +49,9 @@ const slides = await Promise.all(
   }),
 );
 
+/** The label before the sector: a client's real site stands out from our demos. */
+const KIND = { client: 'Cliente', demo: 'Demo', soon: 'Em breve' } as const;
+
 const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};--ring-b:${s.accent[1]}}`).join('');
 ---
 
@@ -157,7 +160,17 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
 
             <div class="site__meta">
               <div class="site__text">
-                <p class="site__category">{site.category}</p>
+                <p class="site__category">
+                  <span class={`site__kind site__kind--${site.kind}`}>
+                    {site.kind === 'client' && (
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3.5 8.5l3 3 6-7" />
+                      </svg>
+                    )}
+                    {KIND[site.kind]}
+                  </span>
+                  <span class="site__sector">{site.category}</span>
+                </p>
                 <h3 class="site__name">{site.name}</h3>
                 <p class="site__summary">{site.summary}</p>
               </div>
@@ -551,7 +564,7 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
   .wire i,
   .wire b {
     display: block;
-    border: 1px solid color-mix(in oklch, var(--ring-a) 34%, var(--line));
+    border: 1px solid color-mix(in oklab, var(--ring-a) 34%, var(--line));
     border-radius: 6px;
   }
 
@@ -618,13 +631,50 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
   }
 
   .site__category {
-    color: color-mix(in oklch, var(--ring-a) 55%, var(--text-2));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    color: color-mix(in oklab, var(--ring-a) 55%, var(--text-2));
     font: 500 var(--fs-label) / 1.4 var(--mono);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
-  .site--soon .site__category {
+  /* The kind as a pill: a client's in the site's own colour with a check, so real work reads first;
+     a demo's a quiet hairline; "Em breve" in the plan colour. */
+  .site__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 1.5rem;
+    padding: 0 0.65em;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .site__kind--client {
+    border-color: color-mix(in oklch, var(--ring-a) 60%, transparent);
+    background: color-mix(in oklch, var(--ring-a) 18%, transparent);
+    box-shadow: 0 0 18px -6px color-mix(in oklch, var(--ring-a) 70%, transparent);
+    color: color-mix(in oklab, var(--ring-a) 30%, #fff);
+    font-weight: 600;
+  }
+
+  .site__kind svg {
+    width: 0.95em;
+    height: 0.95em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .site__kind--soon {
+    border-color: color-mix(in oklch, var(--plan) 45%, transparent);
     color: var(--plan);
   }
 
