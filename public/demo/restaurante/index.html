@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demonstração · ViVia — Restaurante · Cozinha Portuguesa Contemporânea em Lisboa</title>
+  <meta name="description" content="Conceito de restaurante criado pela ViVia Technologies: cozinha portuguesa contemporânea em Lisboa, produto do mar e da serra, vinhos portugueses e uma sala intimista. Projeto demonstrativo.">
+  <meta name="theme-color" content="#04060b">
+  <script>document.documentElement.classList.add('js')</script>
+  <meta property="og:title" content="ViVia — Restaurante">
+  <meta property="og:description" content="Conceito de restaurante demonstrativo criado pela ViVia Technologies.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_PT">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+
+  <link rel="preload" as="image" href="assets/img/hero-mesa-1600.webp"
+        imagesrcset="assets/img/hero-mesa-800.webp 800w, assets/img/hero-mesa-1600.webp 1600w, assets/img/hero-mesa-2400.webp 2400w"
+        imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Marca ViVia: definida uma vez e reutilizada -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="vivia-grad" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="314">
+        <stop offset="0" stop-color="#00e4ef"/>
+        <stop offset=".3" stop-color="#2a8cff"/>
+        <stop offset=".6" stop-color="#7b6ee7"/>
+        <stop offset="1" stop-color="#ee72e8"/>
+      </linearGradient>
+      <symbol id="vivia-mark" viewBox="0 0 310 320">
+        <polygon points="4,6 57,6 99.5,94 46,94" fill="url(#vivia-grad)"/>
+        <polygon points="254,6 305,6 156.5,314 131,262" fill="url(#vivia-grad)"/>
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8.5h2.5V5H14a4 4 0 0 0-4 4v2H7.5v3.5H10V21h3.5v-6.5H16l.5-3.5h-3V9.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3.5v11.2a3.3 3.3 0 1 1-3.3-3.3M14 3.5c.4 2.7 2.3 4.4 5 4.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+
+  <!-- ============ NAVEGAÇÃO ============ -->
+  <header class="header" data-header>
+    <div class="demo-bar">
+      <div class="container demo-bar__row">
+        <span class="demo-bar__dot" aria-hidden="true"></span>
+        <p><strong>Projeto demonstrativo</strong><span class="hide-sm"> — conceito de restaurante concebido e desenvolvido pela ViVia Technologies</span></p>
+        <a href="/pt/services/#websites">Ver o serviço de sites →</a>
+      </div>
+    </div>
+    <div class="container header__row">
+      <a class="brand" href="#inicio" aria-label="ViVia, restaurante — voltar ao início">
+        <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+        <span class="brand__name">ViVia</span>
+        <span class="brand__tag">Restaurante<br>Lisboa</span>
+      </a>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#inicio" data-spy="inicio">Início</a>
+        <a href="#menu" data-spy="menu">Menu</a>
+        <a href="#sobre" data-spy="sobre">Sobre Nós</a>
+        <a href="#galeria" data-spy="galeria">Galeria</a>
+        <a href="#contactos" data-spy="contactos">Contactos</a>
+      </nav>
+
+      <div class="header__actions">
+        <a class="btn btn--primary btn--sm" href="#reservas" data-cta="reservar">Reservar Mesa</a>
+        <button class="menu-btn" type="button" aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="menu-mobile" data-menu-open>
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="mobile-menu" id="menu-mobile" aria-label="Menu de navegação" data-menu>
+    <div class="mobile-menu__top container">
+      <a class="brand" href="#inicio" data-menu-link>
+        <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+        <span class="brand__name">ViVia</span>
+      </a>
+      <button class="icon-btn" type="button" aria-label="Fechar menu" data-menu-close>
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu__nav container" aria-label="Navegação móvel">
+      <a href="#inicio" data-menu-link><span>01</span>Início</a>
+      <a href="#menu" data-menu-link><span>02</span>Menu</a>
+      <a href="#sobre" data-menu-link><span>03</span>Sobre Nós</a>
+      <a href="#galeria" data-menu-link><span>04</span>Galeria</a>
+      <a href="#contactos" data-menu-link><span>05</span>Contactos</a>
+    </nav>
+    <div class="mobile-menu__foot container">
+      <a class="btn btn--primary btn--block" href="#reservas" data-menu-link>Reservar Mesa</a>
+      <p class="mono-note">Terça a Sábado · 12h30–15h00 · 19h30–23h30<br>Domingo · 12h30–16h00</p>
+    </div>
+  </dialog>
+
+  <main id="conteudo">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero__media" data-parallax="0.18">
+        <img src="assets/img/hero-mesa-1600.webp"
+             srcset="assets/img/hero-mesa-800.webp 800w, assets/img/hero-mesa-1600.webp 1600w, assets/img/hero-mesa-2400.webp 2400w"
+             sizes="100vw" width="2400" height="1600" alt="Mesa posta à luz de velas, com um prato de peixe acabado de servir, copos de vinho branco e pão da casa." fetchpriority="high" decoding="async">
+      </div>
+      <div class="hero__veil" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+        <p class="eyebrow hero__eyebrow reveal"><span class="eyebrow__line" aria-hidden="true"></span>Cozinha portuguesa contemporânea · Lisboa</p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="line"><span>Sabores do Atlântico,</span></span>
+          <span class="line"><span><em>servidos sem pressa.</em></span></span>
+        </h1>
+        <div class="hero__bottom">
+          <p class="hero__lead reveal">Produto do mar, da serra e da horta, tratado com técnica e servido com tempo. Uma sala intimista no coração de Lisboa, onde cada jantar é uma pequena viagem pelo país.</p>
+          <div class="hero__cta reveal">
+            <a class="btn btn--primary btn--lg" href="#reservas">Reservar Mesa <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost btn--lg" href="#menu">Descobrir Menu</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__meta">
+        <div class="container hero__meta-row">
+          <dl class="hero__facts">
+            <div><dt>Serviço</dt><dd>Terça a Domingo</dd></div>
+            <div><dt>Jantar</dt><dd>19h30 — 23h30</dd></div>
+            <div><dt>Hoje</dt><dd><span class="status" data-open-status><span class="status__dot"></span><span data-open-label>A verificar…</span></span></dd></div>
+          </dl>
+          <a class="scroll-cue" href="#sobre" aria-label="Deslizar para a secção Sobre Nós">
+            <span>Deslizar</span><span class="scroll-cue__bar" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- faixa editorial -->
+    <div class="ribbon" aria-hidden="true">
+      <div class="ribbon__track">
+        <span>Produto de época</span><i></i><span>Peixe da costa</span><i></i><span>Fogo lento</span><i></i><span>Vinhos portugueses</span><i></i><span>Cozinha de autor</span><i></i><span>Pão de fermentação lenta</span><i></i>
+        <span>Produto de época</span><i></i><span>Peixe da costa</span><i></i><span>Fogo lento</span><i></i><span>Vinhos portugueses</span><i></i><span>Cozinha de autor</span><i></i><span>Pão de fermentação lenta</span><i></i>
+      </div>
+    </div>
+
+    <!-- ============ SOBRE NÓS ============ -->
+    <section class="section about" id="sobre" aria-labelledby="sobre-title">
+      <div class="container about__grid">
+        <div class="about__text">
+          <p class="kicker reveal"><span class="kicker__n">01</span>A Nossa História</p>
+          <h2 class="h2 reveal" id="sobre-title">Uma cozinha que começa no mercado e <em>termina à mesa.</em></h2>
+          <div class="about__body reveal">
+            <p class="lead">A ViVia nasceu de uma ideia simples: cozinhar Portugal com o respeito de quem conhece cada produtor pelo nome. Do peixe que chega da lota de Peniche ao porco preto do Alentejo, da couve galega de Trás-os-Montes ao mel de rosmaninho da Serra da Lousã.</p>
+            <p>Cozinhamos ao ritmo das estações. A carta muda quando o mercado muda, o fogo de lenha marca o tempo da cozinha e a sala — apenas 48 lugares — foi pensada para conversas longas. Técnica contemporânea, memória portuguesa, nenhuma pressa.</p>
+          </div>
+          <a class="link-arrow reveal" href="#experiencia">Descobrir a experiência <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <div class="about__media">
+          <figure class="about__fig about__fig--main reveal">
+            <div class="img-frame">
+              <img src="assets/img/chef-800.webp" srcset="assets/img/chef-800.webp 800w, assets/img/chef-1600.webp 1600w"
+                   sizes="(max-width: 900px) 90vw, 40vw" width="800" height="1231" loading="lazy" decoding="async"
+                   alt="Cozinheiro a empratar sob candeeiros de cobre na cozinha aberta.">
+            </div>
+            <figcaption><span>Fig. 01</span> Cozinha aberta, serviço de jantar</figcaption>
+          </figure>
+          <figure class="about__fig about__fig--small reveal">
+            <div class="img-frame">
+              <img src="assets/img/vinha-800.webp" width="800" height="533" loading="lazy" decoding="async"
+                   alt="Copo de vinho tinto pousado à frente de uma vinha em socalcos.">
+            </div>
+            <figcaption><span>Fig. 02</span> Da vinha ao copo</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="container">
+        <dl class="stats reveal">
+          <div class="stat"><dt>Lugares na sala</dt><dd>48</dd></div>
+          <div class="stat"><dt>Produtores parceiros</dt><dd>23</dd></div>
+          <div class="stat"><dt>Referências de vinho português</dt><dd>140</dd></div>
+          <div class="stat"><dt>Momentos no menu de degustação</dt><dd>7</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ A NOSSA CARTA ============ -->
+    <section class="section carta" id="menu" aria-labelledby="menu-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker reveal"><span class="kicker__n">02</span>A Nossa Carta</p>
+            <h2 class="h2 reveal" id="menu-title">A Nossa Carta, <em>ao ritmo das estações.</em></h2>
+          </div>
+          <p class="section-head__aside reveal">Uma carta curta e honesta, que muda com o mercado. Escolha uma categoria e passe pelos pratos para os ver em detalhe.</p>
+        </div>
+
+        <div class="tabs reveal" role="tablist" aria-label="Categorias da carta" data-tabs></div>
+
+        <div class="carta__layout">
+          <figure class="carta__preview" aria-hidden="true" data-preview>
+            <div class="carta__preview-frame">
+              <img data-preview-img alt="" width="800" height="1000" decoding="async">
+            </div>
+            <figcaption>
+              <span class="mono-note" data-preview-cat></span>
+              <span class="carta__preview-name" data-preview-name></span>
+            </figcaption>
+          </figure>
+
+          <div class="carta__panels" data-panels></div>
+        </div>
+
+        <aside class="tasting reveal" aria-labelledby="tasting-title">
+          <div class="tasting__intro">
+            <p class="mono-note">Menu de Degustação</p>
+            <h3 id="tasting-title" class="tasting__title">Sete momentos, <em>uma viagem pelo país.</em></h3>
+            <p>Do mar à serra, uma sequência pensada pelo chef e servida para toda a mesa. Disponível ao jantar, de terça a sábado.</p>
+          </div>
+          <dl class="tasting__prices">
+            <div><dt>Por pessoa</dt><dd>85 €</dd></div>
+            <div><dt>Harmonização de vinhos</dt><dd>+ 45 €</dd></div>
+          </dl>
+          <a class="btn btn--primary" href="#reservas" data-prefill="Gostaria de experimentar o Menu de Degustação.">Reservar Menu de Degustação</a>
+        </aside>
+
+        <p class="carta__note">Preços demonstrativos, com IVA incluído à taxa em vigor. Informe-nos de qualquer alergia ou intolerância alimentar antes de encomendar.</p>
+      </div>
+    </section>
+
+    <!-- ============ PRATOS DE DESTAQUE ============ -->
+    <section class="section signature" id="destaques" aria-labelledby="destaques-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker reveal"><span class="kicker__n">03</span>Pratos de Destaque</p>
+            <h2 class="h2 reveal" id="destaques-title">Quatro pratos que <em>contam quem somos.</em></h2>
+          </div>
+          <p class="section-head__aside reveal">Os pratos que não saem da carta — e que os nossos cozinheiros fariam de olhos fechados.</p>
+        </div>
+
+        <div class="sig">
+          <article class="sig__item sig__item--hero reveal">
+            <div class="sig__media img-frame">
+              <img src="assets/img/costeleta-1600.webp" srcset="assets/img/costeleta-800.webp 800w, assets/img/costeleta-1600.webp 1600w"
+                   sizes="(max-width: 900px) 100vw, 80vw" width="1600" height="1066" loading="lazy" decoding="async"
+                   alt="Costeleta de novilho maturada numa frigideira de ferro, com batata frita e alecrim.">
+            </div>
+            <div class="sig__body">
+              <p class="sig__n">N.º 01 · Para partilhar</p>
+              <h3 class="sig__name">Costeleta de novilho maturada</h3>
+              <p class="sig__desc">Quarenta e cinco dias de maturação, brasa de azinho e batata frita em gordura de pato. Servida para duas pessoas, à mesa, na frigideira de ferro.</p>
+              <div class="sig__foot">
+                <span class="price">78 €</span>
+                <a class="link-arrow" href="#menu" data-goto-dish="costeleta">Ver na carta <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sig__item sig__item--tall reveal">
+            <div class="sig__media img-frame">
+              <img src="assets/img/vieira-800.webp" srcset="assets/img/vieira-800.webp 800w, assets/img/vieira-1600.webp 1600w"
+                   sizes="(max-width: 900px) 100vw, 40vw" width="800" height="1200" loading="lazy" decoding="async"
+                   alt="Vieira braseada sobre tártaro de morango e pepino, servida numa tábua de madeira com vinho tinto.">
+            </div>
+            <div class="sig__body">
+              <p class="sig__n">N.º 02 · Entrada</p>
+              <h3 class="sig__name">Vieira dos Açores braseada</h3>
+              <p class="sig__desc">Tártaro de morango e pepino, emulsão de pimento assado. Doce, ácido e fumado no mesmo garfo.</p>
+              <div class="sig__foot">
+                <span class="price">16 €</span>
+                <a class="link-arrow" href="#menu" data-goto-dish="vieira">Ver na carta <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sig__item sig__item--square reveal">
+            <div class="sig__media img-frame">
+              <img src="assets/img/linguine-800.webp" srcset="assets/img/linguine-800.webp 800w, assets/img/linguine-1600.webp 1600w"
+                   sizes="(max-width: 900px) 100vw, 45vw" width="800" height="800" loading="lazy" decoding="async"
+                   alt="Linguine com amêijoas, malagueta e limão num prato de cerâmica.">
+            </div>
+            <div class="sig__body">
+              <p class="sig__n">N.º 03 · Prato principal</p>
+              <h3 class="sig__name">Linguine de amêijoas à Bulhão Pato</h3>
+              <p class="sig__desc">Amêijoa de Setúbal, alho, coentros, limão e vinho branco. O clássico das tascas de Lisboa, em versão de autor.</p>
+              <div class="sig__foot">
+                <span class="price">26 €</span>
+                <a class="link-arrow" href="#menu" data-goto-dish="linguine">Ver na carta <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sig__item sig__item--wide reveal">
+            <div class="sig__body">
+              <p class="sig__n">N.º 04 · Sobremesa</p>
+              <h3 class="sig__name">Figos, mel e requeijão</h3>
+              <p class="sig__desc">Figos de Torres Novas, requeijão da Serra, mel de rosmaninho e romã. O fim de verão português num prato.</p>
+              <div class="sig__foot">
+                <span class="price">11 €</span>
+                <a class="link-arrow" href="#menu" data-goto-dish="figos">Ver na carta <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+            <div class="sig__media img-frame">
+              <img src="assets/img/figos-1600.webp" srcset="assets/img/figos-800.webp 800w, assets/img/figos-1600.webp 1600w"
+                   sizes="(max-width: 900px) 100vw, 60vw" width="1600" height="1048" loading="lazy" decoding="async"
+                   alt="Figos abertos com framboesas, romã e flores num prato branco.">
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ A EXPERIÊNCIA ============ -->
+    <section class="experience" id="experiencia" aria-labelledby="experiencia-title">
+      <div class="band">
+        <div class="band__media" data-parallax="0.22">
+          <img src="assets/img/sala-escura-1600.webp" srcset="assets/img/sala-escura-800.webp 800w, assets/img/sala-escura-1600.webp 1600w"
+               sizes="100vw" width="1600" height="1066" loading="lazy" decoding="async"
+               alt="Sala de jantar com mesas postas, cadeiras de madeira clara e iluminação suave.">
+        </div>
+        <div class="band__veil" aria-hidden="true"></div>
+        <div class="container band__inner">
+          <p class="kicker reveal"><span class="kicker__n">04</span>A Experiência</p>
+          <blockquote class="band__quote reveal">
+            <p>«Uma mesa é o lugar onde o tempo <em>abranda.</em>»</p>
+          </blockquote>
+        </div>
+      </div>
+
+      <div class="container experience__head">
+        <h2 class="h2 reveal" id="experiencia-title">Imagine-se aqui, <em>numa noite de sexta.</em></h2>
+        <div class="experience__controls">
+          <p class="mono-note" data-track-count>01 / 05</p>
+          <button class="icon-btn icon-btn--line" type="button" aria-label="Momento anterior" data-track-prev>
+            <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+          </button>
+          <button class="icon-btn icon-btn--line" type="button" aria-label="Momento seguinte" data-track-next>
+            <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="track" data-track tabindex="0" aria-label="Momentos da experiência ViVia (deslize na horizontal)" role="region">
+        <article class="moment">
+          <div class="moment__media img-frame"><img src="assets/img/bar-luzes-800.webp" width="800" height="1067" loading="lazy" decoding="async" alt="Balcão do bar iluminado por dezenas de lâmpadas de filamento e garrafas em prateleiras."></div>
+          <p class="moment__time">19h30</p>
+          <h3 class="moment__title">O Bar</h3>
+          <p class="moment__text">A noite começa ao balcão, com um Ginja Sour e uma conversa com o nosso barman sobre o que chegou hoje.</p>
+        </article>
+        <article class="moment">
+          <div class="moment__media img-frame"><img src="assets/img/sala-verde-800.webp" width="800" height="559" loading="lazy" decoding="async" alt="Sala com parede verde-escura, mesas de madeira, flores frescas e grandes janelas."></div>
+          <p class="moment__time">20h00</p>
+          <h3 class="moment__title">A Sala</h3>
+          <p class="moment__text">Madeira, verde-garrafa e luz baixa. Quarenta e oito lugares, mesas generosas e espaço para conversar sem levantar a voz.</p>
+        </article>
+        <article class="moment">
+          <div class="moment__media img-frame"><img src="assets/img/chama-800.webp" width="800" height="533" loading="lazy" decoding="async" alt="Cozinheiro a flamejar uma frigideira num fogão profissional."></div>
+          <p class="moment__time">20h30</p>
+          <h3 class="moment__title">O Fogo</h3>
+          <p class="moment__text">A cozinha é aberta e o fogo está à vista. Da sua mesa ouve-se a brasa, o tilintar dos tachos e o ritmo do serviço.</p>
+        </article>
+        <article class="moment">
+          <div class="moment__media img-frame"><img src="assets/img/jantar-800.webp" width="800" height="533" loading="lazy" decoding="async" alt="Grupo de amigos a jantar e a conversar numa mesa comprida."></div>
+          <p class="moment__time">21h15</p>
+          <h3 class="moment__title">A Mesa</h3>
+          <p class="moment__text">Pratos ao centro, para partilhar. Porque em Portugal a comida sempre foi uma desculpa para estarmos juntos.</p>
+        </article>
+        <article class="moment">
+          <div class="moment__media img-frame"><img src="assets/img/vinho-800.webp" width="800" height="1188" loading="lazy" decoding="async" alt="Copo de vinho tinto com uvas e folhas de videira em fundo escuro."></div>
+          <p class="moment__time">22h30</p>
+          <h3 class="moment__title">A Adega</h3>
+          <p class="moment__text">Cento e quarenta referências de vinho português e um escanção que gosta mais de ouvir do que de recomendar.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ GALERIA ============ -->
+    <section class="section gallery" id="galeria" aria-labelledby="galeria-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker reveal"><span class="kicker__n">05</span>Galeria</p>
+            <h2 class="h2 reveal" id="galeria-title">Dentro da <em>ViVia.</em></h2>
+          </div>
+          <div class="filters reveal" role="group" aria-label="Filtrar galeria" data-filters>
+            <button type="button" class="chip is-active" aria-pressed="true" data-filter="todos">Todos</button>
+            <button type="button" class="chip" aria-pressed="false" data-filter="ambiente">Ambiente</button>
+            <button type="button" class="chip" aria-pressed="false" data-filter="cozinha">Cozinha</button>
+            <button type="button" class="chip" aria-pressed="false" data-filter="produto">Produto</button>
+          </div>
+        </div>
+        <ul class="masonry" data-gallery></ul>
+        <p class="sr-only" aria-live="polite" data-gallery-status></p>
+      </div>
+    </section>
+
+    <dialog class="lightbox" aria-label="Visualizador de imagens" data-lightbox>
+      <div class="lightbox__bar">
+        <p class="mono-note" data-lb-count></p>
+        <button class="icon-btn" type="button" aria-label="Fechar visualizador" data-lb-close>
+          <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <figure class="lightbox__stage">
+        <img data-lb-img alt="">
+        <figcaption data-lb-cap></figcaption>
+      </figure>
+      <button class="icon-btn icon-btn--line lightbox__nav lightbox__nav--prev" type="button" aria-label="Imagem anterior" data-lb-prev>
+        <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+      </button>
+      <button class="icon-btn icon-btn--line lightbox__nav lightbox__nav--next" type="button" aria-label="Imagem seguinte" data-lb-next>
+        <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+    </dialog>
+
+    <!-- ============ RESERVAS ============ -->
+    <section class="section reserve" id="reservas" aria-labelledby="reservas-title">
+      <div class="container reserve__grid">
+        <aside class="reserve__aside reveal">
+          <div class="reserve__media img-frame">
+            <img src="assets/img/brinde-800.webp" srcset="assets/img/brinde-800.webp 800w, assets/img/brinde-1600.webp 1600w"
+                 sizes="(max-width: 900px) 100vw, 40vw" width="800" height="533" loading="lazy" decoding="async"
+                 alt="Amigos a brindar com copos de vinho tinto.">
+          </div>
+          <div class="reserve__info">
+            <p class="kicker"><span class="kicker__n">06</span>Reservas</p>
+            <h2 class="h2" id="reservas-title">Faça a Sua <em>Reserva.</em></h2>
+            <p>Guardamos a sua mesa durante 15 minutos. Para grupos com mais de 8 pessoas ou eventos privados, contacte-nos diretamente.</p>
+            <ul class="reserve__list">
+              <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-clock"/></svg><span><strong>Terça a Sábado</strong> · 12h30–15h00 · 19h30–23h30</span></li>
+              <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-clock"/></svg><span><strong>Domingo</strong> · 12h30–16h00</span></li>
+              <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-close"/></svg><span><strong>Segunda-feira</strong> · Encerrado</span></li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="reserve__panel reveal">
+          <div class="notice" role="note">
+            <span class="tag">Demonstração</span>
+            <p>Este formulário é apenas demonstrativo. Nenhuma reserva é efetuada e nenhum dado é enviado ou guardado.</p>
+          </div>
+
+          <form class="form" novalidate data-form aria-describedby="form-hint">
+            <p class="visually-hidden" id="form-hint">Os campos assinalados com asterisco são obrigatórios.</p>
+            <div class="form__grid">
+              <div class="field field--full">
+                <label for="nome">Nome <span aria-hidden="true">*</span></label>
+                <input id="nome" name="nome" type="text" autocomplete="name" required minlength="2" aria-describedby="nome-erro" placeholder="Ex.: Joana Martins">
+                <p class="field__error" id="nome-erro" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="email">Email <span aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="email-erro" placeholder="nome@dominio.pt">
+                <p class="field__error" id="email-erro" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="telefone">Telefone <span aria-hidden="true">*</span></label>
+                <input id="telefone" name="telefone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="telefone-erro" placeholder="912 345 678">
+                <p class="field__error" id="telefone-erro" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="data">Data <span aria-hidden="true">*</span></label>
+                <input id="data" name="data" type="date" required aria-describedby="data-ajuda data-erro">
+                <p class="field__hint" id="data-ajuda">Encerrado à segunda-feira.</p>
+                <p class="field__error" id="data-erro" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="hora">Hora <span aria-hidden="true">*</span></label>
+                <div class="select">
+                  <select id="hora" name="hora" required aria-describedby="hora-ajuda hora-erro" disabled>
+                    <option value="">Escolha primeiro a data</option>
+                  </select>
+                </div>
+                <p class="field__hint" id="hora-ajuda">Os horários dependem do dia escolhido.</p>
+                <p class="field__error" id="hora-erro" aria-live="polite"></p>
+              </div>
+              <div class="field field--full">
+                <span class="label" id="pessoas-label">Número de pessoas <span aria-hidden="true">*</span></span>
+                <div class="stepper" role="group" aria-labelledby="pessoas-label">
+                  <button type="button" class="stepper__btn" aria-label="Menos uma pessoa" data-step="-1"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <input id="pessoas" name="pessoas" type="number" min="1" max="8" value="2" inputmode="numeric" aria-labelledby="pessoas-label" aria-describedby="pessoas-ajuda pessoas-erro">
+                  <button type="button" class="stepper__btn" aria-label="Mais uma pessoa" data-step="1"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                  <div class="stepper__quick" aria-hidden="true">
+                    <button type="button" tabindex="-1" data-set="2">2</button>
+                    <button type="button" tabindex="-1" data-set="4">4</button>
+                    <button type="button" tabindex="-1" data-set="6">6</button>
+                  </div>
+                </div>
+                <p class="field__hint" id="pessoas-ajuda">De 1 a 8 pessoas. Para grupos maiores, contacte-nos.</p>
+                <p class="field__error" id="pessoas-erro" aria-live="polite"></p>
+              </div>
+              <div class="field field--full">
+                <label for="mensagem">Mensagem <span class="optional">(opcional)</span></label>
+                <textarea id="mensagem" name="mensagem" rows="3" maxlength="400" aria-describedby="mensagem-ajuda" placeholder="Alergias, ocasião especial, preferência de mesa…"></textarea>
+                <p class="field__hint" id="mensagem-ajuda"><span data-count>0</span>/400 caracteres</p>
+              </div>
+              <div class="field field--full field--check">
+                <input id="consentimento" name="consentimento" type="checkbox" required aria-describedby="consentimento-erro">
+                <label for="consentimento">Li e aceito a <button type="button" class="inline-link" data-privacy-open>Política de Privacidade</button>. <span aria-hidden="true">*</span></label>
+                <p class="field__error" id="consentimento-erro" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="form__foot">
+              <p class="form__summary" role="alert" data-form-summary></p>
+              <button class="btn btn--primary btn--lg btn--block" type="submit" data-submit>
+                <span class="btn__label">Pedir Reserva</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="success" hidden data-success tabindex="-1" aria-labelledby="success-title">
+            <div class="success__icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></div>
+            <p class="tag">Simulação concluída</p>
+            <h3 class="success__title" id="success-title">Pedido de demonstração registado</h3>
+            <p data-success-text></p>
+            <dl class="success__summary" data-success-summary></dl>
+            <p class="success__note">Lembrete: este site é um conceito demonstrativo da ViVia Technologies. Nenhuma reserva foi efetuada e nenhum dado foi enviado ou guardado.</p>
+            <button class="btn btn--ghost" type="button" data-reset>Fazer novo pedido</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTEMUNHOS ============ -->
+    <section class="section quotes" id="testemunhos" aria-labelledby="testemunhos-title">
+      <div class="container">
+        <div class="quotes__head">
+          <p class="kicker reveal"><span class="kicker__n">07</span>Testemunhos</p>
+          <span class="tag tag--warn reveal">Conteúdo ilustrativo</span>
+        </div>
+        <h2 class="visually-hidden" id="testemunhos-title">Testemunhos ilustrativos</h2>
+
+        <div class="quotes__stage reveal" data-quotes aria-roledescription="carrossel" aria-label="Testemunhos ilustrativos">
+          <figure class="quote is-active" aria-roledescription="diapositivo" aria-label="1 de 3">
+            <blockquote><p>«Fomos pelo menu de degustação e saímos com vontade de voltar no dia seguinte. A vieira é daqueles pratos de que <em>ainda se fala no carro.</em>»</p></blockquote>
+            <figcaption><span class="quote__name">Exemplo de testemunho</span><span class="quote__meta">Perfil fictício · jantar a dois</span></figcaption>
+          </figure>
+          <figure class="quote" aria-roledescription="diapositivo" aria-label="2 de 3" hidden>
+            <blockquote><p>«Uma sala bonita sem ser pretensiosa, um serviço atento e uma carta de vinhos portugueses <em>que dá vontade de explorar.</em>»</p></blockquote>
+            <figcaption><span class="quote__name">Exemplo de testemunho</span><span class="quote__meta">Perfil fictício · jantar de aniversário</span></figcaption>
+          </figure>
+          <figure class="quote" aria-roledescription="diapositivo" aria-label="3 de 3" hidden>
+            <blockquote><p>«O linguine de amêijoas lembrou-me as tascas da minha infância — mas <em>com outra elegância.</em> Voltarei pela costeleta.»</p></blockquote>
+            <figcaption><span class="quote__name">Exemplo de testemunho</span><span class="quote__meta">Perfil fictício · almoço de domingo</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="quotes__nav reveal">
+          <button class="icon-btn icon-btn--line" type="button" aria-label="Testemunho anterior" data-q-prev><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+          <div class="dots" data-q-dots></div>
+          <button class="icon-btn icon-btn--line" type="button" aria-label="Testemunho seguinte" data-q-next><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <p class="quotes__disclaimer reveal">Os testemunhos acima são exemplos fictícios, criados para fins de demonstração. Não correspondem a opiniões de clientes reais.</p>
+      </div>
+    </section>
+
+    <!-- ============ LOCALIZAÇÃO E CONTACTOS ============ -->
+    <section class="section visit" id="contactos" aria-labelledby="contactos-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker reveal"><span class="kicker__n">08</span>Localização e Contactos</p>
+            <h2 class="h2 reveal" id="contactos-title">Entre em <em>Contacto.</em></h2>
+          </div>
+          <p class="section-head__aside reveal">Os dados do restaurante abaixo são <strong>demonstrativos</strong>. Os contactos reais da ViVia Technologies estão identificados à parte.</p>
+        </div>
+
+        <div class="visit__grid">
+          <figure class="map reveal" aria-labelledby="map-cap">
+            <svg class="map__svg" viewBox="0 0 800 560" role="img" aria-label="Mapa ilustrativo de um bairro junto ao rio, com a localização demonstrativa do restaurante assinalada.">
+              <defs>
+                <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="currentColor" stroke-opacity=".05"/></pattern>
+                <linearGradient id="river" x1="0" x2="1"><stop offset="0" stop-color="#2a8cff" stop-opacity=".22"/><stop offset="1" stop-color="#7b6ee7" stop-opacity=".18"/></linearGradient>
+              </defs>
+              <rect width="800" height="560" fill="url(#map-grid)"/>
+              <path d="M0 450 C160 420 260 470 420 440 S700 410 800 430 V560 H0Z" fill="url(#river)"/>
+              <text x="560" y="510" class="map__label map__label--river">Rio Tejo</text>
+              <g class="map__blocks">
+                <path d="M60 60h150v90H60zM240 50h120v100H240zM390 70h170v70H390zM590 40h160v120H590zM70 190h110v130H70zM210 180h160v60H210zM210 270h90v90H210zM330 270h120v80H330zM480 190h110v150H480zM620 200h130v80H620zM620 310h120v70H620zM90 350h90v50H90z"/>
+              </g>
+              <g class="map__roads">
+                <path d="M0 170 H800"/><path d="M0 395 C200 380 400 400 800 375"/><path d="M195 0 V420"/><path d="M465 0 V410"/><path d="M600 170 L760 0"/><path d="M380 160 L310 400"/>
+              </g>
+              <g class="map__roads map__roads--main"><path d="M0 255 C220 250 420 262 800 245"/></g>
+              <text x="40" y="245" class="map__label">Rua Demonstrativa</text>
+              <text x="480" y="30" class="map__label">Travessa Exemplo</text>
+              <g class="map__pin" transform="translate(412 252)">
+                <circle r="36" class="map__pulse"/>
+                <circle r="14" fill="#04060b" stroke="url(#vivia-grad)" stroke-width="3"/>
+                <circle r="5" fill="#f0f3f9"/>
+              </g>
+              <g transform="translate(440 214)">
+                <rect width="196" height="52" rx="10" class="map__card"/>
+                <text x="16" y="22" class="map__card-t">ViVia · Restaurante</text>
+                <text x="16" y="40" class="map__card-s">Localização fictícia</text>
+              </g>
+            </svg>
+            <figcaption id="map-cap"><span class="tag">Mapa demonstrativo</span> Ilustração sem correspondência a uma localização real.</figcaption>
+          </figure>
+
+          <div class="visit__info">
+            <div class="info-card reveal">
+              <div class="info-card__head">
+                <h3>Restaurante</h3>
+                <span class="tag">Dados demonstrativos</span>
+              </div>
+              <ul class="contact-list">
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-pin"/></svg><div><span class="contact-list__k">Morada demonstrativa</span><span>Rua Demonstrativa, 00<br>0000-000 Lisboa</span></div></li>
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-phone"/></svg><div><span class="contact-list__k">Telefone demonstrativo</span><button type="button" class="inline-link" data-demo-contact="telefone">+351 210 000 000</button></div></li>
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-mail"/></svg><div><span class="contact-list__k">Email demonstrativo</span><button type="button" class="inline-link" data-demo-contact="email">reservas@restaurante.example</button></div></li>
+              </ul>
+            </div>
+
+            <div class="info-card reveal">
+              <div class="info-card__head">
+                <h3>Horário de funcionamento</h3>
+                <span class="status status--sm" data-open-status><span class="status__dot"></span><span data-open-label>—</span></span>
+              </div>
+              <table class="hours" data-hours>
+                <caption class="visually-hidden">Horário de funcionamento do restaurante</caption>
+                <tbody>
+                  <tr data-day="1"><th scope="row">Segunda-feira</th><td>Encerrado</td></tr>
+                  <tr data-day="2"><th scope="row">Terça-feira</th><td>12h30–15h00 · 19h30–23h30</td></tr>
+                  <tr data-day="3"><th scope="row">Quarta-feira</th><td>12h30–15h00 · 19h30–23h30</td></tr>
+                  <tr data-day="4"><th scope="row">Quinta-feira</th><td>12h30–15h00 · 19h30–23h30</td></tr>
+                  <tr data-day="5"><th scope="row">Sexta-feira</th><td>12h30–15h00 · 19h30–23h30</td></tr>
+                  <tr data-day="6"><th scope="row">Sábado</th><td>12h30–15h00 · 19h30–23h30</td></tr>
+                  <tr data-day="0"><th scope="row">Domingo</th><td>12h30–16h00</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="info-card info-card--real reveal">
+              <div class="info-card__head">
+                <h3><svg class="brand__mark brand__mark--sm" aria-hidden="true"><use href="#vivia-mark"/></svg> ViVia Technologies</h3>
+                <span class="tag tag--real">Contactos reais</span>
+              </div>
+              <p class="info-card__text">Gostou deste conceito? Este site foi concebido pela ViVia Technologies, empresa de tecnologia sediada em Lisboa. Fale connosco sobre o site do seu restaurante.</p>
+              <ul class="contact-list contact-list--inline">
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:general@viviatechnologies.com">general@viviatechnologies.com</a></li>
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+351928214629">+351 928 214 629</a></li>
+                <li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-external"/></svg><a href="/pt/">viviatechnologies.com</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA final -->
+    <section class="final-cta" aria-labelledby="final-title">
+      <div class="container final-cta__inner reveal">
+        <h2 class="final-cta__title" id="final-title">A sua mesa <em>está à espera.</em></h2>
+        <div class="final-cta__actions">
+          <a class="btn btn--primary btn--lg" href="#reservas">Reservar Mesa <svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--ghost btn--lg" href="#menu">Consultar Menu</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a class="brand brand--lg" href="#inicio" aria-label="ViVia, restaurante — voltar ao início">
+            <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+            <span class="brand__name">ViVia</span>
+          </a>
+          <p>Cozinha portuguesa contemporânea. Um conceito de restaurante concebido e desenvolvido pela <a href="/pt/">ViVia Technologies</a>, Lisboa.</p>
+          <div class="socials">
+            <button type="button" class="icon-btn icon-btn--line" aria-label="Instagram (ligação de demonstração)" data-social="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-instagram"/></svg></button>
+            <button type="button" class="icon-btn icon-btn--line" aria-label="Facebook (ligação de demonstração)" data-social="Facebook"><svg class="ico" aria-hidden="true"><use href="#i-facebook"/></svg></button>
+            <button type="button" class="icon-btn icon-btn--line" aria-label="TikTok (ligação de demonstração)" data-social="TikTok"><svg class="ico" aria-hidden="true"><use href="#i-tiktok"/></svg></button>
+          </div>
+        </div>
+
+        <nav class="footer__col" aria-label="Navegação do rodapé">
+          <h3>Navegação</h3>
+          <ul>
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#sobre">Sobre Nós</a></li>
+            <li><a href="#galeria">Galeria</a></li>
+            <li><a href="#reservas">Reservas</a></li>
+            <li><a href="#contactos">Contactos</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer__col">
+          <h3>Horários</h3>
+          <ul class="footer__plain">
+            <li>Terça a Sábado<br><span>12h30–15h00 · 19h30–23h30</span></li>
+            <li>Domingo<br><span>12h30–16h00</span></li>
+            <li>Segunda-feira<br><span>Encerrado</span></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h3>Contactos <span class="tag tag--xs">Demo</span></h3>
+          <ul class="footer__plain">
+            <li>Rua Demonstrativa, 00<br><span>0000-000 Lisboa</span></li>
+            <li>+351 210 000 000</li>
+            <li>reservas@restaurante.example</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__word" aria-hidden="true">ViVia</div>
+
+      <div class="footer__bottom">
+        <p>© <span data-year>2026</span> ViVia Technologies. Projeto demonstrativo — restaurante conceptual, sem atividade comercial.</p>
+        <div class="footer__links">
+          <button type="button" class="inline-link" data-privacy-open>Política de Privacidade</button>
+          <a href="#inicio" class="to-top">Voltar ao topo ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Política de Privacidade -->
+  <dialog class="modal" aria-labelledby="privacy-title" data-privacy>
+    <div class="modal__head">
+      <h2 id="privacy-title">Política de Privacidade</h2>
+      <button class="icon-btn" type="button" aria-label="Fechar Política de Privacidade" data-privacy-close>
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <p class="tag">Documento demonstrativo</p>
+      <p>Este website é um conceito de restaurante criado pela ViVia Technologies para fins de demonstração. Não existe atividade comercial associada.</p>
+      <h3>1. Dados recolhidos</h3>
+      <p>O formulário de reservas funciona apenas no seu navegador. Os dados que introduzir não são enviados para qualquer servidor, não são guardados e são apagados quando atualiza ou fecha a página.</p>
+      <h3>2. Cookies</h3>
+      <p>Este website não utiliza cookies de rastreio nem ferramentas de análise. Os tipos de letra são servidos a partir deste mesmo site; nada é carregado de outras empresas.</p>
+      <h3>3. Os seus direitos</h3>
+      <p>Num projeto real, esta secção descreveria os seus direitos ao abrigo do Regulamento Geral sobre a Proteção de Dados (RGPD): acesso, retificação, apagamento, limitação e portabilidade dos dados, bem como o contacto do responsável pelo tratamento.</p>
+      <h3>4. Contacto</h3>
+      <p>Para questões sobre este projeto demonstrativo, contacte a ViVia Technologies através de <a href="mailto:general@viviatechnologies.com">general@viviatechnologies.com</a>.</p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--primary" type="button" data-privacy-close>Compreendi</button>
+    </div>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
