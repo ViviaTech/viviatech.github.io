@@ -8,8 +8,10 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f4ef">
   <link rel="icon" href="assets/vivia-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="preload" as="image" href="assets/img/hero.webp" imagesrcset="assets/img/hero-sm.webp 900w, assets/img/hero.webp 2000w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInE.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/_Xms-HUzqDCFdgfMm4S9DQ.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="preload" as="image" href="assets/img/hero.webp" imagesrcset="assets/img/hero-sm.webp 900w, assets/img/hero.webp 2000w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -26,6 +28,7 @@
 
   <!-- Navegação -->
   <header class="site-header" data-header>
+    <span class="scroll-progress" aria-hidden="true" data-progress></span>
     <div class="container site-header__row">
       <a class="brand" href="#inicio" aria-label="ViVia Clínica Dentária — início">
         <svg class="brand__mark" viewBox="0 0 310 320" aria-hidden="true" focusable="false"><defs><linearGradient id="vm-h" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="314"><stop offset="0" stop-color="#00e4ef"/><stop offset=".3" stop-color="#2a8cff"/><stop offset=".6" stop-color="#7b6ee7"/><stop offset="1" stop-color="#ee72e8"/></linearGradient></defs><polygon points="4,6 57,6 99.5,94 46,94" fill="url(#vm-h)"/><polygon points="254,6 305,6 156.5,314 131,262" fill="url(#vm-h)"/></svg>
@@ -65,11 +68,11 @@
     </div>
     <nav aria-label="Navegação móvel">
       <ol class="mobile-menu__list">
-        <li><a href="#inicio"><span class="mono">01</span>Início</a></li>
-        <li><a href="#tratamentos"><span class="mono">02</span>Tratamentos</a></li>
-        <li><a href="#clinica"><span class="mono">03</span>A Clínica</a></li>
-        <li><a href="#equipa"><span class="mono">04</span>Equipa</a></li>
-        <li><a href="#contactos"><span class="mono">05</span>Contactos</a></li>
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#tratamentos">Tratamentos</a></li>
+        <li><a href="#clinica">A Clínica</a></li>
+        <li><a href="#equipa">Equipa</a></li>
+        <li><a href="#contactos">Contactos</a></li>
       </ol>
     </nav>
     <div class="mobile-menu__foot">
@@ -80,65 +83,82 @@
 
   <main id="conteudo">
 
-    <!-- 01 · HERO -->
+    <!-- HERO -->
     <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <div class="hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span>Clínica Dentária · Lisboa</p>
-          <h1 class="hero__title reveal" id="hero-title">Um sorriso saudável começa com <em>tempo para si.</em></h1>
-          <p class="hero__lead reveal">Medicina dentária completa num espaço calmo e luminoso, com uma equipa que ouve, explica cada passo e planeia o tratamento consigo.</p>
-          <div class="hero__actions reveal">
-            <a class="btn btn--primary" href="#marcacao" data-book>
-              Marcar Consulta
-              <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <a class="btn btn--ghost" href="#tratamentos">Conhecer Tratamentos</a>
-          </div>
-          <dl class="hero__facts reveal">
-            <div>
-              <dt>Horário alargado</dt>
-              <dd>Seg–Sex até às 20h00</dd>
-            </div>
-            <div>
-              <dt>Tratamentos</dt>
-              <dd>8 áreas da medicina dentária</dd>
-            </div>
-            <div>
-              <dt>Marcação</dt>
-              <dd>Pedido online, sem chamadas</dd>
-            </div>
-          </dl>
-        </div>
+      <div class="hero__bg" aria-hidden="true">
+        <span class="blob blob--1"></span>
+        <span class="blob blob--2"></span>
+        <span class="blob blob--3"></span>
+      </div>
 
-        <figure class="hero__media">
+      <div class="container hero__head">
+        <p class="hero__pill hero-in" style="--i:0"><span class="hero__pulse" aria-hidden="true"></span>Clínica dentária em Lisboa · Marcação online</p>
+
+        <h1 class="hero__title" id="hero-title">
+          <span class="visually-hidden">Cuidamos do seu sorriso com calma, clareza e carinho.</span>
+          <span class="hero__line" aria-hidden="true"><span class="hero-in" style="--i:1">Cuidamos do seu sorriso</span></span>
+          <span class="hero__line" aria-hidden="true"><span class="hero-in" style="--i:2">com <span class="rotator" data-rotator><span class="rotator__word is-on">calma</span><span class="rotator__word">clareza</span><span class="rotator__word">carinho</span><svg class="rotator__line" viewBox="0 0 200 14" preserveAspectRatio="none" focusable="false"><path d="M3 9.5C38 4 70 3.5 102 6.5S165 11 197 4.5"/></svg></span>.</span></span>
+        </h1>
+
+        <p class="hero__lead hero-in" style="--i:3">Medicina dentária completa num espaço luminoso, com uma equipa que ouve, explica cada passo e planeia o tratamento consigo.</p>
+
+        <div class="hero__actions hero-in" style="--i:4">
+          <a class="btn btn--primary btn--lg" href="#marcacao" data-book>
+            Marcar Consulta
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn--ghost btn--lg" href="#tratamentos">Conhecer Tratamentos</a>
+        </div>
+      </div>
+
+      <div class="hero__stage" data-hero-stage>
+        <figure class="hero__media" data-hero-media>
           <img src="assets/img/hero.webp"
                srcset="assets/img/hero-sm.webp 900w, assets/img/hero.webp 2000w"
-               sizes="(min-width: 960px) 58vw, 100vw"
+               sizes="100vw"
                width="2000" height="1500" fetchpriority="high" decoding="async"
                alt="Médico dentista a conversar com uma paciente sentada na cadeira de tratamento, num gabinete luminoso.">
-          <figcaption class="hero__card">
-            <span class="hero__card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/></svg>
-            </span>
-            <span>
-              <strong>Primeiro, uma conversa.</strong>
-              Começamos sempre por ouvir as suas necessidades antes de propor qualquer tratamento.
-            </span>
-          </figcaption>
         </figure>
+
+        <ul class="hero__chips" role="list">
+          <li class="chip chip--a">
+            <span class="chip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+            <span><strong>Horário alargado</strong>Seg–Sex até às 20h00</span>
+          </li>
+          <li class="chip chip--b">
+            <span class="chip__icon chip__icon--warm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z"/></svg></span>
+            <span><strong>Primeiro, uma conversa</strong>Ouvimos antes de propor um tratamento</span>
+          </li>
+          <li class="chip chip--c">
+            <span class="chip__icon chip__icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span>
+            <span><strong>Pedido online</strong>Escolha o dia e o horário</span>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <!-- 02 · INTRODUÇÃO -->
+    <!-- Faixa de tratamentos -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <ul class="marquee__group">
+          <li>Implantologia</li><li>Ortodontia</li><li>Branqueamento</li><li>Higiene Oral</li><li>Dentisteria</li><li>Endodontia</li><li>Prótese Dentária</li><li>Odontopediatria</li>
+        </ul>
+        <ul class="marquee__group">
+          <li>Implantologia</li><li>Ortodontia</li><li>Branqueamento</li><li>Higiene Oral</li><li>Dentisteria</li><li>Endodontia</li><li>Prótese Dentária</li><li>Odontopediatria</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- INTRODUÇÃO -->
     <section class="intro section" id="sobre" aria-labelledby="intro-title">
       <div class="container">
-        <div class="section-label reveal"><span class="mono">01</span> A nossa abordagem</div>
-        <h2 class="intro__statement reveal" id="intro-title">
+        <div class="section-label reveal">A nossa abordagem</div>
+        <h2 class="intro__statement split reveal" id="intro-title">
           Acreditamos que ir ao dentista pode ser <em>tranquilo</em>. Por isso criámos uma clínica onde o tempo, a clareza e o conforto fazem parte de cada consulta.
         </h2>
 
         <div class="intro__grid">
-          <figure class="intro__media reveal">
+          <figure class="intro__media reveal media-mask" data-parallax="0.08">
             <img src="assets/img/clinica-intro.webp" width="1400" height="933" loading="lazy" decoding="async"
                  alt="Gabinete dentário com parede de pedra natural, piso em madeira e grande janela para um jardim.">
             <figcaption><span class="mono">Gabinete 02</span> Luz natural e materiais calorosos.</figcaption>
@@ -185,15 +205,15 @@
       <div class="container">
         <header class="section-head">
           <div>
-            <div class="section-label reveal"><span class="mono">02</span> Tratamentos</div>
-            <h2 class="section-title reveal" id="treat-title">Os Nossos <em>Tratamentos</em></h2>
+            <div class="section-label reveal">Tratamentos</div>
+            <h2 class="section-title split reveal" id="treat-title">Os Nossos <em>Tratamentos</em></h2>
           </div>
           <p class="section-intro reveal">Da prevenção à reabilitação oral, reunimos num só espaço as principais áreas da medicina dentária. Cada tratamento começa com uma avaliação individual.</p>
         </header>
 
         <ul class="treat-grid" role="list">
           <li class="treat-card reveal" data-treatment="implantologia">
-            <div class="treat-card__media"><img src="assets/img/t-implantologia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Modelo dentário com implante e coroas, sobre fundo escuro."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-implantologia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Modelo dentário com implante e coroas, sobre fundo escuro."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">01</span>
               <h3>Implantologia</h3>
@@ -202,7 +222,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="ortodontia">
-            <div class="treat-card__media"><img src="assets/img/t-ortodontia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Pessoa a colocar um alinhador dentário transparente."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-ortodontia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Pessoa a colocar um alinhador dentário transparente."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">02</span>
               <h3>Ortodontia</h3>
@@ -211,7 +231,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="branqueamento">
-            <div class="treat-card__media"><img src="assets/img/t-branqueamento.webp" width="900" height="621" loading="lazy" decoding="async" alt="Mulher a sorrir de forma espontânea."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-branqueamento.webp" width="900" height="621" loading="lazy" decoding="async" alt="Mulher a sorrir de forma espontânea."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">03</span>
               <h3>Branqueamento Dentário</h3>
@@ -220,7 +240,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="higiene">
-            <div class="treat-card__media"><img src="assets/img/t-higiene.webp" width="900" height="900" loading="lazy" decoding="async" alt="Escovas de dentes de bambu num copo de vidro, ao lado de um ramo de eucalipto."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-higiene.webp" width="900" height="900" loading="lazy" decoding="async" alt="Escovas de dentes de bambu num copo de vidro, ao lado de um ramo de eucalipto."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">04</span>
               <h3>Higiene Oral</h3>
@@ -229,7 +249,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="dentisteria">
-            <div class="treat-card__media"><img src="assets/img/t-dentisteria.webp" width="900" height="600" loading="lazy" decoding="async" alt="Médica dentista com máscara a segurar um espelho e uma sonda dentária."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-dentisteria.webp" width="900" height="600" loading="lazy" decoding="async" alt="Médica dentista com máscara a segurar um espelho e uma sonda dentária."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">05</span>
               <h3>Dentisteria</h3>
@@ -238,7 +258,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="endodontia">
-            <div class="treat-card__media"><img src="assets/img/t-endodontia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Médico dentista a analisar radiografias dentárias num ecrã iluminado."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-endodontia.webp" width="900" height="600" loading="lazy" decoding="async" alt="Médico dentista a analisar radiografias dentárias num ecrã iluminado."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">06</span>
               <h3>Endodontia</h3>
@@ -247,7 +267,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="protese">
-            <div class="treat-card__media"><img src="assets/img/t-protese.webp" width="900" height="600" loading="lazy" decoding="async" alt="Planeamento digital de uma prótese dentária num tablet."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-protese.webp" width="900" height="600" loading="lazy" decoding="async" alt="Planeamento digital de uma prótese dentária num tablet."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">07</span>
               <h3>Prótese Dentária</h3>
@@ -256,7 +276,7 @@
             </div>
           </li>
           <li class="treat-card reveal" data-treatment="odontopediatria">
-            <div class="treat-card__media"><img src="assets/img/t-odontopediatria.webp" width="900" height="1349" loading="lazy" decoding="async" alt="Três crianças sentadas lado a lado, a sorrir."></div>
+            <div class="treat-card__media media-mask"><img src="assets/img/t-odontopediatria.webp" width="900" height="1349" loading="lazy" decoding="async" alt="Três crianças sentadas lado a lado, a sorrir."></div>
             <div class="treat-card__body">
               <span class="treat-card__num mono">08</span>
               <h3>Odontopediatria</h3>
@@ -277,9 +297,9 @@
     <section class="why section section--dark" id="porque" aria-labelledby="why-title">
       <div class="container why__grid">
         <div class="why__intro">
-          <div class="section-label section-label--light reveal"><span class="mono">03</span> Porquê escolher-nos</div>
-          <h2 class="section-title section-title--light reveal" id="why-title">Cuidados próximos, <em>pensados para si.</em></h2>
-          <figure class="why__media reveal">
+          <div class="section-label section-label--light reveal">Porquê escolher-nos</div>
+          <h2 class="section-title section-title--light split reveal" id="why-title">Cuidados próximos, <em>pensados para si.</em></h2>
+          <figure class="why__media reveal media-mask" data-parallax="0.08">
             <img src="assets/img/consulta.webp" width="1400" height="1050" loading="lazy" decoding="async"
                  alt="Médico dentista a mostrar a uma paciente imagens de diagnóstico num monitor.">
           </figure>
@@ -330,8 +350,8 @@
       <div class="container">
         <header class="section-head">
           <div>
-            <div class="section-label reveal"><span class="mono">04</span> Equipa</div>
-            <h2 class="section-title reveal" id="team-title">A Nossa <em>Equipa</em></h2>
+            <div class="section-label reveal">Equipa</div>
+            <h2 class="section-title split reveal" id="team-title">A Nossa <em>Equipa</em></h2>
           </div>
           <p class="section-intro reveal">Profissionais que trabalham lado a lado para que cada consulta seja clara, segura e tranquila.
             <span class="demo-note">Perfis demonstrativos: nomes, fotografias e credenciais são ilustrativos.</span></p>
@@ -339,7 +359,7 @@
 
         <ul class="team-grid" role="list">
           <li class="member reveal">
-            <figure class="member__media">
+            <figure class="member__media media-mask">
               <img src="assets/img/eq-dentista.webp" width="800" height="1200" loading="lazy" decoding="async" alt="Retrato de um médico dentista de bata branca, de braços cruzados.">
               <span class="badge">Perfil demonstrativo</span>
             </figure>
@@ -351,7 +371,7 @@
             </div>
           </li>
           <li class="member reveal">
-            <figure class="member__media">
+            <figure class="member__media media-mask">
               <img src="assets/img/eq-higienista.webp" width="800" height="1200" loading="lazy" decoding="async" alt="Retrato de uma higienista oral com farda turquesa, a sorrir.">
               <span class="badge">Perfil demonstrativo</span>
             </figure>
@@ -363,7 +383,7 @@
             </div>
           </li>
           <li class="member reveal">
-            <figure class="member__media">
+            <figure class="member__media media-mask">
               <img src="assets/img/eq-assistente.webp" width="1400" height="954" loading="lazy" decoding="async" alt="Assistente dentária de bata branca e máscara a observar uma radiografia junto à cadeira de tratamento.">
               <span class="badge">Perfil demonstrativo</span>
             </figure>
@@ -383,51 +403,51 @@
       <div class="container">
         <header class="section-head">
           <div>
-            <div class="section-label reveal"><span class="mono">05</span> A Clínica</div>
-            <h2 class="section-title reveal" id="clinic-title">Um espaço pensado para <em>se sentir bem.</em></h2>
+            <div class="section-label reveal">A Clínica</div>
+            <h2 class="section-title split reveal" id="clinic-title">Um espaço pensado para <em>se sentir bem.</em></h2>
           </div>
           <p class="section-intro reveal">Luz natural, materiais calorosos e gabinetes equipados com tecnologia atual. Explore os vários espaços da clínica.</p>
         </header>
 
         <ul class="gallery" role="list">
           <li class="gallery__item gallery__item--a reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="0" aria-label="Ampliar imagem: Receção">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="0" aria-label="Ampliar imagem: Receção">
               <img src="assets/img/g-rececao.webp" width="1400" height="944" loading="lazy" decoding="async" alt="Receção ampla com chão claro, poltronas verdes e uma palmeira de interior.">
               <span class="gallery__cap"><span class="mono">01</span> Receção</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--b reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="1" aria-label="Ampliar imagem: Sala de espera">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="1" aria-label="Ampliar imagem: Sala de espera">
               <img src="assets/img/g-espera.webp" width="1400" height="933" loading="lazy" decoding="async" alt="Sala de espera com piso de madeira, plantas e grandes janelas.">
               <span class="gallery__cap"><span class="mono">02</span> Sala de espera</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--c reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="2" aria-label="Ampliar imagem: Recanto de descanso">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="2" aria-label="Ampliar imagem: Recanto de descanso">
               <img src="assets/img/g-espera2.webp" width="800" height="1422" loading="lazy" decoding="async" alt="Recanto acolhedor com poltrona laranja, plantas e tapete claro.">
               <span class="gallery__cap"><span class="mono">03</span> Recanto de descanso</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--d reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="3" aria-label="Ampliar imagem: Gabinete de tratamento">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="3" aria-label="Ampliar imagem: Gabinete de tratamento">
               <img src="assets/img/g-gabinete.webp" width="1400" height="936" loading="lazy" decoding="async" alt="Gabinete de tratamento branco e luminoso com cadeira dentária turquesa.">
               <span class="gallery__cap"><span class="mono">04</span> Gabinete de tratamento</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--e reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="4" aria-label="Ampliar imagem: Zona de diagnóstico">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="4" aria-label="Ampliar imagem: Zona de diagnóstico">
               <img src="assets/img/g-diagnostico.webp" width="1400" height="933" loading="lazy" decoding="async" alt="Dois profissionais de saúde a analisar imagens de diagnóstico num monitor.">
               <span class="gallery__cap"><span class="mono">05</span> Zona de diagnóstico</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--f reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="5" aria-label="Ampliar imagem: Equipamento">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="5" aria-label="Ampliar imagem: Equipamento">
               <img src="assets/img/g-equipamento.webp" width="1000" height="667" loading="lazy" decoding="async" alt="Cadeira dentária azul com equipamento moderno num gabinete claro.">
               <span class="gallery__cap"><span class="mono">06</span> Equipamento</span>
             </button>
           </li>
           <li class="gallery__item gallery__item--g reveal">
-            <button type="button" class="gallery__btn" data-gallery-index="6" aria-label="Ampliar imagem: Gabinete 03">
+            <button type="button" class="gallery__btn media-mask" data-gallery-index="6" aria-label="Ampliar imagem: Gabinete 03">
               <img src="assets/img/g-gabinete3.webp" width="1400" height="933" loading="lazy" decoding="async" alt="Gabinete dentário com cadeira laranja, armários brancos e porta de madeira.">
               <span class="gallery__cap"><span class="mono">07</span> Gabinete 03</span>
             </button>
@@ -440,8 +460,8 @@
     <section class="testimonials section" id="testemunhos" aria-labelledby="testi-title">
       <div class="container testimonials__grid">
         <div class="testimonials__head">
-          <div class="section-label reveal"><span class="mono">06</span> Testemunhos</div>
-          <h2 class="section-title reveal" id="testi-title">O que dizem <em>os pacientes</em></h2>
+          <div class="section-label reveal">Testemunhos</div>
+          <h2 class="section-title split reveal" id="testi-title">O que dizem <em>os pacientes</em></h2>
           <p class="demo-flag reveal">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
             <span><strong>Conteúdo demonstrativo.</strong> Os testemunhos desta secção são fictícios e servem apenas para ilustrar o design. Não correspondem a opiniões de pacientes reais.</span>
@@ -453,6 +473,10 @@
             <span class="carousel-count mono" aria-hidden="true"><span data-carousel-current>01</span> / <span data-carousel-total>04</span></span>
             <button type="button" class="icon-btn icon-btn--outline" data-carousel-next aria-label="Testemunho seguinte">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="icon-btn carousel-play" data-carousel-play aria-label="Pausar passagem automática">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5v11l9-5.5z"/></svg>
             </button>
           </div>
         </div>
@@ -490,14 +514,14 @@
     <section class="booking section" id="marcacao" aria-labelledby="book-title">
       <div class="container booking__grid">
         <aside class="booking__aside">
-          <div class="section-label section-label--light"><span class="mono">07</span> Marcação de consultas</div>
-          <h2 class="section-title section-title--light" id="book-title">Marque a Sua <em>Consulta</em></h2>
+          <div class="section-label section-label--light">Marcação de consultas</div>
+          <h2 class="section-title section-title--light split" id="book-title">Marque a Sua <em>Consulta</em></h2>
           <p class="booking__lead">Escolha o tratamento, o dia e o horário que lhe convém. Em menos de dois minutos, o seu pedido fica registado.</p>
 
-          <ol class="steps">
-            <li><span class="mono">01</span><div><strong>Preencha o pedido</strong><span>Dados de contacto e motivo da consulta.</span></div></li>
-            <li><span class="mono">02</span><div><strong>Escolha data e horário</strong><span>Segunda a sábado, de acordo com a sua disponibilidade.</span></div></li>
-            <li><span class="mono">03</span><div><strong>Receba a confirmação</strong><span>Num website real, a clínica contactaria para confirmar.</span></div></li>
+          <ol class="steps" data-steps>
+            <li class="is-current"><span class="steps__dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="mono">01</span><div><strong>Preencha o pedido</strong><span>Dados de contacto e motivo da consulta.</span></div></li>
+            <li><span class="steps__dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="mono">02</span><div><strong>Escolha data e horário</strong><span>Segunda a sábado, de acordo com a sua disponibilidade.</span></div></li>
+            <li><span class="steps__dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="mono">03</span><div><strong>Receba a confirmação</strong><span>Num website real, a clínica contactaria para confirmar.</span></div></li>
           </ol>
 
           <div class="booking__demo">
@@ -508,6 +532,10 @@
 
         <div class="booking__panel">
           <form class="form" id="booking-form" novalidate data-booking-form>
+            <div class="form__progress" aria-hidden="true">
+              <div class="form__progress-top"><span>O seu pedido</span><span data-progress-label>0 de 7 campos</span></div>
+              <div class="form__progress-bar"><span data-progress-bar></span></div>
+            </div>
             <div class="form__summary" role="alert" tabindex="-1" hidden data-form-summary></div>
 
             <fieldset class="form__group">
@@ -624,8 +652,8 @@
       <div class="container">
         <header class="section-head">
           <div>
-            <div class="section-label reveal"><span class="mono">08</span> Localização e contactos</div>
-            <h2 class="section-title reveal" id="contact-title">Fale <em>Connosco</em></h2>
+            <div class="section-label reveal">Localização e contactos</div>
+            <h2 class="section-title split reveal" id="contact-title">Fale <em>Connosco</em></h2>
           </div>
           <p class="section-intro reveal">Estamos no centro da cidade, com fácil acesso de transportes públicos. <span class="demo-note">Morada, telefone e email são demonstrativos.</span></p>
         </header>
@@ -697,6 +725,9 @@
                   <path d="M-20 230 L820 180"/>
                   <path d="M380 -20 L300 620"/>
                 </g>
+                <path class="map__route" d="M600 343 L338 357 L346 268 L366 266"/>
+                <circle class="map__station" cx="600" cy="343" r="10"/>
+                <text class="map__station-label" x="600" y="378" text-anchor="middle">Metro</text>
               </svg>
               <div class="map__pin" aria-hidden="true">
                 <span class="map__pulse"></span>
@@ -723,12 +754,20 @@
 
     <!-- Chamada final -->
     <section class="final-cta" aria-labelledby="final-title">
-      <div class="container final-cta__inner reveal">
-        <h2 id="final-title">O próximo passo é <em>uma conversa.</em></h2>
+      <div class="container">
+      <div class="final-cta__inner reveal">
+        <span class="final-cta__blob final-cta__blob--1" aria-hidden="true"></span>
+        <span class="final-cta__blob final-cta__blob--2" aria-hidden="true"></span>
+        <h2 id="final-title" class="split">O próximo passo é <em>uma conversa.</em></h2>
+        <p class="final-cta__lead">Conte-nos o que procura e marcamos uma consulta de avaliação, sem compromisso.</p>
         <div class="final-cta__actions">
-          <a class="btn btn--primary btn--lg" href="#marcacao" data-book>Marcar Consulta</a>
-          <a class="btn btn--ghost" href="#contactos">Fale Connosco</a>
+          <a class="btn btn--light btn--lg" href="#marcacao" data-book>
+            Marcar Consulta
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn--outline-light btn--lg" href="#contactos">Fale Connosco</a>
         </div>
+      </div>
       </div>
     </section>
   </main>
