@@ -48,6 +48,9 @@
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 12h3l3-7 6 14 3-7h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.8 5.2 13.4h6l-1 7.8 7.8-10.6h-6l1-7.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
 </svg>
 
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -155,12 +158,20 @@
     </div>
 
     <div class="container">
-      <dl class="hero__facts hero-in" style="--i:5">
-        <div><dt class="mono">Hoje</dt><dd><span class="status" data-status><span class="status__dot"></span><span data-status-text>Seg–Sex · 8h–17h</span></span></dd></div>
-        <div><dt class="mono">Horário</dt><dd>Segunda a sexta, 8h–17h</dd></div>
-        <div><dt class="mono">Urgências</dt><dd>Atendemos. Ligue ou envie WhatsApp.</dd></div>
-        <div><dt class="mono">Zonas</dt><dd>Lisboa, Margem Sul, Santarém e arredores</dd></div>
-      </dl>
+      <ul class="hero__facts hero-in" style="--i:5" aria-label="Horário, urgências e zonas">
+        <li class="fact">
+          <span class="fact__icon" aria-hidden="true"><svg><use href="#i-clock"/></svg></span>
+          <p class="fact__text"><span class="fact__label mono">Horário</span> <span class="fact__value">Seg–Sex · 8h–17h</span></p>
+        </li>
+        <li class="fact fact--urgent">
+          <span class="fact__icon" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span>
+          <p class="fact__text"><span class="fact__label mono">Urgências</span> <span class="fact__value">Atendemos. Ligue ou envie WhatsApp.</span></p>
+        </li>
+        <li class="fact">
+          <span class="fact__icon" aria-hidden="true"><svg><use href="#i-pin"/></svg></span>
+          <p class="fact__text"><span class="fact__label mono">Zonas</span> <span class="fact__value">Lisboa, Margem Sul, Santarém e arredores</span></p>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -169,7 +180,7 @@
     <div class="container">
       <header class="section-head section-head--split">
         <div>
-          <p class="eyebrow" data-reveal><span class="mono">01</span> Serviços</p>
+          <p class="eyebrow" data-reveal>Serviços</p>
           <h2 id="servicos-title" class="h2" data-reveal>O que <em>fazemos</em></h2>
         </div>
         <p class="section-head__aside" data-reveal>Do ar condicionado à canalização: estudamos, instalamos, mantemos e reparamos, sempre com rigor e bom acabamento.</p>
@@ -326,7 +337,7 @@
     <div class="container">
       <header class="section-head section-head--split">
         <div>
-          <p class="eyebrow" data-reveal><span class="mono">02</span> Trabalhos</p>
+          <p class="eyebrow" data-reveal>Trabalhos</p>
           <h2 id="trabalhos-title" class="h2" data-reveal>Alguns dos nossos <em>trabalhos</em></h2>
         </div>
         <p class="section-head__aside" data-reveal>Fotografias de obra, tal como ficam: tubagem arrumada, acabamentos limpos e equipamentos prontos a usar.</p>
@@ -425,7 +436,7 @@
   <section class="section process" id="processo" aria-labelledby="processo-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow" data-reveal><span class="mono">03</span> Como trabalhamos</p>
+        <p class="eyebrow" data-reveal>Como trabalhamos</p>
         <h2 id="processo-title" class="h2" data-reveal>Do primeiro contacto ao <em>teste final</em></h2>
       </header>
       <ol class="steps" data-steps>
@@ -457,7 +468,7 @@
   <section class="section zones" id="zonas" aria-labelledby="zonas-title">
     <div class="container zones__grid">
       <div>
-        <p class="eyebrow" data-reveal><span class="mono">04</span> Zonas e horário</p>
+        <p class="eyebrow" data-reveal>Zonas e horário</p>
         <h2 id="zonas-title" class="h2" data-reveal>Onde e quando <em>estamos</em></h2>
         <ul class="zones__list" role="list">
           <li data-reveal>Lisboa</li>
@@ -493,7 +504,7 @@
   <section class="section faq" id="duvidas" aria-labelledby="duvidas-title">
     <div class="container faq__grid">
       <div class="faq__head">
-        <p class="eyebrow" data-reveal><span class="mono">05</span> Dúvidas</p>
+        <p class="eyebrow" data-reveal>Dúvidas</p>
         <h2 id="duvidas-title" class="h2" data-reveal>Perguntas <em>frequentes</em></h2>
         <p class="faq__more" data-reveal>Não encontra a resposta? <a class="draw" href="#contacto">Fale connosco</a>.</p>
       </div>
@@ -523,7 +534,7 @@
     <div class="container">
       <header class="section-head section-head--split">
         <div>
-          <p class="eyebrow" data-reveal><span class="mono">06</span> Orçamento</p>
+          <p class="eyebrow" data-reveal>Orçamento</p>
           <h2 id="contacto-title" class="h2" data-reveal>Peça o seu <em>orçamento</em></h2>
         </div>
         <p class="section-head__aside" data-reveal>Diga-nos o que precisa e respondemos com uma proposta clara. Fazemos urgências.</p>
