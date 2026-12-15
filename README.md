@@ -100,6 +100,29 @@ Like the air-conditioning demo, it's `noindex`, its fonts (Geist, Geist Mono, In
 
 It follows the same rules as the other demos: `noindex`, fonts served from `assets/fonts/` (Bricolage Grotesque for headings and Figtree for text, so it doesn't look like the other two demos), and it says throughout that it's a demonstration: a bar at the top, "Perfil demonstrativo" badges and "(exemplo)" credentials on the team, testimonials marked as fictional, placeholder address, phone (`+351 210 000 000`) and email (`.example`), an illustrative map, and an appointment form that validates everything but only simulates the request (nothing leaves the browser, and the confirmation says no appointment was booked). The photos are from Unsplash (free licence), as WebP.
 
+### The barbershop demo site
+
+`/demo/barbearia/` is a fourth demo of the Websites service: a made-up four-chair barbershop in Príncipe Real, Lisbon, under the ViVia name (ViVia Barbearia). It's plain HTML, CSS and JavaScript with no build step, so the folder is its own source; edit it in place.
+
+- **Content:** services, prices, barbers, gallery, reviews, opening hours and every translated string live in `assets/js/data.js`.
+- **Code:** `assets/js/main.js` holds the interactions.
+- **Language:** English and European Portuguese. The page picks the language from the browser and has an EN/PT switch.
+- **Palette:** its own, charcoal, bone and oxidised copper, not ViVia's. Only the logo is ViVia's.
+
+It follows the same rules as the other demos:
+- **No search indexing:** it's `noindex`.
+- **Fonts:** Bodoni Moda and Hanken Grotesk, served from `assets/fonts/`.
+- **Marked as a demo throughout:**
+  - a bar at the top;
+  - an address tagged as fictional;
+  - a placeholder phone (`+351 210 000 000`) and email (`.example`);
+  - reviews marked as illustrative.
+- **Booking is simulated:** it's a four-step flow (service, barber, day and time, details). It computes free slots in Lisbon time and ends with a reference and a calendar (`.ics`) download. Nothing leaves the browser.
+- **External links are inert:** the phone, WhatsApp and social buttons show a note instead of leaving the site.
+- **Map:** the drawn map only loads Google Maps when clicked.
+- **Animations:** all of them switch off under `prefers-reduced-motion`, and from a toggle in the footer.
+- **Photos:** from Unsplash (free licence), as WebP.
+
 ### Client draft: Magnificente e Apelativo
 
 `/demo/magnificente/` is not a demo but a **draft for a real client**: the redesign of Magnificente e Apelativo's site (air conditioning, plumbing and drain unblocking, "Climatiza e qualifica"), served here so the client can review it before it goes on their own domain. It's plain HTML, CSS and JavaScript with no build step; edit the folder in place. Its contacts, photos and copy are the client's real ones, so it has no demo bar; the quote form only composes a message and opens WhatsApp or email, nothing is sent from the site.

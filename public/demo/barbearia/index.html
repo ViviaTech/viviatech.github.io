@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ViVia Barbearia — Barbershop in Príncipe Real, Lisbon · Demo by ViVia Technologies</title>
+  <meta name="description" content="ViVia Barbearia is a four-chair barbershop in Príncipe Real, Lisbon: precise cuts, skin fades, beard sculpting and hot-towel shaves. A demo website designed and developed by ViVia Technologies.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E0C0A">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ViVia Barbearia — The craft of the clean line">
+  <meta property="og:description" content="A four-chair barbershop in Príncipe Real, Lisbon. Demo website by ViVia Technologies.">
+  <meta property="og:image" content="assets/img/hero-1400.webp">
+  <link rel="icon" href="assets/img/vivia-mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bodoni-moda.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/hanken-grotesk.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/img/hero-1400.webp" imagesrcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w, assets/img/hero-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try {
+        var l = localStorage.getItem('vivia-barbearia-lang');
+        if (!l) l = (navigator.language || '').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en';
+        d.lang = l === 'pt' ? 'pt-PT' : 'en';
+        if (localStorage.getItem('vivia-barbearia-motion') === 'off') d.dataset.motion = 'off';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="vivia-mark" viewBox="0 0 310 320">
+      <defs><linearGradient id="vm-g" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="314"><stop offset="0" stop-color="#00e4ef"/><stop offset=".3" stop-color="#2a8cff"/><stop offset=".6" stop-color="#7b6ee7"/><stop offset="1" stop-color="#ee72e8"/></linearGradient></defs>
+      <polygon points="4,6 57,6 99.5,94 46,94" fill="url(#vm-g)"/><polygon points="254,6 305,6 156.5,314 131,262" fill="url(#vm-g)"/>
+    </symbol>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17L17 7M8.5 7H17v8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="9.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.8 3.8h2.6l1.4 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.8 6a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.6 19.4l1.1-3.8a8 8 0 1 1 3 2.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.3 8.6c-.3 2.7 2.7 6 5.6 5.8l.8-1.3-1.7-.9-.9.7a3.8 3.8 0 0 1-2.1-2.1l.7-.9-.9-1.7z" fill="currentColor"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16.9" cy="7.1" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14.5 20.5v-7h2.4l.4-2.9h-2.8V8.8c0-.8.3-1.4 1.5-1.4h1.4V4.8c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.3H9v2.9h2.8v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 4v10.6a3.6 3.6 0 1 1-3.6-3.6M14 4c.4 2.6 2.2 4.3 4.8 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </g>
+  </svg>
+
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <!-- Demo ribbon (ViVia convention) -->
+  <div class="ribbon" role="note">
+    <div class="container ribbon__inner">
+      <p><span class="ribbon__tag" data-i18n="ribbon.tag">Demo</span> <span data-i18n="ribbon.text">Concept website designed &amp; developed by <strong>ViVia Technologies</strong>. The barbershop, team and reviews are fictional.</span></p>
+      <a class="ribbon__link" href="https://viviatechnologies.com/services/#websites" target="_blank" rel="noopener" data-vivia-link="services/#websites"><span data-i18n="ribbon.link">See our website service</span> <svg class="ico ico--xs" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" data-header>
+    <div class="container header__row">
+      <a class="brand" href="#top" aria-label="ViVia Barbearia — back to top" data-i18n-attr="aria-label:brand.home">
+        <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+        <span class="brand__text">
+          <span class="brand__name">ViVia</span>
+          <span class="brand__sub" data-i18n="brand.sub">Barbearia · Lisboa</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main" data-i18n-attr="aria-label:nav.label">
+        <ul>
+          <li><a href="#services" data-spy="services" data-i18n="nav.services">Services</a></li>
+          <li><a href="#work" data-spy="work" data-i18n="nav.work">Our work</a></li>
+          <li><a href="#barbers" data-spy="barbers" data-i18n="nav.barbers">Barbers</a></li>
+          <li><a href="#reviews" data-spy="reviews" data-i18n="nav.reviews">Reviews</a></li>
+          <li><a href="#visit" data-spy="visit" data-i18n="nav.visit">Visit</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <button class="lang" type="button" data-lang-toggle aria-label="Mudar para português">
+          <span data-lang-opt="en">EN</span><span class="lang__sep" aria-hidden="true">/</span><span data-lang-opt="pt">PT</span>
+        </button>
+        <a class="btn btn--primary btn--sm header__cta" href="#book" data-book data-i18n="cta.book.short">Book now</a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu" data-menu-open data-i18n-attr="aria-label:menu.open">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <span class="header__progress" aria-hidden="true" data-progress></span>
+  </header>
+
+  <!-- Mobile menu -->
+  <dialog class="menu" id="menu" aria-label="Menu" data-menu>
+    <div class="menu__top">
+      <span class="brand">
+        <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+        <span class="brand__text"><span class="brand__name">ViVia</span></span>
+      </span>
+      <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close data-i18n-attr="aria-label:menu.close">
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Mobile" data-i18n-attr="aria-label:nav.mobile">
+      <ol class="menu__list">
+        <li><a href="#services"><span class="menu__n">01</span><span data-i18n="nav.services">Services</span></a></li>
+        <li><a href="#work"><span class="menu__n">02</span><span data-i18n="nav.work">Our work</span></a></li>
+        <li><a href="#barbers"><span class="menu__n">03</span><span data-i18n="nav.barbers">Barbers</span></a></li>
+        <li><a href="#reviews"><span class="menu__n">04</span><span data-i18n="nav.reviews">Reviews</span></a></li>
+        <li><a href="#visit"><span class="menu__n">05</span><span data-i18n="nav.visit">Visit</span></a></li>
+      </ol>
+    </nav>
+    <div class="menu__foot">
+      <a class="btn btn--primary btn--lg btn--block" href="#book" data-book><span data-i18n="cta.book">Book an appointment</span> <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <p class="menu__hours" data-hours-short>Tue–Fri 10:00–20:00 · Sat 09:00–18:00</p>
+    </div>
+  </dialog>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__media" aria-hidden="true" data-parallax>
+        <img src="assets/img/hero-1400.webp"
+             srcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w, assets/img/hero-2400.webp 2400w"
+             sizes="100vw" width="2400" height="1601" alt="" fetchpriority="high" decoding="async">
+      </div>
+
+      <div class="container hero__inner">
+
+        <h1 class="hero__title" id="hero-title">
+          <span class="visually-hidden" data-i18n="hero.title.sr">The craft of the clean line.</span>
+          <span class="hero__line" aria-hidden="true"><span class="hero-in" style="--i:1" data-i18n="hero.title.1">The craft of</span></span>
+          <span class="hero__line" aria-hidden="true"><span class="hero-in" style="--i:2" data-i18n="hero.title.2">the <em>clean line.</em></span></span>
+        </h1>
+
+        <div class="hero__foot">
+          <p class="hero__lead hero-in" style="--i:3" data-i18n="hero.lead">A four-chair barbershop in Príncipe Real. Precise cuts, hot-towel shaves and an unhurried hour that is entirely yours.</p>
+          <div class="hero__cta hero-in" style="--i:4">
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#book" data-book>
+              <span data-i18n="cta.book">Book an appointment</span>
+              <svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#services" data-i18n="hero.secondary">Services &amp; prices</a>
+          </div>
+          <p class="hero__note" data-hero-note aria-live="polite">We’re open until 20:00 today, and the next free chair is <a href="#book" class="hero__next" data-next-slot data-book>tomorrow at 10:30</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section about theme-light" id="about" aria-labelledby="about-title">
+      <div class="container about__grid">
+        <div class="about__text">
+          <h2 class="h2 reveal" id="about-title" data-i18n="about.title">Ten years, four chairs, <em>one standard.</em></h2>
+          <p class="lead reveal" data-i18n="about.lead">ViVia opened in 2015 in an old print workshop off Praça do Príncipe Real. We kept the cast-iron columns and the long workbench, and added four restored 1960s chairs.</p>
+          <p class="reveal" data-i18n="about.p">The idea hasn’t changed since the first day: every appointment starts with a conversation and ends only when the line is right. We book generous time slots, never back-to-back, because a proper fade can’t be rushed and a hot-towel shave shouldn’t be.</p>
+
+          <ol class="principles">
+            <li class="principle reveal"><p><strong class="principle__t" data-i18n="about.p1.t">Consultation first</strong> <span data-i18n="about.p1.d">Growth patterns, crown, how you actually style it in the morning. Then the clippers come out.</span></p></li>
+            <li class="principle reveal"><p><strong class="principle__t" data-i18n="about.p2.t">Finished by hand</strong> <span data-i18n="about.p2.d">Every outline is cleaned with a straight razor, every neckline with hot foam.</span></p></li>
+            <li class="principle reveal"><p><strong class="principle__t" data-i18n="about.p3.t">Never rushed</strong> <span data-i18n="about.p3.d">Time between clients to reset the chair, sharpen the blade and start fresh.</span></p></li>
+          </ol>
+        </div>
+
+        <div class="about__media">
+          <figure class="about__fig about__fig--main reveal">
+            <div class="img-frame">
+              <img src="assets/img/about-comb-640.webp" srcset="assets/img/about-comb-640.webp 640w, assets/img/about-comb-1100.webp 1100w"
+                   sizes="(max-width: 900px) 90vw, 36vw" width="1100" height="1375" loading="lazy" decoding="async"
+                   alt="A barber cutting over a comb with thinning scissors, the client’s fresh skin fade in focus." data-i18n-attr="alt:about.img1.alt" data-parallax-img>
+            </div>
+            <figcaption data-i18n="about.img1.cap">Scissor over comb, finished by hand</figcaption>
+          </figure>
+          <figure class="about__fig about__fig--small reveal">
+            <div class="img-frame">
+              <img src="assets/img/about-chair-520.webp" srcset="assets/img/about-chair-520.webp 520w, assets/img/about-chair-900.webp 900w"
+                   sizes="(max-width: 900px) 60vw, 22vw" width="900" height="675" loading="lazy" decoding="async"
+                   alt="A restored vintage barber chair in tufted cognac leather and chrome." data-i18n-attr="alt:about.img2.alt">
+            </div>
+            <figcaption data-i18n="about.img2.cap">One of four restored chairs</figcaption>
+          </figure>
+          <div class="stamp" aria-hidden="true">
+            <svg viewBox="0 0 200 200" class="stamp__ring">
+              <defs><path id="stamp-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+              <text><textPath href="#stamp-path" textLength="485">VIVIA · BARBEARIA · LISBOA · DESDE 2015 ·</textPath></text>
+            </svg>
+            <svg class="stamp__mark"><use href="#vivia-mark"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BAND ============ -->
+    <div class="band" aria-hidden="true">
+      <div class="band__track" data-band>
+        <span>Cut</span><i></i><span>Fade</span><i></i><span>Shave</span><i></i><span>Sculpt</span><i></i><span>Ritual</span><i></i>
+        <span>Corte</span><i></i><span>Navalha</span><i></i><span>Barba</span><i></i><span>Ofício</span><i></i>
+        <span>Cut</span><i></i><span>Fade</span><i></i><span>Shave</span><i></i><span>Sculpt</span><i></i>
+      </div>
+    </div>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="section services theme-dark" id="services" aria-labelledby="services-title">
+      <div class="container services__grid">
+        <div class="services__aside">
+          <div class="services__sticky">
+            <p class="ask reveal" data-i18n="services.ask">How much is a cut?</p>
+            <h2 class="h2 reveal" id="services-title" data-i18n="services.title">A short menu, <em>done properly.</em></h2>
+            <p class="reveal" data-i18n="services.intro">Fourteen services, no upsell. Every haircut includes a wash, a hot-foam neckline and styling. Choose a service to book it straight away.</p>
+            <figure class="services__fig reveal">
+              <div class="img-frame">
+                <img src="assets/img/svc-shave-640.webp" width="638" height="798" loading="lazy" decoding="async"
+                     alt="A client reclined for a hot-towel shave while the barber works a straight razor." data-i18n-attr="alt:services.img.alt">
+              </div>
+              <figcaption data-i18n="services.img.cap">Hot-towel shave, the old way</figcaption>
+            </figure>
+            <p class="services__note reveal" data-i18n="services.note">Prices in euros, VAT included. Card, MB WAY and cash.</p>
+          </div>
+        </div>
+
+        <div class="services__menu" data-services>
+          <!-- Rendered from assets/js/data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WORK / GALLERY ============ -->
+    <section class="section work theme-light" id="work" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <h2 class="h2 reveal" id="work-title" data-i18n="work.title">Proof, <em>chair by chair.</em></h2>
+          </div>
+          <div class="section-head__side reveal">
+            <p data-i18n="work.intro">Photographed in the shop, between appointments. Select any image to see it larger.</p>
+            <div class="filters" role="group" aria-label="Filter work" data-i18n-attr="aria-label:work.filter" data-filters>
+              <button type="button" class="filter" aria-pressed="true" data-filter="all" data-i18n="work.f.all">All</button>
+              <button type="button" class="filter" aria-pressed="false" data-filter="cuts" data-i18n="work.f.cuts">Cuts &amp; fades</button>
+              <button type="button" class="filter" aria-pressed="false" data-filter="beards" data-i18n="work.f.beards">Beards &amp; shaves</button>
+              <button type="button" class="filter" aria-pressed="false" data-filter="shop" data-i18n="work.f.shop">The shop</button>
+            </div>
+          </div>
+        </div>
+
+        <ul class="gallery" data-gallery role="list">
+          <!-- Rendered from assets/js/data.js -->
+        </ul>
+        <p class="gallery__count" aria-live="polite" data-gallery-count></p>
+      </div>
+    </section>
+
+    <!-- ============ BARBERS ============ -->
+    <section class="section team theme-dark" id="barbers" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="ask reveal" data-i18n="team.ask">Who’ll be cutting your hair?</p>
+            <h2 class="h2 reveal" id="team-title" data-i18n="team.title">Four specialists, <em>one chair each.</em></h2>
+          </div>
+          <p class="section-head__side reveal" data-i18n="team.intro">Everyone cuts everything, but each of us has a speciality. Book the specialist, or let us match you with whoever is free first.</p>
+        </div>
+        <ul class="team__grid" role="list" data-team>
+          <!-- Rendered from assets/js/data.js -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ BOOKING ============ -->
+    <section class="section book theme-light" id="book" aria-labelledby="book-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="ask reveal" data-i18n="book.ask">When can you come in?</p>
+            <h2 class="h2 reveal" id="book-title" data-i18n="book.title">Your chair, <em>in four steps.</em></h2>
+          </div>
+          <div class="section-head__side reveal">
+            <p data-i18n="book.intro">Pick a service, a barber and a time. It takes about a minute, and you can cancel up to 4 hours before.</p>
+            <p class="book__alt"><span data-i18n="book.alt">Prefer to talk?</span> <button type="button" class="link" data-demo-link="phone">+351 210 000 000</button> <span aria-hidden="true">·</span> <button type="button" class="link" data-demo-link="whatsapp">WhatsApp</button></p>
+          </div>
+        </div>
+
+        <div class="booker reveal" data-booker>
+          <div class="booker__notice" role="note">
+            <span class="tag" data-i18n="book.demo.tag">Demo</span>
+            <p data-i18n="book.demo.text">This booking flow is a working demonstration. No appointment is made and no data leaves your browser.</p>
+          </div>
+
+          <ol class="steps" aria-label="Booking progress" data-i18n-attr="aria-label:book.progress" data-steps>
+            <li><button type="button" class="step-tab" data-goto="1"><span class="step-tab__n">1</span><span class="step-tab__l" data-i18n="book.s1">Service</span></button></li>
+            <li><button type="button" class="step-tab" data-goto="2"><span class="step-tab__n">2</span><span class="step-tab__l" data-i18n="book.s2">Barber</span></button></li>
+            <li><button type="button" class="step-tab" data-goto="3"><span class="step-tab__n">3</span><span class="step-tab__l" data-i18n="book.s3">Date &amp; time</span></button></li>
+            <li><button type="button" class="step-tab" data-goto="4"><span class="step-tab__n">4</span><span class="step-tab__l" data-i18n="book.s4">Your details</span></button></li>
+          </ol>
+          <div class="steps__bar" aria-hidden="true"><span data-steps-bar></span></div>
+
+          <div class="booker__body">
+            <form class="booker__main" novalidate data-book-form>
+              <!-- Step 1 -->
+              <fieldset class="bstep" data-bstep="1">
+                <legend class="bstep__title" data-i18n="book.s1.title">Choose a service</legend>
+                <div class="svc-pick" data-pick-services></div>
+                <p class="field__error" data-error="service" aria-live="polite"></p>
+              </fieldset>
+
+              <!-- Step 2 -->
+              <fieldset class="bstep" data-bstep="2" hidden>
+                <legend class="bstep__title" data-i18n="book.s2.title">Choose your barber</legend>
+                <div class="barber-pick" data-pick-barbers></div>
+                <p class="field__error" data-error="barber" aria-live="polite"></p>
+              </fieldset>
+
+              <!-- Step 3 -->
+              <fieldset class="bstep" data-bstep="3" hidden>
+                <legend class="bstep__title" data-i18n="book.s3.title">Pick a day and time</legend>
+                <div class="days">
+                  <button type="button" class="icon-btn icon-btn--line days__nav" data-days-prev aria-label="Earlier days" data-i18n-attr="aria-label:book.days.prev"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+                  <div class="days__scroller" data-days role="radiogroup" aria-label="Day" data-i18n-attr="aria-label:book.day"></div>
+                  <button type="button" class="icon-btn icon-btn--line days__nav" data-days-next aria-label="Later days" data-i18n-attr="aria-label:book.days.next"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+                </div>
+                <div class="slots" data-slots></div>
+                <p class="field__error" data-error="slot" aria-live="polite"></p>
+              </fieldset>
+
+              <!-- Step 4 -->
+              <fieldset class="bstep" data-bstep="4" hidden>
+                <legend class="bstep__title" data-i18n="book.s4.title">Your details</legend>
+                <div class="form-grid">
+                  <div class="field field--full">
+                    <label for="b-name" data-i18n="book.f.name">Full name</label>
+                    <input id="b-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="b-name-err">
+                    <p class="field__error" id="b-name-err" data-error="name" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="b-phone" data-i18n="book.f.phone">Mobile number</label>
+                    <input id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="912 345 678" aria-describedby="b-phone-hint b-phone-err">
+                    <p class="field__hint" id="b-phone-hint" data-i18n="book.f.phone.hint">Portuguese or international, any format.</p>
+                    <p class="field__error" id="b-phone-err" data-error="phone" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="b-email"><span data-i18n="book.f.email">Email</span> <span class="optional" data-i18n="book.f.optional">(optional)</span></label>
+                    <input id="b-email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="b-email-err">
+                    <p class="field__error" id="b-email-err" data-error="email" aria-live="polite"></p>
+                  </div>
+                  <div class="field field--full">
+                    <span class="label" id="b-remind-l" data-i18n="book.f.remind">Send me a reminder by</span>
+                    <div class="segmented" role="radiogroup" aria-labelledby="b-remind-l">
+                      <label><input type="radio" name="remind" value="whatsapp" checked><span>WhatsApp</span></label>
+                      <label><input type="radio" name="remind" value="sms"><span>SMS</span></label>
+                      <label><input type="radio" name="remind" value="email"><span>Email</span></label>
+                    </div>
+                  </div>
+                  <div class="field field--full">
+                    <label for="b-notes"><span data-i18n="book.f.notes">Anything we should know?</span> <span class="optional" data-i18n="book.f.optional">(optional)</span></label>
+                    <textarea id="b-notes" name="notes" rows="3" maxlength="300" aria-describedby="b-notes-hint" placeholder="First visit, a reference photo, sensitive skin…" data-i18n-attr="placeholder:book.f.notes.ph"></textarea>
+                    <p class="field__hint" id="b-notes-hint"><span data-notes-count>0</span>/300</p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="booker__nav">
+                <button type="button" class="btn btn--text" data-back hidden>
+                  <svg class="ico ico--sm" aria-hidden="true"><use href="#i-chev-l"/></svg><span data-i18n="book.back">Back</span>
+                </button>
+                <button type="submit" class="btn btn--primary btn--lg" data-next>
+                  <span class="btn__label" data-next-label>Continue</span>
+                  <span class="spinner" aria-hidden="true"></span>
+                  <svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
+              </div>
+            </form>
+
+            <aside class="ticket" aria-labelledby="ticket-title" data-ticket>
+              <div class="ticket__head">
+                <svg class="ticket__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+                <h3 id="ticket-title" data-i18n="book.summary">Your appointment</h3>
+              </div>
+              <dl class="ticket__list">
+                <div><dt data-i18n="book.s1">Service</dt><dd data-sum="service">—</dd></div>
+                <div><dt data-i18n="book.s2">Barber</dt><dd data-sum="barber">—</dd></div>
+                <div><dt data-i18n="book.when">When</dt><dd data-sum="when">—</dd></div>
+                <div><dt data-i18n="book.duration">Duration</dt><dd data-sum="duration">—</dd></div>
+              </dl>
+              <div class="ticket__total">
+                <span data-i18n="book.total">Total, paid in the shop</span>
+                <strong data-sum="price">—</strong>
+              </div>
+              <p class="ticket__note" data-i18n="book.policy">Free cancellation up to 4 hours before. Running late? Message us and we’ll hold the chair for 10 minutes.</p>
+            </aside>
+          </div>
+
+          <!-- Success -->
+          <div class="booked" data-booked hidden tabindex="-1" aria-labelledby="booked-title">
+            <div class="booked__card">
+              <div class="booked__top">
+                <span class="booked__check" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                <p class="eyebrow" data-i18n="book.done.eyebrow">Booking confirmed · demo</p>
+                <h3 class="booked__title" id="booked-title" data-booked-title>See you soon.</h3>
+                <p class="booked__ref"><span data-i18n="book.done.ref">Reference</span> <strong data-booked-ref>VB-0000</strong></p>
+              </div>
+              <div class="booked__perf" aria-hidden="true"></div>
+              <dl class="booked__list" data-booked-list></dl>
+              <p class="booked__note" data-booked-note></p>
+              <div class="booked__actions">
+                <button type="button" class="btn btn--primary" data-ics>
+                  <svg class="ico ico--sm" aria-hidden="true"><use href="#i-calendar"/></svg><span data-i18n="book.done.ics">Add to calendar</span>
+                </button>
+                <button type="button" class="btn btn--ghost" data-book-again data-i18n="book.done.again">Book another</button>
+              </div>
+              <p class="booked__demo" data-i18n="book.done.demo">Reminder: this is a ViVia Technologies demo. No appointment was made and no data was sent or stored.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REVIEWS ============ -->
+    <section class="section reviews theme-dark" id="reviews" aria-labelledby="reviews-title">
+      <div class="container reviews__grid">
+        <div class="reviews__head">
+          <h2 class="h2 reveal" id="reviews-title" data-i18n="reviews.title">Most clients <em>come back.</em></h2>
+          <p class="reviews__label reveal"><span class="tag tag--dark" data-i18n="reviews.tag">Illustrative</span> <span data-i18n="reviews.label">Sample reviews written for this demo.</span></p>
+        </div>
+
+        <div class="quotes reveal" data-quotes aria-roledescription="carousel" aria-label="Client reviews" data-i18n-attr="aria-label:reviews.carousel">
+          <span class="quotes__mark" aria-hidden="true">“</span>
+          <div class="quotes__viewport" data-quotes-viewport aria-live="polite"></div>
+          <div class="quotes__controls">
+            <div class="quotes__count"><span class="quotes__track"><span data-quotes-progress></span></span><span data-quotes-pos>1 of 5</span></div>
+            <div class="quotes__btns">
+              <button type="button" class="icon-btn icon-btn--line" data-quotes-toggle aria-label="Pause reviews" data-label-pause="Pause reviews" data-label-play="Play reviews"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
+              <button type="button" class="icon-btn icon-btn--line" data-quotes-prev aria-label="Previous review" data-i18n-attr="aria-label:reviews.prev"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+              <button type="button" class="icon-btn icon-btn--line" data-quotes-next aria-label="Next review" data-i18n-attr="aria-label:reviews.next"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VISIT ============ -->
+    <section class="section visit theme-light" id="visit" aria-labelledby="visit-title">
+      <div class="container visit__grid">
+        <div class="visit__info">
+          <p class="ask reveal" data-i18n="visit.ask">Where are you, exactly?</p>
+          <h2 class="h2 reveal" id="visit-title" data-i18n="visit.title">Look for <em>the red door.</em></h2>
+
+          <div class="visit__block reveal">
+            <h3 class="label-h" data-i18n="visit.address">Address</h3>
+            <p class="visit__address">Rua do Ofício, 27<br>1250-096 Lisboa <span class="tag tag--xs" data-i18n="visit.fictional">Fictional</span></p>
+            <p class="visit__how" data-i18n="visit.how">Two minutes’ walk from Jardim do Príncipe Real. Tram 24E stops at the corner; the nearest metro is Rato (yellow line).</p>
+          </div>
+
+          <div class="visit__block reveal">
+            <h3 class="label-h"><span data-i18n="visit.hours">Opening hours</span> <span class="status status--inline" data-status><span class="status__dot" aria-hidden="true"></span><span data-status-text>Open</span></span></h3>
+            <table class="hours" data-hours>
+              <caption class="visually-hidden" data-i18n="visit.hours">Opening hours</caption>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="visit__block reveal">
+            <h3 class="label-h" data-i18n="visit.contact">Contact</h3>
+            <ul class="contact-list" role="list">
+              <li><button type="button" class="contact" data-demo-link="phone"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>+351 210 000 000</strong><small data-i18n="visit.c.phone">Call the shop</small></span></button></li>
+              <li><button type="button" class="contact" data-demo-link="whatsapp"><svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span><strong>WhatsApp</strong><small data-i18n="visit.c.wa">Usually replies within the hour</small></span></button></li>
+              <li><button type="button" class="contact" data-copy="ola@barbearia.example"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span><strong>ola@barbearia.example</strong><small data-i18n="visit.c.mail">Select to copy</small></span></button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visit__media reveal">
+          <div class="map" data-map>
+            <svg class="map__art" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="600" height="460" class="map__bg"/>
+              <g class="map__blocks">
+                <path d="M0 40 L170 10 L230 120 L60 170 Z"/><path d="M250 0 H420 L400 90 L270 110 Z"/><path d="M450 0 H600 V120 L430 140 Z"/>
+                <path d="M0 210 L80 195 L120 330 L0 350 Z"/><path d="M380 300 L520 260 L560 420 L400 460 Z"/><path d="M560 160 H600 V300 L570 290 Z"/>
+                <path d="M140 390 L330 340 L360 460 H150 Z"/>
+              </g>
+              <path class="map__park" d="M250 170 Q300 140 360 160 Q400 190 380 240 Q350 280 290 275 Q235 265 230 220 Q228 190 250 170 Z"/>
+              <g class="map__roads">
+                <path d="M-10 185 C120 160 220 140 300 150 S470 150 610 140"/>
+                <path d="M120 470 C150 380 200 300 240 260 S330 180 410 120 S470 40 480 -10"/>
+                <path d="M-10 380 C110 360 220 330 380 290 S560 250 610 255"/>
+                <path d="M190 -10 C210 60 230 120 245 175"/>
+                <path d="M520 470 C500 380 470 290 430 220"/>
+              </g>
+              <path class="map__tram" d="M-10 196 C120 172 220 152 300 162 S470 162 610 152"/>
+              <text x="270" y="216" class="map__label">Jardim do</text>
+              <text x="270" y="232" class="map__label">Príncipe Real</text>
+              <text x="40" y="172" class="map__label map__label--street" transform="rotate(-8 40 172)">R. da Escola Politécnica</text>
+              <text x="430" y="300" class="map__label map__label--street" transform="rotate(-12 430 300)">R. D. Pedro V</text>
+              <g class="map__pin" transform="translate(345 300)">
+                <circle r="26" class="map__pulse"/>
+                <circle r="9"/>
+              </g>
+            </svg>
+            <div class="map__card">
+              <svg class="map__card-mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+              <div>
+                <strong>ViVia Barbearia</strong>
+                <span>Rua do Ofício, 27 · Príncipe Real</span>
+              </div>
+            </div>
+            <div class="map__actions">
+              <button type="button" class="btn btn--dark btn--sm" data-map-load>
+                <svg class="ico ico--sm" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="visit.map.load">Load interactive map</span>
+              </button>
+              <a class="btn btn--light btn--sm" href="https://www.google.com/maps/search/?api=1&amp;query=Jardim+do+Pr%C3%ADncipe+Real%2C+Lisboa" target="_blank" rel="noopener">
+                <span data-i18n="visit.map.open">Open in Google Maps</span><svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+              </a>
+            </div>
+            <p class="map__privacy" data-i18n="visit.map.privacy">The Google map loads only when you ask for it, so no third-party cookies are set before then.</p>
+          </div>
+          <figure class="visit__photo">
+            <div class="img-frame">
+              <img src="assets/img/visit-800.webp" srcset="assets/img/visit-800.webp 800w, assets/img/visit-1600.webp 1600w"
+                   sizes="(max-width: 900px) 92vw, 46vw" width="1600" height="1067" loading="lazy" decoding="async"
+                   alt="The shop floor: three black barber chairs in front of mirrors, exposed brick and warm pendant lights." data-i18n-attr="alt:visit.img.alt">
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL CTA ============ -->
+    <section class="final" aria-labelledby="final-title">
+      <div class="final__media" aria-hidden="true">
+        <img src="assets/img/cta-1000.webp" srcset="assets/img/cta-1000.webp 1000w, assets/img/cta-2000.webp 2000w" sizes="100vw" width="2000" height="1384" alt="" loading="lazy" decoding="async" data-parallax-img>
+      </div>
+      <div class="container final__inner">
+        <span class="stripes" aria-hidden="true"></span>
+        <h2 class="final__title reveal" id="final-title" data-i18n="final.title">Your chair <em>is waiting.</em></h2>
+        <p class="final__lead reveal" data-i18n="final.lead">Most weekdays we have a free chair the same day. Saturdays fill up by Thursday.</p>
+        <div class="final__actions reveal">
+          <a class="btn btn--primary btn--lg" href="#book" data-book><span data-i18n="cta.book">Book an appointment</span><svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button type="button" class="btn btn--ghost btn--lg" data-demo-link="phone"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="final.call">Call the shop</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a class="brand brand--lg" href="#top" aria-label="ViVia Barbearia — back to top" data-i18n-attr="aria-label:brand.home">
+            <svg class="brand__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+            <span class="brand__text"><span class="brand__name">ViVia</span><span class="brand__sub" data-i18n="brand.sub">Barbearia · Lisboa</span></span>
+          </a>
+          <p data-i18n="footer.tag">The craft of the clean line, since 2015.</p>
+          <ul class="socials" role="list">
+            <li><button type="button" class="icon-btn icon-btn--line" data-demo-link="instagram" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-instagram"/></svg></button></li>
+            <li><button type="button" class="icon-btn icon-btn--line" data-demo-link="facebook" aria-label="Facebook"><svg class="ico" aria-hidden="true"><use href="#i-facebook"/></svg></button></li>
+            <li><button type="button" class="icon-btn icon-btn--line" data-demo-link="tiktok" aria-label="TikTok"><svg class="ico" aria-hidden="true"><use href="#i-tiktok"/></svg></button></li>
+          </ul>
+        </div>
+
+        <nav class="footer__col" aria-label="Footer" data-i18n-attr="aria-label:footer.nav">
+          <h3 data-i18n="footer.explore">Explore</h3>
+          <ul role="list">
+            <li><a href="#about" data-i18n="footer.about">The house</a></li>
+            <li><a href="#services" data-i18n="nav.services">Services</a></li>
+            <li><a href="#work" data-i18n="nav.work">Our work</a></li>
+            <li><a href="#barbers" data-i18n="nav.barbers">Barbers</a></li>
+            <li><a href="#book" data-book data-i18n="cta.book.short">Book now</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer__col">
+          <h3 data-i18n="visit.hours">Opening hours</h3>
+          <ul class="footer__plain" role="list" data-footer-hours></ul>
+        </div>
+
+        <div class="footer__col">
+          <h3 data-i18n="visit.contact">Contact</h3>
+          <ul class="footer__plain" role="list">
+            <li>Rua do Ofício, 27<br><span>1250-096 Lisboa</span></li>
+            <li><button type="button" class="link link--quiet" data-demo-link="phone">+351 210 000 000</button></li>
+            <li><button type="button" class="link link--quiet" data-copy="ola@barbearia.example">ola@barbearia.example</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__credit">
+        <a class="vivia" href="https://viviatechnologies.com/" target="_blank" rel="noopener" data-vivia-link="">
+          <svg class="vivia__mark" aria-hidden="true"><use href="#vivia-mark"/></svg>
+          <span class="vivia__text"><span data-i18n="footer.credit">Designed &amp; developed by</span> <strong>ViVia Technologies</strong></span>
+          <svg class="ico ico--xs" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+        </a>
+      </div>
+
+      <div class="footer__bottom">
+        <p><span data-i18n="footer.copy">© <span data-year>2026</span> ViVia Barbearia. A fictional business created for a ViVia Technologies demo.</span></p>
+        <div class="footer__links">
+          <button type="button" class="link link--quiet" data-legal-open data-i18n="footer.legal">Privacy &amp; credits</button>
+          <button type="button" class="link link--quiet motion-toggle" data-motion-toggle aria-pressed="true"><span data-i18n="footer.motion">Motion</span>: <span data-motion-state>On</span></button>
+          <a href="#top" class="link link--quiet"><span data-i18n="footer.top">Back to top</span> <svg class="ico ico--xs" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile booking bar -->
+  <div class="bookbar" data-bookbar>
+    <button type="button" class="icon-btn icon-btn--line bookbar__call" data-demo-link="phone" aria-label="Call the shop" data-i18n-attr="aria-label:final.call"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></button>
+    <a class="btn btn--primary btn--block" href="#book" data-book><span data-i18n="cta.book">Book an appointment</span><svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+
+  <!-- Lightbox -->
+  <dialog class="lightbox" data-lightbox aria-label="Image viewer" data-i18n-attr="aria-label:lb.label">
+    <div class="lightbox__inner">
+      <figure class="lightbox__fig">
+        <img alt="" data-lb-img>
+        <figcaption class="lightbox__cap"><span data-lb-title></span><span data-lb-meta></span><span class="lightbox__count" data-lb-count></span></figcaption>
+      </figure>
+      <button type="button" class="icon-btn lightbox__close" data-lb-close aria-label="Close" data-i18n-attr="aria-label:lb.close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button type="button" class="icon-btn lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Previous image" data-i18n-attr="aria-label:lb.prev"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+      <button type="button" class="icon-btn lightbox__nav lightbox__nav--next" data-lb-next aria-label="Next image" data-i18n-attr="aria-label:lb.next"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+    </div>
+  </dialog>
+
+  <!-- Privacy & credits -->
+  <dialog class="modal" data-legal aria-labelledby="legal-title">
+    <div class="modal__head">
+      <h2 id="legal-title" data-i18n="legal.title">Privacy &amp; credits</h2>
+      <button type="button" class="icon-btn" data-legal-close aria-label="Close" data-i18n-attr="aria-label:lb.close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal__body" data-i18n="legal.body">
+      <p>This is a demonstration website by ViVia Technologies. ViVia Barbearia, its team, address, phone number and reviews are fictional.</p>
+      <h3>Your data</h3>
+      <p>Nothing you type on this page is sent anywhere. The booking flow runs entirely in your browser and is cleared when you leave. We only remember your language and motion preferences, locally on your device.</p>
+      <h3>Google Maps</h3>
+      <p>The interactive map is only loaded when you select “Load interactive map”. Until then, no request is made to Google.</p>
+      <h3>Photography &amp; type</h3>
+      <p>Photographs from Unsplash, used under the Unsplash License. Typefaces: Bodoni Moda and Hanken Grotesk (SIL Open Font License), self-hosted.</p>
+    </div>
+  </dialog>
+
+  <div class="toasts" aria-live="polite" aria-atomic="true" data-toasts></div>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
