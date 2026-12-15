@@ -21,7 +21,7 @@ const first = LOOKS[0];
 const sizes = '(max-width: 1420px) 94vw, 1340px';
 ---
 
-<div class="stage-wrap" data-stage data-looks={JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.id, { label: l.label, mood: l.mood }])))}>
+<div class="stage-wrap" data-stage data-reveal="2" data-looks={JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.id, { label: l.label, mood: l.mood }])))}>
   <div class="stage" data-stage-frames data-morph-target>
     {
       LOOKS.map((look, i) => (

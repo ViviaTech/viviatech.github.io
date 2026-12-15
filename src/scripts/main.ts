@@ -142,7 +142,7 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
   });
 });
 
-// Calm, one-shot entrances for content below the fold.
+// Calm, one-shot entrances across the site.
 const reveals = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
 if (reveals.length > 0 && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
@@ -153,21 +153,23 @@ if (reveals.length > 0 && 'IntersectionObserver' in window) {
         observer.unobserve(entry.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px' },
+    { rootMargin: '0px 0px -5% 0px' },
   );
   for (const element of reveals) {
-    // Already on screen at load: show it as it is, without an entrance.
-    if (element.getBoundingClientRect().top < window.innerHeight * 0.92) element.classList.add('is-in');
-    else observer.observe(element);
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.add('is-in')));
+    } else {
+      observer.observe(element);
+    }
   }
 } else {
   reveals.forEach((element) => element.classList.add('is-in'));
 }
 
-// Scroll-triggered accents, once each: the signal along a section's top edge, highlighted words
-// in headings, and anything marked data-lit. What is already on screen at load is simply lit.
-const lit = [...document.querySelectorAll<HTMLElement>('.section + .section, .psec, .hl, [data-lit]')];
-if ('IntersectionObserver' in window) {
+// Focal headline words (.hl): sweep the section's ink across the word once as it arrives.
+const lit = [...document.querySelectorAll<HTMLElement>('.hl')];
+if (lit.length > 0 && 'IntersectionObserver' in window) {
   const lighter = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -176,16 +178,19 @@ if ('IntersectionObserver' in window) {
         lighter.unobserve(entry.target);
       }
     },
-    { rootMargin: '0px 0px -18% 0px' },
+    { rootMargin: '0px 0px -14% 0px' },
   );
   for (const element of lit) {
-    if (element.closest('#top')) window.setTimeout(() => element.classList.add('is-lit'), 450);
-    else if (element.getBoundingClientRect().top < window.innerHeight * 0.8) element.classList.add('is-lit');
-    else lighter.observe(element);
+    if (element.getBoundingClientRect().top < window.innerHeight * 0.85) {
+      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.add('is-lit')));
+    } else {
+      lighter.observe(element);
+    }
   }
 } else {
   lit.forEach((element) => element.classList.add('is-lit'));
 }
+
 document.documentElement.dataset.revealReady = '1';
 
 // The header wears the hue of the section under it (its active-link underline).
@@ -200,77 +205,6 @@ if (header && tinted.length > 1) {
     { rootMargin: '-40% 0px -55% 0px' },
   );
   tinted.forEach((section) => observer.observe(section));
-}
-
-// Statements that read themselves in ([data-read], components/project/Statement.astro): the words
-// brighten with the scroll position, from when the statement rises past 85% of the screen until
-// its end reaches the middle. Scroll back and they settle again.
-const reads = [...document.querySelectorAll<HTMLElement>('[data-read]')].map((element) => ({
-  element,
-  words: [...element.querySelectorAll<HTMLElement>('.w')],
-  shown: 0,
-}));
-if (reads.length > 0) {
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const vh = window.innerHeight;
-    for (const read of reads) {
-      const box = read.element.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, (vh * 0.85 - box.top) / (box.height + vh * 0.35)));
-      const shown = Math.round(progress * read.words.length);
-      if (shown === read.shown) continue;
-      read.words.forEach((word, i) => word.classList.toggle('is-read', i < shown));
-      read.shown = shown;
-    }
-  };
-  const schedule = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
-  update();
-}
-
-// Pointer spotlight (base.css [data-spot]): the position is written once per frame at most.
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  let spot: HTMLElement | null = null;
-  let x = 0;
-  let y = 0;
-  let queued = false;
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      spot = (event.target as Element).closest<HTMLElement>('[data-spot]');
-      if (!spot) return;
-      x = event.clientX;
-      y = event.clientY;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        if (!spot) return;
-        const box = spot.getBoundingClientRect();
-        spot.style.setProperty('--mx', `${x - box.left}px`);
-        spot.style.setProperty('--my', `${y - box.top}px`);
-      });
-    },
-    { passive: true },
-  );
-}
-
-// Reading progress, for browsers without scroll-driven animations.
-const bars = [...document.querySelectorAll<HTMLElement>('[data-progress]')];
-if (bars.length > 0 && !CSS.supports('animation-timeline: scroll()')) {
-  const update = () => {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const value = String(scrollable > 0 ? window.scrollY / scrollable : 0);
-    for (const bar of bars) bar.style.setProperty('--progress', value);
-  };
-  window.addEventListener('scroll', update, { passive: true });
-  update();
 }
 
 // Shared-element morphs between pages (Chrome, Edge, Safari): the card you click carries its image

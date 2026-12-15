@@ -8,9 +8,9 @@ import { BOOK_HREF } from '../lib/site';
   <section class="lost">
     <Circuit mode="broken" />
     <div class="container lost__inner">
-      <div data-keepout>
-        <h1>This trace doesn't <span class="gradient-text">connect.</span></h1>
-        <p class="lost__lead">Error 404 — the page you're after isn't here. It may have moved, or the link may be wrong.</p>
+      <div data-keepout data-reveal="1">
+        <h1>Page not found</h1>
+        <p class="lost__lead">Error 404. This page doesn't exist or may have moved.</p>
         <div class="lost__actions">
           <a class="btn btn--primary" href="/">Back to ViVia</a>
           <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="404">Book a Meeting</a>

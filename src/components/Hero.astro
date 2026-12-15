@@ -7,7 +7,7 @@ import Logo from './Logo.astro';
 interface Props {
   /**
    * `sales`: the Portuguese homepage's short intro (src/pages/pt/index.astro), which hands over to the
-   * websites and videos right below. Same mark, circuit and logo flight; less copy, less height.
+   * websites and online presence sections right below. Same mark, circuit and logo flight; tighter height.
    */
   variant?: 'home' | 'sales';
 }
@@ -24,40 +24,28 @@ const L = (href: string) => localize(href, locale);
 
   <div class="container hero__grid">
     <div class="hero__copy" data-keepout>
-      <h1>
-        <span class="hero__welcome">{t({ en: 'Welcome to ViVia Technologies', pt: 'Bem-vindo à ViVia Technologies' })}</span>
-        <span class="hero__slogan">
-          {
-            locale === 'pt' ? (
-              <>
-                Tornar a tecnologia <span class="gradient-text">acessível</span> a todos.
-              </>
-            ) : (
-              <>
-                Making technology <span class="gradient-text">affordable</span> for everyone.
-              </>
-            )
-          }
-        </span>
+      <h1 class="hero__slogan">
+        {
+          locale === 'pt' ? (
+            <>
+              Tornar a tecnologia <span class="gradient-text">acessível</span> a todos.
+            </>
+          ) : (
+            <>
+              Making technology <span class="gradient-text">affordable</span> for everyone.
+            </>
+          )
+        }
       </h1>
 
       <p class="hero__lead">
         {
-          sales ? (
-            <>Criamos sites e vídeos para redes sociais que põem o seu negócio à vista e trazem clientes.</>
-          ) : locale === 'pt' ? (
-            <>
-              Software à medida, prototipagem de hardware e presença online de alto rigor{' '}
-              <span class="hero__sep" aria-hidden="true">|</span>{' '}
-              <span class="hero__origin">De Lisboa, com engenharia real.</span>
-            </>
-          ) : (
-            <>
-              Custom software, hardware prototyping, and high-craft online presence{' '}
-              <span class="hero__sep" aria-hidden="true">|</span>{' '}
-              <span class="hero__origin">From Lisbon, with real engineering.</span>
-            </>
-          )
+          sales
+            ? 'Criamos sites e vídeos curtos para negócios em Portugal que querem trazer mais clientes.'
+            : t({
+                en: 'Software, hardware prototyping, and websites for local businesses, built in Lisbon.',
+                pt: 'Software, prototipagem de hardware e sites para negócios locais, feitos em Lisboa.',
+              })
         }
       </p>
 
@@ -65,7 +53,7 @@ const L = (href: string) => localize(href, locale);
         sales ? (
           <div class="hero__actions">
             <a class="btn btn--primary" href="#sites">
-              Ver o nosso trabalho <span class="btn__arrow btn__arrow--down" aria-hidden="true">↓</span>
+              Ver os nossos sites <span class="btn__arrow btn__arrow--down" aria-hidden="true">↓</span>
             </a>
             <a class="btn btn--ghost" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
               Marcar reunião
@@ -76,7 +64,7 @@ const L = (href: string) => localize(href, locale);
             <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="hero">
               {t({ en: 'Book a Meeting', pt: 'Marcar reunião' })} <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
-            <a class="btn btn--ghost" href="#work">{t({ en: 'See What We Build', pt: 'Ver o que criamos' })}</a>
+            <a class="btn btn--ghost" href="#work">{t({ en: 'See our work', pt: 'Ver o nosso trabalho' })}</a>
           </div>
         )
       }
@@ -94,13 +82,9 @@ const L = (href: string) => localize(href, locale);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: clamp(620px, 92svh, 880px);
+    min-height: clamp(600px, 90svh, 860px);
     padding-block: calc(var(--header) + 2rem) clamp(2.5rem, 5vh, 4rem);
     overflow: clip;
-    background:
-      radial-gradient(52% 68% at 74% 44%, rgb(36 86 210 / 0.13), transparent 70%),
-      radial-gradient(48% 58% at 22% 16%, rgb(92 70 210 / 0.08), transparent 72%),
-      radial-gradient(75% 50% at 50% 0%, rgb(0 210 220 / 0.045), transparent 68%);
   }
 
   /* Keeps the copy readable over the recessed board; static, so it costs nothing per frame. */
@@ -140,52 +124,20 @@ const L = (href: string) => localize(href, locale);
 
   .hero__copy {
     position: relative;
-    max-width: 50rem;
-  }
-
-  h1 {
-    display: grid;
-    gap: var(--s-5);
-  }
-
-  .hero__welcome {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-3);
-    color: var(--text-2);
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .hero__welcome::before {
-    content: '';
-    width: 1.75rem;
-    height: 1px;
-    background: var(--text-3);
+    max-width: 48rem;
   }
 
   .hero__slogan {
     font-size: var(--fs-display);
     letter-spacing: -0.045em;
-    line-height: 1;
+    line-height: 1.02;
   }
 
   .hero__lead {
-    max-width: 38rem;
+    max-width: 36rem;
     margin-top: var(--s-5);
     color: var(--text-2);
     font-size: var(--fs-lead);
-  }
-
-  .hero__sep {
-    margin-inline: 0.35em;
-    color: var(--text-3);
-  }
-
-  .hero__origin {
-    color: var(--text);
-    font-weight: 500;
   }
 
   .hero__actions {
@@ -209,7 +161,7 @@ const L = (href: string) => localize(href, locale);
     position: absolute;
     inset: -8%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(42 140 255 / 0.3), rgb(138 108 240 / 0.14) 55%, transparent);
+    background: radial-gradient(closest-side, rgb(42 140 255 / 0.24), rgb(138 108 240 / 0.1) 55%, transparent);
     opacity: calc(0.5 + var(--charge) * 0.5);
   }
 
@@ -250,7 +202,7 @@ const L = (href: string) => localize(href, locale);
 
   /* The short intro: the websites start right below the fold. */
   .hero--sales {
-    min-height: clamp(520px, 74svh, 720px);
+    min-height: clamp(500px, 72svh, 700px);
   }
 
   .hero--sales .hero__slogan {
@@ -274,7 +226,7 @@ const L = (href: string) => localize(href, locale);
   @media (max-width: 900px) {
     .hero {
       justify-content: flex-end;
-      min-height: clamp(560px, 84svh, 760px);
+      min-height: clamp(540px, 82svh, 740px);
       padding-block: calc(var(--header) + clamp(5.5rem, 15vh, 8.5rem)) clamp(2.5rem, 6vh, 4rem);
     }
 
@@ -294,9 +246,8 @@ const L = (href: string) => localize(href, locale);
       z-index: 3;
     }
 
-    /* Phones keep the full hero: the copy sits under the mark, not over it. */
     .hero--sales {
-      min-height: clamp(560px, 84svh, 760px);
+      min-height: clamp(540px, 82svh, 740px);
     }
 
     .mark {

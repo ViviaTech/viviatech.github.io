@@ -31,7 +31,7 @@ const project: Project = {
   name: 'Atom Desktop',
   kind: 'Desktop shell built on KDE Plasma',
   shortKind: 'KDE Plasma desktop shell',
-  tagline: 'Every surface redrawn. KDE underneath.',
+  tagline: 'Custom shell and wallpaper-driven theming for KDE Plasma.',
   question: 'A desktop shaped by your wallpaper.',
   highlight: 'your wallpaper.',
   summary: 'A new bar, launcher, notifications and settings on KDE Plasma, themed per screen from your wallpaper.',
@@ -126,7 +126,7 @@ const project: Project = {
     },
     {
       title: 'Floating glass Finder',
-      text: 'Replaces KRunner with a frosted search plate directly over open windows — launch apps, settings, and calculations without leaving context.',
+      text: 'Replaces KRunner with a frosted search plate directly over open windows to launch apps, settings, and calculations.',
       images: [
         {
           image: finderShot,
@@ -181,7 +181,7 @@ const project: Project = {
     },
     {
       title: 'Optional modules: Claude, Gemini & Voice',
-      text: 'Enable Claude + Clawd, Gemini, local Voice Agent (Kokoro & Supertonic voices), and Update Check independently — or drop in your own.',
+      text: 'Enable Claude + Clawd, Gemini, local Voice Agent (Kokoro & Supertonic voices), and Update Check independently, or add your own.',
       images: [
         {
           image: themeModulesShot,
@@ -388,7 +388,7 @@ const project: Project = {
     'Display layout logic verified by automated tests across 20+ simulated monitor rigs.',
   ],
   limitations: [
-    'Each release targets a specific Plasma range — the installer checks compatibility before touching files.',
+    'Each release targets a specific Plasma range, and the installer checks compatibility before touching files.',
     'Wayland only (no X11 support).',
     'Keyboard lighting requires an ASUS laptop (`asusd`) or Razer keyboard.',
     'Non-Arch distros are untested: the installer prints packages to install manually.',
@@ -396,7 +396,7 @@ const project: Project = {
   troubleshooting: [
     {
       q: 'Something looks off after install or update',
-      a: 'Run `rice.py doctor` (shown beside this list) or check Health inside Atom Manager — it reports what to fix first.',
+      a: 'Run `rice.py doctor` (shown beside this list) or open Health inside Atom Manager to see what to fix first.',
     },
     {
       q: 'Desktop didn’t return after an update',
@@ -430,8 +430,8 @@ const project: Project = {
     { label: 'View open issues', text: 'See what is known and in progress.', href: `${REPO}/issues`, track: 'outbound_github' },
   ],
   cta: {
-    title: 'Make your desktop yours.',
-    text: 'Install in a minute, or talk to the ViVia team.',
+    title: 'Install Atom Desktop',
+    text: 'Get started in a minute on KDE Plasma 6.8, or reach out to the ViVia team.',
   },
   schema: {
     applicationCategory: 'DesktopEnhancementApplication',

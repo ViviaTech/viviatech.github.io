@@ -1,5 +1,5 @@
 ---
-/** Features as a numbered hairline list (no boxes, no badge on every row). */
+/** Features as an interactive hairline-divided list with subtle accent hover states. */
 import type { Feature } from '../../lib/projects';
 
 interface Props {
@@ -11,19 +11,16 @@ interface Props {
 const { features, columns = 2 } = Astro.props;
 ---
 
-<ol class:list={['flist', `flist--${columns}`]}>
+<ul class:list={['flist', `flist--${columns}`]}>
   {
     features.map((f, i) => (
       <li data-reveal={String((i % 2) + 1)}>
-        <span class="flist__n">{String(i + 1).padStart(2, '0')}</span>
-        <div>
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
+        <h3>{f.title}</h3>
+        <p>{f.text}</p>
       </li>
     ))
   }
-</ol>
+</ul>
 
 <style>
   .flist {
@@ -37,27 +34,46 @@ const { features, columns = 2 } = Astro.props;
   }
 
   .flist li {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding-block: var(--s-6);
+    position: relative;
+    padding: var(--s-5) var(--s-4);
     border-bottom: 1px solid var(--line);
+    transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease;
   }
 
-  .flist__n {
-    padding-top: 0.3rem;
-    color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1 var(--mono);
-    font-variant-numeric: tabular-nums;
+  .flist li::before {
+    content: '';
+    position: absolute;
+    top: var(--s-6);
+    left: 0;
+    width: 2px;
+    height: 1.15rem;
+    border-radius: 2px;
+    background: color-mix(in oklch, var(--tint-ink) 55%, transparent);
+    transition: height var(--dur-2) var(--ease), background-color var(--dur-2) ease;
+  }
+
+  .flist li:hover {
+    border-bottom-color: color-mix(in oklch, var(--tint) 36%, var(--line));
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .flist li:hover::before {
+    height: calc(100% - var(--s-10));
+    background: var(--tint-ink);
   }
 
   .flist h3 {
     font-size: var(--fs-h4);
+    transition: color var(--dur-1);
+  }
+
+  .flist li:hover h3 {
+    color: #fff;
   }
 
   .flist p {
     margin-top: var(--s-2);
-    color: var(--text-3);
+    color: var(--text-2);
     font-size: 0.9375rem;
   }
 

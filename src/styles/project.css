@@ -47,40 +47,17 @@ html[data-atom-scene] {
   --tint-alt: var(--atom-2);
 }
 
-/* Reading progress and active nav indicator carry the full tri-accent spectrum. */
-html[data-atom-scene] .header__progress {
-  background: linear-gradient(90deg, var(--atom-1), var(--atom-2) 50%, var(--atom-3));
-}
-
+/* Active nav indicator carries the page's accent. */
 html[data-atom-scene] .nav__ink {
-  background: linear-gradient(90deg, var(--atom-1), var(--atom-3));
-  box-shadow: 0 0 10px color-mix(in oklch, var(--atom-1) 55%, var(--atom-3));
+  background: var(--atom-1);
 }
 
-/* Section top signals, heading highlights and repeating items all weave the 3 extracted accents. */
-.product--atom .psec::before {
-  background: linear-gradient(90deg, var(--tint), color-mix(in oklch, var(--tint-alt, var(--atom-3)) 58%, transparent) 55%, transparent);
-  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--tint) 75%, transparent));
-}
-
-.product--atom .psec h2 .hl {
-  --hl-fill: linear-gradient(100deg, var(--tint-ink), var(--tint-alt, var(--atom-3)));
-}
-
-.product--atom .cta h2 .hl {
-  --hl-fill: var(--atom-grad);
-}
-
-.product--atom .tile:nth-child(3n + 1) { --accent: var(--atom-1); --tint: var(--atom-1); --tint-ink: var(--atom-1); }
-.product--atom .tile:nth-child(3n + 2) { --accent: var(--atom-3); --tint: var(--atom-3); --tint-ink: var(--atom-3); }
-.product--atom .tile:nth-child(3n + 3) { --accent: var(--atom-2); --tint: var(--atom-2); --tint-ink: var(--atom-2); }
-
-.product--atom .flist li:nth-child(3n + 1) { --tint-ink: var(--atom-1); }
-.product--atom .flist li:nth-child(3n + 2) { --tint-ink: var(--atom-2); }
-.product--atom .flist li:nth-child(3n + 3) { --tint-ink: var(--atom-3); }
+.product--atom .flist li:nth-child(3n + 1) { --tint: var(--atom-1); --tint-ink: var(--atom-1); }
+.product--atom .flist li:nth-child(3n + 2) { --tint: var(--atom-2); --tint-ink: var(--atom-2); }
+.product--atom .flist li:nth-child(3n + 3) { --tint: var(--atom-3); --tint-ink: var(--atom-3); }
 
 .product--atom .rel__history {
-  border-left-color: color-mix(in oklch, var(--atom-2) 28%, var(--line-2));
+  border-left-color: color-mix(in oklch, var(--atom-2) 32%, var(--line-2));
 }
 
 .product--atom .rel__history > li:nth-child(3n + 1)::before { border-color: var(--atom-1); }
@@ -95,16 +72,13 @@ html[data-atom-scene] .nav__ink {
 .product--atom .install__steps li:nth-child(3n + 2) { --tint-ink: var(--atom-2); }
 .product--atom .install__steps li:nth-child(3n + 3) { --tint-ink: var(--atom-3); }
 
-.product--atom .routes li:nth-child(3n + 1) { --tint: var(--atom-1); --tint-ink: var(--atom-1); }
-.product--atom .routes li:nth-child(3n + 2) { --tint: var(--atom-2); --tint-ink: var(--atom-2); }
-.product--atom .routes li:nth-child(3n + 3) { --tint: var(--atom-3); --tint-ink: var(--atom-3); }
-
 .product--atom .cmd {
-  border-color: color-mix(in oklch, var(--tint) 20%, var(--line));
+  border-color: color-mix(in oklch, var(--tint) 22%, var(--line));
 }
 
-.product--atom .badge--ok::before {
-  background: var(--atom-1);
+.product--atom .cmd:focus-within,
+.product--atom .cmd:hover {
+  border-color: color-mix(in oklch, var(--tint) 48%, var(--line-2));
 }
 
 .product--git-visualizer,
@@ -148,29 +122,6 @@ html:has(.product--git-visualizer) {
   font-size: var(--fs-lead);
 }
 
-/* A statement: the claim in full white, its continuation stepping back. */
-.statement {
-  max-width: 62rem;
-  font-size: clamp(1.375rem, 1.05rem + 1.9vw, 2.625rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  text-wrap: pretty;
-  color: var(--text);
-}
-
-.statement span {
-  color: var(--text-3);
-}
-
-.statement .w {
-  transition: color 350ms ease;
-}
-
-.statement .w.is-read {
-  color: var(--text);
-}
-
 /* Sticky heading on the left, content on the right. */
 .split {
   display: grid;
@@ -190,10 +141,10 @@ html:has(.product--git-visualizer) {
 
 .subhead {
   margin: clamp(3.5rem, 7vw, 5rem) 0 var(--s-4);
-  color: color-mix(in oklch, var(--tint-ink) 55%, var(--text-2));
-  font: 500 var(--fs-label) / 1.4 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .ledger-wide {

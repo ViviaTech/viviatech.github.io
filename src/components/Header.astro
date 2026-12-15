@@ -103,7 +103,6 @@ const isCurrent = (label: string, href: string) =>
       <span></span>
     </button>
   </div>
-  {project && <div class="header__progress" data-progress aria-hidden="true"></div>}
 </header>
 
 {
@@ -171,8 +170,11 @@ const isCurrent = (label: string, href: string) =>
     <section class="menu__group">
       {project && <p class="menu__label">ViVia</p>}
       <nav aria-label="Menu" class="menu__site">
-        {NAV.map(({ label, pt, href }, i) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{t({ en: label, pt })}</a>)}
-        <a href={langHref} hreflang={other} lang={other} data-lang-switch={other}><span>{other.toUpperCase()}</span>{LANG_NAMES[other]}</a>
+        {NAV.map(({ label, pt, href }) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}>{t({ en: label, pt })}</a>)}
+        <a class="menu__lang" href={langHref} hreflang={other} lang={other} data-lang-switch={other}>
+          {LANG_NAMES[other]}
+          <span>{other.toUpperCase()}</span>
+        </a>
       </nav>
       <button class="menu__motion" type="button" data-motion-toggle hidden aria-pressed="false">
         <span class="menu__motion-ico" aria-hidden="true">
@@ -324,9 +326,8 @@ const isCurrent = (label: string, href: string) =>
   .switcher__label {
     padding: var(--s-1) var(--s-3) var(--s-2);
     color: var(--text-3);
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--fs-label);
+    font-weight: 500;
   }
 
   .switcher__list {
@@ -442,8 +443,7 @@ const isCurrent = (label: string, href: string) =>
     left: 0;
     width: 100px;
     height: 1px;
-    background: var(--tint);
-    box-shadow: 0 0 8px color-mix(in oklch, var(--tint) 70%, transparent);
+    background: var(--text-2);
     opacity: 0;
     transform: translateX(var(--ink-x, 0px)) scaleX(var(--ink-w, 0));
     transform-origin: left;
@@ -455,7 +455,7 @@ const isCurrent = (label: string, href: string) =>
   }
 
   .nav:global([data-ink='glide']) .nav__ink {
-    transition: transform 520ms var(--ease), opacity 300ms ease, background-color 600ms ease, box-shadow 600ms ease;
+    transition: transform 520ms var(--ease), opacity 300ms ease;
   }
 
   :global(html:not(.js)) .nav a[aria-current]::after {
@@ -463,7 +463,7 @@ const isCurrent = (label: string, href: string) =>
     position: absolute;
     inset: auto 0.75rem 0.25rem;
     height: 1px;
-    background: var(--tint);
+    background: var(--text-2);
   }
 
   .nav__rule {
@@ -494,51 +494,17 @@ const isCurrent = (label: string, href: string) =>
     transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s;
   }
 
-  /* Reading progress along the header's lower edge, in the page's accent. */
-  .header__progress {
-    --progress: 0;
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 1px;
-    background: var(--accent, var(--text-2));
-    transform: scaleX(var(--progress));
-    transform-origin: left;
-    opacity: 0;
-    transition: opacity var(--dur-2);
-  }
-
-  .header[data-mode='section'] .header__progress {
-    opacity: 0.85;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .header__progress {
-      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
-      animation-name: header-progress;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-    }
-  }
-
-  @keyframes header-progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-
   /* On the homepage before scrolling, let the hero's primary CTA lead; once stuck, step up to solid ink. */
   .header--home:not(:global(.is-stuck)) .header__cta {
     border-color: var(--line-2);
-    background: rgb(255 255 255 / 0.035);
+    background: transparent;
     color: var(--text);
     font-weight: 500;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
   .header--home:not(:global(.is-stuck)) .header__cta:hover {
-    border-color: color-mix(in oklch, var(--tint) 45%, var(--line-3));
-    background: rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.06);
   }
 
   /* The other language, one quiet link beside Book a Meeting. */
@@ -642,9 +608,8 @@ const isCurrent = (label: string, href: string) =>
   .menu__label {
     margin-bottom: var(--s-2);
     color: var(--text-3);
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--fs-label);
+    font-weight: 500;
   }
 
   .menu__sections {
@@ -674,6 +639,7 @@ const isCurrent = (label: string, href: string) =>
   .menu__site a {
     display: flex;
     align-items: baseline;
+    justify-content: space-between;
     gap: var(--s-4);
     padding: var(--s-4) 0;
     border-bottom: 1px solid var(--line);
@@ -682,7 +648,7 @@ const isCurrent = (label: string, href: string) =>
     letter-spacing: -0.02em;
   }
 
-  .menu__site a span {
+  .menu__lang span {
     color: var(--text-3);
     font: 400 var(--fs-label) / 1 var(--mono);
   }

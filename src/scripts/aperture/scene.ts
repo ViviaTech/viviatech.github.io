@@ -674,12 +674,10 @@ function poseFor(name: string, layout: Layout, index = 0): { p: Pose; pin: numbe
     }
     // ---- The Portuguese commercial homepage (flight 'sales', index.ts) ----
     case 'sites': {
-      // The websites: the ring tips back into a wide orbit around the window in the middle of the
-      // carousel (the row's centre; the window sits above the slide's caption), its near rim passing
-      // under the window and its far rim above it; the V rests in the ring, behind the window.
+      // Wide lying-down orbit framing the whole carousel from well outside the active site card.
       const g = rects.sites ?? [W * 0.1, H * 0.2, W * 0.9, H * 0.85];
-      const r = Math.min((g[2] - g[0]) * 0.5, W * 0.6);
-      const cy = g[1] + (g[3] - g[1]) * 0.42;
+      const r = Math.min(Math.max((g[2] - g[0]) * 0.78, W * 0.48), W * 0.56);
+      const cy = g[1] + (g[3] - g[1]) * 0.38;
       return { p: pose({ cx: (g[0] + g[2]) / 2, cy, r, tilt: -66, yaw: 0, spin: -64, zsep: 0.4, exposure: 0.88, vBack: 8 }), pin: 1 };
     }
     case 'reels': {

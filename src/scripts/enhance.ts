@@ -51,42 +51,6 @@ if (!HTMLScriptElement.supports?.('speculationrules')) {
   document.addEventListener('focusin', intent);
 }
 
-// Cards that lean a little toward the pointer (base.css [data-tilt]); fine pointers only.
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  let card: HTMLElement | null = null;
-  let queued = false;
-  let px = 0;
-  let py = 0;
-  const reset = (el: HTMLElement) => {
-    el.style.setProperty('--rx', '0deg');
-    el.style.setProperty('--ry', '0deg');
-  };
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      const next = (event.target as Element).closest<HTMLElement>('[data-tilt]');
-      if (card && card !== next) reset(card);
-      card = next;
-      if (!card) return;
-      px = event.clientX;
-      py = event.clientY;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        if (!card) return;
-        const box = card.getBoundingClientRect();
-        const x = (px - box.left) / box.width - 0.5;
-        const y = (py - box.top) / box.height - 0.5;
-        card.style.setProperty('--rx', `${(-y * 2.4).toFixed(2)}deg`);
-        card.style.setProperty('--ry', `${(x * 2.4).toFixed(2)}deg`);
-      });
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerleave', () => card && reset(card));
-}
-
 // Copy buttons, announced to screen readers, with a brief colour confirmation.
 const copyButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-from]')];
 if (copyButtons.length > 0) {

@@ -7,9 +7,9 @@ export const SITE = {
   url: 'https://viviatechnologies.com',
   slogan: 'Making Technology Affordable for Everyone.',
   description:
-    'ViVia Technologies is a technology company in Lisbon. From reinventing motion capture to developing accessible technological solutions, we turn ambitious ideas into practical innovations.',
+    'ViVia Technologies is a Lisbon studio building custom software, hardware prototypes, and websites for local businesses.',
   /** Footer and RSS: one line about the company. */
-  summary: 'A technology company in Lisbon turning ambitious ideas into practical, affordable technology.',
+  summary: 'Software, hardware prototyping, and web development in Lisbon.',
   email: 'general@viviatechnologies.com',
   infoEmail: 'info@viviatechnologies.com',
   phone: '+351 928 214 629',
@@ -25,8 +25,8 @@ export const SITE = {
 const SITE_PT = {
   slogan: 'Tornar a tecnologia acessível a todos.',
   description:
-    'A ViVia Technologies é uma empresa de tecnologia em Lisboa. Da reinvenção da captura de movimento ao desenvolvimento de soluções tecnológicas acessíveis, transformamos ideias ambiciosas em inovações práticas.',
-  summary: 'Uma empresa de tecnologia em Lisboa que transforma ideias ambiciosas em tecnologia prática e acessível.',
+    'A ViVia Technologies é um estúdio em Lisboa que cria software à medida, protótipos de hardware e sites para negócios locais.',
+  summary: 'Software, prototipagem de hardware e desenvolvimento web em Lisboa.',
   email: 'geral@viviatechnologies.com',
   location: 'Lisboa, Portugal',
 } as const;

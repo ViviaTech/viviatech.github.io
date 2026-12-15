@@ -27,6 +27,13 @@ const CHANNELS = [
   ['beta', 'Beta', oneLine.replace('| sh', '| ATOM_CHANNEL=beta sh'), chVer('beta')],
   ['alpha', 'Alpha', oneLine.replace('| sh', '| ATOM_CHANNEL=alpha sh'), chVer('alpha')],
 ] as const;
+
+const actionIcons = [
+  'M12 9v4m0 4h.01M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z',
+  'M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zM9 21h6',
+  'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',
+  'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2zM9 12h6M9 16h4',
+];
 ---
 
 <ProjectPage
@@ -56,7 +63,7 @@ const CHANNELS = [
     <div class="container">
       <Intro project={project}>
         <a class="btn btn--primary" href="#install">
-          {t({ en: 'Get Started', pt: 'Começar' })} <span class="btn__arrow" aria-hidden="true">→</span>
+          {t({ en: 'Install', pt: 'Instalar' })} <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
         <a class="btn btn--ghost" href="#lab">{t({ en: 'Try your wallpaper', pt: 'Testar o seu papel de parede' })}</a>
       </Intro>
@@ -69,16 +76,16 @@ const CHANNELS = [
 
   <section class="psec" id="lab" data-atom-accent="3" aria-labelledby="lab-title">
     <div class="container">
-      <div class="psec__head">
+      <div class="psec__head" data-reveal="1">
         <h2 id="lab-title">
           {
             locale === 'pt' ? (
               <>
-                Três cores, cinco estilos, <span class="hl">sete materiais.</span>
+                Paleta e <span class="hl">materiais</span>
               </>
             ) : (
               <>
-                Three accents, five moods, <span class="hl">seven materials.</span>
+                Palette and <span class="hl">materials</span>
               </>
             )
           }
@@ -86,8 +93,8 @@ const CHANNELS = [
         <p>
           {
             t({
-              en: 'Each screen’s wallpaper drives the shell, apps, and lighting. Pick one or drop your own to test Atom’s OKLab engine live.',
-              pt: 'Cada ecrã adapta a shell, as aplicações e as luzes ao seu papel de parede. Escolha um ou largue a sua imagem para testar o motor OKLab.',
+              en: 'Each screen’s wallpaper drives the shell, apps, and lighting. Pick a wallpaper or drop your own image to test Atom’s OKLab engine live.',
+              pt: 'O papel de parede de cada ecrã define as cores da shell, das aplicações e das luzes. Escolha uma imagem ou largue a sua para testar o motor OKLab.',
             })
           }
         </p>
@@ -99,16 +106,16 @@ const CHANNELS = [
 
   <section class="psec" id="inside" data-atom-accent="2" aria-labelledby="inside-title">
     <div class="container">
-      <div class="psec__head">
+      <div class="psec__head" data-reveal="1">
         <h2 id="inside-title">
           {
             locale === 'pt' ? (
               <>
-                Cada superfície acompanha o <span class="hl">papel de parede.</span>
+                Por dentro do <span class="hl">Atom Desktop</span>
               </>
             ) : (
               <>
-                Every surface follows the <span class="hl">wallpaper.</span>
+                Inside <span class="hl">Atom Desktop</span>
               </>
             )
           }
@@ -117,13 +124,13 @@ const CHANNELS = [
           {
             t({
               en: `Unretouched ${project.version} captures. Click any tile to expand.`,
-              pt: `Capturas reais da ${project.version}. Clique para ampliar.`,
+              pt: `Capturas reais da ${project.version}. Clique em qualquer imagem para ampliar.`,
             })
           }
         </p>
       </div>
       <Spotlights spotlights={project.spotlights} />
-      <p class="subhead">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
+      <p class="subhead" data-reveal="1">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
       <FeatureList features={listed} />
     </div>
   </section>
@@ -132,16 +139,16 @@ const CHANNELS = [
     <div class="container">
       <div class="install-layout">
         <div class="install-aside">
-          <div class="psec__head">
+          <div class="psec__head" data-reveal="1">
             <h2 id="install-title">
               {
                 locale === 'pt' ? (
                   <>
-                    Vamos <span class="hl">começar.</span>
+                    Como <span class="hl">instalar</span>
                   </>
                 ) : (
                   <>
-                    Get <span class="hl">started.</span>
+                    Get <span class="hl">started</span>
                   </>
                 )
               }
@@ -149,14 +156,14 @@ const CHANNELS = [
             <p>
               {
                 t({
-                  en: 'One command, or clone and inspect first.',
-                  pt: 'Numa só linha, ou clone e inspecione primeiro.',
+                  en: 'Run the installer in one command, or clone and inspect first.',
+                  pt: 'Execute o instalador numa linha, ou clone e inspecione primeiro.',
                 })
               }
             </p>
           </div>
 
-          <div class="arch-card channel-card" data-channel-card>
+          <div class="arch-card channel-card" data-channel-card data-reveal="2">
             <div class="arch-card__head">
               <span class="arch-label">{t({ en: 'Release channel', pt: 'Canal de versões' })}</span>
               <span class="arch-tag" data-channel-ver>v{project.version}</span>
@@ -180,43 +187,30 @@ const CHANNELS = [
               <code id="channel-command" tabindex="0" data-channel-out>{oneLine}</code>
               <button class="copy" type="button" data-copy-from="channel-command" data-track="install_copy" data-track-where="install-channel">{t({ en: 'Copy', pt: 'Copiar' })}</button>
             </div>
-          </div>
-
-          <div class="arch-card rollback-card">
-            <div class="arch-card__head">
-              <span class="arch-label">{t({ en: 'Safe update path', pt: 'Atualização segura' })}</span>
-              <span class="arch-tag">{t({ en: 'Auto-rollback', pt: 'Reversão auto' })}</span>
-            </div>
-            <svg class="rollback-svg" viewBox="0 0 360 92" fill="none" aria-hidden="true">
-              <path class="rb-line" d="M 38 30 H 322"></path>
-              <path class="rb-return" d="M 322 30 C 322 68, 255 72, 180 72 C 105 72, 38 68, 38 40" stroke-dasharray="3 4"></path>
-              <path class="rb-arrow" d="M 34 45 L 38 38 L 42 45"></path>
-              <circle class="rb-node rb-node--1" cx="38" cy="30" r="6"></circle>
-              <circle class="rb-node rb-node--2" cx="180" cy="30" r="6"></circle>
-              <circle class="rb-node rb-node--3" cx="322" cy="30" r="6"></circle>
-            </svg>
-            <ol class="rollback-steps">
-              <li><span>01</span>{t({ en: 'Backup branch saved', pt: 'Branch de cópia guardada' })}</li>
-              <li><span>02</span>{t({ en: 'Build & restart shell', pt: 'Compilar e reiniciar shell' })}</li>
-              <li><span>03</span>{t({ en: 'Verify or roll back', pt: 'Verificar ou reverter' })}</li>
-            </ol>
+            <p class="rollback-note">
+              {
+                t({
+                  en: 'Updates save a backup branch before rebuilding and roll back automatically if the shell fails to restart.',
+                  pt: 'As atualizações guardam uma branch de cópia antes de compilar e revertem automaticamente se a shell falhar.',
+                })
+              }
+            </p>
           </div>
         </div>
 
-        <div class="arch-card install-main">
+        <div class="arch-card install-main" data-reveal="2">
           <InstallGuide methods={project.install} />
         </div>
       </div>
 
       <div class="trouble-layout">
-        <div class="trouble-aside">
-          <p class="arch-label">{t({ en: 'Diagnostics', pt: 'Diagnóstico' })}</p>
+        <div class="trouble-aside" data-reveal="1">
           <h3>{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
           <p class="trouble-aside__lead">
             {
               t({
-                en: 'Start with the health check — it flags what to fix first.',
-                pt: 'Comece pelo diagnóstico — indica logo o que corrigir.',
+                en: 'Start with the health check to see what needs fixing first.',
+                pt: 'Comece pelo diagnóstico para ver logo o que precisa de correção.',
               })
             }
           </p>
@@ -226,7 +220,7 @@ const CHANNELS = [
           </div>
         </div>
 
-        <div class="arch-card trouble-panel">
+        <div class="arch-card trouble-panel" data-reveal="2">
           {
             project.troubleshooting.map((item) => (
               <details>
@@ -249,16 +243,16 @@ const CHANNELS = [
 
   <section class="psec" id="requirements" data-atom-accent="2" aria-labelledby="requirements-title">
     <div class="container">
-      <div class="psec__head">
+      <div class="psec__head" data-reveal="1">
         <h2 id="requirements-title">
           {
             locale === 'pt' ? (
               <>
-                O que <span class="hl">precisa.</span>
+                O que <span class="hl">precisa</span>
               </>
             ) : (
               <>
-                What it <span class="hl">needs.</span>
+                What it <span class="hl">needs</span>
               </>
             )
           }
@@ -266,8 +260,8 @@ const CHANNELS = [
         <p>
           {
             t({
-              en: 'Built for KDE Plasma 6.8 on Wayland, with the following requirements:',
-              pt: 'Feito para KDE Plasma 6.8 em Wayland, com os seguintes requisitos:',
+              en: 'Built for KDE Plasma 6.8 on Wayland.',
+              pt: 'Feito para KDE Plasma 6.8 em Wayland.',
             })
           }
         </p>
@@ -275,25 +269,11 @@ const CHANNELS = [
 
       <div class="spec-grid">
         {
-          project.requirements.map((group, i) => (
-            <article class="arch-card spec-card" data-spot>
+          project.requirements.map((group, idx) => (
+            <article class="arch-card spec-card" data-reveal={String((idx % 4) + 1)}>
               <div class="spec-card__head">
-                <span class="spec-card__num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{group.label}</h3>
-                <span class="spec-card__icon" aria-hidden="true">
-                  {i === 0 && (
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="15" height="10" rx="2" /><path d="M7 16.5h6M10 13.5v3" /></svg>
-                  )}
-                  {i === 1 && (
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2.5L17 6.2v7.6L10 17.5 3 13.8V6.2L10 2.5z" /><path d="M3 6.2L10 10l7-3.8M10 10v7.5" /></svg>
-                  )}
-                  {i === 2 && (
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="10" height="10" rx="1.5" /><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3" /></svg>
-                  )}
-                  {i >= 3 && (
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h12M4 10h12M4 14h12" /><circle cx="7.5" cy="6" r="1.5" fill="var(--surface)" /><circle cx="13" cy="10" r="1.5" fill="var(--surface)" /><circle cx="9" cy="14" r="1.5" fill="var(--surface)" /></svg>
-                  )}
-                </span>
+                <span class="spec-card__dot" aria-hidden="true"></span>
               </div>
               <ul class="spec-card__list">
                 {group.items.map((item) => (
@@ -306,44 +286,19 @@ const CHANNELS = [
       </div>
 
       <div class="verify-grid">
-        <div class="arch-card verify-card" data-spot>
+        <div class="arch-card verify-card verify-card--ok" data-reveal="1">
           <div class="verify-card__head">
             <h3><span class="badge badge--ok">{t({ en: 'Tested', pt: 'Testado' })}</span></h3>
             <span class="arch-tag">CachyOS · Plasma 6.8 · Wayland</span>
-          </div>
-          <!-- Hardware topology schematic illustrating the daily tested 3-screen EDID rig -->
-          <div class="edid-rig" aria-hidden="true">
-            <svg viewBox="0 0 420 96" fill="none">
-              <path class="rig-link" d="M 122 50 H 158 M 262 50 H 298" stroke-dasharray="3 3"></path>
-              <rect class="rig-screen rig-screen--ext" x="18" y="16" width="104" height="62" rx="6"></rect>
-              <line class="rig-stand" x1="56" y1="84" x2="84" y2="84"></line>
-              <rect class="rig-screen rig-screen--main" x="158" y="24" width="104" height="54" rx="5"></rect>
-              <path class="rig-base" d="M 148 82 H 272"></path>
-              <rect class="rig-screen rig-screen--ext2" x="298" y="16" width="104" height="62" rx="6"></rect>
-              <line class="rig-stand" x1="336" y1="84" x2="364" y2="84"></line>
-              <circle class="rig-dot rig-dot--1" cx="70" cy="47" r="3"></circle>
-              <circle class="rig-dot rig-dot--2" cx="210" cy="51" r="3"></circle>
-              <circle class="rig-dot rig-dot--3" cx="350" cy="47" r="3"></circle>
-              <text class="rig-lbl" x="70" y="34" text-anchor="middle">DP-1 · EDID</text>
-              <text class="rig-lbl" x="210" y="40" text-anchor="middle">eDP-1 · Laptop</text>
-              <text class="rig-lbl" x="350" y="34" text-anchor="middle">HDMI · EDID</text>
-            </svg>
           </div>
           <ul class="verify-list">
             {project.tested.map((item) => <li set:html={withCode(item)} />)}
           </ul>
         </div>
 
-        <div class="arch-card verify-card" data-spot>
+        <div class="arch-card verify-card verify-card--warn" data-reveal="2">
           <div class="verify-card__head">
             <h3><span class="badge badge--warn">{t({ en: 'Known limitations', pt: 'Limitações conhecidas' })}</span></h3>
-            <span class="arch-tag">{t({ en: 'Scope', pt: 'Âmbito' })}</span>
-          </div>
-          <div class="boundary-pills" aria-hidden="true">
-            <span>Plasma 6.8</span>
-            <span>{t({ en: 'Wayland only', pt: 'Só Wayland' })}</span>
-            <span>ASUS / Razer LED</span>
-            <span>Arch / CachyOS</span>
           </div>
           <ul class="verify-list">
             {project.limitations.map((item) => <li set:html={withCode(item)} />)}
@@ -363,16 +318,16 @@ const CHANNELS = [
     <div class="container">
       <div class="support-layout">
         <div class="support-aside">
-          <div class="psec__head">
+          <div class="psec__head" data-reveal="1">
             <h2 id="support-title">
               {
                 locale === 'pt' ? (
                   <>
-                    Encontrou um erro? <span class="hl">Tem uma ideia?</span>
+                    Suporte e <span class="hl">issues</span>
                   </>
                 ) : (
                   <>
-                    Found a bug? <span class="hl">Have an idea?</span>
+                    Issues and <span class="hl">support</span>
                   </>
                 )
               }
@@ -380,14 +335,14 @@ const CHANNELS = [
             <p>
               {
                 t({
-                  en: 'Bugs and ideas are tracked openly on GitHub.',
-                  pt: 'Erros e ideias são acompanhados abertamente no GitHub.',
+                  en: 'Bugs, feature requests, and questions are tracked on GitHub.',
+                  pt: 'Erros, sugestões e perguntas são acompanhados no GitHub.',
                 })
               }
             </p>
           </div>
 
-          <div class="arch-card repo-dossier">
+          <div class="arch-card repo-dossier" data-reveal="2">
             <div class="repo-dossier__head">
               <span class="repo-dossier__slug">ViviaTech/atom-desktop</span>
               <span class="repo-dossier__meta">
@@ -412,23 +367,14 @@ const CHANNELS = [
 
         <ul class="action-grid">
           {
-            project.feedback.map((f, i) => (
-              <li>
-                <a class="arch-card action-card" href={L(f.href)} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track} data-spot>
+            project.feedback.map((f, idx) => (
+              <li data-reveal={String((idx % 4) + 1)}>
+                <a class="arch-card action-card" href={L(f.href)} rel={f.href.startsWith('http') ? 'noopener' : undefined} data-track={f.track}>
                   <div class="action-card__top">
-                    <span class="action-card__icon" aria-hidden="true">
-                      {i === 0 && (
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6.5" width="8" height="9" rx="4" /><path d="M8 6.5V5a2 2 0 0 1 4 0v1.5M3.5 9.5H6M14 9.5h2.5M4 13.5l2-.8M16 13.5l-2-.8M6 10h8" /></svg>
-                      )}
-                      {i === 1 && (
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3v1.5M10 15.5V17M4.9 4.9l1.1 1.1M14 14l1.1 1.1M3 10h1.5M15.5 10H17M4.9 15.1L6 14M14 6l1.1-1.1" /><circle cx="10" cy="10" r="3" /></svg>
-                      )}
-                      {i === 2 && (
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7" /><path d="M8 8.2a2.1 2.1 0 1 1 3 1.9c-.7.4-1 .8-1 1.6M10 14.3h.01" stroke-linecap="round" /></svg>
-                      )}
-                      {i >= 3 && (
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.2" /></svg>
-                      )}
+                    <span class="action-card__glyph" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d={actionIcons[idx % actionIcons.length]} />
+                      </svg>
                     </span>
                     <i class="action-card__arrow" aria-hidden="true">{f.href.startsWith('http') ? '↗' : '→'}</i>
                   </div>

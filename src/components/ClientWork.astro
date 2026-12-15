@@ -1,13 +1,12 @@
 ---
 /**
- * Client work, under the five reasons in Why ViVia ("the work that backs it up").
- * - Each `featured` client gets a case card: their logo, who they are and what we did (the captures of
- *   their site live on /services/). Hovering it gives the homepage's 3D logo the client's colours
- *   (scripts/aperture/focus.ts).
- * - The logo wall appears once there are WALL_MIN clients (a row of one or two logos reads thinner
- *   than none), so until then it renders nothing. Adding clients in src/data/clients.ts turns it on.
+ * Client work, under the principles in How we work.
+ * - Each `featured` client gets a visual case card showing a live desktop capture of their site
+ *   with their logo mark anchored in the corner, plus what we built. Hovering tints both the card
+ *   edge and the homepage's 3D Aperture logo in the client's brand colours.
+ * - The logo wall appears once there are WALL_MIN clients.
  */
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import { CLIENTS, WALL_MIN, hostOf } from '../data/clients';
 import { localeOf, tr } from '../i18n';
 import InlineStyle from './InlineStyle.astro';
@@ -15,7 +14,6 @@ import InlineStyle from './InlineStyle.astro';
 const t = tr(localeOf(Astro.currentLocale));
 const featured = CLIENTS.filter((c) => c.featured);
 const wall = CLIENTS.length >= WALL_MIN;
-// Each client's colours, keyed on data-client: no inline styles under the CSP.
 const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};--ring-b:${c.accent[1]}}`).join('');
 ---
 
@@ -50,12 +48,23 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
           data-track-where="why"
           aria-labelledby={`client-${c.id} client-${c.id}-site`}
         >
-          <span class="client-case__brand">
-            <Image src={c.logo} alt="" width={240} densities={[1, 2]} loading="lazy" />
+          <span class="client-case__visual">
+            <Picture
+              class="client-case__shot"
+              src={c.shots.desktop}
+              alt=""
+              formats={['avif', 'webp']}
+              widths={[360, 560, 760]}
+              sizes="(max-width: 640px) 92vw, 340px"
+              loading="lazy"
+            />
+            <span class="client-case__logo" aria-hidden="true">
+              <Image src={c.logo} alt="" width={120} densities={[1, 2]} loading="lazy" />
+            </span>
           </span>
           <span class="client-case__body">
             <span class="client-case__meta">
-              {t({ en: 'Client', pt: 'Cliente' })} · {t({ en: 'Website', pt: 'Site' })}
+              {t({ en: 'Client work', pt: 'Projeto de cliente' })} · {t({ en: 'Website', pt: 'Site' })}
             </span>
             <span class="client-case__name" id={`client-${c.id}`}>
               {c.name}
@@ -75,24 +84,22 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
 <style>
   .clients {
     display: grid;
-    gap: var(--s-3);
-    margin-top: var(--s-8);
+    gap: var(--s-4);
+    margin-top: var(--s-5);
   }
 
-  /* ---- The wall: a quiet row of client logos, lit on hover ---- */
+  /* ---- Logo wall (activates at WALL_MIN) ---- */
   .clients__wall {
-    margin-bottom: var(--s-5);
+    margin-bottom: var(--s-3);
   }
 
   .clients__label {
     margin-bottom: var(--s-4);
     color: var(--text-3);
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--fs-sm);
+    font-weight: 500;
   }
 
-  /* Equal tiles, so a last row that isn't full still looks deliberate. */
   .clients__logos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
@@ -127,8 +134,8 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
 
   .clients__logos a:hover,
   .clients__logos a:focus-visible {
-    border-color: color-mix(in oklch, var(--tint) 40%, var(--line));
-    background: color-mix(in oklch, var(--tint) 5%, rgb(10 14 24 / 0.88));
+    border-color: color-mix(in oklch, var(--tint) 42%, var(--line));
+    background: color-mix(in oklch, var(--tint) 6%, rgb(10 14 24 / 0.88));
   }
 
   .clients__logos a:hover img,
@@ -136,54 +143,77 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
     opacity: 1;
   }
 
-  /* ---- A featured client: their live site beside who they are and what we did ---- */
+  /* ---- Featured client showcase card ---- */
   .client-case {
     --tint: var(--ring-a);
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: var(--s-6);
     align-items: center;
     padding: var(--s-4);
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 50%), rgb(8 11 19 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 44%), var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 20px 48px -32px rgb(0 0 0 / 0.92);
     color: inherit;
     text-decoration: none;
-    transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
+    transition:
+      background-color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease);
   }
 
-  /* The same accent rail as the reasons above, in the client's own colour. */
-  .client-case::before {
+  .client-case__visual {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10.5;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 10px;
+    background: var(--sunk);
+  }
+
+  .client-case__visual::after {
     content: '';
     position: absolute;
-    inset: 14% auto 14% 0;
-    width: 2.5px;
-    border-radius: 0 3px 3px 0;
-    background: var(--tint);
-    opacity: 0;
-    transform: scaleY(0.4);
-    transition: opacity 400ms ease, transform 550ms var(--ease);
+    inset: 0;
+    background: linear-gradient(180deg, transparent 42%, rgb(4 6 11 / 0.84) 100%);
+    pointer-events: none;
   }
 
-  /* The client's logo on a recessed panel, where a project card would show its picture. */
-  .client-case__brand {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 10;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: radial-gradient(70% 80% at 50% 50%, rgb(255 255 255 / 0.035), transparent 75%), var(--sunk);
+  .client-case__shot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: saturate(0.92) contrast(1.03);
+    transition: scale 1s var(--ease), filter var(--dur-2) ease;
   }
 
-  .client-case__brand img {
+  .client-case__logo {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.65rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 7px;
+    background: rgb(4 6 11 / 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  .client-case__logo img {
     display: block;
-    width: 60%;
-    max-width: 11rem;
-    height: auto;
-    opacity: 0.85;
-    transition: opacity 450ms ease;
+    width: auto;
+    height: 1.15rem;
+    opacity: 0.95;
   }
 
   .client-case__body {
@@ -194,9 +224,8 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
   }
 
   .client-case__meta {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.04em;
+    color: color-mix(in oklch, var(--ring-b, var(--tint)) 78%, var(--text-3));
+    font: 500 0.75rem / 1.3 var(--mono);
   }
 
   .client-case__name {
@@ -211,7 +240,7 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
   .client-case__who {
     margin-top: var(--s-1);
     color: var(--text-2);
-    font-size: 0.9375rem;
+    font-size: 0.90625rem;
   }
 
   .client-case__work {
@@ -222,6 +251,9 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
   }
 
   .client-case__site {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
     margin-top: var(--s-4);
     color: var(--text);
     font-size: var(--fs-sm);
@@ -230,53 +262,42 @@ const css = CLIENTS.map((c) => `[data-client="${c.id}"]{--ring-a:${c.accent[0]};
 
   .client-case__site span {
     color: var(--text-3);
-    transition: color 350ms ease;
+    transition: color 250ms ease, transform 250ms var(--ease);
   }
 
   .client-case:focus-visible {
-    outline: 2px solid var(--tint);
+    outline: 2px solid rgb(255 255 255 / 0.85);
     outline-offset: 3px;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .client-case:hover {
-      border-color: color-mix(in oklch, var(--tint) 48%, var(--line));
-      background: color-mix(in oklch, var(--tint) 6%, rgb(10 14 24 / 0.88));
-      box-shadow: 0 18px 44px -30px color-mix(in oklch, var(--tint) 55%, transparent);
+      border-color: color-mix(in oklch, var(--tint) 52%, rgb(255 255 255 / 0.18));
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.13),
+        0 24px 52px -28px color-mix(in oklch, var(--tint) 26%, rgb(0 0 0 / 0.96));
+      transform: translateY(-2px);
     }
 
-    .client-case:hover::before {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-
-    .client-case:hover .client-case__brand img {
-      opacity: 1;
+    .client-case:hover .client-case__shot {
+      scale: 1.04;
+      filter: saturate(1.04) contrast(1.04);
     }
 
     .client-case:hover .client-case__site span {
-      color: var(--tint);
+      color: var(--ring-b, var(--text));
+      transform: translate(2px, -2px);
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .client-case {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-4);
     }
 
-    .client-case__brand {
-      aspect-ratio: auto;
-      height: 7.5rem;
-    }
-
-    .client-case__brand img {
-      width: 50%;
-      max-width: 10rem;
-    }
-
     .client-case__body {
-      padding: 0 var(--s-2) var(--s-2);
+      padding: 0 var(--s-1) var(--s-1);
     }
   }
 </style>

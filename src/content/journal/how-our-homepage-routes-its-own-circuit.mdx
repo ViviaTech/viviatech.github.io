@@ -14,9 +14,9 @@ resources:
 
 import RouterLab from '../../components/journal/RouterLab.astro';
 
-The circuit board behind our homepage is not an illustration. Every time the page loads, a small autorouter (the kind of program that lays out copper traces on a printed circuit board) measures the page, plans a set of connections and routes them around the text in real time. No two visits draw the same board.
+Every time the homepage loads, a small autorouter (the kind of program that lays out copper traces on a printed circuit board) measures the page, plans a set of connections, and routes them around the text in real time. No two visits draw the same board.
 
-This article explains how it works, and the handful of decisions that keep it smooth on a laptop.
+This note explains how the router works and the constraints that keep it smooth on a laptop.
 
 ## A grid, and a search
 
@@ -26,21 +26,22 @@ Finding that path is a classic search problem. We use **A\***, which explores th
 
 ## Why the state is more than a position
 
-A plain grid search finds a path, but not one that looks like a circuit. Real traces run straight, turn at 45° and rarely zig-zag. So the router does not search over positions. It searches over **(position, heading, layer)**.
+A plain grid search finds a path, but not one that looks like a circuit. Real traces run straight, turn at 45° and rarely zig-zag. Instead of searching over plain grid positions, the router searches over **(position, heading, layer)**.
 
-- **Heading** is one of eight directions. From any state the router may continue straight or turn 45° left or right, never more. Each turn adds a small cost, which is what produces long, confident straight runs.
-- **Layer** is top or bottom copper. On a single layer, one trace running edge to edge cuts the board in two and blocks everything after it. With two layers, a net can drop through a *via* and pass underneath. Vias cost enough that they stay the exception, and the bottom layer costs slightly more than the top, so nets prefer the surface.
+Heading is one of eight directions: from any state the router may continue straight or turn 45° left or right, never more. Each turn adds a small cost, which produces long straight runs.
+
+Layer is top or bottom copper. On a single layer, one trace running edge to edge cuts the board in two and blocks everything after it. With two layers, a net can drop through a *via* and pass underneath. Vias cost enough that they stay the exception, and the bottom layer costs slightly more than the top, so nets prefer the surface.
 
 Each grid point therefore has sixteen possible states (eight headings on two layers), packed into a single integer so the search can use flat typed arrays instead of objects.
 
-## Small rules that make it read as a board
+## Rules that shape the layout
 
-A few details separate "lines on a grid" from "a PCB":
+Four extra constraints turn grid paths into something closer to a real PCB:
 
-- **Hugging.** A step beside an existing trace on the same layer is slightly cheaper. Nets drift together into parallel buses, the way a designer would group them.
-- **No crossing diagonals.** Two diagonals can cross in the middle of a grid square without sharing a point. The router remembers which diagonal each square already holds and refuses the other one on that layer.
-- **A free edge.** The outermost ring of the grid is reserved for entry points, so a trace can't run along the border and steal the starting positions of the nets after it.
-- **Bundles.** Nets are planned in small groups of up to four that start side by side and end side by side, which is what makes the result read as a design rather than noise.
+- Stepping alongside an existing trace on the same layer costs slightly less, so nets drift together into parallel buses.
+- Two diagonals can cross in the middle of a grid square without sharing a point, so the router tracks which diagonal each square already uses and rejects the other on that layer.
+- The outermost ring of the grid is reserved for entry points, stopping an early trace from running along the border and blocking starting pads for later nets.
+- Nets are planned in small bundles of up to four that start and end side by side.
 
 ## Try it
 
@@ -69,12 +70,10 @@ A few more guards:
 - Boards that are off screen, or in a background tab, stop drawing entirely.
 - We tried fading the canvas edges with a CSS mask. On a 1440p screen it doubled the frame time, from 16.6 ms to 31.4 ms, because the browser had to re-composite the mask on every frame. A static gradient laid on top gives the same look for free.
 
-## Calm by default, and respectful
+## Motion and reduced-motion support
 
-The board grows outward from the logo in one slow wave, each trace starting from its end nearest the logo, so the eye has a single movement to follow. If your system asks for reduced motion, the board appears already complete and stays still. The button in the corner of the hero lets anyone choose for themselves, and the browser remembers that choice.
+The board grows outward from the logo in one slow wave, each trace starting from its end nearest the logo. If your system prefers reduced motion, the board appears already complete and stays still. The motion toggle in the footer lets anyone override that setting, and the browser remembers the choice.
 
 ## The same code, at build time
 
 The router has no dependency on the browser. When the site is built, the same code runs in Node to generate cover art for Journal articles that don't have a photo. Each cover is seeded from the article's address, so a given article always gets the same board, and the result ships as a static image with no JavaScript at all.
-
-It is a small piece of the site, but it reflects how we like to work: real techniques, measured decisions, and an honest account of the trade-offs.

@@ -79,10 +79,10 @@ const project: Project = {
   name: 'Git Visualizer',
   kind: 'Visual Studio Code extension',
   shortKind: 'VS Code extension',
-  tagline: 'Less command-line navigation. More visual understanding.',
+  tagline: 'Inspect Git history visually inside VS Code.',
   question: 'Read your Git history like a timeline.',
   highlight: 'a timeline.',
-  summary: 'Pan-and-zoom map and commit list inside VS Code — diffs, comparisons, and Git actions in one view.',
+  summary: 'Pan-and-zoom map and commit list inside VS Code, with native diffs, comparisons, and Git actions in one view.',
   description:
     'Git Visualizer (Git Graph Map) is a Visual Studio Code extension by ViVia Technologies: explore repository history as a pan-and-zoom map or commit list, inspect native diffs, compare commits and manage branches inside the editor.',
   card: 'A Visual Studio Code extension that turns repository history into a pan-and-zoom map and commit list right inside the editor.',
@@ -163,7 +163,7 @@ const project: Project = {
     },
     {
       title: 'Built-in guide & shortcuts',
-      text: 'Press ? for the legend and shortcuts — stretch time ([ / ]), switch views (V), sidebar (B), or jump to HEAD (H).',
+      text: 'Press ? for the legend and shortcuts: stretch time ([ / ]), switch views (V), sidebar (B), or jump to HEAD (H).',
       images: [
         {
           image: helpShot,
@@ -341,9 +341,9 @@ const project: Project = {
     'Verified against a 1,105-commit, 45-branch sample repo in VS Code dark and light themes.',
   ],
   limitations: [
-    'Not yet on VS Code Marketplace or Open VSX — build the `.vsix` from GitHub.',
+    'Not yet on VS Code Marketplace or Open VSX; build the `.vsix` from GitHub.',
     'PR badges and commit avatars support GitHub remotes only; other hosts show full history with colored initials.',
-    'Default cap of 3,000 commits — raise `gitGraphMap.maxCommits` (up to `50000`) in Settings.',
+    'Default cap of 3,000 commits; raise `gitGraphMap.maxCommits` (up to `50000`) in Settings.',
     'Manifest currently sets `license: UNLICENSED` while licensing and Marketplace metadata are finalized.',
   ],
   troubleshooting: [
@@ -381,8 +381,8 @@ const project: Project = {
     { label: 'View open issues', text: 'See what is known and in progress.', href: `${REPO}/issues`, track: 'outbound_github' },
   ],
   cta: {
-    title: 'See your repository clearly.',
-    text: 'Build from source on GitHub, or talk to the ViVia team.',
+    title: 'Install Git Visualizer',
+    text: 'Build from source on GitHub, or write to us if you hit an issue.',
   },
   schema: {
     applicationCategory: 'DeveloperApplication',

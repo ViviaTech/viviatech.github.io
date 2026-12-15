@@ -7,7 +7,6 @@ import { localeOf, tr } from '../i18n';
 
 const t = tr(localeOf(Astro.currentLocale));
 
-// Names, roles and bios as approved for the live site. Do not invent titles or biographies.
 const team = [
   {
     id: 'rodrigo',
@@ -57,7 +56,6 @@ const team = [
           />
         </div>
         <div class="member__body">
-          <p class="member__index">{String(i + 1).padStart(2, '0')}</p>
           <h3>{name}</h3>
           <p class="member__role">{role}</p>
           <p class="member__bio">{bio}</p>
@@ -71,22 +69,32 @@ const team = [
   .team {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4);
+    gap: var(--s-6);
   }
 
   .member {
     display: flex;
     flex-direction: column;
-    gap: var(--s-5);
+    gap: var(--s-4);
   }
 
   .member__photo {
     position: relative;
-    aspect-ratio: 4 / 4.6;
+    aspect-ratio: 4 / 4.5;
     overflow: hidden;
-    border-radius: 12px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 14px;
     background: var(--surface-2);
-    transition: box-shadow 600ms ease;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px -28px rgb(0 0 0 / 0.9);
+    transition: border-color 420ms var(--ease), box-shadow 420ms var(--ease), transform 420ms var(--ease);
+  }
+
+  .member__photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 58%, rgb(4 6 11 / 0.55) 100%);
+    pointer-events: none;
   }
 
   .member__photo :global(img) {
@@ -94,45 +102,31 @@ const team = [
     height: 100%;
     object-fit: cover;
     object-position: center 22%;
-    /* One gentle grade across three very different photos, so they read as a set. */
-    filter: saturate(0.9) contrast(1.03) brightness(0.97);
-    transition: filter 1.8s ease 0.2s, scale 1.2s var(--ease);
-  }
-
-  /* The portraits develop into colour as they arrive, once. */
-  :global(html.js-reveal[data-reveal-ready]) .member:not(:global(.is-in)) .member__photo :global(img) {
-    filter: saturate(0.1) contrast(1.05) brightness(0.8);
+    filter: saturate(0.88) contrast(1.04) brightness(0.96);
+    transition: filter 900ms var(--ease), scale 1.1s var(--ease);
   }
 
   .member--rodrigo .member__photo :global(img) { object-position: center 30%; }
   .member--miguel .member__photo :global(img) { object-position: center 20%; }
   .member--samir .member__photo :global(img) { object-position: center 18%; }
 
-  /* Pointing at someone tints the homepage's 3D logo (scripts/aperture/index.ts): its light runs
-     between their two colours. Only the light changes, so the ring around the team stays level. */
-  .member--rodrigo { --ring-a: #f4f7fb; --ring-b: #8a909b; } /* white to grey */
-  .member--miguel { --ring-a: #1d4ed8; --ring-b: #8fd0ff; } /* deep blue to light blue */
-  .member--samir { --ring-a: #8e2a73; --ring-b: #c9b6ff; } /* mulberry to lavender */
-
-  /* A soft edge vignette so bright backgrounds settle into the page. */
-  .member__photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 40px rgb(5 7 13 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.06);
-    pointer-events: none;
-  }
+  /* Pointing at someone tints the homepage's 3D logo (scripts/aperture/focus.ts). */
+  .member--rodrigo { --ring-a: #f4f7fb; --ring-b: #8a909b; }
+  .member--miguel { --ring-a: #1d4ed8; --ring-b: #8fd0ff; }
+  .member--samir { --ring-a: #8e2a73; --ring-b: #c9b6ff; }
 
   @media (hover: hover) {
     .member:hover .member__photo {
-      box-shadow: 0 0 0 1px color-mix(in oklch, var(--tint) 55%, transparent), 0 24px 60px -28px color-mix(in oklch, var(--tint) 60%, transparent);
+      border-color: color-mix(in oklch, var(--ring-b, var(--tint)) 45%, rgb(255 255 255 / 0.18));
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.14),
+        0 22px 46px -26px color-mix(in oklch, var(--ring-a, var(--tint)) 34%, rgb(0 0 0 / 0.95));
+      transform: translateY(-3px);
     }
 
     .member:hover .member__photo :global(img) {
-      filter: saturate(1) contrast(1.02) brightness(1);
-      scale: 1.02;
-      transition-delay: 0s;
+      filter: saturate(1.04) contrast(1.03) brightness(1.01);
+      scale: 1.03;
     }
   }
 
@@ -141,24 +135,17 @@ const team = [
     gap: var(--s-1);
   }
 
-  .member__index {
-    margin-bottom: var(--s-2);
-    color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1 var(--mono);
-  }
-
   .member h3 {
     font-size: var(--fs-h4);
   }
 
   .member__role {
-    color: color-mix(in oklch, var(--tint-ink) 60%, var(--text-2));
-    font: 500 var(--fs-label) / 1.5 var(--mono);
-    letter-spacing: 0.04em;
+    color: var(--tint-ink);
+    font: 400 0.8125rem / 1.4 var(--mono);
   }
 
   .member__bio {
-    margin-top: var(--s-3);
+    margin-top: var(--s-2);
     font-size: 0.9375rem;
   }
 
@@ -181,6 +168,7 @@ const team = [
   @media (max-width: 480px) {
     .member {
       flex-direction: column;
+      align-items: stretch;
     }
 
     .member__photo {

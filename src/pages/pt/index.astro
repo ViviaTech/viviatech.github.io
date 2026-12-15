@@ -1,12 +1,7 @@
 ---
 /**
- * The Portuguese homepage: a commercial page for the market we're active in (brief of 2026-12-12).
- * It exists in Portuguese only; the English homepage stays the company page, which in Portuguese is
- * /pt/sobre/ (pt/sobre.astro).
- *
- * Order: a short intro (the hero, sales variant), our websites (an interactive carousel), online
- * presence (short videos), the strategy call to action, then contact and about side by side.
- * The 3D logo flies through these sections too (Aperture flight="sales", LOGO_FLIGHT.md).
+ * The Portuguese homepage: commercial page for local businesses in Portugal.
+ * The Portuguese company page lives at /pt/sobre/ (pt/sobre.astro).
  */
 import Aperture from '../../components/Aperture.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -19,17 +14,17 @@ import Base from '../../layouts/Base.astro';
 
 <Base
   title="Sites e presença online para o seu negócio"
-  description="A ViVia Technologies cria sites e vídeos para redes sociais que trazem clientes a negócios em Portugal. Experimente os nossos sites, veja os nossos vídeos e fale connosco pelo WhatsApp ou por email."
+  description="A ViVia Technologies cria sites e vídeos para redes sociais que trazem clientes a negócios em Portugal. Experimente os nossos sites e fale connosco pelo WhatsApp ou por email."
 >
   <Aperture slot="backdrop" flight="sales" />
   <Hero variant="sales" />
 
   <section class="section section--sites" id="sites" aria-labelledby="sites-title" data-tint="cyan">
     <div class="container">
-      <div class="section-head section-head--split">
+      <div class="section-head section-head--split" data-reveal="1">
         <div>
           <h2 id="sites-title">Os nossos <span class="hl">sites</span></h2>
-          <p>Nada de templates: cada site é desenhado de raiz para o negócio e para o que ele precisa, por isso nenhum é igual a outro. Experimente-os aqui mesmo, no computador ou no telemóvel.</p>
+          <p>Cada site é desenhado à medida do negócio. Experimente os exemplos abaixo no computador ou no telemóvel.</p>
         </div>
         <a class="btn btn--ghost" href="/pt/services/#websites">
           Ver o serviço <span class="btn__arrow" aria-hidden="true">→</span>
@@ -41,7 +36,7 @@ import Base from '../../layouts/Base.astro';
 
   <section class="section section--presence" id="presenca" aria-labelledby="presenca-title" data-tint="violet">
     <div class="container">
-      <div class="section-head section-head--split">
+      <div class="section-head section-head--split" data-reveal="1">
         <div>
           <h2 id="presenca-title">Presença <span class="hl">online</span></h2>
           <p>Vídeos curtos para TikTok, Reels e Shorts que põem o seu negócio à frente de quem procura.</p>
@@ -58,10 +53,10 @@ import Base from '../../layouts/Base.astro';
     id="estrategia"
     where="home-strategy"
     tint="pink"
-    gradient
+    board
     types={false}
-    title="Vamos encontrar a melhor estratégia para o seu negócio."
-    text="Não sabe bem do que o seu negócio precisa? Falemos dos seus objetivos e encontramos juntos as soluções digitais certas para crescer."
+    title="Fale connosco sobre o seu negócio"
+    text="Diga-nos o que faz e o que precisa. Vemos juntos o que faz sentido construir primeiro."
     secondary={{ label: 'Enviar mensagem', href: '/contact/#message' }}
   />
 

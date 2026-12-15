@@ -18,9 +18,9 @@ coverAlt: Atom Desktop on sand dunes at sunrise, with glass islands along the bo
 
 *Update, December 2026: Atom Plasma is now [Atom Desktop](/atom/), a desktop shell built on KDE Plasma. It outgrew the customization layer this post introduces: today it also replaces the bar, launcher, notifications and System Settings.*
 
-A Linux desktop can look like anything. Getting it to look like *one thing* is the hard part. Colors, panels, window borders, the terminal, the editor, the browser and the login screen are all themed in different places, and the result tends to come apart the moment you change the wallpaper or plug in another monitor.
+On Linux, colors, panels, window borders, the terminal, the editor, the browser, and the login screen are each configured in different places. Changing a wallpaper or plugging in a second monitor usually breaks the match across half of them.
 
-Atom Plasma is our answer to that. It is a complete customization layer for KDE Plasma 6 (in Linux circles, a *rice*) where the wallpaper is the starting point and everything else follows it.
+Atom Plasma is our customization layer for KDE Plasma 6: you pick a wallpaper, and it derives and applies the matching palette across the rest of the desktop automatically.
 
 ## The wallpaper decides
 
@@ -28,25 +28,25 @@ Every screen gets its own wallpaper, and Atom builds a palette from each one. Th
 
 Change the wallpaper and the whole desk changes with it. Save a combination you like as a look and bring it back later.
 
-## Built for whatever is plugged in
+## Multi-monitor detection and scaling
 
-Most themes assume one screen. Atom assumes nothing. A small service sleeps until KWin or the kernel reports a display change, then gives each new screen the main screen's wallpaper, a desk clock and a bar. Monitors are recognized by their EDID (maker, model and serial), not by the port they happen to be plugged into, so a monitor keeps its colors and size when it moves.
+A small background service waits until KWin or the kernel reports a display change, then gives each newly connected screen the main screen's wallpaper, a desk clock, and a bar. Monitors are identified by their EDID (maker, model, and serial) rather than the port they are plugged into, so a display keeps its colors and scale even if you move cables.
 
 Interface size is worked out per screen from pixel density and viewing distance, so text looks the same size whether it sits on a laptop panel or a 4K monitor. Odd arrangements, like overlapping screens, are flagged with a one-click fix.
 
-## Its own shell
+## Shell components
 
-Atom replaces several parts of Plasma with its own:
+Atom replaces several parts of Plasma with custom QML components:
 
-- **Glass islands** instead of a traditional panel. They show on the screen you are using and fuse into a docked bar when a window is maximized.
-- **One morphing sheet** per screen that grows out of whichever island you clicked and glides between them.
-- **Two launchers**: *Atom's*, which arranges apps as rings around a glass core, and *Simplified*, a row-based layout. Both share a Theme page where wallpapers, colors, saved looks and sizes live on one screen.
-- **Finder**, a search that replaces KRunner, and **Atom Manager**, which handles updates, health checks and bug-report details.
-- **Controller support** with an on-screen keyboard, so the desktop can be used from the couch.
+- Glass islands replace the default panel, appearing on the active screen and fusing into a docked bar when a window is maximized.
+- A single morphing sheet per screen expands from whichever island you click and slides between them.
+- Two launchers: *Atom's*, which arranges apps in rings around a central core, and *Simplified*, a row-based layout. Both include a Theme page for wallpapers, colors, saved looks, and scaling.
+- *Finder* replaces KRunner for search, and *Atom Manager* handles updates, health checks, and bug-report bundles.
+- Gamepad navigation and an on-screen keyboard make the shell usable from a couch.
 
-## Seven materials, one of them physics
+## Surface materials and GPU refraction
 
-The islands, popups and launcher backdrop share seven surface materials. Most are carefully tuned gradients, grain and blur. One, *Liquid glass*, is a single-pass GPU shader that refracts the screen behind it using Snell's law, splits color slightly the way real glass does (Cauchy dispersion) and adds Fresnel highlights. Because it works from cached screen textures, it costs nothing while the desktop is idle.
+The islands, popups and launcher backdrop share seven surface materials. Most are tuned gradients, grain and blur. One, *Liquid glass*, is a single-pass GPU shader that refracts the screen behind it using Snell's law, splits color slightly the way real glass does (Cauchy dispersion) and adds Fresnel highlights. Because it works from cached screen textures, it costs nothing while the desktop is idle.
 
 ## How it ships
 
@@ -54,7 +54,7 @@ Releases are versioned git tags on three channels: stable, beta and alpha. Updat
 
 Under the hood, the theme engine is Python, the shell is QML with a small C++ module, and window behavior is handled by KWin scripts and effects. The engine is covered by golden-output tests and more than twenty simulated display layouts, and shell changes are tested in nested KWin sessions before they reach a real desktop.
 
-## What it needs, honestly
+## Requirements and current limits
 
 Atom Plasma targets **KDE Plasma 6.8 on Wayland**. It is developed and used daily on CachyOS, an Arch-based distribution, and that is the configuration we have tested. On other distributions the installer lists the packages you need instead of installing them. X11 sessions are not supported, and a few features depend on specific hardware, such as keyboard lighting on ASUS and Razer laptops.
 

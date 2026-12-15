@@ -34,16 +34,14 @@ const linked = projects.map((slug) => getProject(slug, locale));
   imageAlt={coverAlt}
   article={{ published: date, modified: updated, section: categoryLabel(category, locale) }}
   breadcrumbs={[
-    { name: t({ en: 'ViVia Journal', pt: 'Diário ViVia' }), path: L('/journal/') },
+    { name: t({ en: 'Journal', pt: 'Diário' }), path: L('/journal/') },
     { name: title, path: Astro.url.pathname },
   ]}
 >
-  <div class="progress" data-progress aria-hidden="true"></div>
-
   <article class="article">
-    <header class="container article__head">
+    <header class="container article__head" data-reveal="1">
       <div class="article__back">
-        <BackLink href={L('/journal/')} label={t({ en: 'ViVia Journal', pt: 'Diário ViVia' })} />
+        <BackLink href={L('/journal/')} label={t({ en: 'Journal', pt: 'Diário' })} />
       </div>
       <h1 lang={enLang}>{title}</h1>
       {locale === 'pt' && <p class="article__lang-note">Este artigo está disponível apenas em inglês.</p>}
@@ -57,20 +55,20 @@ const linked = projects.map((slug) => getProject(slug, locale));
       </p>
     </header>
 
-    <div class="container article__cover">
+    <div class="container article__cover" data-reveal="2">
       <div data-morph-target>
         <PostCover post={post} lead widths={[800, 1200, 1600]} sizes="(max-width: 1140px) 100vw, 1088px" />
       </div>
     </div>
 
     <div class="container">
-      <div class="prose" lang={enLang}>
+      <div class="prose" lang={enLang} data-reveal="1">
         <Content />
       </div>
 
       {
         (linked.length > 0 || resources.length > 0) && (
-          <aside class="links" aria-label={t({ en: 'Related project and resources', pt: 'Projeto relacionado e recursos' })}>
+          <aside class="links" aria-label={t({ en: 'Related project and resources', pt: 'Projeto relacionado e recursos' })} data-reveal="1">
             {linked.map((project) => (
               <a class="links__project" href={L(projectUrl(project))}>
                 <ProjectMark slug={project.slug} />
@@ -106,49 +104,22 @@ const linked = projects.map((slug) => getProject(slug, locale));
     related.length > 0 && (
       <section class="section related" aria-labelledby="related-title">
         <div class="container">
-          <div class="related__head">
+          <div class="related__head" data-reveal="1">
             <h2 id="related-title">{t({ en: 'Related articles', pt: 'Artigos relacionados' })}</h2>
             <a class="link-arrow" href={L('/journal/')}>{t({ en: 'Back to the Journal', pt: 'Voltar ao Diário' })}</a>
           </div>
           <div class="related__grid" data-count={related.length}>
-            {related.map((p) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} />)}
+            {related.map((p, i) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} reveal={String((i % 3) + 1)} />)}
           </div>
         </div>
       </section>
     )
   }
 
-  <CtaBand where="article" title={t({ en: 'Let’s Make Something Happen.', pt: 'Vamos fazer acontecer.' })} />
+  <CtaBand where="article" />
 </Base>
 
 <style>
-  /* Reading progress: a scroll-driven hairline. main.ts covers browsers without scroll timelines. */
-  .progress {
-    --progress: 0;
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 110;
-    height: 2px;
-    background: var(--gradient);
-    transform: scaleX(var(--progress));
-    transform-origin: left;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .progress {
-      /* Longhands on purpose: a minifier folds `animation` + `animation-timeline` into one shorthand, which browsers reject. */
-      animation-name: progress;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-    }
-  }
-
-  @keyframes progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-
   .article {
     padding-top: calc(var(--header) + clamp(2rem, 5vw, 4rem));
     padding-bottom: var(--section);
@@ -318,9 +289,8 @@ const linked = projects.map((slug) => getProject(slug, locale));
 
   .links__label {
     color: var(--text-3);
-    font: 500 0.6875rem / 1.6 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 
   .links__status {

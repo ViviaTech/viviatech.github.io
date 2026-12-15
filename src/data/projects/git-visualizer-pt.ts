@@ -29,10 +29,10 @@ export const STAGE_VIEWS_PT: DeepPartial<GitStageView[]> = [
 const projectPt: DeepPartial<Project> = {
   kind: 'Extensão para Visual Studio Code',
   shortKind: 'Extensão para VS Code',
-  tagline: 'Menos navegação na linha de comandos. Mais compreensão visual.',
+  tagline: 'Inspecione o histórico Git visualmente no VS Code.',
   question: 'Leia o histórico Git como uma linha temporal.',
   highlight: 'linha temporal.',
-  summary: 'Mapa navegável e lista de commits no VS Code — diffs, comparações e ações Git num só sítio.',
+  summary: 'Mapa navegável e lista de commits no VS Code, com diffs nativos, comparações e ações Git num só sítio.',
   description:
     'O Git Visualizer (Git Graph Map) é uma extensão para Visual Studio Code da ViVia Technologies: explore o histórico do repositório num mapa navegável ou numa lista de commits, inspecione diffs nativos, compare commits e gira branches dentro do editor.',
   card: 'Uma extensão para Visual Studio Code que transforma o histórico do repositório num mapa navegável e numa lista de commits dentro do editor.',
@@ -93,7 +93,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Guia integrado e atalhos',
-      text: 'Prima ? para ver a legenda e atalhos — esticar tempo ([ / ]), vistas (V), barra lateral (B) ou HEAD (H).',
+      text: 'Prima ? para ver a legenda e atalhos: esticar tempo ([ / ]), vistas (V), barra lateral (B) ou HEAD (H).',
       images: [
         {
           alt: 'Janela de ajuda do Git Visualizer a explicar como ler o mapa e a listar atalhos de teclado para navegação, zoom, pesquisa e comparação',
@@ -227,9 +227,9 @@ const projectPt: DeepPartial<Project> = {
     'Verificado num repositório de 1105 commits e 45 branches nos temas escuro e claro do VS Code.',
   ],
   limitations: [
-    'Ainda não está no VS Code Marketplace nem no Open VSX — compile o `.vsix` do GitHub.',
+    'Ainda não está no VS Code Marketplace nem no Open VSX; compile o `.vsix` do GitHub.',
     'Emblemas de PR e avatares suportam apenas remotos GitHub; outros servidores mostram todo o histórico com iniciais.',
-    'Limite predefinido de 3000 commits — aumente `gitGraphMap.maxCommits` (até `50000`) nas Definições.',
+    'Limite predefinido de 3000 commits; aumente `gitGraphMap.maxCommits` (até `50000`) nas Definições.',
     'O manifesto define `license: UNLICENSED` enquanto o licenciamento e metadados do Marketplace são finalizados.',
   ],
   troubleshooting: [
@@ -267,8 +267,8 @@ const projectPt: DeepPartial<Project> = {
     { label: 'Ver issues abertos', text: 'Veja o que já é conhecido e o que está em curso.' },
   ],
   cta: {
-    title: 'Veja o seu repositório com clareza.',
-    text: 'Compile a partir do GitHub ou fale com a equipa da ViVia.',
+    title: 'Instalar o Git Visualizer',
+    text: 'Compile a partir do GitHub ou escreva-nos se encontrar algum problema.',
   },
 };
 

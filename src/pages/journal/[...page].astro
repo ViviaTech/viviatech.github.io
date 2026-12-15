@@ -26,26 +26,42 @@ const counts = all.reduce<Partial<Record<Category, number>>>((acc, p) => ({ ...a
 const usedCategories = (Object.keys(CATEGORIES) as Category[]).filter((c) => counts[c]);
 const showFilters = first && total >= FILTER_THRESHOLD.posts && usedCategories.length >= FILTER_THRESHOLD.categories;
 const title = first
-  ? t({ en: 'The ViVia Journal', pt: 'O Diário ViVia' })
-  : t({ en: `The ViVia Journal, page ${page.currentPage}`, pt: `O Diário ViVia, página ${page.currentPage}` });
+  ? t({ en: 'Journal', pt: 'Diário' })
+  : t({ en: `Journal, page ${page.currentPage}`, pt: `Diário, página ${page.currentPage}` });
 ---
 
 <Base
-  title={first ? t({ en: 'ViVia Journal', pt: 'Diário ViVia' }) : t({ en: `ViVia Journal, page ${page.currentPage}`, pt: `Diário ViVia, página ${page.currentPage}` })}
+  title={first ? t({ en: 'Journal', pt: 'Diário' }) : t({ en: `Journal, page ${page.currentPage}`, pt: `Diário, página ${page.currentPage}` })}
   description={t({
-    en: 'Project updates, technical articles, company milestones and community work from ViVia Technologies.',
-    pt: 'Atualizações de projetos, artigos técnicos, marcos da empresa e trabalho na comunidade da ViVia Technologies.',
+    en: 'Technical notes and release write-ups from ViVia Technologies.',
+    pt: 'Notas técnicas e artigos de lançamento da ViVia Technologies.',
   })}
-  breadcrumbs={[{ name: t({ en: 'ViVia Journal', pt: 'Diário ViVia' }), path: L('/journal/') }]}
+  breadcrumbs={[{ name: t({ en: 'Journal', pt: 'Diário' }), path: L('/journal/') }]}
 >
-  <div class="container journal">
-    <header class="journal__head">
-      <h1>{title}</h1>
+  <div class="container journal" data-tint="azure">
+    <header class="journal__head" data-reveal="1">
+      <h1>
+        {
+          first ? (
+            locale === 'pt' ? (
+              <>
+                Diário <span class="hl">ViVia</span>
+              </>
+            ) : (
+              <>
+                ViVia <span class="hl">Journal</span>
+              </>
+            )
+          ) : (
+            title
+          )
+        }
+      </h1>
       <p class="journal__lead">
         {
           t({
-            en: 'Ideas develop through experimentation, collaboration, and sharing what we learn. The ViVia Journal brings together our project updates, technical discoveries, company milestones, and involvement in the wider technology community.',
-            pt: 'As ideias evoluem através da experimentação, da colaboração e da partilha do que aprendemos. O Diário ViVia reúne atualizações de projetos, descobertas técnicas, marcos da empresa e participação na comunidade tecnológica.',
+            en: 'Technical notes and release write-ups from the team.',
+            pt: 'Notas técnicas e artigos de lançamento da equipa.',
           })
         }
       </p>
@@ -57,7 +73,7 @@ const title = first
 
     {
       first && lead && (
-        <section class="journal__lead" aria-labelledby="lead-title">
+        <section class="journal__lead" aria-labelledby="lead-title" data-reveal="2">
           <h2 class="sr-only" id="lead-title">{t({ en: 'Featured article', pt: 'Artigo em destaque' })}</h2>
           <PostCard post={lead} variant="feature" level="h3" />
         </section>
@@ -67,7 +83,7 @@ const title = first
     {
       page.data.length > 0 && (
         <section aria-labelledby="recent-title" class="journal__recent">
-          <div class="journal__bar">
+          <div class="journal__bar" data-reveal="1">
             <h2 id="recent-title">{first ? t({ en: 'Recent articles', pt: 'Artigos recentes' }) : t({ en: 'More articles', pt: 'Mais artigos' })}</h2>
             {showFilters && (
               <div class="filters" role="group" aria-label={t({ en: 'Filter articles by topic', pt: 'Filtrar artigos por tema' })} data-filters>
@@ -83,7 +99,7 @@ const title = first
             )}
           </div>
           <div class="grid" data-count={page.data.length}>
-            {page.data.map((post) => <PostCard post={post} variant={page.data.length === 1 ? 'feature' : 'card'} />)}
+            {page.data.map((post, i) => <PostCard post={post} variant={page.data.length === 1 ? 'feature' : 'card'} reveal={String((i % 3) + 1)} />)}
           </div>
         </section>
       )
@@ -104,10 +120,10 @@ const title = first
 
   <CtaBand
     where="journal"
-    title={t({ en: 'Working on something similar?', pt: 'A trabalhar em algo semelhante?' })}
+    title={t({ en: 'Have a technical question?', pt: 'Tem um desafio técnico?' })}
     text={t({
-      en: 'If an article sparked an idea, or you’d like help with a technical challenge, tell us about it.',
-      pt: 'Se um artigo despertou uma ideia ou precisa de ajuda num desafio técnico, fale connosco.',
+      en: 'Write to us or book a short call.',
+      pt: 'Escreva-nos ou marque uma chamada curta.',
     })}
   />
 

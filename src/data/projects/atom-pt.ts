@@ -5,7 +5,7 @@ import type { Project } from '../../lib/projects';
 const projectPt: DeepPartial<Project> = {
   kind: 'Shell de ambiente de trabalho sobre o KDE Plasma',
   shortKind: 'Shell para o KDE Plasma',
-  tagline: 'Cada superfície redesenhada. O KDE por baixo.',
+  tagline: 'Shell própria e temas guiados pelo papel de parede para KDE Plasma.',
   question: 'Um ambiente moldado pelo seu papel de parede.',
   highlight: 'papel de parede.',
   summary: 'Uma nova barra, lançador, notificações e definições no KDE Plasma, com o tema do papel de parede de cada ecrã.',
@@ -79,7 +79,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Finder flutuante em vidro',
-      text: 'Substitui o KRunner por uma placa de pesquisa fosca sobre as janelas abertas — aplicações, definições e cálculos sem sair do contexto.',
+      text: 'Substitui o KRunner por uma barra de pesquisa fosca sobre as janelas abertas para abrir aplicações, definições e cálculos.',
       images: [
         {
           alt: 'Placa de pesquisa fosca Finder do Atom flutuando sobre janelas abertas do Konsole e Dolphin com resultados instantâneos de aplicações e definições',
@@ -120,7 +120,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Módulos opcionais: Claude, Gemini e Voz',
-      text: 'Ligue ou desligue Claude + Clawd, Gemini, Assistente de Voz local (vozes Kokoro e Supertonic) e alertas de atualização — ou crie os seus.',
+      text: 'Ligue ou desligue Claude + Clawd, Gemini, Assistente de Voz local (vozes Kokoro e Supertonic) e alertas de atualização, ou adicione os seus.',
       images: [
         {
           alt: 'Página Misc Modules do Atom sobre fundo sedoso Aurora com cartões de configuração para Claude + Clawd, estilos de estrela do Gemini e vozes do Assistente de Voz',
@@ -326,7 +326,7 @@ const projectPt: DeepPartial<Project> = {
     'Gestão de ecrãs coberta por testes automatizados em mais de 20 disposições simuladas.',
   ],
   limitations: [
-    'Cada versão suporta uma gama específica do Plasma — o instalador verifica antes de alterar ficheiros.',
+    'Cada versão suporta uma gama específica do Plasma, e o instalador verifica a compatibilidade antes de alterar ficheiros.',
     'Apenas Wayland (sem suporte para X11).',
     'Iluminação do teclado requer um portátil ASUS (`asusd`) ou teclado Razer.',
     'Outras distribuições não estão testadas: o instalador lista os pacotes para instalação manual.',
@@ -334,7 +334,7 @@ const projectPt: DeepPartial<Project> = {
   troubleshooting: [
     {
       q: 'Algo não parece certo após instalar ou atualizar',
-      a: 'Execute `rice.py doctor` (ao lado) ou abra Health no Atom Manager — indica logo o que corrigir.',
+      a: 'Execute `rice.py doctor` (ao lado) ou abra Health no Atom Manager para ver o que corrigir primeiro.',
     },
     {
       q: 'O ambiente de trabalho não regressou após atualizar',
@@ -367,8 +367,8 @@ const projectPt: DeepPartial<Project> = {
     { label: 'Ver issues abertos', text: 'Veja o que já é conhecido e o que está em curso.' },
   ],
   cta: {
-    title: 'Torne o ambiente de trabalho seu.',
-    text: 'Instale num minuto ou fale com a equipa da ViVia.',
+    title: 'Instalar o Atom Desktop',
+    text: 'Comece num minuto no KDE Plasma 6.8 ou fale com a equipa da ViVia.',
   },
 };
 

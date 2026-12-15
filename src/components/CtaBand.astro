@@ -11,10 +11,8 @@ interface Props {
   where: string;
   /** Optional section tint hue. */
   tint?: 'cyan' | 'azure' | 'violet' | 'pink';
-  /** A live board behind the band (keeps other pages light; the homepage has the Aperture instead). */
+  /** A live board behind the band. */
   board?: boolean;
-  /** The closing word in the brand gradient, answering the hero's "affordable" (homepage). */
-  gradient?: boolean;
   /** Enquiry type shortcuts under the buttons. */
   types?: boolean;
   /** Overrides the primary action (Book a Meeting by default). */
@@ -32,34 +30,41 @@ const enquiryTypes = getEnquiryTypes(locale);
 
 const {
   id,
-  title = t({ en: 'Let’s Make Something Happen.', pt: 'Vamos fazer acontecer.' }),
+  title = t({ en: 'Tell us what you’re building', pt: 'Fale-nos do seu projeto' }),
   text = t({
-    en: 'Have a project in mind, need help with a technical challenge, or want to explore a partnership? Tell us what you’re working on. We’d be happy to discuss how technology could help.',
-    pt: 'Tem um projeto em mente, precisa de ajuda num desafio técnico ou quer explorar uma parceria? Diga-nos em que está a trabalhar. Teremos todo o gosto em ver como a tecnologia pode ajudar.',
+    en: 'Book a 30-minute call or send a short note about your project, website, or technical problem.',
+    pt: 'Marque uma chamada de 30 minutos ou envie uma mensagem sobre o seu projeto, site ou problema técnico.',
   }),
   where,
   tint,
   board = false,
-  gradient = board,
   types = true,
   primary = { label: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), href: BOOK_HREF, track: 'book_click' },
-  secondary = { label: t({ en: 'Contact ViVia', pt: 'Contactar a ViVia' }), href: '/contact/#message' },
+  secondary = { label: t({ en: 'Send a message', pt: 'Enviar mensagem' }), href: '/contact/#message' },
   extra = [],
 } = Astro.props;
-// The closing word carries the highlight: the page's hue, or the brand gradient on the homepage,
-// answering the hero's "affordable".
+
+// Paint the last word with the animated ViVia accent sweep (.hl) unless a custom title slot is passed.
 const words = title.trim().split(' ');
-const last = words.pop();
-const lead = words.join(' ');
+const lastWord = words.length > 1 ? words.pop()! : '';
+const leadTitle = words.join(' ');
 ---
 
 <section class:list={['cta', { 'cta--board': board }]} id={id} aria-labelledby={`cta-${where}`} data-tint={tint}>
   {board && <Circuit mode="calm" />}
 
   <div class="container cta__inner">
-    <div class="cta__copy" data-keepout>
+    <div class="cta__copy" data-keepout data-reveal="1">
       <h2 id={`cta-${where}`}>
-        <slot name="title">{lead} <span class:list={['hl', { 'hl--gradient': gradient }]}>{last}</span></slot>
+        <slot name="title">
+          {leadTitle}
+          {lastWord && (
+            <>
+              {' '}
+              <span class="hl">{lastWord}</span>
+            </>
+          )}
+        </slot>
       </h2>
       <p>{text}</p>
       <div class="cta__actions">
@@ -82,7 +87,7 @@ const lead = words.join(' ');
       {
         types && (
           <div class="cta__types">
-            <span>{t({ en: 'Or start with', pt: 'Ou comece por' })}</span>
+            <span>{t({ en: 'Or pick a topic:', pt: 'Ou escolha um assunto:' })}</span>
             <ul>
               {enquiryTypes.map((item) => (
                 <li>
@@ -113,7 +118,6 @@ const lead = words.join(' ');
     pointer-events: none;
   }
 
-  /* Blends the board into the sections around it. */
   .cta--board::after {
     content: '';
     position: absolute;
@@ -129,17 +133,17 @@ const lead = words.join(' ');
   }
 
   .cta__copy {
-    max-width: 46rem;
+    max-width: 44rem;
     pointer-events: auto;
   }
 
   h2 {
-    font-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
-    letter-spacing: -0.04em;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+    letter-spacing: -0.038em;
   }
 
   .cta__copy > p {
-    max-width: 38rem;
+    max-width: 36rem;
     margin-top: var(--s-5);
     font-size: var(--fs-lead);
   }
@@ -169,9 +173,7 @@ const lead = words.join(' ');
 
   .cta__types > span {
     color: var(--text-3);
-    font: 500 var(--fs-label) / 1.4 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--fs-sm);
   }
 
   .cta__types ul {
@@ -186,15 +188,17 @@ const lead = words.join(' ');
     min-height: 36px;
     padding: 0 var(--s-3);
     border: 1px solid var(--line-2);
-    border-radius: 999px;
-    background: rgb(4 6 11 / 0.6);
+    border-radius: 8px;
+    background: rgb(4 6 11 / 0.72);
     color: var(--text-2);
     font-size: var(--fs-sm);
-    transition: border-color var(--dur-1), color var(--dur-1);
+    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1), transform var(--dur-1) var(--ease);
   }
 
   .cta__types a:hover {
-    border-color: color-mix(in oklch, var(--tint) 55%, var(--line-2));
+    border-color: color-mix(in oklch, var(--tint) 48%, var(--line-3));
+    background: color-mix(in oklch, var(--tint) 9%, rgb(8 11 19 / 0.9));
     color: var(--text);
+    transform: translateY(-1px);
   }
 </style>

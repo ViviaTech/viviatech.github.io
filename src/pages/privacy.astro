@@ -24,23 +24,23 @@ const contactLive = Boolean(CONTACT.api);
   breadcrumbs={[{ name: t({ en: 'Privacy', pt: 'Privacidade' }), path: L('/privacy/') }]}
 >
   <article class="container privacy" data-tint="azure">
-    <header>
+    <header data-reveal="1">
       <div class="privacy__back">
         <BackLink href={L('/')} label={t({ en: 'Back', pt: 'Voltar' })} smart />
       </div>
-      <h1>{t({ en: 'Privacy, in plain language.', pt: 'Privacidade, em linguagem simples.' })}</h1>
+      <h1>{t({ en: 'Privacy', pt: 'Privacidade' })}</h1>
       <p class="privacy__lead">
         {
           t({
-            en: 'This website is built to collect as little as possible. Here is exactly what happens to your data, and why.',
-            pt: 'Este site foi construído para recolher o mínimo possível. Eis exatamente o que acontece aos seus dados, e porquê.',
+            en: 'What this website collects, what it stores locally, and when data is sent to third parties.',
+            pt: 'O que este site recolhe, o que guarda localmente e quando são enviados dados a terceiros.',
           })
         }
       </p>
       <p class="privacy__meta">{t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
     </header>
 
-    <div class="prose">
+    <div class="prose" data-reveal="2">
       <h2>{t({ en: 'Who we are', pt: 'Quem somos' })}</h2>
       <p>
         {SITE.name}, {t({ en: `based in ${site.location}. For anything about your data, write to `, pt: `com sede em ${site.location}. Para qualquer assunto sobre os seus dados, escreva para ` })}

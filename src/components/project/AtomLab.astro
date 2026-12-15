@@ -83,7 +83,7 @@ const RAMP_STEPS = [
 
 <InlineStyle css={css} />
 
-<div class="atomlab" data-atom-lab data-atom={data} data-mood={firstScheme.mood}>
+<div class="atomlab" data-atom-lab data-atom={data} data-mood={firstScheme.mood} data-reveal="2">
   <div class="atomlab__bar">
     <div class="atomlab__walls" role="group" aria-label={t({ en: 'Select a wallpaper', pt: 'Selecionar um papel de parede' })}>
       {
@@ -273,8 +273,8 @@ const RAMP_STEPS = [
   <p class="atomlab__privacy">
     {
       t({
-        en: 'Analysed locally in your browser — never uploaded.',
-        pt: 'Analisada localmente no navegador — nunca enviada.',
+        en: 'Analysed locally in your browser, never uploaded.',
+        pt: 'Analisada localmente no navegador, nunca enviada.',
       })
     }
   </p>

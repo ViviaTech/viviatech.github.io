@@ -59,7 +59,7 @@ function clampCuts(cuts: number[], hys: number, maxScroll: number) {
   }
 }
 // Coarse blocks (at most 16 on screen at once): headings, intro copy, team bios, lists, rows.
-const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .clients, .cta__copy, .site__meta, .reel__title';
+const TEXT = '.hero__copy, .section-head:not(.section-head--split), .section-head--split > div, .section-head--split > p, .member__body, .why__head, .why__list, .principles, .clients, .cta__copy, .site__meta, .reel__title';
 
 type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 const nav = navigator as Nav;

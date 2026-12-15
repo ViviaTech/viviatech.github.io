@@ -21,7 +21,7 @@ const first = STAGE_VIEWS[0];
 const sizes = '(max-width: 1420px) 94vw, 1340px';
 ---
 
-<div class="gstage-wrap" data-git-stage>
+<div class="gstage-wrap" data-git-stage data-reveal="2">
   <div class="gstage" data-gstage-frames data-morph-target>
     {
       STAGE_VIEWS.map((view, i) => (
@@ -54,9 +54,9 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
 
   <div class="gdock" data-gstage-dock>
     <button class="gdock__live" type="button" data-glive>
-      <span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
+      {t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
     </button>
-    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/"><span class="gdock__dot" aria-hidden="true"></span>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
+    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/">{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
     <button class="gdock__back" type="button" data-glive-back>{t({ en: '← Screenshots', pt: '← Capturas' })}</button>
     <span class="gdock__rule gdock__rule--live" aria-hidden="true"></span>
     <div class="gdock__views" role="group" aria-label={t({ en: 'View', pt: 'Vista' })}>
@@ -157,14 +157,6 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
 
   .gdock__live:hover {
     background: var(--ink-hover);
-  }
-
-  .gdock__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok) 25%, transparent);
   }
 
   .gdock__live--link {

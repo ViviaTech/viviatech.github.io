@@ -9,9 +9,11 @@ interface Props {
   variant?: 'card' | 'feature';
   /** Heading level, so cards fit the outline of the page they're on. */
   level?: 'h2' | 'h3';
+  /** Optional stagger index for scroll-reveal entrance animation. */
+  reveal?: string;
 }
 
-const { post, variant = 'card', level = 'h3' } = Astro.props;
+const { post, variant = 'card', level = 'h3', reveal } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const { title, description, category, date, stage } = post.data;
@@ -20,13 +22,13 @@ const feature = variant === 'feature';
 const enLang = locale === 'pt' ? 'en' : undefined;
 ---
 
-<article class:list={['post', { 'post--feature': feature }]} data-category={category} data-spot data-tilt>
+<article class:list={['post', { 'post--feature': feature }]} data-category={category} data-reveal={reveal}>
   <a href={localize(postUrl(post), locale)} class="post__link" data-morph>
     <div class="post__cover" data-morph-source>
       <PostCover
         post={post}
         widths={feature ? [640, 960, 1280] : [480, 800]}
-        sizes={feature ? '(max-width: 900px) 100vw, 720px' : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px'}
+        sizes={feature ? '(max-width: 900px) 100vw, 720px' : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 560px'}
       />
     </div>
     <div class="post__body">
@@ -34,8 +36,8 @@ const enLang = locale === 'pt' ? 'en' : undefined;
         <span class="post__category">{categoryLabel(category, locale)}</span>
         <time datetime={isoDay(date)}>{formatDate(date, locale)}</time>
         {feature && <span>{readingTime(post, locale)}</span>}
-        {stage && <span class="badge badge--plain">{stageLabel(stage, locale)}</span>}
-        {locale === 'pt' && <span class="badge badge--plain" title="Artigo em inglês">EN<span class="sr-only"> (Artigo em inglês)</span></span>}
+        {stage && <span class="badge">{stageLabel(stage, locale)}</span>}
+        {locale === 'pt' && <span class="badge" title="Artigo em inglês">EN<span class="sr-only"> (Artigo em inglês)</span></span>}
       </p>
       <Heading class="post__title" lang={enLang}>{title}</Heading>
       <p class="post__summary" lang={enLang}>{description}</p>
@@ -47,17 +49,25 @@ const enLang = locale === 'pt' ? 'en' : undefined;
 <style>
   .post {
     container-type: inline-size;
-    border: 1px solid var(--line);
+    border: 1px solid rgb(255 255 255 / 0.1);
     border-radius: var(--radius-l);
     background: linear-gradient(180deg, rgb(255 255 255 / 0.032) 0%, transparent 45%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -30px rgb(0 0 0 / 0.85);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 20px 46px -30px rgb(0 0 0 / 0.9);
     overflow: hidden;
-    transition: border-color var(--dur-2), transform 700ms var(--ease);
+    transition: border-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
   }
+
+  .post[data-category='projects'] { --card-accent: var(--cyan); --card-ink: var(--cyan-ink); --ring-a: var(--cyan); --ring-b: var(--azure); }
+  .post[data-category='engineering'] { --card-accent: var(--azure); --card-ink: var(--azure-ink); --ring-a: var(--azure); --ring-b: var(--violet); }
+  .post[data-category='research'] { --card-accent: var(--violet); --card-ink: var(--violet-ink); --ring-a: var(--violet); --ring-b: var(--pink); }
 
   .post:hover,
   .post:focus-within {
-    border-color: var(--line-3);
+    border-color: color-mix(in oklch, var(--card-accent, var(--tint)) 44%, rgb(255 255 255 / 0.18));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 24px 52px -28px color-mix(in oklch, var(--card-accent, var(--tint)) 22%, rgb(0 0 0 / 0.95));
+    transform: translateY(-3px);
   }
 
   .post__link {
@@ -79,12 +89,12 @@ const enLang = locale === 'pt' ? 'en' : undefined;
 
   .post__cover :global(.cover),
   .post__cover :global(.post-cover__photo) {
-    transition: scale 1.2s var(--ease);
+    transition: scale 1s var(--ease);
   }
 
   .post:hover .post__cover :global(.cover),
   .post:hover .post__cover :global(.post-cover__photo) {
-    scale: 1.025;
+    scale: 1.035;
   }
 
   .post__body {
@@ -99,21 +109,13 @@ const enLang = locale === 'pt' ? 'en' : undefined;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-4);
+    margin-bottom: var(--s-3);
     color: var(--text-3);
     font: 400 var(--fs-label) / 1.4 var(--mono);
   }
 
-  /* Each category keeps one hue of the logo's gradient, on the label and the card's spotlight. */
-  .post[data-category='projects'],
-  .post[data-category='milestones'] { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
-  .post[data-category='engineering'],
-  .post[data-category='updates'] { --tint: var(--azure); --tint-ink: var(--azure-ink); }
-  .post[data-category='research'] { --tint: var(--violet); --tint-ink: var(--violet-ink); }
-  .post[data-category='community'] { --tint: var(--pink); --tint-ink: var(--pink-ink); }
-
   .post__category {
-    color: var(--tint-ink);
+    color: var(--card-ink, var(--tint-ink));
   }
 
   .post__title {

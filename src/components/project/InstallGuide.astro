@@ -12,7 +12,7 @@ let n = 0;
 const cmdId = () => `cmd-${++n}`;
 ---
 
-<div class="install" data-tabs>
+<div class="install" data-tabs data-reveal="1">
   <div class="install__tabs" role="tablist" aria-label={t({ en: 'Installation method', pt: 'Método de instalação' })}>
     {
       methods.map((m, i) => (
@@ -113,31 +113,18 @@ const cmdId = () => `cmd-${++n}`;
     position: relative;
     display: grid;
     gap: var(--s-3);
-    padding-left: 3rem;
+    padding-left: 2rem;
     counter-increment: step;
   }
 
   .install__steps li::before {
-    content: counter(step, decimal-leading-zero);
+    content: counter(step) '.';
     position: absolute;
-    top: 0.15rem;
+    top: 0.05rem;
     left: 0;
     color: var(--tint-ink);
-    font: 400 var(--fs-label) / 1.6 var(--mono);
-  }
-
-  .install__steps li::after {
-    content: '';
-    position: absolute;
-    top: 1.75rem;
-    bottom: calc(var(--s-6) * -1 + 0.25rem);
-    left: 0.6rem;
-    width: 1px;
-    background: var(--line);
-  }
-
-  .install__steps li:last-child::after {
-    display: none;
+    font: 500 0.9375rem / 1.3 var(--mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .install__steps .step__title {
@@ -151,7 +138,7 @@ const cmdId = () => `cmd-${++n}`;
 
   @media (max-width: 480px) {
     .install__steps li {
-      padding-left: 2.25rem;
+      padding-left: 1.75rem;
     }
   }
 </style>

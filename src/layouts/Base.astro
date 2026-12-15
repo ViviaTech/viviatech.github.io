@@ -84,22 +84,6 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
       <slot />
     </main>
     <Footer />
-    <button
-      class="motion-fab"
-      type="button"
-      data-motion-toggle
-      hidden
-      aria-pressed="false"
-      aria-label={t({ en: 'Animations on. Pause animations', pt: 'Animações ligadas. Pausar animações' })}
-      title={t({ en: 'Pause animations', pt: 'Pausar animações' })}
-    >
-      <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path>
-      </svg>
-      <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <path d="M3 1.75v8.5L10 6z"></path>
-      </svg>
-    </button>
     <script src="../scripts/main.ts"></script>
     <script src="../scripts/analytics.ts"></script>
   </body>

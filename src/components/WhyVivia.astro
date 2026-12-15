@@ -5,9 +5,11 @@ import ClientWork from './ClientWork.astro';
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 
-// The brief's five themes. Claims stay at what the company can stand behind.
+// The brief's five themes, housed in clean architectural bento cards without zero-padded numbering.
 const reasons = [
   {
+    id: 'affordable',
+    lead: true,
     title: t({ en: 'Affordable innovation', pt: 'Inovação acessível' }),
     text: t({
       en: 'We aim to make useful technology and technical expertise more accessible.',
@@ -16,6 +18,8 @@ const reasons = [
     icon: 'M12 3a9 9 0 1 0 9 9M16 3h5v5M21 3l-7 7',
   },
   {
+    id: 'practical',
+    lead: false,
     title: t({ en: 'Practical solutions', pt: 'Soluções práticas' }),
     text: t({
       en: 'We focus on turning ideas and requirements into working outcomes.',
@@ -24,6 +28,8 @@ const reasons = [
     icon: 'M4 4h16v16H4zM8 12.5l2.5 2.5L16 9.5',
   },
   {
+    id: 'versatility',
+    lead: false,
     title: t({ en: 'Technical versatility', pt: 'Versatilidade técnica' }),
     text: t({
       en: 'We work across software, hardware, prototyping and technology consultancy.',
@@ -32,6 +38,8 @@ const reasons = [
     icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
   },
   {
+    id: 'learning',
+    lead: false,
     title: t({ en: 'Learning through building', pt: 'Aprender a construir' }),
     text: t({
       en: 'Our projects demonstrate experimentation, development and continuous improvement.',
@@ -40,6 +48,8 @@ const reasons = [
     icon: 'M3 20h5v-5h5v-5h5V5h3',
   },
   {
+    id: 'community',
+    lead: false,
     title: t({ en: 'Community and industry presence', pt: 'Presença na comunidade e na indústria' }),
     text: t({
       en: 'Participation in relevant events and communities helps us learn, connect and share our work.',
@@ -47,55 +57,68 @@ const reasons = [
     }),
     icon: 'M12 5a2 2 0 1 0 0 .01M5 18a2 2 0 1 0 0 .01M19 18a2 2 0 1 0 0 .01M12 7v4l-6 5.5M12 11l6 5.5',
   },
-];
+] as const;
 ---
 
 <section class="section" id="why" aria-labelledby="why-title" data-tint="violet">
   <div class="container why">
     <div class="why__head">
-      <h2 id="why-title">
-        {
-          locale === 'pt' ? (
-            <>
-              Porquê escolher a <span class="hl">ViVia?</span>
-            </>
-          ) : (
-            <>
-              Why Choose <span class="hl">ViVia?</span>
-            </>
-          )
-        }
-      </h2>
-      <p>
-        {
-          t({
-            en: 'We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.',
-            pt: 'Somos uma empresa jovem e preferimos mostrar em vez de prometer. Eis o que trazemos e o trabalho que o comprova.',
-          })
-        }
-      </p>
-      <a class="link-arrow" href="#contact">{t({ en: 'Start a conversation', pt: 'Iniciar conversa' })}</a>
+      <div data-reveal="1">
+        <h2 id="why-title">
+          {
+            locale === 'pt' ? (
+              <>
+                Porquê escolher a <span class="hl">ViVia?</span>
+              </>
+            ) : (
+              <>
+                Why Choose <span class="hl">ViVia?</span>
+              </>
+            )
+          }
+        </h2>
+        <p>
+          {
+            t({
+              en: 'We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.',
+              pt: 'Somos uma empresa jovem e preferimos mostrar em vez de prometer. Eis o que trazemos e o trabalho que o comprova.',
+            })
+          }
+        </p>
+        <a class="link-arrow" href="#contact">{t({ en: 'Start a conversation', pt: 'Iniciar conversa' })}</a>
+      </div>
     </div>
 
     <div class="why__body">
-      <ol class="why__list">
+      <ul class="principles">
         {
-          reasons.map(({ title, text, icon }, i) => (
-            <li data-reveal={String((i % 3) + 1)}>
-              <span class="why__index">{String(i + 1).padStart(2, '0')}</span>
-              <span class="why__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d={icon} />
-                </svg>
-              </span>
-              <div class="why__copy">
-                <h3>{title}</h3>
-                <p>{text}</p>
+          reasons.map((card, i) => (
+            <li
+              class:list={['principle', `principle--${card.id}`, { 'principle--lead': card.lead }]}
+              data-reveal={String((i % 3) + 1)}
+            >
+              <div class="principle__top">
+                <span class="principle__glyph" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                    <path d={card.icon} />
+                  </svg>
+                </span>
+                {card.lead && (
+                  <svg class="principle__trace" viewBox="0 0 180 28" fill="none" aria-hidden="true">
+                    <path d="M0 22h86l14-14h72" stroke="currentColor" stroke-width="1" />
+                    <path d="M24 22l8-8h46l8-8h62" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
+                    <circle cx="172" cy="8" r="2.5" fill="currentColor" />
+                    <circle cx="148" cy="6" r="2" fill="currentColor" fill-opacity="0.55" />
+                  </svg>
+                )}
               </div>
+              <h3>{card.title}</h3>
+              <p class="principle__text">{card.text}</p>
             </li>
           ))
         }
-      </ol>
+      </ul>
+
       <ClientWork />
     </div>
   </div>
@@ -104,8 +127,8 @@ const reasons = [
 <style>
   .why {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: var(--s-12) clamp(2rem, 7vw, 7rem);
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: var(--s-12) clamp(2rem, 6vw, 5.5rem);
     align-items: start;
   }
 
@@ -114,7 +137,7 @@ const reasons = [
     top: calc(var(--header) + var(--s-8));
   }
 
-  .why__head > p {
+  .why__head p {
     max-width: 26rem;
     margin-top: var(--s-5);
     font-size: var(--fs-lead);
@@ -128,130 +151,146 @@ const reasons = [
     min-width: 0;
   }
 
-  .why__list {
+  /* Asymmetric 5-card bento: 1 full-width lead card + clean 2x2 grid below. */
+  .principles {
     display: grid;
-    gap: var(--s-3);
-  }
-
-  /* The five reasons span the logo's gradient, one hue each, cyan to pink. */
-  .why__list li:nth-child(1) { --tint: var(--cyan); --tint-ink: var(--cyan-ink); }
-  .why__list li:nth-child(2) { --tint: var(--azure); --tint-ink: var(--azure-ink); }
-  .why__list li:nth-child(3) {
-    --tint: color-mix(in oklch, var(--azure), var(--violet));
-    --tint-ink: color-mix(in oklch, var(--azure-ink), var(--violet-ink));
-  }
-  .why__list li:nth-child(4) { --tint: var(--violet); --tint-ink: var(--violet-ink); }
-  .why__list li:nth-child(5) { --tint: var(--pink); --tint-ink: var(--pink-ink); }
-
-  .why__list li {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2.25rem 2.85rem minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-4);
-    align-items: start;
-    padding: var(--s-5) var(--s-6);
+  }
+
+  .principle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.2vw, 1.65rem);
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 50%), rgb(8 11 19 / 0.72);
-    cursor: default;
-    transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 44%), var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.075),
+      0 20px 48px -32px rgb(0 0 0 / 0.92);
+    transition:
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease);
   }
 
-  /* Subtle left accent rail on hover or keyboard focus. */
-  .why__list li::before {
-    content: '';
-    position: absolute;
-    inset: 14% auto 14% 0;
-    width: 2.5px;
-    border-radius: 0 3px 3px 0;
-    background: var(--tint);
-    opacity: 0;
-    transform: scaleY(0.4);
-    transition: opacity 400ms ease, transform 550ms var(--ease);
+  /* Subtle per-card hover rim & 3D logo hue (clean obsidian fill, zero muddy surface wash). */
+  .principle--affordable {
+    --card-accent: var(--cyan);
+    --card-ink: var(--cyan-ink);
+    --ring-a: var(--cyan);
+    --ring-b: var(--azure);
   }
 
-  .why__index {
-    padding-top: 0.85rem;
-    color: color-mix(in oklch, var(--tint-ink) 65%, var(--text-3));
-    font: 500 var(--fs-label) / 1 var(--mono);
-    letter-spacing: 0.04em;
-    transition: color 350ms ease;
+  .principle--practical {
+    --card-accent: var(--azure);
+    --card-ink: var(--azure-ink);
+    --ring-a: var(--azure);
+    --ring-b: var(--violet);
   }
 
-  .why__icon {
-    display: grid;
-    place-items: center;
-    width: 2.85rem;
-    height: 2.85rem;
-    border: 1px solid color-mix(in oklch, var(--tint) 34%, transparent);
-    border-radius: 11px;
-    background: color-mix(in oklch, var(--tint) 10%, transparent);
-    color: var(--tint-ink);
-    transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease, transform 450ms var(--ease);
+  .principle--versatility {
+    --card-accent: var(--violet);
+    --card-ink: var(--violet-ink);
+    --ring-a: var(--violet);
+    --ring-b: var(--azure);
   }
 
-  .why__icon svg {
-    width: 1.375rem;
-    height: 1.375rem;
+  .principle--learning {
+    --card-accent: var(--violet);
+    --card-ink: var(--violet-ink);
+    --ring-a: var(--violet);
+    --ring-b: var(--pink);
   }
 
-  .why__copy {
-    min-width: 0;
+  .principle--community {
+    --card-accent: var(--pink);
+    --card-ink: var(--pink-ink);
+    --ring-a: var(--pink);
+    --ring-b: var(--violet);
   }
 
-  .why__list h3 {
-    padding-top: 0.2rem;
+  .principle--lead {
+    grid-column: 1 / -1;
+    padding: clamp(1.5rem, 2.8vw, 2rem);
+  }
+
+  @media (hover: hover) {
+    .principle:hover {
+      border-color: color-mix(in oklch, var(--card-accent) 48%, rgb(255 255 255 / 0.18));
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.13),
+        0 24px 52px -28px color-mix(in oklch, var(--card-accent) 26%, rgb(0 0 0 / 0.96));
+      transform: translateY(-2px);
+    }
+  }
+
+  .principle__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
+  .principle__glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--card-ink);
+    opacity: 0.88;
+    transition: opacity var(--dur-2), transform var(--dur-2) var(--ease);
+  }
+
+  .principle__glyph svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .principle:hover .principle__glyph {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  .principle__trace {
+    width: 11rem;
+    height: auto;
+    color: color-mix(in oklch, var(--card-accent) 55%, rgb(255 255 255 / 0.25));
+    opacity: 0.52;
+    transition: opacity var(--dur-2) ease, color var(--dur-2) ease;
+  }
+
+  .principle:hover .principle__trace {
+    color: var(--card-ink);
+    opacity: 0.95;
+  }
+
+  .principle h3 {
     color: var(--text);
-    font-size: clamp(1.15rem, 1.04rem + 0.42vw, 1.35rem);
+    font-size: clamp(1.1rem, 1.02rem + 0.34vw, 1.25rem);
     font-weight: 600;
     letter-spacing: -0.02em;
-    transition: color 350ms ease;
+    line-height: 1.25;
   }
 
-  .why__list p {
-    max-width: 36rem;
+  .principle--lead h3 {
+    font-size: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
+  }
+
+  .principle__text {
+    max-width: 38rem;
     margin-top: var(--s-2);
     color: var(--text-2);
-    font-size: 0.96875rem;
+    font-size: 0.9375rem;
     line-height: 1.58;
-    transition: color 350ms ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .why__list li:hover {
-      border-color: color-mix(in oklch, var(--tint) 48%, var(--line));
-      background: color-mix(in oklch, var(--tint) 8%, rgb(10 14 24 / 0.88));
-      box-shadow: 0 18px 44px -30px color-mix(in oklch, var(--tint) 55%, transparent);
-    }
-
-    .why__list li:hover::before {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-
-    .why__list li:hover .why__index {
-      color: var(--tint-ink);
-    }
-
-    .why__list li:hover .why__icon {
-      border-color: color-mix(in oklch, var(--tint) 70%, transparent);
-      background: color-mix(in oklch, var(--tint) 20%, transparent);
-      box-shadow: 0 0 28px -6px color-mix(in oklch, var(--tint) 75%, transparent);
-    }
-
-    .why__list li:hover h3 {
-      color: #fff;
-    }
-
-    .why__list li:hover p {
-      color: color-mix(in oklch, var(--text) 84%, var(--text-2));
-    }
-  }
-
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .why {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-10);
     }
 
     .why__head {
@@ -259,14 +298,12 @@ const reasons = [
     }
   }
 
-  @media (max-width: 480px) {
-    .why__list li {
-      grid-template-columns: 2.75rem minmax(0, 1fr);
-      gap: var(--s-4);
-      padding: var(--s-4) var(--s-5);
+  @media (max-width: 640px) {
+    .principles {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .why__index {
+    .principle__trace {
       display: none;
     }
   }
