@@ -100,6 +100,12 @@ Like the air-conditioning demo, it's `noindex`, its fonts (Geist, Geist Mono, In
 
 It follows the same rules as the other demos: `noindex`, fonts served from `assets/fonts/` (Bricolage Grotesque for headings and Figtree for text, so it doesn't look like the other two demos), and it says throughout that it's a demonstration: a bar at the top, "Perfil demonstrativo" badges and "(exemplo)" credentials on the team, testimonials marked as fictional, placeholder address, phone (`+351 210 000 000`) and email (`.example`), an illustrative map, and an appointment form that validates everything but only simulates the request (nothing leaves the browser, and the confirmation says no appointment was booked). The photos are from Unsplash (free licence), as WebP.
 
+### Client draft: Magnificente e Apelativo
+
+`/demo/magnificente/` is not a demo but a **draft for a real client**: the redesign of Magnificente e Apelativo's site (air conditioning, plumbing and drain unblocking, "Climatiza e qualifica"), served here so the client can review it before it goes on their own domain. It's plain HTML, CSS and JavaScript with no build step; edit the folder in place. Its contacts, photos and copy are the client's real ones, so it has no demo bar; the quote form only composes a message and opens WhatsApp or email, nothing is sent from the site.
+
+Keep it off the homepage and the `/pt/` showcase (no entry in `src/data/showcase.ts` or `src/data/clients.ts`) until the client approves it. It's `noindex`, and `/demo/` is already out of the sitemap. Five photo slots still say "Fotografia a adicionar" (search `FOTO A ADICIONAR` in its `index.html`): services panels 04–06 and gallery figures 07–08. To fill one, export the photo as `assets/img/<name>-900` and `-560` in WebP and JPEG, swap the `.ph` block for a `<picture>` like its neighbours, and in the gallery wrap it in a `<button class="gallery__btn" data-lightbox="6">` (or `7`) so the lightbox picks it up. When it moves to the client's domain, drop the `noindex` line.
+
 ### Atom's captures
 
 The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atom-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
