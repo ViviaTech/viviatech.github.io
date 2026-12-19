@@ -12,7 +12,7 @@ import gitVisualizerPt from '../data/projects/git-visualizer-pt';
 import releasesSnapshot from '../data/projects/releases.json' with { type: 'json' };
 import { merge, type DeepPartial, type Locale } from '../i18n/index';
 
-export type ProjectStatus = 'stable' | 'beta' | 'in-development';
+export type ProjectStatus = 'stable' | 'beta' | 'alpha' | 'in-development';
 export type ReleaseChannel = 'stable' | 'beta' | 'alpha';
 
 export interface Feature {
@@ -31,7 +31,7 @@ export interface Spotlight {
   /** One image, or two stacked (e.g. the same detail on a dark and a light wallpaper). */
   images: { image: ImageMetadata; alt: string; label?: string }[];
   /** Columns out of 12 on wide screens. */
-  span: 5 | 6 | 7;
+  span: 4 | 5 | 6 | 7;
   /** CSS object-position for the tile's crop; the lightbox always shows the whole image. */
   focus?: string;
   /** Scale the tile's image toward `focus`, to show a detail up close. */
@@ -117,6 +117,8 @@ export interface Project {
   version?: string;
   released?: string;
   channel?: string;
+  /** Default active release channel when `channels` has multiple tracks (default: `'stable'`). */
+  defaultChannel?: ReleaseChannel;
   /** Multi-channel tracks for projects with per-channel releases (e.g. Atom). */
   channels?: ReleaseChannel[];
   license?: string;
@@ -200,8 +202,9 @@ function applySyncedReleases(project: Project): Project {
       )
     : undefined;
 
+  const defaultCh = project.defaultChannel ?? 'stable';
   const primaryReleases = project.channels?.length
-    ? allReleases.filter((r) => allowedInChannel(r.channel, 'stable'))
+    ? allReleases.filter((r) => allowedInChannel(r.channel, defaultCh))
     : allReleases;
   const headline = (synced.version ? byVersion.get(synced.version) : undefined) ?? primaryReleases[0] ?? allReleases[0];
 

@@ -35,8 +35,8 @@ const REPOS = [
     owner: 'ViviaTech',
     repo: 'atom-desktop',
     branch: 'main',
-    defaultChannel: 'stable',
-    channels: ['stable', 'beta', 'alpha'],
+    defaultChannel: 'alpha',
+    channels: ['alpha', 'beta', 'stable'],
   },
   {
     slug: 'git-visualizer',

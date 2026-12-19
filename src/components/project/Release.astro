@@ -5,7 +5,7 @@
  * developments synced from GitHub (`scripts/sync-releases.mjs`).
  */
 import { localeOf, tr } from '../../i18n';
-import { formatDay, releasesForChannel, type Project, type Release, type ReleaseChannel } from '../../lib/projects';
+import { formatDay, releasesForChannel, withCode, type Project, type Release, type ReleaseChannel } from '../../lib/projects';
 
 interface Props {
   project: Project;
@@ -32,7 +32,10 @@ const tracks: { id: ReleaseChannel | 'default'; label: string; releases: Release
   : [{ id: 'default', label: project.statusLabel, releases: project.releases }];
 
 const multi = tracks.length > 1;
-const firstLatest = tracks[0]?.releases[0];
+const preferredIdx = project.defaultChannel ? tracks.findIndex((trItem) => trItem.id === project.defaultChannel) : -1;
+const firstNonEmpty = tracks.findIndex((trItem) => trItem.releases.length > 0);
+const defaultIdx = preferredIdx >= 0 ? preferredIdx : firstNonEmpty >= 0 ? firstNonEmpty : 0;
+const firstLatest = tracks[defaultIdx]?.releases[0];
 const commitHref =
   repo && project.unreleased?.commit ? `${repo}/commit/${project.unreleased.commit}` : repo ? `${repo}/commits/main` : undefined;
 const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}` : undefined);
@@ -62,13 +65,13 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                 role="tab"
                 id={`rel-tab-${trItem.id}`}
                 aria-controls={`rel-panel-${trItem.id}`}
-                aria-selected={i === 0 ? 'true' : 'false'}
-                tabindex={i === 0 ? 0 : -1}
+                aria-selected={i === defaultIdx ? 'true' : 'false'}
+                tabindex={i === defaultIdx ? 0 : -1}
                 data-tab={trItem.id}
                 data-rel-tab={trItem.id}
-                data-rel-ver={top?.version ?? project.version}
-                data-rel-iso={top?.date ?? project.released}
-                data-rel-day={top?.date ? formatDay(top.date, locale) : ''}
+                data-rel-ver={top?.version ?? '—'}
+                data-rel-iso={top?.date ?? ''}
+                data-rel-day={top?.date ? formatDay(top.date, locale) : t({ en: 'No releases yet', pt: 'Sem versões ainda' })}
               >
                 {trItem.label}
               </button>
@@ -93,9 +96,9 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
           role={multi ? 'tabpanel' : undefined}
           id={multi ? `rel-panel-${trItem.id}` : undefined}
           aria-labelledby={multi ? `rel-tab-${trItem.id}` : undefined}
-          hidden={multi && i !== 0}
+          hidden={multi && i !== defaultIdx}
         >
-          {latest && (
+          {latest ? (
             <div class="rel__card" data-reveal="2">
               <div class="rel__row">
                 <div class="rel__id">
@@ -128,9 +131,29 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
 
               <ul class="rel__list">
                 {latest.highlights.map((h) => (
-                  <li>{h}</li>
+                  <li set:html={withCode(h)} />
                 ))}
               </ul>
+            </div>
+          ) : (
+            <div class="rel__card rel__card--empty" data-reveal="2">
+              <div class="rel__row">
+                <div class="rel__id">
+                  <strong>{trItem.label}</strong>
+                  <span class="badge badge--plan">{t({ en: 'Empty for now', pt: 'Vazio por agora' })}</span>
+                </div>
+                {multi && project.defaultChannel && (
+                  <a class="rel__ext" href="#install" data-rel-install={project.defaultChannel}>
+                    {t({ en: `Switch to ${channelLabel(project.defaultChannel)}`, pt: `Mudar para ${channelLabel(project.defaultChannel)}` })} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+              </div>
+              <p class="rel__empty-copy">
+                {t({
+                  en: `${project.name} changes daily right now, so every release ships on Alpha. Beta and Stable stay empty until it’s polished.`,
+                  pt: `O ${project.name} muda diariamente neste momento, pelo que cada versão sai em Alpha. Beta e Estável ficam vazios até estabilizar.`,
+                })}
+              </p>
             </div>
           )}
 
@@ -196,7 +219,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                     </p>
                     <ul class="rel__list">
                       {r.highlights.map((h) => (
-                        <li>{h}</li>
+                        <li set:html={withCode(h)} />
                       ))}
                     </ul>
                   </li>
@@ -324,6 +347,16 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
   .rel__card--dev {
     border-style: dashed;
     border-color: color-mix(in oklch, var(--tint) 32%, var(--line-2));
+  }
+
+  .rel__card--empty {
+    border-style: dashed;
+  }
+
+  .rel__empty-copy {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    max-width: 48rem;
   }
 
   .rel__row {

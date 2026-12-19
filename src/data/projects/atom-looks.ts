@@ -1,9 +1,10 @@
 /**
  * The same Atom desk on six copyright-free photographs (public domain NPS photos, and one CC0
  * photo; credits in LOOKS below), rendered in an isolated nested KWin + Plasma 6.8 session
- * (Atom Desktop 1.2.0, 2560×1440 at 1.15× scale, 7 Dec 2026): Liquid Glass islands, full
- * three-ring orbital launcher, and zero personal data. Each look's mood and accents are the ones
- * Atom's theme engine computed for that wallpaper. Nothing is retouched.
+ * (Atom Desktop 2.0.0-alpha.2, 2560×1440 at 1.15× scale, 19 Dec 2026): Atom’s own taskbar
+ * (`com.viviatech.bar`), live KWin `atom_glass` Liquid Glass islands, full multi-ring orbital
+ * launcher, and zero personal data. Each look's mood and accents are the ones Atom's theme engine
+ * computed for that wallpaper. Nothing is retouched.
  */
 import aurora from '../../assets/projects/atom/desks/aurora.jpg';
 import dunes from '../../assets/projects/atom/desks/dunes.jpg';

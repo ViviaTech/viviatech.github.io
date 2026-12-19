@@ -1,121 +1,37 @@
 {
-  "syncedAt": "2026-12-07T13:28:23.113Z",
+  "syncedAt": "2026-12-19T18:06:50.922Z",
   "projects": {
     "atom": {
       "repo": "ViviaTech/atom-desktop",
-      "version": "1.2.0",
-      "released": "2026-12-07",
+      "version": "2.0.0-alpha.2",
+      "released": "2026-12-19",
       "latestByChannel": {
-        "stable": "1.2.0",
-        "beta": "1.2.0",
-        "alpha": "1.2.0"
+        "alpha": "2.0.0-alpha.2"
       },
       "releases": [
         {
-          "version": "1.2.0",
-          "tag": "v1.2.0",
-          "refSha": "0bd35987cc9561c70f4f24dcf744ecb8f7ff1cb2",
-          "date": "2026-12-07",
-          "channel": "stable",
-          "summary": "Atom Desktop rebrand, three-tier modules, Atom Settings, TV focus mode, Voice Agent with Horizon filament light, and KWin reload reliability.",
+          "version": "2.0.0-alpha.2",
+          "tag": "v2.0.0-alpha.2",
+          "refSha": "d8d74dbe38aa9888021d893fed20dbc426442b10",
+          "date": "2026-12-19",
+          "channel": "alpha",
+          "summary": "Housekeeping: unused code removed, the updater's test fixed for CI",
           "highlights": [
-            "Atom Plasma is now Atom Desktop: a desktop shell built on KDE Plasma.",
-            "The atom command: atom doctor, atom random, atom displays... the same commands as rice.py.",
-            "Modules come in three tiers: Core; Native and Optional, plus your own drop-ins in ~/.config/atom-plasma/modules/.",
-            "System Settings in Atom's glass: KDE's own settings pages in an Atom window, Atom's pages first, an explicit Apply with a confirmation when you leave…"
+            "Unused code and an old screenshot tool removed, and the updater's test fixed for CI."
           ]
         },
         {
-          "version": "1.1.5",
-          "tag": "v1.1.5",
-          "refSha": "e1d85b2600bae4d29094393e52946bc50cdcd90d",
-          "date": "2026-12-02",
-          "channel": "stable",
-          "summary": "Fixes: per-screen taskbar size toggle, floating KRunner finder in Atom style, tight search cursor, and full-size search icons.",
+          "version": "2.0.0-alpha.1",
+          "tag": "v2.0.0-alpha.1",
+          "refSha": "1915e78c4e3c6ee61beec31e4a2761f741a3b5f0",
+          "date": "2026-12-19",
+          "channel": "alpha",
+          "summary": "Alpha only for now: Atom's own taskbar with its on-bar editor, bar styles as plugins, no Panel Colorizer",
           "highlights": [
-            "Theme → Desktop: screens with their own pinned taskbar size now show and edit that size directly on the Taskbar size slider via a This screen toggle.",
-            "KRunner in Atom's launcher style opens a standalone floating glass finder over your open windows instead of popping up the full fullscreen launcher; open…",
-            "Atom's in-launcher search cursor sits tightly against the typed query instead of drifting ~3 spaces to the right, stays solid while typing, and clips…",
-            "Searched app icons in Atom's search ring and KRunner finder now render at full crisp size."
-          ]
-        },
-        {
-          "version": "1.1.4",
-          "tag": "v1.1.4",
-          "refSha": "f070a94c43597ee1748d44a8364dc5b8231583d1",
-          "date": "2026-11-29",
-          "channel": "stable",
-          "summary": "Fixes: the tiling button works again, the liquid bar docks cleanly under maximized windows, and Clawd no longer floats over the bar.",
-          "highlights": [
-            "The tiling button on the status island works again (a click did nothing since 1.1.2; Meta+Alt+T still worked).",
-            "With the Liquid or Aurora bar, a maximized window docked the bar but left the islands' glass up over the docked floor.",
-            "Clawd no longer floats a few pixels over the bar after jumping onto its roof while the bar was docked."
-          ]
-        },
-        {
-          "version": "1.1.3",
-          "tag": "v1.1.3",
-          "refSha": "88f78e377285603d90d22c3e2fe00967fca40601",
-          "date": "2026-11-29",
-          "channel": "stable",
-          "summary": "Hotpatch: scrolling over the launcher pill no longer changes the wallpaper",
-          "highlights": [
-            "Scrolling over the launcher pill on the bar no longer changes the wallpaper: stray scrolls added up and changed it seemingly at random."
-          ]
-        },
-        {
-          "version": "1.1.2",
-          "tag": "v1.1.2",
-          "refSha": "400d79838367ca6c7b5c7b63cb98b10282b27c63",
-          "date": "2026-11-25",
-          "channel": "stable",
-          "summary": "Liquid Glass & 7-material gallery, Misc Modules (Claude & Gemini), faster launcher & fixes",
-          "highlights": [
-            "Unified 7-material library across both the launcher / power backdrop and the taskbar islands + morphing popup sheets.",
-            "Redesigned Theme Page Launcher and Desktop material galleries as 4×2 grids with live miniature previews.",
-            "Added standalone Misc Modules so optional widgets can be toggled and configured independently or extended with custom user modules.",
-            "Factored Claude + Clawd into an independent module with per-feature toggles and reduced idle popup refresh rate to eliminate 1 Hz bar flicker."
-          ]
-        },
-        {
-          "version": "1.1.1",
-          "tag": "v1.1.1",
-          "refSha": "105e0a9ae3281bc08926ef08b9e3e47bab4a7afb",
-          "date": "2026-11-23",
-          "channel": "stable",
-          "summary": "Continuous Atom rings, vivid light-theme game art, input-mode hint fixes, Meta focus fix, and updater reliability fixes.",
-          "highlights": [
-            "Atom's rings are continuous across every page.",
-            "Light themes keep game art vivid instead of washing it white, with a soft dark shadow on game logos and readable top-bar / Library chips over dark artwork.",
-            "Input hints now stay strictly matched to the input in use across the shared Theme page and Atom Manager.",
-            "Atom Manager no longer shows a placeholder \"up to date\" subtitle while its initial status is still loading."
-          ]
-        },
-        {
-          "version": "1.1.0",
-          "tag": "v1.1.0",
-          "refSha": "c7a90461d981afc1069a6de5c120d5a170cb9175",
-          "date": "2026-11-23",
-          "channel": "stable",
-          "summary": "Atom Manager, self-updates with release channels, a one-line installer, and a polished launcher.",
-          "highlights": [
-            "A gear at the launcher's bottom right (or F1, or a pad's View) opens it: who it is (the version, whether it's up to date) and four sections.",
-            "A dot on the gear while an update waits; a \"Critical update!\" banner beside it while a security fix waits.",
-            "rice.py manager [check|doctor] gives it all as JSON (atom/manager.py).",
-            "Releases are git tags on three channels: stable (1.2.0, fixes 1.2.1), beta (1.3.0-beta.1), alpha (1.3.0-alpha.4); pick one in Atom Manager."
-          ]
-        },
-        {
-          "version": "1.0.0",
-          "tag": "v1.0.0",
-          "refSha": "0f8e6aa5ecab14372a9f82e5596894d19f19f026",
-          "date": "2026-11-15",
-          "channel": "stable",
-          "highlights": [
-            "Palettes from each wallpaper, applied to KDE, the Plasma Style, KWin's borders, terminals, VS Code, Zen, btop, MangoHud, fastfetch, the boot surface, the…",
-            "Every screen gets the whole rice when screens come and go, at a size worked out from each monitor's pixel density and viewing distance.",
-            "A bar of glass islands that shows on one screen at a time and docks under maximized windows.",
-            "Atom Home: a full-screen launcher with Home, Games, Apps and a Theme page, driven by keyboard, pointer or a game controller; its search replaces KRunner."
+            "Atom changes every day, so every release is an alpha for now, and Alpha is the default channel.",
+            "On an empty channel Atom Manager and Settings say so instead of \"up to date\".",
+            "Atom's bars are now Atom's own panel container instead of KDE's panel dressed by Panel Colorizer.",
+            "Right-click the bar, Edit Taskbar…: the screen turns into a showroom around your bar."
           ]
         }
       ]

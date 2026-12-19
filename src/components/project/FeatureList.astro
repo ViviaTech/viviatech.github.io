@@ -1,6 +1,6 @@
 ---
 /** Features as an interactive hairline-divided list with subtle accent hover states. */
-import type { Feature } from '../../lib/projects';
+import { withCode, type Feature } from '../../lib/projects';
 
 interface Props {
   features: Feature[];
@@ -16,7 +16,7 @@ const { features, columns = 2 } = Astro.props;
     features.map((f, i) => (
       <li data-reveal={String((i % 2) + 1)}>
         <h3>{f.title}</h3>
-        <p>{f.text}</p>
+        <p set:html={withCode(f.text)} />
       </li>
     ))
   }

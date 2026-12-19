@@ -5,7 +5,7 @@
  */
 import { Picture } from 'astro:assets';
 import { localeOf, tr } from '../../i18n';
-import type { Spotlight } from '../../lib/projects';
+import { withCode, type Spotlight } from '../../lib/projects';
 import InlineStyle from '../InlineStyle.astro';
 
 interface Props {
@@ -61,7 +61,7 @@ const css = spotlights
             </svg>
           </span>
         </button>
-        <p class="tile__desc">{s.text}</p>
+        <p class="tile__desc" set:html={withCode(s.text)} />
       </li>
     ))
   }
@@ -108,9 +108,19 @@ const css = spotlights
     }
   }
 
+  .tile--4 { grid-column: span 4; }
   .tile--5 { grid-column: span 5; }
   .tile--6 { grid-column: span 6; }
   .tile--7 { grid-column: span 7; }
+
+  .tile--4 .tile__media {
+    min-height: clamp(160px, 14.5vw, 210px);
+  }
+
+  .tile--4 .tile__desc {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 
   .tile__head {
     display: flex;
@@ -249,6 +259,7 @@ const css = spotlights
       margin-bottom: 0;
     }
 
+    .tile--4,
     .tile--5,
     .tile--6,
     .tile--7 {

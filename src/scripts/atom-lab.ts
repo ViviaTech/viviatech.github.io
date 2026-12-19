@@ -421,7 +421,10 @@ if (lab) {
     if (!match) return;
     channelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === match)));
     if (channelOut && match.dataset.channelCmd) channelOut.textContent = match.dataset.channelCmd;
-    if (channelVer && match.dataset.channelVersion) channelVer.textContent = `v${match.dataset.channelVersion}`;
+    if (channelVer) {
+      const ver = match.dataset.channelVersion;
+      channelVer.textContent = ver ? `v${ver}` : t('Empty for now', 'Vazio por agora');
+    }
   };
 
   const syncReleaseHeader = (ch: string) => {
