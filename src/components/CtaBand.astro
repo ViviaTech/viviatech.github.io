@@ -1,7 +1,15 @@
 ---
+/** The invitation at the end of a page: the visitor's own tiles, laid around it (scripts/wall/pattern-wall.ts). */
 import { localeOf, localize, tr } from '../i18n';
 import { BOOK_HREF, getEnquiryTypes } from '../lib/site';
-import Circuit from './Circuit.astro';
+import Flip from './Flip.astro';
+import Wall from './Wall.astro';
+
+interface Action {
+  label: string;
+  href: string;
+  track?: string;
+}
 
 interface Props {
   id?: string;
@@ -9,24 +17,21 @@ interface Props {
   text?: string;
   /** Where the band sits, for analytics. */
   where: string;
-  /** Optional section tint hue. */
-  tint?: 'cyan' | 'azure' | 'violet' | 'pink';
-  /** A live board behind the band. */
-  board?: boolean;
   /** Enquiry type shortcuts under the buttons. */
   types?: boolean;
-  /** Overrides the primary action (Book a Meeting by default). */
-  primary?: { label: string; href: string; track?: string };
+  /** Overrides the primary action (Book a meeting by default). */
+  primary?: Action;
   /** Overrides the secondary action. */
-  secondary?: { label: string; href: string; track?: string };
+  secondary?: Action;
   /** Quieter text links under the buttons. */
   extra?: { label: string; href: string }[];
+  /** Glazed in the page's own colours, on the dark ground (Atom). */
+  glazed?: boolean;
 }
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
-const enquiryTypes = getEnquiryTypes(locale);
 
 const {
   id,
@@ -36,46 +41,27 @@ const {
     pt: 'Marque uma chamada de 30 minutos ou envie uma mensagem sobre o seu projeto, site ou problema técnico.',
   }),
   where,
-  tint,
-  board = false,
   types = true,
-  primary = { label: t({ en: 'Book a Meeting', pt: 'Marcar reunião' }), href: BOOK_HREF, track: 'book_click' },
+  primary = { label: t({ en: 'Book a meeting', pt: 'Marcar reunião' }), href: BOOK_HREF, track: 'book_click' },
   secondary = { label: t({ en: 'Send a message', pt: 'Enviar mensagem' }), href: '/contact/#message' },
   extra = [],
+  glazed = false,
 } = Astro.props;
-
-// Paint the last word with the animated ViVia accent sweep (.hl) unless a custom title slot is passed.
-const words = title.trim().split(' ');
-const lastWord = words.length > 1 ? words.pop()! : '';
-const leadTitle = words.join(' ');
 ---
 
-<section class:list={['cta', { 'cta--board': board }]} id={id} aria-labelledby={`cta-${where}`} data-tint={tint}>
-  {board && <Circuit mode="calm" />}
-
-  <div class="container cta__inner">
-    <div class="cta__copy" data-keepout data-reveal="1">
-      <h2 id={`cta-${where}`}>
-        <slot name="title">
-          {leadTitle}
-          {lastWord && (
-            <>
-              {' '}
-              <span class="hl">{lastWord}</span>
-            </>
-          )}
-        </slot>
-      </h2>
-      <p>{text}</p>
-      <div class="cta__actions">
-        <a class="btn btn--primary" href={L(primary.href)} data-track={primary.track} data-track-where={where}>
-          {primary.label} <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
+<section class="close" id={id} aria-labelledby={`cta-${where}`} data-ground={glazed ? 'circuit' : 'glaze'} data-glazed={glazed ? '' : undefined} data-wall="close">
+  <Wall />
+  <div class="container close__in">
+    <div class="close__copy">
+      <h2 id={`cta-${where}`} data-fit data-keepout>{title}</h2>
+      <p class="close__text" data-keepout>{text}</p>
+      <div class="close__go" data-keepout>
+        <Flip href={L(primary.href)} data-track={primary.track} data-track-where={where}>{primary.label}</Flip>
         <a class="btn btn--ghost" href={L(secondary.href)} data-track={secondary.track} data-track-where={where}>{secondary.label}</a>
       </div>
       {
         extra.length > 0 && (
-          <p class="cta__extra">
+          <p class="close__extra" data-keepout>
             {extra.map((l) => (
               <a class="link-arrow" href={L(l.href)}>
                 {l.label}
@@ -86,10 +72,10 @@ const leadTitle = words.join(' ');
       }
       {
         types && (
-          <div class="cta__types">
-            <span>{t({ en: 'Or pick a topic:', pt: 'Ou escolha um assunto:' })}</span>
-            <ul>
-              {enquiryTypes.map((item) => (
+          <div class="close__types" data-keepout>
+            <span id={`cta-${where}-types`}>{t({ en: 'Or start with a topic', pt: 'Ou comece por um assunto' })}</span>
+            <ul aria-labelledby={`cta-${where}-types`}>
+              {getEnquiryTypes(locale).map((item) => (
                 <li>
                   <a href={L(`/contact/?type=${item.id}#message`)}>{item.label}</a>
                 </li>
@@ -103,102 +89,46 @@ const leadTitle = words.join(' ');
 </section>
 
 <style>
-  .cta {
-    position: relative;
-    padding-block: var(--section);
-    overflow: clip;
-    border-top: 1px solid var(--line);
+  .close { position: relative; padding-block: calc(var(--u) * 2) calc(var(--u) * 3); }
+  @supports (height: round(up, 1px, 2px)) {
+    .close { min-height: round(up, 46rem, var(--u)); }
   }
 
-  .cta--board::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgb(4 6 11 / 0.94) 0%, rgb(4 6 11 / 0.82) 44%, rgb(4 6 11 / 0.12) 78%);
-    pointer-events: none;
-  }
+  .close__in { position: relative; pointer-events: none; }
+  .close__copy { max-width: calc(var(--u) * 11); }
+  .close__copy :global(a) { pointer-events: auto; }
+  .close__copy > * { width: fit-content; }
 
-  .cta--board::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, var(--bg), transparent 16%, transparent 84%, var(--surface));
-    pointer-events: none;
-  }
+  h2 { width: 100% !important; font-size: calc(var(--u) * 0.86); line-height: var(--u); }
+  .close__text { max-width: calc(var(--u) * 6.5); margin-top: calc(var(--u) * 0.4); color: var(--text); font-size: var(--fs-lead); line-height: 1.45; }
+  .close__go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin-top: calc(var(--u) * 0.5); }
+  .close__go :global(.btn--ghost) { min-height: 3.375rem; background: var(--surface); }
+  .close__go :global(.btn--ghost:hover) { background: var(--surface-2); }
 
-  .cta__inner {
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
-  }
+  .close__extra { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); margin-top: var(--s-6); }
 
-  .cta__copy {
-    max-width: 44rem;
-    pointer-events: auto;
-  }
-
-  h2 {
-    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
-    letter-spacing: -0.038em;
-  }
-
-  .cta__copy > p {
-    max-width: 36rem;
-    margin-top: var(--s-5);
-    font-size: var(--fs-lead);
-  }
-
-  .cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-8);
-  }
-
-  .cta__extra {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-6);
-    margin-top: var(--s-6);
-    font-size: 0.9375rem;
-  }
-
-  .cta__types {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3);
-    margin-top: var(--s-6);
-  }
-
-  .cta__types > span {
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-  }
-
-  .cta__types ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
-  .cta__types a {
+  .close__types { margin-top: calc(var(--u) * 0.5); color: var(--text-2); }
+  .close__types ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .close__types a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 0 var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: 8px;
-    background: rgb(4 6 11 / 0.72);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    transition: border-color var(--dur-1), background-color var(--dur-1), color var(--dur-1), transform var(--dur-1) var(--ease);
-  }
-
-  .cta__types a:hover {
-    border-color: color-mix(in oklch, var(--tint) 48%, var(--line-3));
-    background: color-mix(in oklch, var(--tint) 9%, rgb(8 11 19 / 0.9));
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1.5px solid var(--line-2);
+    border-radius: var(--radius-m);
+    background: var(--surface);
     color: var(--text);
-    transform: translateY(-1px);
+    font-weight: 500;
+    transition: border-color var(--dur-1), background-color var(--dur-1);
+  }
+  .close__types a:hover { border-color: var(--tint); background: var(--surface-2); }
+
+  @media (max-width: 1099px) {
+    .close__copy { max-width: none; }
+    .close__text { max-width: 32rem; }
+  }
+  @media (max-width: 699px) {
+    h2 { font-size: calc(var(--u) * 0.72); line-height: calc(var(--u) * 0.86); }
+    .close { padding-bottom: calc(var(--u) * 5); }
   }
 </style>

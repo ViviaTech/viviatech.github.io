@@ -13,7 +13,7 @@ const CELL = 24;
 const start = 'wall';
 const result = routeLab(PRESETS[start].cells);
 const blocked = new Set(PRESETS[start].cells);
-const STOPS = ['#00f5eb', '#2a8cff', '#8a6cf0', '#f56edb'];
+const STOPS = ['#00e4ef', '#2a8cff', '#8f8bff', '#f07ad4'];
 const colour = (t: number) => STOPS[Math.min(STOPS.length - 1, Math.round(t * (STOPS.length - 1)))];
 const pt = (v: number) => v * CELL + CELL / 2;
 
@@ -36,7 +36,7 @@ result.nets.forEach((net, i) => {
 const routed = result.nets.filter(Boolean).length;
 ---
 
-<figure class="lab" data-router-lab data-start={start}>
+<figure class="lab" data-ground="circuit" data-ground-inner data-router-lab data-start={start}>
   <div class="lab__bar">
     <div class="lab__group" role="group" aria-label={t({ en: 'Obstacle presets', pt: 'Predefinições de obstáculos' })}>
       {
@@ -55,12 +55,12 @@ const routed = result.nets.filter(Boolean).length;
 
   <div class="lab__stage">
     <svg class="lab__static" viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} role="img" aria-label={t({ en: `A routed board: ${routed} of ${NETS.length} nets routed around a wall of obstacles, using both copper layers`, pt: `Placa encaminhada: ${routed} de ${NETS.length} ligações contornam uma parede de obstáculos, usando ambas as camadas de cobre` })}>
-      <rect width={COLS * CELL} height={ROWS * CELL} fill="#070a11"></rect>
-      {[...blocked].map((cell) => <rect x={(cell % COLS) * CELL + 2} y={Math.floor(cell / COLS) * CELL + 2} width={CELL - 4} height={CELL - 4} rx="3" fill="#1b2130" />)}
+      <rect width={COLS * CELL} height={ROWS * CELL} fill="#0a1038"></rect>
+      {[...blocked].map((cell) => <rect x={(cell % COLS) * CELL + 2} y={Math.floor(cell / COLS) * CELL + 2} width={CELL - 4} height={CELL - 4} rx="3" fill="#2a3a9c" />)}
       <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
         {runs.map((r) => <path d={r.d} stroke={r.colour} stroke-opacity={r.layer ? 0.5 : 1} stroke-dasharray={r.layer ? '5 5' : undefined} />)}
       </g>
-      {result.vias.map((v) => <circle cx={pt(v.x)} cy={pt(v.y)} r="5" fill="#070a11" stroke="#f0f3f9" stroke-width="2" />)}
+      {result.vias.map((v) => <circle cx={pt(v.x)} cy={pt(v.y)} r="5" fill="#0a1038" stroke="#eef2ff" stroke-width="2" />)}
     </svg>
     <canvas class="lab__canvas" width="768" height="384" aria-hidden="true"></canvas>
   </div>
@@ -68,8 +68,8 @@ const routed = result.nets.filter(Boolean).length;
   <p class="lab__stats" data-stats aria-live="polite">
     {
       t({
-        en: `${routed} of ${NETS.length} nets routed · ${result.vias.length} vias · ${result.expansions.toLocaleString('en-US')} states explored`,
-        pt: `${routed} de ${NETS.length} ligações encaminhadas · ${result.vias.length} vias · ${result.expansions.toLocaleString('pt-PT')} estados explorados`,
+        en: `${routed} of ${NETS.length} nets routed, ${result.vias.length} vias, ${result.expansions.toLocaleString('en-US')} states explored`,
+        pt: `${routed} de ${NETS.length} ligações encaminhadas, ${result.vias.length} vias, ${result.expansions.toLocaleString('pt-PT')} estados explorados`,
       })
     }
   </p>
@@ -94,142 +94,29 @@ const routed = result.nets.filter(Boolean).length;
 <script src="../../scripts/router-lab.ts"></script>
 
 <style>
-  .lab {
-    margin-block: var(--s-10);
-    padding: var(--s-4);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+  .lab { margin-block: var(--s-12); padding: var(--s-5); border-radius: var(--radius-l); }
+  @media (min-width: 1100px) { .lab { width: calc(var(--u) * 10); max-width: none; } }
 
-  @media (min-width: 1100px) {
-    .lab {
-      margin-inline: -6rem;
-    }
-  }
+  .lab__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
+  .lab__group { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .lab__chip { min-height: 2.5rem; padding: 0 var(--s-3); border: 1.5px solid var(--line-2); border-radius: var(--radius-m); background: none; color: var(--text-2); font-weight: 500; font-size: var(--fs-sm); transition: border-color var(--dur-1), color var(--dur-1); }
+  .lab__chip:hover:not(:disabled) { border-color: var(--line-3); color: var(--text); }
+  .lab__chip[aria-pressed='true'] { border-color: var(--act); background: var(--act); color: var(--on-act); }
+  .lab__chip:disabled { cursor: default; opacity: 0.45; }
 
-  .lab__bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-3);
-  }
+  .lab__stage { overflow: hidden; border-radius: var(--radius-m); box-shadow: 0 0 0 1.5px var(--line-2); }
+  .lab__static, .lab__canvas { display: block; width: 100%; height: auto; }
+  .lab__canvas { display: none; touch-action: none; cursor: crosshair; }
+  .lab:global(.is-live) .lab__static { display: none; }
+  .lab:global(.is-live) .lab__canvas { display: block; }
 
-  .lab__group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
-  .lab__chip {
-    min-height: 36px;
-    padding: 0 var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.02);
-    color: var(--text-2);
-    font: 500 var(--fs-label) / 1 var(--mono);
-    transition: border-color var(--dur-1), color var(--dur-1), background-color var(--dur-1);
-  }
-
-  .lab__chip:hover:not(:disabled) {
-    border-color: var(--line-3);
-    color: var(--text);
-  }
-
-  .lab__chip[aria-pressed='true'] {
-    border-color: var(--line-3);
-    background: rgb(255 255 255 / 0.08);
-    color: var(--text);
-  }
-
-  .lab__chip:disabled {
-    cursor: default;
-    opacity: 0.45;
-  }
-
-  .lab__stage {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-m);
-    border: 1px solid var(--line);
-  }
-
-  .lab__static,
-  .lab__canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .lab__canvas {
-    display: none;
-    touch-action: none;
-    cursor: crosshair;
-  }
-
-  .lab:global(.is-live) .lab__static {
-    display: none;
-  }
-
-  .lab:global(.is-live) .lab__canvas {
-    display: block;
-  }
-
-  .lab__stats {
-    margin-top: var(--s-3);
-    color: var(--text);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lab figcaption {
-    display: grid;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-    line-height: 1.55;
-  }
-
-  .lab__live-hint {
-    display: none;
-  }
-
-  .lab:global(.is-live) .lab__live-hint {
-    display: block;
-  }
-
-  .lab__legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2);
-    font: 400 var(--fs-label) / 1.4 var(--mono);
-  }
-
-  .lab__key {
-    display: inline-block;
-    width: 18px;
-    height: 0;
-    margin-left: var(--s-2);
-    border-top: 3px solid var(--azure);
-  }
-
-  .lab__key:first-child {
-    margin-left: 0;
-  }
-
-  .lab__key--bottom {
-    border-top-style: dashed;
-    opacity: 0.6;
-  }
-
-  .lab__key--via {
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--text);
-    border-radius: 50%;
-  }
+  .lab__stats { margin-top: var(--s-4); color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .lab figcaption { display: grid; gap: var(--s-3); margin-top: var(--s-2); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
+  .lab__live-hint { display: none; }
+  .lab:global(.is-live) .lab__live-hint { display: block; }
+  .lab__legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .lab__key { display: inline-block; width: 1.25rem; height: 0; margin-left: var(--s-3); border-top: 3px solid var(--azure); }
+  .lab__key:first-child { margin-left: 0; }
+  .lab__key--bottom { border-top-style: dashed; opacity: 0.7; }
+  .lab__key--via { width: 0.75rem; height: 0.75rem; border: 2px solid var(--text); border-radius: 50%; }
 </style>

@@ -1,11 +1,11 @@
 /**
- * Git Visualizer's hero stage: four real extension views (Map, List, Details, Compare) × VS Code
- * Dark and Light themes. Frames decode before cross-fading; the calm tour runs while in view and
- * stops once someone picks a view (or under reduced motion).
+ * Git Visualizer's opening screen: four real views of the extension in VS Code's dark and light
+ * themes. The tour runs while in view and stops once someone picks a view (or under reduced motion).
  */
 import { t } from '../i18n/client';
 import { motionPaused, onMotionChange } from './motion';
 import { openLightbox } from './lightbox';
+import { changeFrame, middleOf, prepare } from './screen';
 import { track } from './track';
 
 const root = document.querySelector<HTMLElement>('[data-git-stage]');
@@ -13,7 +13,7 @@ const TOUR_MS = 6500;
 
 if (root) {
   const stage = root.querySelector<HTMLElement>('[data-gstage-frames]')!;
-  const frames = [...root.querySelectorAll<HTMLElement>('.gframe')];
+  const frames = [...root.querySelectorAll<HTMLElement>('.frame')];
   const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-gview]')];
   const themeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-gtheme]')];
   const play = root.querySelector<HTMLButtonElement>('[data-gplay]')!;
@@ -33,14 +33,7 @@ if (root) {
 
   const frameOf = (v: number, t: string) => frames.find((f) => f.dataset.view === views[v] && f.dataset.theme === t)!;
 
-  function prepare(frame: HTMLElement) {
-    if (!frame.classList.contains('is-active')) frame.classList.add('is-loading');
-    const img = frame.querySelector('img')!;
-    const loaded = img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener('load', r, { once: true }));
-    return Promise.race([loaded.then(() => img.decode().catch(() => {})), new Promise((r) => setTimeout(r, 5000))]);
-  }
-
-  async function show(nextView: number, nextTheme: typeof theme) {
+  async function show(nextView: number, nextTheme: typeof theme, from?: Element | null) {
     const mine = ++token;
     const target = frameOf(nextView, nextTheme);
     const current = frames.find((f) => f.classList.contains('is-active'));
@@ -50,22 +43,12 @@ if (root) {
 
     viewIndex = nextView;
     theme = nextTheme;
-    void target.offsetWidth;
-    if (current) {
-      current.classList.remove('is-active');
-      current.classList.add('is-leaving');
-    }
-    target.classList.remove('is-loading');
-    target.classList.add('is-active');
-    window.setTimeout(() => {
-      current?.classList.remove('is-leaving');
-      frames.forEach((f) => f !== target && f.classList.remove('is-loading'));
-    }, 750);
+    changeFrame(stage, frames, target, middleOf(from));
 
     viewButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === viewIndex)));
     themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gtheme === theme)));
     viewCaption.textContent = labels[viewIndex];
-    themeCaption.textContent = theme === 'dark' ? t('Dark theme', 'Tema escuro') : t('Light theme', 'Tema claro');
+    themeCaption.textContent = theme === 'dark' ? t('dark theme', 'tema escuro') : t('light theme', 'tema claro');
     schedule();
   }
 
@@ -81,7 +64,7 @@ if (root) {
     warm = window.setTimeout(() => prepare(frameOf(next, theme)), TOUR_MS - 1800);
     timer = window.setTimeout(() => {
       if (held) return schedule();
-      show(next, theme);
+      show(next, theme, viewButtons[next]);
     }, TOUR_MS);
   }
 
@@ -95,7 +78,7 @@ if (root) {
   viewButtons.forEach((button, i) => {
     button.addEventListener('click', () => {
       setPlaying(false);
-      show(i, theme);
+      show(i, theme, button);
       track('showcase_view', { view: views[i] });
     });
     ['pointerenter', 'focus'].forEach((type) =>
@@ -105,7 +88,7 @@ if (root) {
 
   themeButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      show(viewIndex, button.dataset.gtheme as typeof theme);
+      show(viewIndex, button.dataset.gtheme as typeof theme, button);
       live?.contentWindow?.postMessage({ demoTheme: button.dataset.gtheme }, location.origin);
       track('showcase_step', { look: button.dataset.gtheme! });
     });
@@ -127,8 +110,8 @@ if (root) {
   root.addEventListener('focusout', (e) => !root.contains(e.relatedTarget as Node) && hold(false));
 
   new IntersectionObserver(
-    ([entry]) => {
-      inView = entry.isIntersecting;
+    (entries) => {
+      inView = entries.at(-1)!.isIntersecting;
       schedule();
     },
     { threshold: 0.35 },
@@ -140,7 +123,7 @@ if (root) {
   root.querySelector('[data-gstage-expand]')?.addEventListener('click', () => {
     const active = frames.find((f) => f.classList.contains('is-active'));
     const picture = active?.querySelector('picture');
-    if (picture) openLightbox([picture], `${labels[viewIndex]} · ${theme === 'dark' ? t('Dark theme', 'Tema escuro') : t('Light theme', 'Tema claro')}`);
+    if (picture) openLightbox([picture], `${labels[viewIndex]}, ${theme === 'dark' ? t('dark theme', 'tema escuro') : t('light theme', 'tema claro')}`);
   });
 
   // Try it live: the extension's real webview on its sample repository (public/demo/git-visualizer/),

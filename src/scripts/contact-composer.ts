@@ -72,7 +72,7 @@ export function mountContact(root: HTMLElement) {
     script.onload = () => {
       widget = (window as Window & { turnstile?: Turnstile }).turnstile?.render(turnstileBox, {
         sitekey: siteKey,
-        theme: 'dark',
+        theme: document.documentElement.dataset.light === 'night' ? 'dark' : 'light',
         appearance: 'interaction-only',
         size: 'flexible',
         action: 'contact',
@@ -199,6 +199,14 @@ export function mountContact(root: HTMLElement) {
         form.hidden = true;
         done.hidden = false;
         done.focus();
+        // The wall behind the page takes the pattern of their name (scripts/wall/pattern-wall.ts).
+        const name = nameInput.value.trim();
+        const own = root.querySelector<HTMLElement>('[data-done-tile]');
+        if (own) own.hidden = !name || !document.querySelector('[data-wall-canvas][data-ready]');
+        if (name) {
+          const box = root.getBoundingClientRect();
+          dispatchEvent(new CustomEvent('vivia:tile', { detail: { seed: name, from: { x: box.left, y: box.top + box.height / 2 } } }));
+        }
         track('contact_action', { channel: 'form', type: selectedTopic().id });
         return;
       }

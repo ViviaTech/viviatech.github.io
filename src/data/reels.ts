@@ -25,16 +25,14 @@ export interface Reel {
   poster?: ImageMetadata;
   /** What the video shows, for screen readers. */
   alt?: string;
-  /** The card's colour while it's a placeholder: one of the logo's hues. */
-  hue: 'cyan' | 'azure' | 'violet' | 'pink';
 }
 
 /** Until the real videos arrive: one placeholder per format we make (the brief's examples). */
 export const REELS: Reel[] = [
-  { id: 'reel-1', title: 'Vídeo promocional', platform: 'Vídeo promocional', hue: 'pink' },
-  { id: 'reel-2', title: 'Antes e depois', platform: 'TikTok', hue: 'cyan' },
-  { id: 'reel-3', title: 'Apresentação do negócio', platform: 'YouTube Shorts', hue: 'violet' },
-  { id: 'reel-4', title: 'Destaque de produto', platform: 'Instagram Reels', hue: 'azure' },
-  { id: 'reel-5', title: 'Bastidores', platform: 'TikTok', hue: 'cyan' },
-  { id: 'reel-6', title: 'Dica rápida', platform: 'Instagram Reels', hue: 'pink' },
+  { id: 'reel-1', title: 'Vídeo promocional', platform: 'Vídeo promocional' },
+  { id: 'reel-2', title: 'Antes e depois', platform: 'TikTok' },
+  { id: 'reel-3', title: 'Apresentação do negócio', platform: 'YouTube Shorts' },
+  { id: 'reel-4', title: 'Destaque de produto', platform: 'Instagram Reels' },
+  { id: 'reel-5', title: 'Bastidores', platform: 'TikTok' },
+  { id: 'reel-6', title: 'Dica rápida', platform: 'Instagram Reels' },
 ];

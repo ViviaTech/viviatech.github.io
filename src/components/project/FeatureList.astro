@@ -1,5 +1,5 @@
 ---
-/** Features as an interactive hairline-divided list with subtle accent hover states. */
+/** Smaller features, as a ruled list. */
 import { withCode, type Feature } from '../../lib/projects';
 
 interface Props {
@@ -13,8 +13,8 @@ const { features, columns = 2 } = Astro.props;
 
 <ul class:list={['flist', `flist--${columns}`]}>
   {
-    features.map((f, i) => (
-      <li data-reveal={String((i % 2) + 1)}>
+    features.map((f) => (
+      <li>
         <h3>{f.title}</h3>
         <p set:html={withCode(f.text)} />
       </li>
@@ -23,63 +23,10 @@ const { features, columns = 2 } = Astro.props;
 </ul>
 
 <style>
-  .flist {
-    display: grid;
-    column-gap: clamp(2rem, 5vw, 4rem);
-    border-top: 1px solid var(--line);
-  }
-
-  .flist--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .flist li {
-    position: relative;
-    padding: var(--s-5) var(--s-4);
-    border-bottom: 1px solid var(--line);
-    transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease;
-  }
-
-  .flist li::before {
-    content: '';
-    position: absolute;
-    top: var(--s-6);
-    left: 0;
-    width: 2px;
-    height: 1.15rem;
-    border-radius: 2px;
-    background: color-mix(in oklch, var(--tint-ink) 55%, transparent);
-    transition: height var(--dur-2) var(--ease), background-color var(--dur-2) ease;
-  }
-
-  .flist li:hover {
-    border-bottom-color: color-mix(in oklch, var(--tint) 36%, var(--line));
-    background: rgb(255 255 255 / 0.02);
-  }
-
-  .flist li:hover::before {
-    height: calc(100% - var(--s-10));
-    background: var(--tint-ink);
-  }
-
-  .flist h3 {
-    font-size: var(--fs-h4);
-    transition: color var(--dur-1);
-  }
-
-  .flist li:hover h3 {
-    color: #fff;
-  }
-
-  .flist p {
-    margin-top: var(--s-2);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-  }
-
-  @media (max-width: 800px) {
-    .flist--2 {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  .flist { display: grid; column-gap: var(--u); border-top: 1.5px solid var(--line); }
+  .flist--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flist li { padding-block: var(--s-6); border-bottom: 1.5px solid var(--line); }
+  .flist h3 { font: 600 var(--fs-h4) / 1.25 var(--sans); letter-spacing: -0.01em; }
+  .flist p { max-width: 38rem; margin-top: var(--s-2); }
+  @media (max-width: 899px) { .flist--2 { grid-template-columns: minmax(0, 1fr); } }
 </style>

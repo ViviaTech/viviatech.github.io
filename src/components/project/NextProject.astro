@@ -1,7 +1,7 @@
 ---
 /**
  * The end of a project page: the next project, large, before the closing call to action. Clicking
- * carries its cover into that page's hero (a shared-element view transition; main.ts sets it up).
+ * carries its cover into that page's hero (a view transition, set up in main.ts).
  */
 import { Picture } from 'astro:assets';
 import { localeOf, localize, tr } from '../../i18n';
@@ -18,29 +18,21 @@ const projects = getProjects(locale);
 const at = projects.findIndex((p) => p.slug === current.slug);
 const nextAt = (at + 1) % projects.length;
 const next = projects[nextAt];
-const nextTint = next.slug === 'atom' ? 'cyan' : 'violet';
 ---
 
 {
   next !== current && next.cover && (
-    <section
-      class="next"
-      id="next"
-      aria-labelledby="next-title"
-      data-next
-      data-commit={next.name}
-      data-tint={nextTint}
-    >
+    <section class="next section" id="next" data-ground="cobalt" aria-labelledby="next-title" data-next data-commit={next.name}>
       <div class="container">
-        <a class="next__card" href={localize(projectUrl(next), locale)} data-morph data-reveal="1">
+        <a class="next__card" href={localize(projectUrl(next), locale)} data-morph>
           <div class="next__media" data-morph-source>
-            <Picture src={next.cover.image} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 720px" loading="lazy" />
+            <Picture src={next.cover.image} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]} sizes="(max-width: 899px) 100vw, 56vw" loading="lazy" />
           </div>
           <div class="next__body">
-            <span class="next__eyebrow">{t({ en: 'Next project', pt: 'Projeto seguinte' })}</span>
+            <p>{t({ en: 'Next project', pt: 'Projeto seguinte' })}</p>
             <h2 id="next-title">{next.name}</h2>
             <p class="next__summary">{next.summary}</p>
-            <span class="link-arrow next__go">{t({ en: 'Explore project', pt: 'Explorar projeto' })}</span>
+            <span class="link-arrow">{t({ en: 'Explore project', pt: 'Explorar projeto' })}</span>
           </div>
         </a>
       </div>
@@ -49,84 +41,12 @@ const nextTint = next.slug === 'atom' ? 'cyan' : 'violet';
 }
 
 <style>
-  .next {
-    position: relative;
-    padding-block: var(--section) 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .next__card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.024) 0%, transparent 42%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.065), 0 22px 52px -32px rgb(0 0 0 / 0.92);
-    transition: border-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
-  }
-
-  .next__card:hover,
-  .next__card:focus-visible {
-    border-color: color-mix(in oklch, var(--tint) 50%, rgb(255 255 255 / 0.18));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 26px 56px -30px color-mix(in oklch, var(--tint) 24%, rgb(0 0 0 / 0.95));
-    transform: translateY(-2px);
-  }
-
-  .next__media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--sunk);
-  }
-
-  .next__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 1.2s var(--ease);
-  }
-
-  .next__card:hover .next__media :global(img) {
-    scale: 1.035;
-  }
-
-  .next__body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: clamp(1.5rem, 4vw, 3.5rem);
-  }
-
-  .next__eyebrow {
-    margin-bottom: var(--s-2);
-    color: var(--tint-ink);
-    font: 500 0.75rem / 1.3 var(--mono);
-  }
-
-  .next__body h2 {
-    font-size: var(--fs-h2);
-  }
-
-  .next__summary {
-    margin-top: var(--s-4);
-    font-size: var(--fs-lead);
-  }
-
-  .next__go {
-    margin-top: var(--s-6);
-  }
-
-  .next__card:hover .next__go::after {
-    color: var(--tint-ink);
-    transform: translateX(4px);
-  }
-
-  @media (max-width: 900px) {
-    .next__card {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  .next__card { display: grid; grid-template-columns: calc(var(--u) * 9) minmax(0, 1fr); column-gap: var(--u); align-items: center; }
+  .next__media { aspect-ratio: 16 / 9; overflow: clip; border-radius: var(--radius-m); box-shadow: 0 0 0 0 var(--tint); transition: box-shadow var(--dur-2); }
+  .next__card:hover .next__media { box-shadow: 0 0 0 4px var(--tint); }
+  .next__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .next__body h2 { margin-top: var(--s-2); }
+  .next__summary { max-width: 32rem; margin-block: var(--s-5) var(--s-6); font-size: var(--fs-lead); line-height: 1.5; }
+  .next__card:hover .link-arrow { text-decoration-color: currentColor; }
+  @media (max-width: 1099px) { .next__card { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); } }
 </style>

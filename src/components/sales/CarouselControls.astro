@@ -25,83 +25,29 @@ const { labels, prev, next } = Astro.props;
 </div>
 
 <style>
-  .cc {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-4);
-    margin-top: var(--s-6);
-  }
-
-  :global(html:not(.js)) .cc {
-    display: none;
-  }
+  .cc { display: flex; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-6); }
 
   .cc__arrow {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--line-2);
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.03);
-    color: var(--text);
-    cursor: pointer;
-    transition: border-color 300ms ease, background-color 300ms ease, opacity 300ms ease;
-  }
-
-  .cc__arrow svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .cc__arrow:hover:not(:disabled) {
-    border-color: color-mix(in oklch, var(--tint) 50%, var(--line-3));
-    background: rgb(255 255 255 / 0.07);
-  }
-
-  .cc__arrow:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  .cc__dots {
-    display: flex;
-    align-items: center;
-  }
-
-  /* 24 px targets around small marks. */
-  .cc__dot {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 3rem;
+    height: 3rem;
     padding: 0;
-    border: 0;
+    border: 1.5px solid var(--line-3);
+    border-radius: var(--radius-m);
     background: none;
-    cursor: pointer;
+    color: var(--text);
+    transition: border-color var(--dur-1), background-color var(--dur-1), opacity var(--dur-1);
   }
+  .cc__arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .cc__arrow:hover:not(:disabled) { border-color: var(--text); background: color-mix(in oklab, var(--text) 8%, transparent); }
+  .cc__arrow:disabled { opacity: 0.35; cursor: default; }
 
-  .cc__dot::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--line-3);
-    transition: width 500ms var(--ease), background-color 500ms ease;
-  }
+  .cc__dots { display: flex; align-items: center; }
 
-  .cc__dot:hover::before {
-    background: var(--text-3);
-  }
-
-  .cc__dot[aria-current='true']::before {
-    width: 20px;
-    background: var(--tint);
-  }
+  /* 24 px targets around small tiles. */
+  .cc__dot { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+  .cc__dot::before { content: ''; width: 9px; height: 9px; border-radius: 1.5px; background: var(--line-3); transition: rotate 700ms var(--ease-soft), background-color 500ms ease; }
+  .cc__dot:hover::before { background: var(--text-3); }
+  .cc__dot[aria-current='true']::before { rotate: 45deg; background: var(--tint); }
 </style>

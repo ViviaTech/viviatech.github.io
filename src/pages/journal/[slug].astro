@@ -38,12 +38,12 @@ const linked = projects.map((slug) => getProject(slug, locale));
     { name: title, path: Astro.url.pathname },
   ]}
 >
-  <article class="article">
-    <header class="container article__head" data-reveal="1">
+  <article class="article" data-ground="glaze">
+    <header class="container article__head">
       <div class="article__back">
         <BackLink href={L('/journal/')} label={t({ en: 'Journal', pt: 'Diário' })} />
       </div>
-      <h1 lang={enLang}>{title}</h1>
+      <h1 lang={enLang} data-fit>{title}</h1>
       {locale === 'pt' && <p class="article__lang-note">Este artigo está disponível apenas em inglês.</p>}
       <p class="article__dek" lang={enLang}>{description}</p>
       <p class="article__meta">
@@ -51,33 +51,32 @@ const linked = projects.map((slug) => getProject(slug, locale));
         <time datetime={isoDay(date)}>{formatDate(date, locale)}</time>
         {updated && <span>{t({ en: 'Updated', pt: 'Atualizado a' })} <time datetime={isoDay(updated)}>{formatDate(updated, locale)}</time></span>}
         <span>{readingTime(post, locale)}</span>
-        {stage && <span class="badge badge--plain">{stageLabel(stage, locale)}</span>}
+        {stage && <span class="badge">{stageLabel(stage, locale)}</span>}
       </p>
     </header>
 
-    <div class="container article__cover" data-reveal="2">
+    <div class="container article__cover">
       <div data-morph-target>
-        <PostCover post={post} lead widths={[800, 1200, 1600]} sizes="(max-width: 1140px) 100vw, 1088px" />
+        <PostCover post={post} lead widths={[800, 1200, 1600]} sizes="(max-width: 1099px) 100vw, 88vw" />
       </div>
     </div>
 
     <div class="container">
-      <div class="prose" lang={enLang} data-reveal="1">
+      <div class="prose" lang={enLang}>
         <Content />
       </div>
 
       {
         (linked.length > 0 || resources.length > 0) && (
-          <aside class="links" aria-label={t({ en: 'Related project and resources', pt: 'Projeto relacionado e recursos' })} data-reveal="1">
+          <aside class="links" aria-label={t({ en: 'Related project and resources', pt: 'Projeto relacionado e recursos' })}>
             {linked.map((project) => (
               <a class="links__project" href={L(projectUrl(project))}>
                 <ProjectMark slug={project.slug} />
                 <span>
                   <span class="links__label">{t({ en: 'Related project', pt: 'Projeto relacionado' })}</span>
                   <strong>{project.name}</strong>
-                  <span class="links__status">{project.version ? `v${project.version} · ${project.statusLabel}` : project.statusLabel}</span>
+                  <span class="links__status">{project.version ? `v${project.version}, ${project.statusLabel}` : project.statusLabel}</span>
                 </span>
-                <span class="links__go" aria-hidden="true">→</span>
               </a>
             ))}
             {resources.length > 0 && (
@@ -87,7 +86,7 @@ const linked = projects.map((slug) => getProject(slug, locale));
                   {resources.map((r) => (
                     <li>
                       <a href={r.href} rel="noopener" data-track={r.href.includes('github.com') ? 'outbound_github' : undefined}>
-                        {r.label} <span aria-hidden="true">↗</span>
+                        {r.label}
                       </a>
                     </li>
                   ))}
@@ -102,14 +101,14 @@ const linked = projects.map((slug) => getProject(slug, locale));
 
   {
     related.length > 0 && (
-      <section class="section related" aria-labelledby="related-title">
+      <section class="section related" aria-labelledby="related-title" data-ground="glaze">
         <div class="container">
-          <div class="related__head" data-reveal="1">
+          <div class="related__head">
             <h2 id="related-title">{t({ en: 'Related articles', pt: 'Artigos relacionados' })}</h2>
             <a class="link-arrow" href={L('/journal/')}>{t({ en: 'Back to the Journal', pt: 'Voltar ao Diário' })}</a>
           </div>
           <div class="related__grid" data-count={related.length}>
-            {related.map((p, i) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} reveal={String((i % 3) + 1)} />)}
+            {related.map((p) => <PostCard post={p} variant={related.length === 1 ? 'feature' : 'card'} />)}
           </div>
         </div>
       </section>
@@ -120,237 +119,40 @@ const linked = projects.map((slug) => getProject(slug, locale));
 </Base>
 
 <style>
-  .article {
-    padding-top: calc(var(--header) + clamp(2rem, 5vw, 4rem));
-    padding-bottom: var(--section);
-  }
+  .article { padding-top: calc(var(--header) + var(--u) * 0.5); padding-bottom: var(--section); }
 
-  .article__head {
-    max-width: calc(48rem + var(--gutter) * 2);
-    margin-bottom: clamp(2rem, 5vw, 3.5rem);
-  }
+  .article__back { margin-bottom: calc(var(--u) * 0.5); }
+  h1 { max-width: calc(var(--u) * 13); font-size: clamp(2.25rem, calc(var(--u) * 0.8), 5rem); line-height: 1.02; }
+  .article__lang-note { width: fit-content; margin-top: var(--s-5); padding: var(--s-2) var(--s-4); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); }
+  .article__dek { max-width: 44rem; margin-top: var(--s-6); font-size: var(--fs-lead); line-height: 1.5; }
+  .article__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-5); color: var(--text-3); }
+  .article__category { color: var(--tint-ink); font-weight: 600; }
 
-  .article__back {
-    margin-bottom: var(--s-6);
-  }
+  .article__cover { margin-block: calc(var(--u) * 0.75) calc(var(--u) * 1); }
+  .article__cover > div { height: calc(var(--u) * 7); overflow: clip; border-radius: var(--radius-l); }
 
-  h1 {
-    font-size: clamp(2.375rem, 1.4rem + 3.8vw, 4rem);
-  }
+  /* The text sits on the grid too: seven and a half tiles, from the fifth. */
+  .article .prose, .links { margin-left: calc(var(--u) * 4); }
+  .links { display: grid; gap: var(--s-6); max-width: var(--measure); margin-top: calc(var(--u) * 0.85); padding-top: var(--s-8); border-top: 1.5px solid var(--line-2); }
+  .links__project { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-5); border-radius: var(--radius-l); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow var(--dur-1); }
+  .links__project:hover { box-shadow: inset 0 0 0 2px var(--tint); }
+  .links__project > span:last-child { display: grid; }
+  .links__project strong { color: var(--text); font: 700 var(--fs-h4) / 1.25 var(--display); }
+  .links__label, .links__status { color: var(--text-3); font-size: var(--fs-sm); }
+  .links__resources ul { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+  .links__resources a { color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 0.25em; }
+  .links__resources a:hover { text-decoration-color: currentColor; }
 
-  .article__lang-note {
-    display: inline-flex;
-    align-items: center;
-    margin-top: var(--s-4);
-    padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-s);
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
+  .related { border-top: 1.5px solid var(--line-2); }
+  .related__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-4); margin-bottom: calc(var(--u) * 0.6); }
+  .related__head h2 { font-size: var(--fs-h3); }
+  .related__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 0.5); }
+  .related__grid[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+  .related__grid[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .article__dek {
-    margin-top: var(--s-5);
-    font-size: var(--fs-lead);
+  @media (max-width: 1099px) {
+    .article .prose, .links { margin-inline: auto; }
+    .article__cover > div { height: auto; aspect-ratio: 16 / 9; }
   }
-
-  .article__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-5);
-    margin-top: var(--s-6);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
-  }
-
-  .article__category {
-    color: var(--text-2);
-  }
-
-  .article__cover {
-    max-width: calc(68rem + var(--gutter) * 2);
-    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
-  .article__cover > div {
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-  }
-
-  .prose {
-    max-width: var(--measure);
-    margin-inline: auto;
-    color: #cfd5e1;
-    font-size: 1.125rem;
-    line-height: 1.75;
-  }
-
-  .prose > :global(* + *) {
-    margin-top: var(--s-5);
-  }
-
-  .prose :global(h2) {
-    margin-top: var(--s-12);
-    font-size: 1.75rem;
-  }
-
-  .prose :global(h2 + *) {
-    margin-top: var(--s-4);
-  }
-
-  .prose :global(strong) {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .prose :global(ul) {
-    display: grid;
-    gap: var(--s-3);
-    padding-left: var(--s-5);
-    list-style: none;
-  }
-
-  .prose :global(ul > li) {
-    position: relative;
-  }
-
-  .prose :global(ul > li::before) {
-    content: '';
-    position: absolute;
-    top: 0.72em;
-    left: calc(var(--s-5) * -1);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--text-3);
-  }
-
-  .prose :global(blockquote) {
-    margin-block: var(--s-10);
-    padding-left: var(--s-6);
-    border-left: 2px solid var(--azure);
-    color: var(--text);
-    font-size: 1.375rem;
-    line-height: 1.4;
-    letter-spacing: -0.015em;
-  }
-
-  .prose :global(a) {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--azure);
-    text-underline-offset: 3px;
-  }
-
-  .prose :global(code) {
-    padding: 0.1em 0.35em;
-    border-radius: 4px;
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .links {
-    display: grid;
-    gap: var(--s-4);
-    max-width: var(--measure);
-    margin: var(--s-12) auto 0;
-    padding-top: var(--s-8);
-    border-top: 1px solid var(--line);
-  }
-
-  .links__project {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    padding: var(--s-4) var(--s-5);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: var(--surface);
-    transition: border-color var(--dur-1);
-  }
-
-  .links__project:hover {
-    border-color: var(--line-3);
-  }
-
-  .links__project > span:nth-child(2) {
-    display: grid;
-    flex: 1;
-  }
-
-  .links__project strong {
-    color: var(--text);
-    font-size: 1.0625rem;
-  }
-
-  .links__label {
-    color: var(--text-3);
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-
-  .links__status {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
-  }
-
-  .links__go {
-    color: var(--text-2);
-    font-size: 1.25rem;
-  }
-
-  .links__resources ul {
-    display: grid;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
-  }
-
-  .links__resources a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--line-3);
-    text-underline-offset: 4px;
-    transition: text-decoration-color var(--dur-1);
-  }
-
-  .links__resources a:hover {
-    text-decoration-color: #fff;
-  }
-
-  .related__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-4);
-    margin-bottom: var(--s-6);
-  }
-
-  .related__head h2 {
-    font-size: var(--fs-h3);
-  }
-
-  .related__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
-  .related__grid[data-count='1'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .related__grid[data-count='2'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 760px) {
-    .related__grid[data-count] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  @media (max-width: 699px) { .related__grid[data-count] { grid-template-columns: minmax(0, 1fr); } }
 </style>

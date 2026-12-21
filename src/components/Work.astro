@@ -1,0 +1,198 @@
+---
+/**
+ * The projects. On wide screens the captures share one screen of tiles that stays put while the
+ * projects scroll beside it (scripts/wall/stage.ts); everywhere else, and without WebGL, each capture
+ * sits next to its own text.
+ */
+import { Picture } from 'astro:assets';
+import { CLIENTS, hostOf } from '../data/clients';
+import { localeOf, localize, tr } from '../i18n';
+import { getProjects, projectUrl } from '../lib/projects';
+
+const locale = localeOf(Astro.currentLocale);
+const t = tr(locale);
+
+const projects = getProjects(locale).map((p) => ({
+  id: p.slug,
+  name: p.name,
+  kind: p.shortKind ?? p.kind,
+  text: p.card,
+  facts: [
+    [t({ en: 'Version', pt: 'Versão' }), p.version ?? p.statusLabel],
+    [t({ en: 'Runs on', pt: 'Funciona em' }), p.compatibility],
+  ],
+  href: localize(projectUrl(p), locale),
+  link: t({ en: `Explore ${p.name}`, pt: `Conhecer o ${p.name}` }),
+  shot: p.cover!,
+  external: false,
+  // The capture is a little wider than the screen: keep the editor's sidebar whole.
+  anchor: p.slug === 'git-visualizer' ? 0 : 0.5,
+}));
+
+const clients = CLIENTS.filter((c) => c.featured).map((c) => ({
+  id: c.id,
+  name: c.name,
+  kind: t({ en: 'Client website', pt: 'Site de cliente' }),
+  text: t(c.work),
+  facts: [[t({ en: 'Client', pt: 'Cliente' }), t(c.who)]],
+  href: c.href,
+  link: t({ en: `Visit ${hostOf(c.href)}`, pt: `Visitar ${hostOf(c.href)}` }),
+  shot: { image: c.shots.desktop, alt: t(c.shots.alt) },
+  external: true,
+  anchor: 0.5,
+}));
+
+const work = [...projects, ...clients];
+---
+
+<section class="work" id="work" aria-labelledby="work-title" data-ground="circuit">
+  <div class="container work__head">
+    <h2 id="work-title" data-fit>{t({ en: 'What we build', pt: 'O que construímos' })}</h2>
+    <p>
+      {
+        t({
+          en: 'We’re a young company, and we’d rather show than claim. Two products you can install today, a client’s website, and something still on the bench.',
+          pt: 'Somos uma empresa jovem e preferimos mostrar em vez de prometer. Dois produtos que já pode instalar, o site de um cliente e algo que ainda está na bancada.',
+        })
+      }
+    </p>
+  </div>
+
+  <div class="work__body" id="projects" data-wall="stage">
+    <div class="work__track" data-js>
+      <div class="work__stage">
+        <div class="work__wall" aria-hidden="true"><canvas data-wall-canvas></canvas></div>
+        <div class="work__screen" data-stage-screen></div>
+        <a class="work__open" data-stage-link hidden tabindex="-1" aria-hidden="true"></a>
+      </div>
+    </div>
+    <ul class="container work__list">
+      {
+        work.map((item) => (
+          <li class="item" data-stage-item data-href={item.href} data-anchor={item.anchor}>
+            <div class="item__text">
+              <h3>{item.name}</h3>
+              <p class="item__kind">{item.kind}</p>
+              <p class="item__about">{item.text}</p>
+              <dl>
+                {item.facts.map(([term, value]) => (
+                  <div>
+                    <dt>{term}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a
+                class="link-arrow"
+                href={item.href}
+                rel={item.external ? 'noopener' : undefined}
+                data-track={item.external ? 'outbound_client' : undefined}
+                data-track-where={item.external ? 'work' : undefined}
+              >
+                {item.link}
+              </a>
+            </div>
+            <a class="item__shot" href={item.href} tabindex="-1" aria-hidden="true">
+              <Picture
+                src={item.shot.image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[640, 960, 1440, 1920]}
+                sizes="(max-width: 1099px) 100vw, 63vw"
+                loading="lazy"
+              />
+            </a>
+          </li>
+        ))
+      }
+      <li class="item" data-stage-item>
+        <div class="item__text">
+          <h3>{t({ en: 'Motion capture', pt: 'Captura de movimento' })}</h3>
+          <p class="item__kind">{t({ en: 'Plug-and-play hardware', pt: 'Hardware plug-and-play' })}</p>
+          <p class="item__about">
+            {
+              t({
+                en: 'Full-body motion capture that costs less and sets up faster, compatible with Steam and the major VR and XR protocols. Still in the lab, so here is a painting instead of a photograph.',
+                pt: 'Captura de movimento de corpo inteiro, mais acessível e rápida de montar, compatível com Steam e os principais protocolos VR e XR. Ainda está no laboratório, por isso fica uma pintura em vez de uma fotografia.',
+              })
+            }
+          </p>
+          <dl>
+            <div>
+              <dt>{t({ en: 'Status', pt: 'Estado' })}</dt>
+              <dd>{t({ en: 'In R&D, coming soon', pt: 'Em I&D, brevemente' })}</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="item__shot">
+          <img src="/tiles/runner.svg" alt="" width="1600" height="960" loading="lazy" />
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work { position: relative; padding-top: var(--section); }
+
+  .work__head { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); align-items: end; }
+  .work__head h2 { grid-column: 1 / span 9; }
+  .work__head p { grid-column: 11 / -1; font-size: var(--fs-lead); line-height: 1.5; }
+
+  .work__body { position: relative; margin-top: var(--u); }
+  .work__list { position: relative; }
+
+  .item { display: grid; align-items: center; }
+  .item__shot { display: block; }
+  .item__shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .item[data-anchor='0'] .item__shot :global(img) { object-position: 0 50%; }
+
+  h3 { font-size: clamp(1.875rem, calc(var(--u) * 0.5), 3rem); line-height: 1.06; letter-spacing: -0.025em; }
+  .item__kind { margin-top: var(--s-2); color: var(--tint-ink); font-weight: 600; }
+  .item__about { margin-top: var(--s-5); }
+
+  dl { display: grid; gap: var(--s-3); margin-block: var(--s-6); }
+  dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); }
+  dt { color: var(--text-3); }
+  dd { color: var(--text); font-weight: 500; }
+
+  .work__track { display: none; }
+
+  @media (min-width: 1100px) {
+    .work__list { padding-block: calc((100svh - var(--header) - var(--item)) / 2); --item: max(84svh, calc(var(--u) * 7)); }
+    .item { grid-template-columns: calc(var(--u) * 4.75) calc(var(--u) * 10); justify-content: space-between; min-height: var(--item); }
+    .item__shot { height: calc(var(--u) * 6); }
+
+    .work__track { position: absolute; inset: 0; left: calc(50% - var(--container) / 2 + var(--u) * 6); display: block; }
+    [data-wall-static] .work__track { display: none; }
+    .work__stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); }
+    .work__wall { position: absolute; inset: 0; overflow: clip; }
+    .work__wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; visibility: hidden; }
+    .work__wall canvas[data-ready] { visibility: visible; }
+    .work__screen, .work__open {
+      position: absolute;
+      top: var(--u);
+      left: 0;
+      width: calc(var(--u) * 10);
+      height: calc(var(--u) * 6);
+    }
+    @supports (height: round(down, 1px, 2px)) {
+      .work__screen, .work__open { top: round(nearest, calc((100svh - var(--header) - var(--u) * 6) / 2), var(--u)); }
+    }
+
+    .work__list { z-index: 1; pointer-events: none; }
+    .item__text, [data-wall-static] .item__shot, html:not(:global(.js)) .item__shot { pointer-events: auto; }
+    .work__body[data-staged] .item__shot { visibility: hidden; }
+  }
+
+  @media (max-width: 1099px) {
+    .work__head { display: block; }
+    .work__head p { max-width: 38rem; margin-top: var(--s-5); }
+    .work__list { display: grid; gap: var(--section); padding-bottom: var(--section); }
+    .item__shot { grid-row: 1; height: calc(var(--u) * 6); margin-bottom: var(--s-6); }
+    .item__text { max-width: 36rem; }
+  }
+  @media (max-width: 699px) {
+    .item__shot { height: calc(var(--u) * 4); margin-inline: calc(var(--gutter) * -1); height: 62.5vw; }
+  }
+</style>

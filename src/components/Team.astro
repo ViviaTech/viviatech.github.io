@@ -1,4 +1,9 @@
 ---
+/**
+ * The team as a tile frieze: each portrait is a panel painted in cobalt, on a band of tiles that runs
+ * the width of the page (scripts/wall/frieze.ts). The photographs underneath are what everyone gets
+ * without WebGL.
+ */
 import { Picture } from 'astro:assets';
 import miguel from '../assets/team/miguel.jpg';
 import rodrigo from '../assets/team/rodrigo.jpg';
@@ -11,7 +16,7 @@ const team = [
   {
     id: 'rodrigo',
     name: 'Rodrigo Lima',
-    role: t({ en: 'CEO · Founder', pt: 'CEO · Fundador' }),
+    role: t({ en: 'CEO and founder', pt: 'CEO e fundador' }),
     photo: rodrigo,
     bio: t({
       en: "Leads the studio's technical direction, bringing immersive world-building and dependable systems together.",
@@ -21,7 +26,7 @@ const team = [
   {
     id: 'miguel',
     name: 'Miguel Paulino',
-    role: t({ en: 'Co-Founder · Lead Engineer', pt: 'Cofundador · Engenheiro Principal' }),
+    role: t({ en: 'Co-founder and lead engineer', pt: 'Cofundador e engenheiro principal' }),
     photo: miguel,
     bio: t({
       en: 'A hands-on problem solver who balances clean engineering with creative thinking and practical outcomes.',
@@ -31,7 +36,7 @@ const team = [
   {
     id: 'samir',
     name: 'Samir Mercado',
-    role: t({ en: 'Co-Founder · CTO', pt: 'Cofundador · CTO' }),
+    role: t({ en: 'Co-founder and CTO', pt: 'Cofundador e CTO' }),
     photo: samir,
     bio: t({
       en: 'Software engineer and VFX editor focused on performance, polish, and fast iteration.',
@@ -41,139 +46,69 @@ const team = [
 ];
 ---
 
-<ul class="team">
-  {
-    team.map(({ id, name, role, photo, bio }, i) => (
-      <li class:list={['member', `member--${id}`]} data-reveal={String(i + 1)}>
-        <div class="member__photo">
-          <Picture
-            src={photo}
-            alt={t({ en: `Portrait of ${name}`, pt: `Retrato de ${name}` })}
-            formats={['avif', 'webp']}
-            widths={[360, 540, 720]}
-            sizes="(max-width: 700px) 100vw, (max-width: 1240px) 33vw, 400px"
-            loading="lazy"
-          />
-        </div>
-        <div class="member__body">
-          <h3>{name}</h3>
-          <p class="member__role">{role}</p>
-          <p class="member__bio">{bio}</p>
-        </div>
-      </li>
-    ))
-  }
-</ul>
+<div class="frieze" data-wall="frieze">
+  <ul class="container frieze__grid">
+    {
+      team.map(({ id, name, role, photo, bio }) => (
+        <li class="person" data-person>
+          <div class="person__photo" data-portrait={id}>
+            <Picture
+              src={photo}
+              alt={t({ en: `Portrait of ${name}`, pt: `Retrato de ${name}` })}
+              formats={['avif', 'webp']}
+              widths={[360, 540, 720]}
+              sizes="(max-width: 699px) 66vw, (max-width: 1099px) 30vw, 24vw"
+              loading="lazy"
+            />
+          </div>
+          <div class="person__text" data-person-text>
+            <h3>{name}</h3>
+            <p class="person__role">{role}</p>
+            <p class="person__bio">{bio}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="frieze__wall" aria-hidden="true"><canvas data-wall-canvas></canvas></div>
+</div>
 
 <style>
-  .team {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-6);
+  .frieze { position: relative; }
+
+  .frieze__grid { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); }
+
+  /* Portraits sit on whole tiles: four wide and five tall, with two columns of pattern between. */
+  .person { display: grid; align-content: start; grid-column: span 4; }
+  .person:nth-child(2) { grid-column: 7 / span 4; }
+  .person:nth-child(3) { grid-column: 13 / span 4; }
+
+  .person__photo { height: calc(var(--u) * 5); overflow: clip; background: var(--surface-3); }
+  .person__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .person__text { position: relative; z-index: 1; padding-top: calc(var(--u) * 0.4); }
+  .person__role { margin-top: var(--s-1); color: var(--tint-ink); font-weight: 600; }
+  .person__bio { max-width: 24rem; margin-top: var(--s-3); }
+
+  .frieze__wall { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+  .frieze__wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; visibility: hidden; }
+  .frieze__wall canvas[data-ready] { visibility: visible; }
+
+  /* Tablets: three narrower panels, one column of pattern apart. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .person { grid-column: span 3; }
+    .person:nth-child(2) { grid-column: 4 / span 3; }
+    .person:nth-child(3) { grid-column: 7 / span 3; }
+    .person__photo { height: calc(var(--u) * 4); }
+    .person__text { padding-right: 1.25rem; }
   }
 
-  .member {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-  }
-
-  .member__photo {
-    position: relative;
-    aspect-ratio: 4 / 4.5;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 14px;
-    background: var(--surface-2);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px -28px rgb(0 0 0 / 0.9);
-    transition: border-color 420ms var(--ease), box-shadow 420ms var(--ease), transform 420ms var(--ease);
-  }
-
-  .member__photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 58%, rgb(4 6 11 / 0.55) 100%);
-    pointer-events: none;
-  }
-
-  .member__photo :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
-    filter: saturate(0.88) contrast(1.04) brightness(0.96);
-    transition: filter 900ms var(--ease), scale 1.1s var(--ease);
-  }
-
-  .member--rodrigo .member__photo :global(img) { object-position: center 30%; }
-  .member--miguel .member__photo :global(img) { object-position: center 20%; }
-  .member--samir .member__photo :global(img) { object-position: center 18%; }
-
-  /* Pointing at someone tints the homepage's 3D logo (scripts/aperture/focus.ts). */
-  .member--rodrigo { --ring-a: #f4f7fb; --ring-b: #8a909b; }
-  .member--miguel { --ring-a: #1d4ed8; --ring-b: #8fd0ff; }
-  .member--samir { --ring-a: #8e2a73; --ring-b: #c9b6ff; }
-
-  @media (hover: hover) {
-    .member:hover .member__photo {
-      border-color: color-mix(in oklch, var(--ring-b, var(--tint)) 45%, rgb(255 255 255 / 0.18));
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.14),
-        0 22px 46px -26px color-mix(in oklch, var(--ring-a, var(--tint)) 34%, rgb(0 0 0 / 0.95));
-      transform: translateY(-3px);
-    }
-
-    .member:hover .member__photo :global(img) {
-      filter: saturate(1.04) contrast(1.03) brightness(1.01);
-      scale: 1.03;
-    }
-  }
-
-  .member__body {
-    display: grid;
-    gap: var(--s-1);
-  }
-
-  .member h3 {
-    font-size: var(--fs-h4);
-  }
-
-  .member__role {
-    color: var(--tint-ink);
-    font: 400 0.8125rem / 1.4 var(--mono);
-  }
-
-  .member__bio {
-    margin-top: var(--s-2);
-    font-size: 0.9375rem;
-  }
-
-  @media (max-width: 900px) {
-    .team {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .member {
-      flex-direction: row;
-      align-items: center;
-    }
-
-    .member__photo {
-      flex: 0 0 38%;
-      aspect-ratio: 4 / 4.4;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .member {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .member__photo {
-      flex: none;
-      aspect-ratio: 4 / 3.4;
-    }
+  /* Phones: one panel per person, stepping from side to side. */
+  @media (max-width: 699px) {
+    .frieze__grid { grid-template-columns: 1fr; row-gap: calc(var(--u) * 1); }
+    .person, .person:nth-child(n) { grid-column: 1; }
+    .person__photo { width: calc(var(--u) * 4); }
+    .person:nth-child(2) .person__photo { margin-left: calc(var(--u) * 2); }
+    .person:nth-child(3) .person__photo { margin-left: calc(var(--u) * 1); }
   }
 </style>

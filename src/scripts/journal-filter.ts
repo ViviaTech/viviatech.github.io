@@ -1,7 +1,7 @@
 /** Topic filter on the Journal page, with #engineering-style deep links. Shown once there is enough to filter. */
 
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-const posts = [...document.querySelectorAll<HTMLElement>('.grid [data-category]')];
+const posts = [...document.querySelectorAll<HTMLElement>('.journal__grid [data-category]')];
 
 function select(filter: string) {
   const active = buttons.some((b) => b.dataset.filter === filter) ? filter : 'all';

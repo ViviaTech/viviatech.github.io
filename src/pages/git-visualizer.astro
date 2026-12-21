@@ -1,4 +1,6 @@
 ---
+import Flip from '../components/Flip.astro';
+import Wall from '../components/Wall.astro';
 import FeatureList from '../components/project/FeatureList.astro';
 import GitSpine, { type LogEntry } from '../components/project/GitSpine.astro';
 import GitStage from '../components/project/GitStage.astro';
@@ -64,49 +66,32 @@ Astro.csp?.insertDirective("frame-src 'self'");
 >
   <GitSpine log={LOG} />
 
-  <section class="phero" id="top" data-commit="Git Visualizer" data-hash="a4f91c2">
+  <section class="phero" id="top" data-ground="circuit" data-wall="project" data-tile="Git Visualizer" data-commit="Git Visualizer" data-hash="a4f91c2">
+    <Wall />
     <div class="container">
       <Intro project={project}>
-        <a class="btn btn--primary" href="#install">
-          {t({ en: 'Install', pt: 'Instalar' })} <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="btn btn--ghost" href="/demo/git-visualizer/" data-glive-cta>
-          {t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
-        </a>
+        <Flip href="#install">{t({ en: 'Install', pt: 'Instalar' })}</Flip>
+        <a class="btn btn--ghost" href="/demo/git-visualizer/" data-glive-cta>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
       </Intro>
-    </div>
-    <div class="phero__stage">
       <GitStage version={project.version!} />
     </div>
   </section>
   <div data-header-sentinel aria-hidden="true"></div>
 
-  <section class="psec" id="inside" aria-labelledby="inside-title" data-commit={labels.inside} data-hash="7e2b910">
+  <section class="section" id="inside" aria-labelledby="inside-title" data-commit={labels.inside} data-hash="7e2b910">
     <div class="container">
-      <div class="psec__head">
+      <div class="section-head">
         <p class="commit-bar" aria-hidden="true">
           <span class="commit-bar__hash">7e2b910</span>
           <span class="commit-bar__ref">main</span>
           <span class="commit-bar__msg">{LOG[1].subject}</span>
         </p>
-        <h2 id="inside-title" data-reveal="1">
-          {
-            locale === 'pt' ? (
-              <>
-                Duas vistas, cada branch <span class="hl">visível.</span>
-              </>
-            ) : (
-              <>
-                Two views, every branch in <span class="hl">sight.</span>
-              </>
-            )
-          }
-        </h2>
-        <p data-reveal="2">
+        <h2 id="inside-title">{t({ en: 'Two views, every branch in sight', pt: 'Duas vistas, cada branch visível' })}</h2>
+        <p>
           {
             t({
-              en: `Captures from ${project.version}. Click any tile to expand.`,
-              pt: `Capturas da ${project.version}. Clique para ampliar.`,
+              en: `Captures from ${project.version}. Click one to see it at full size.`,
+              pt: `Capturas da ${project.version}. Clique numa para a ver em tamanho real.`,
             })
           }
         </p>
@@ -117,34 +102,22 @@ Astro.csp?.insertDirective("frame-src 'self'");
           <span class="commit-bar__ref commit-bar__ref--branch">feat/also-{project.version}</span>
           <span class="commit-bar__hash">3b8c1d4</span>
         </div>
-        <p class="subhead" data-reveal="1">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</p>
+        <h3 class="subhead">{t({ en: `Also in ${project.version}`, pt: `Também na ${project.version}` })}</h3>
         <FeatureList features={listed} />
       </div>
     </div>
   </section>
 
-  <section class="psec" id="install" aria-labelledby="install-title" data-commit={labels.install} data-hash="c38d4a6">
+  <section class="section" id="install" aria-labelledby="install-title" data-commit={labels.install} data-hash="c38d4a6">
     <div class="container">
-      <div class="psec__head">
+      <div class="section-head">
         <p class="commit-bar" aria-hidden="true">
           <span class="commit-bar__hash">c38d4a6</span>
           <span class="commit-bar__ref">main</span>
           <span class="commit-bar__msg">{LOG[3].subject}</span>
         </p>
-        <h2 id="install-title" data-reveal="1">
-          {
-            locale === 'pt' ? (
-              <>
-                Compilar e <span class="hl">instalar.</span>
-              </>
-            ) : (
-              <>
-                Build and <span class="hl">install.</span>
-              </>
-            )
-          }
-        </h2>
-        <p data-reveal="2">
+        <h2 id="install-title">{t({ en: 'Build and install', pt: 'Compilar e instalar' })}</h2>
+        <p>
           {
             t({
               en: 'Build the .vsix for VS Code, or preview any local repo in your browser.',
@@ -154,15 +127,15 @@ Astro.csp?.insertDirective("frame-src 'self'");
         </p>
       </div>
       <InstallGuide methods={project.install} />
-      <div class="trouble branch-block branch-block--fix" id="troubleshooting" data-branch="fix/troubleshoot">
+      <div class="asks branch-block branch-block--fix" id="troubleshooting" data-branch="fix/troubleshoot">
         <div class="branch-block__head">
           <span class="commit-bar__ref commit-bar__ref--fix">fix/troubleshoot</span>
           <span class="commit-bar__hash">9a1e5f2</span>
         </div>
-        <h3 data-reveal="1">{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
+        <h3>{t({ en: 'Troubleshooting', pt: 'Resolução de problemas' })}</h3>
         {
-          project.troubleshooting.map((item, idx) => (
-            <details data-reveal={String((idx % 4) + 1)}>
+          project.troubleshooting.map((item) => (
+            <details>
               <summary>{item.q}</summary>
               <div>
                 <p set:html={withCode(item.a)} />
@@ -179,28 +152,16 @@ Astro.csp?.insertDirective("frame-src 'self'");
     </div>
   </section>
 
-  <section class="psec" id="requirements" aria-labelledby="requirements-title" data-commit={labels.requirements} data-hash="f19a0e8">
+  <section class="section" id="requirements" aria-labelledby="requirements-title" data-commit={labels.requirements} data-hash="f19a0e8">
     <div class="container">
-      <div class="psec__head">
+      <div class="section-head">
         <p class="commit-bar" aria-hidden="true">
           <span class="commit-bar__hash">f19a0e8</span>
           <span class="commit-bar__ref">main</span>
           <span class="commit-bar__msg">{LOG[5].subject}</span>
         </p>
-        <h2 id="requirements-title" data-reveal="1">
-          {
-            locale === 'pt' ? (
-              <>
-                O que <span class="hl">precisa.</span>
-              </>
-            ) : (
-              <>
-                What it <span class="hl">needs.</span>
-              </>
-            )
-          }
-        </h2>
-        <p data-reveal="2">
+        <h2 id="requirements-title">{t({ en: 'What it needs', pt: 'O que precisa' })}</h2>
+        <p>
           {
             t({
               en: 'Built for VS Code 1.93+ with the local Git CLI.',
@@ -213,7 +174,7 @@ Astro.csp?.insertDirective("frame-src 'self'");
     </div>
   </section>
 
-  <section class="psec" id="release" aria-labelledby="release-title" data-commit={labels.release} data-hash="e64d2b9" data-tag={`v${project.version}`}>
+  <section class="section" id="release" aria-labelledby="release-title" data-commit={labels.release} data-hash="e64d2b9" data-tag={`v${project.version}`}>
     <div class="container">
       <p class="commit-bar commit-bar--solo" aria-hidden="true">
         <span class="commit-bar__hash">e64d2b9</span>
@@ -224,28 +185,16 @@ Astro.csp?.insertDirective("frame-src 'self'");
     </div>
   </section>
 
-  <section class="psec" id="support" aria-labelledby="support-title" data-commit={labels.support} data-hash="5d6c3b1">
+  <section class="section" id="support" aria-labelledby="support-title" data-commit={labels.support} data-hash="5d6c3b1">
     <div class="container">
-      <div class="psec__head">
+      <div class="section-head">
         <p class="commit-bar" aria-hidden="true">
           <span class="commit-bar__hash">5d6c3b1</span>
           <span class="commit-bar__ref">main</span>
           <span class="commit-bar__msg">{LOG[7].subject}</span>
         </p>
-        <h2 id="support-title" data-reveal="1">
-          {
-            locale === 'pt' ? (
-              <>
-                Issues e <span class="hl">sugestões.</span>
-              </>
-            ) : (
-              <>
-                Issues and <span class="hl">feedback.</span>
-              </>
-            )
-          }
-        </h2>
-        <p data-reveal="2">
+        <h2 id="support-title">{t({ en: 'Issues and feedback', pt: 'Issues e sugestões' })}</h2>
+        <p>
           {
             t({
               en: 'Bugs and ideas are tracked openly on GitHub.',
@@ -260,77 +209,18 @@ Astro.csp?.insertDirective("frame-src 'self'");
 </ProjectPage>
 
 <style>
-  /* Authentic inline Git commit strip above each section */
-  .commit-bar {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.65rem;
-    margin-bottom: var(--s-4);
-    font: 500 0.75rem / 1.3 var(--mono);
-  }
+  /* The commit each section stands for, as `git log` would print it. */
+  .commit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-5); max-width: none !important; margin-top: 0 !important; font: 500 var(--fs-sm) / 1.4 var(--mono) !important; }
+  .commit-bar__hash { color: var(--plan); }
+  .commit-bar__ref { padding: 0.15rem 0.5rem; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ref, var(--plan)) 16%, transparent); color: var(--ref, var(--plan)); }
+  .commit-bar__ref--branch { --ref: var(--tint-ink); }
+  .commit-bar__ref--fix { --ref: var(--ok); }
+  .commit-bar__ref--tag { --ref: var(--warn); }
+  .commit-bar__msg { color: var(--text-3); font-weight: 400; }
 
-  .commit-bar--solo {
-    margin-bottom: var(--s-3);
-  }
-
-  .commit-bar__hash {
-    color: var(--plan);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .commit-bar__ref {
-    padding: 0.14rem 0.48rem;
-    border: 1px solid color-mix(in oklch, var(--plan) 38%, var(--line));
-    border-radius: 5px;
-    background: color-mix(in oklch, var(--plan) 11%, transparent);
-    color: var(--plan);
-    font-size: 0.6875rem;
-  }
-
-  .commit-bar__ref--branch {
-    border-color: color-mix(in oklch, var(--cyan-ink) 38%, var(--line));
-    background: color-mix(in oklch, var(--cyan-ink) 10%, transparent);
-    color: var(--cyan-ink);
-  }
-
-  .commit-bar__ref--fix {
-    border-color: color-mix(in oklch, var(--ok) 38%, var(--line));
-    background: color-mix(in oklch, var(--ok) 10%, transparent);
-    color: var(--ok);
-  }
-
-  .commit-bar__ref--tag {
-    border-color: color-mix(in oklch, var(--warn) 42%, var(--line));
-    background: color-mix(in oklch, var(--warn) 11%, transparent);
-    color: var(--warn);
-  }
-
-  .commit-bar__msg {
-    color: var(--text-3);
-    font-weight: 400;
-  }
-
-  /* Side branch blocks visually indented with a subtle branch rail */
-  .branch-block {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-    padding-left: clamp(1rem, 2.2vw, 1.5rem);
-    border-left: 1.5px solid color-mix(in oklch, var(--cyan-ink) 45%, var(--line));
-  }
-
-  .branch-block--fix {
-    border-left-color: color-mix(in oklch, var(--ok) 48%, var(--line));
-  }
-
-  .branch-block__head {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: var(--s-3);
-    font: 500 0.75rem / 1.2 var(--mono);
-  }
-
-  .branch-block .subhead {
-    margin-top: 0;
-  }
+  /* Side branches leave the trunk and come back to it. */
+  .branch-block { margin-top: calc(var(--u) * 1); padding-left: calc(var(--u) * 0.5); border-left: 2px solid var(--tint); }
+  .branch-block--fix { border-left-color: var(--ok); }
+  .branch-block__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); font: 500 var(--fs-sm) / 1.4 var(--mono); }
+  .branch-block :global(h3.subhead), .branch-block > h3 { margin: 0 0 var(--s-6); font-size: var(--fs-h3); }
 </style>

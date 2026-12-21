@@ -1,9 +1,8 @@
 ---
 /**
- * Atom's Palette & Material Lab: an honest, grounded interactive workbench running Atom's
- * real OKLab theme engine (lib/atom-engine.ts) and ported WebGL2 optical glass shader (atom-glass.ts).
- * Zero fake OS chrome: inspect the 3 extracted accents, 5 moods, generated surface ramp, and all 7
- * surface materials on any built-in wallpaper or your own dropped image, re-theming the entire page.
+ * Atom's palette lab: its real theme engine (lib/atom-engine.ts) and glass shader (atom-glass.ts) on a
+ * wallpaper of ours or an image of yours. Shows the three accents, the mood, the surfaces and the seven
+ * materials it would use, and re-themes the whole page with them.
  */
 import { Picture } from 'astro:assets';
 import { join } from 'node:path';
@@ -27,9 +26,9 @@ const MATERIALS = [
   ['solid', 'Solid', t({ en: 'Opaque tonal gradient from the surface ladder.', pt: 'Gradiente tonal opaco da escala de superfícies.' })],
   ['satin', 'Satin', t({ en: 'Soft top sheen with fine micro-grain.', pt: 'Brilho superior suave com microgrão fino.' })],
   ['aurora', 'Aurora', t({ en: 'Dithered three-accent ambient silk mesh (opaque).', pt: 'Malha sedosa opaca com as três cores de destaque.' })],
-  ['matte', 'Sanded glass', t({ en: 'Frosted wallpaper under fine sandblasted grain — windows behind never bleed through.', pt: 'Papel de parede fosco com microgrão fino — janelas atrás nunca interferem.' })],
+  ['matte', 'Sanded glass', t({ en: 'Frosted wallpaper under fine sandblasted grain. Windows behind never show through.', pt: 'Papel de parede fosco com microgrão fino. As janelas atrás nunca se notam.' })],
   ['blur', 'Blur', t({ en: 'Real-time KWin blur of whatever sits behind, lightly tinted.', pt: 'Desfoque KWin em tempo real do que está atrás, ligeiramente matizado.' })],
-  ['clear', 'Clear', t({ en: 'Sharp wallpaper under a light veil — windows behind stay hidden.', pt: 'Papel de parede nítido sob véu leve — janelas atrás ficam ocultas.' })],
+  ['clear', 'Clear', t({ en: 'Sharp wallpaper under a light veil. Windows behind stay hidden.', pt: 'Papel de parede nítido sob um véu leve. As janelas atrás ficam ocultas.' })],
   ['liquid', 'Liquid glass', t({ en: 'Live KWin optical glass: Snell refraction, RGB dispersion, and rim Fresnel over the live desktop.', pt: 'Vidro ótico KWin em direto: refração de Snell, dispersão RGB e Fresnel sobre o ecrã.' })],
 ] as const;
 
@@ -83,7 +82,7 @@ const RAMP_STEPS = [
 
 <InlineStyle css={css} />
 
-<div class="atomlab" data-atom-lab data-atom={data} data-mood={firstScheme.mood} data-reveal="2">
+<div class="atomlab" data-atom-lab data-atom={data} data-mood={firstScheme.mood}>
   <div class="atomlab__bar">
     <div class="atomlab__walls" role="group" aria-label={t({ en: 'Select a wallpaper', pt: 'Selecionar um papel de parede' })}>
       {
@@ -120,7 +119,7 @@ const RAMP_STEPS = [
     <div class="atomlab__engine">
       <div class="lab-block">
         <div class="lab-block__head">
-          <p class="lab-label">{t({ en: 'Extracted accents (3)', pt: 'Cores extraídas (3)' })}</p>
+          <p class="lab-label">{t({ en: 'Three accents', pt: 'Três cores' })}</p>
           <span class="lab-hint">{t({ en: 'Click to copy', pt: 'Clique para copiar' })}</span>
         </div>
         <div class="accents">
@@ -141,7 +140,7 @@ const RAMP_STEPS = [
 
       <div class="lab-block lab-block--analysis">
         <div class="lab-block__head">
-          <p class="lab-label">{t({ en: 'OKLab analysis', pt: 'Análise OKLab' })}</p>
+          <p class="lab-label">{t({ en: 'What it measured', pt: 'O que mediu' })}</p>
           <p class="lab-autopick">
             {t({ en: 'Auto pick:', pt: 'Escolha automática:' })} <b data-auto-mood>{firstScheme.mood}</b>
           </p>
@@ -180,7 +179,7 @@ const RAMP_STEPS = [
 
       <div class="lab-block">
         <div class="lab-block__head">
-          <p class="lab-label">{t({ en: 'Generated surface ladder', pt: 'Escala de superfícies gerada' })}</p>
+          <p class="lab-label">{t({ en: 'Surfaces', pt: 'Superfícies' })}</p>
           <span class="lab-hint" data-mood-name>{firstScheme.mood}</span>
         </div>
         <div class="ramp" aria-hidden="true">
@@ -225,7 +224,7 @@ const RAMP_STEPS = [
                   <i class="swatch-1"></i><i class="swatch-2"></i><i class="swatch-3"></i>
                 </span>
                 <span class="specimen-tag">
-                  <b data-look-name>{first.label}</b> · <span data-mood-name>{firstScheme.mood}</span>
+                  <b data-look-name>{first.label}</b>, <span data-mood-name>{firstScheme.mood}</span>
                 </span>
               </div>
               <p class="specimen-card__title" data-material-name>Liquid glass</p>
@@ -255,7 +254,7 @@ const RAMP_STEPS = [
       </div>
 
       <fieldset class="lab-fieldset">
-        <legend class="lab-label">{t({ en: 'Surface material (7)', pt: 'Material de superfície (7)' })}</legend>
+        <legend class="lab-label">{t({ en: 'Material', pt: 'Material' })}</legend>
         <div class="mats" data-choose="material">
           {
             MATERIALS.map(([id, label]) => (

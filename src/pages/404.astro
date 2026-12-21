@@ -1,68 +1,40 @@
 ---
-import Circuit from '../components/Circuit.astro';
+import Flip from '../components/Flip.astro';
+import Wall from '../components/Wall.astro';
 import Base from '../layouts/Base.astro';
 import { BOOK_HREF } from '../lib/site';
 ---
 
 <Base title="Page not found" description="This page doesn't exist." noindex>
-  <section class="lost">
-    <Circuit mode="broken" />
-    <div class="container lost__inner">
-      <div data-keepout data-reveal="1">
-        <h1>Page not found</h1>
-        <p class="lost__lead">Error 404. This page doesn't exist or may have moved.</p>
-        <div class="lost__actions">
-          <a class="btn btn--primary" href="/">Back to ViVia</a>
-          <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="404">Book a Meeting</a>
-          <a class="link-arrow" href="/journal/">Read the Journal</a>
-        </div>
+  <section class="lost" data-wall="lost" data-ground="glaze">
+    <Wall />
+    <div class="lost__sign" data-sign aria-hidden="true"></div>
+    <div class="container lost__in">
+      <h1 data-keepout>Page not found</h1>
+      <p class="lost__lead" data-keepout>That address doesn’t exist, or the page has moved. Everything else is still on the wall.</p>
+      <div class="lost__go" data-keepout>
+        <Flip href="/">Back to ViVia</Flip>
+        <a class="btn btn--ghost" href="/journal/">Read the Journal</a>
+        <a class="btn btn--ghost" href={BOOK_HREF} data-track="book_click" data-track-where="404">Book a meeting</a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .lost {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 100svh;
-    padding-block: calc(var(--header) + 2rem) 4rem;
-    overflow: clip;
-  }
+  .lost { position: relative; min-height: 100svh; padding-bottom: calc(var(--u) * 2); }
+  @supports (height: round(up, 1px, 2px)) { .lost { min-height: round(up, 100svh, var(--u)); } }
 
-  .lost::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgb(5 7 13 / 0.92) 0%, rgb(5 7 13 / 0.84) 50%, rgb(5 7 13 / 0.2) 78%);
-  }
+  /* Where scripts/wall/lost.ts leaves tiles out. */
+  .lost__sign { height: calc(var(--u) * 7); margin-top: 0; }
+  .lost__in { position: relative; padding-top: calc(var(--u) * 0.4); pointer-events: none; }
+  .lost__in :global(a) { pointer-events: auto; }
+  h1 { width: fit-content; font-size: calc(var(--u) * 0.6); line-height: 1.1; }
+  .lost__lead { width: fit-content; max-width: 34rem; margin-top: var(--s-4); color: var(--text); font-size: var(--fs-lead); line-height: 1.45; }
+  .lost__go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); width: fit-content; margin-top: var(--s-6); }
+  .lost__go .btn { min-height: 3.375rem; background: var(--surface); }
+  .lost__go .btn:hover { background: var(--surface-2); }
 
-  .lost__inner {
-    position: relative;
-    pointer-events: none;
-  }
-
-  .lost__inner > div {
-    width: fit-content;
-    max-width: 38rem;
-    pointer-events: auto;
-  }
-
-  h1 {
-    font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.75rem);
-  }
-
-  .lost__lead {
-    margin-top: 1.25rem;
-    font-size: var(--fs-lead);
-  }
-
-  .lost__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
+  @media (max-width: 1099px) { h1 { font-size: var(--fs-h2); } }
+  @media (max-width: 699px) { .lost__sign { height: calc(var(--u) * 5); } }
 </style>

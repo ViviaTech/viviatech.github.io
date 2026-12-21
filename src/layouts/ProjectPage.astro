@@ -54,14 +54,16 @@ const schema = {
   imageAlt={project.cover?.alt}
   project={{ name: project.name, slug: project.slug, sections }}
   scene={scene}
+  ground="circuit"
   breadcrumbs={[{ name: project.name, path: pagePath }]}
   schema={[schema]}
 >
   <InlineStyle css={sceneCss} />
   <div class:list={['product', `product--${project.slug}`]}>
-    <slot />
+    <div data-ground="circuit"><slot /></div>
     <NextProject current={project} />
     <CtaBand
+      glazed={Boolean(scene)}
       where={project.slug}
       title={project.cta.title}
       text={project.cta.text}

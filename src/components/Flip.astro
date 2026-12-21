@@ -1,0 +1,16 @@
+---
+/**
+ * The main action on a page: a tile that turns over to its circuit side when pointed at.
+ * The back repeats the label for the eye only.
+ */
+interface Props {
+  href: string;
+  size?: 'md' | 'sm';
+  class?: string;
+  [attribute: string]: unknown;
+}
+const { href, size = 'md', class: className, ...rest } = Astro.props;
+const label = await Astro.slots.render('default');
+---
+
+<a class:list={['flip', { 'flip--sm': size === 'sm' }, className]} href={href} {...rest}><span class="flip__slab"><span class="flip__side flip__side--front" set:html={label} /><span class="flip__side flip__side--back" aria-hidden="true" set:html={label} /></span></a>

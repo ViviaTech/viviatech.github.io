@@ -4,32 +4,6 @@ import { wireMotionToggles } from './motion';
 
 wireMotionToggles();
 
-// The nav's underline glides to the current item instead of jumping. Placed without animation
-// first, so it never slides in from the edge on load.
-function placeInk(nav: HTMLElement) {
-  const ink = nav.querySelector<HTMLElement>('.nav__ink');
-  if (!ink) return;
-  const current =
-    nav.querySelector<HTMLAnchorElement>('a.is-active') ??
-    (nav.dataset.spyIdle ? null : nav.querySelector<HTMLAnchorElement>('a[aria-current]'));
-  if (!current || current.offsetWidth === 0) {
-    delete nav.dataset.ink;
-    return;
-  }
-  const inset = parseFloat(getComputedStyle(current).paddingLeft) || 12;
-  ink.style.setProperty('--ink-x', `${current.offsetLeft + inset}px`);
-  ink.style.setProperty('--ink-w', String((current.offsetWidth - inset * 2) / 100));
-  if (!nav.dataset.ink) {
-    nav.dataset.ink = 'still';
-    requestAnimationFrame(() => requestAnimationFrame(() => (nav.dataset.ink = 'glide')));
-  }
-}
-document.querySelectorAll<HTMLElement>('.nav').forEach((nav) => {
-  placeInk(nav);
-  new MutationObserver(() => placeInk(nav)).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'data-spy-idle'] });
-  new ResizeObserver(() => placeInk(nav)).observe(nav);
-});
-
 // Browsers without speculation rules (Firefox): fetch a page of the site when its link is hovered
 // or focused for a moment, so the click usually lands on a cached page.
 if (!HTMLScriptElement.supports?.('speculationrules')) {
@@ -81,8 +55,6 @@ if (copyButtons.length > 0) {
     });
   }
 }
-
-
 
 // The outgoing half of a card → hero morph (main.ts handles the incoming half, which must be ready
 // before the next page's first paint). Navigations happen well after this idle chunk has loaded.

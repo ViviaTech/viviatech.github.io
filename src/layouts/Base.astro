@@ -1,55 +1,49 @@
 ---
-import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
-import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import anybody from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { createHash } from 'node:crypto';
 import Footer from '../components/Footer.astro';
 import Header, { type HeaderProject } from '../components/Header.astro';
 import Seo, { type SeoProps } from '../components/Seo.astro';
-import { createHash } from 'node:crypto';
 import { HTML_LANG, localeOf, tr } from '../i18n';
 import { ANALYTICS } from '../lib/site';
 
 interface Props extends SeoProps {
   /** Project pages: a breadcrumb and the page's sections in the header. */
   project?: HeaderProject;
+  /** Other long pages: their sections, for the header. */
+  sections?: HeaderProject['sections'];
   /** Atom: the wallpaper whose palette the page starts in (see atom-stage.ts). */
   scene?: string;
+  /** What the top of the page stands on, before scripts look: the header takes its colours from it. */
+  ground?: 'glaze' | 'circuit' | 'cobalt';
 }
 
-const { project, scene, ...seo } = Astro.props;
+const { project, sections, scene, ground = 'glaze', ...seo } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 
-// Marks the page before first paint: `js` switches components to their interactive layout, and
-// `js-reveal` lets content below the fold enter gently. If main.ts never confirms (it failed to
-// load), `js-reveal` is removed and everything simply shows.
-//
-// On a first visit to `/`, detects Portuguese browser preferences and redirects to `/pt/` before
-// first paint unless the visitor has already chosen a language (`vivia-lang`).
-//
-// Also marks Firefox/Zen cross-page navigations (`html.enter`) and, on the homepage, gives an
-// untested phone `logo-test` (loading screen while measuring the live logo; failsafe: 8 s), and a phone
-// that passed it `logo-live` (its hero shows only the live logo, never the 2D mark: Aperture.astro).
+// Runs before first paint:
+// - a first visit to `/` from a Portuguese browser goes to `/pt/`, unless a language was chosen;
+// - `js` lets components lay out for their scripts;
+// - the light (day or night) is the visitor's choice, or the system's;
+// - the motion switch, and `enter` for Firefox's page-to-page settle.
 const PREPAINT =
-  "(d=>{var mp=false;try{mp=localStorage.getItem('vivia-motion')==='paused';if(!localStorage.getItem('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x);});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return;}}}catch(e){}" +
-  "d.dataset.motion=mp?'paused':'on';d.classList.add('js','js-reveal');" +
-  "try{var s=location.search,c=navigator.connection,t=/aperture=[^&]*test/.test(s),v=localStorage.getItem('vivia-logo')," +
-  "ph=matchMedia('(max-width: 760px), (pointer: coarse)').matches;" +
-  "if(/^\\/(pt\\/?)?$/.test(location.pathname)&&s.indexOf('aperture=off')<0&&!(c&&c.saveData)&&!mp){" +
-  "if(t||(!v&&ph)){d.classList.add('logo-test');setTimeout(function(){d.classList.remove('logo-test')},8000)}" +
-  "else if(v==='live'&&ph)d.classList.add('logo-live')}}catch(e){}" +
-  "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter');" +
-  "setTimeout(function(){if(!d.dataset.revealReady)d.classList.remove('js-reveal')},2500)})(document.documentElement)";
-// Pages of the site are fetched when a link is hovered or pressed (Chromium), so the next page is
-// usually there before the click lands. Prefetch only: prerendering would run another page's
-// scripts (WebGL, analytics) in the background. Other browsers get a tiny hover prefetch (main.ts).
-const SPECULATION = JSON.stringify({
-  prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
-});
-// Astro hashes the scripts it bundles, not inline ones: add this one to the page's policy.
+  "(d=>{var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};" +
+  "if(!g('vivia-lang')&&location.pathname==='/'&&document.referrer.indexOf(location.origin+'/')!==0){var l=Array.from(navigator.languages||[navigator.language||'']).find(function(x){return /^(pt|en)\\b/i.test(x)});if(l&&/^pt\\b/i.test(l)){location.replace('/pt/'+location.search+location.hash);return}}" +
+  "d.classList.add('js');d.dataset.motion=g('vivia-motion')==='paused'?'paused':'on';" +
+  "d.dataset.light=g('vivia-light')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');" +
+  "if(!('onpagereveal'in window)&&document.referrer.indexOf(location.origin+'/')===0)d.classList.add('enter')" +
+  '})(document.documentElement)';
+// Pages of the site are fetched when a link is hovered or pressed (Chromium). Prefetch only:
+// prerendering would run another page's scripts (WebGL, analytics) in the background.
+const SPECULATION = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+// Astro hashes the scripts it bundles, not inline ones: add these to the page's policy.
 for (const inline of [PREPAINT, SPECULATION]) Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(inline).digest('base64')}`);
 
 // Analytics is off until it has a site id; only then does the page allow talking to its host.
@@ -58,15 +52,15 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
 ---
 
 <!doctype html>
-<html lang={HTML_LANG[locale]} data-umami={analytics?.id} data-umami-host={analytics?.host} data-atom-scene={scene}>
+<html lang={HTML_LANG[locale]} data-light="day" data-umami={analytics?.id} data-umami-host={analytics?.host} data-atom-scene={scene}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#04060b" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f0f4fc" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -78,8 +72,7 @@ if (analytics) Astro.csp?.insertDirective(`connect-src 'self' ${analytics.host}`
   </head>
   <body>
     <a class="skip" href="#main">{t({ en: 'Skip to content', pt: 'Saltar para o conteúdo' })}</a>
-    <Header project={project} />
-    <slot name="backdrop" />
+    <Header project={project} sections={project?.sections ?? sections} ground={ground} />
     <main id="main">
       <slot />
     </main>

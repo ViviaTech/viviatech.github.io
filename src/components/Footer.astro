@@ -1,4 +1,5 @@
 ---
+/** The foot of the wall: every way in and out, over the wordmark painted across the last courses. */
 import { localeOf, localize, tr } from '../i18n';
 import { getProjects, projectUrl } from '../lib/projects';
 import { BOOK_HREF, getNav, getSite, SITE, SOCIAL } from '../lib/site';
@@ -12,202 +13,110 @@ const projects = getProjects(locale);
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer">
+<footer class="footer" data-ground="circuit">
   <div class="container">
     <div class="footer__main">
-      <div class="footer__brand">
-        <a href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}><Wordmark class="footer__wordmark" /></a>
-        <p>{site.summary}</p>
-        <p class="footer__slogan">{site.slogan}</p>
-      </div>
+      <p class="footer__slogan">{site.slogan}</p>
 
       <nav aria-label={t({ en: 'Footer', pt: 'Rodapé' })}>
-        <p class="footer__label">{t({ en: 'Explore', pt: 'Explorar' })}</p>
+        <h2 class="footer__label">{t({ en: 'Explore', pt: 'Explorar' })}</h2>
         <ul>
           {getNav(locale).map(({ label, pt, href }) => <li><a class="draw" href={L(href)}>{t({ en: label, pt })}</a></li>)}
         </ul>
       </nav>
 
       <div>
-        <p class="footer__label">{t({ en: 'Projects', pt: 'Projetos' })}</p>
+        <h2 class="footer__label">{t({ en: 'Projects', pt: 'Projetos' })}</h2>
         <ul>
-          {
-            projects.map((project) => (
-              <li>
-                <a class="draw" href={L(projectUrl(project))}>{project.name}</a>
-                <span class="footer__status">{project.version ? `v${project.version}` : project.statusLabel}</span>
-              </li>
-            ))
-          }
+          {projects.map((project) => <li><a class="draw" href={L(projectUrl(project))}>{project.name}</a></li>)}
           <li><a class="draw" href={L('/services/')}>{t({ en: 'All services', pt: 'Todos os serviços' })}</a></li>
           <li><a class="draw" href={L('/journal/')}>{t({ en: 'ViVia Journal', pt: 'Diário ViVia' })}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <p class="footer__label">{t({ en: 'Contact', pt: 'Contacto' })}</p>
-        <ul>
-          <li><a class="draw" href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a class="draw" href={`mailto:${SITE.infoEmail}`}>{SITE.infoEmail}</a></li>
-          <li><a class="draw" href={SITE.phoneHref}>{SITE.phone}</a></li>
-          <li><a class="draw" href={L(BOOK_HREF)} data-track="book_click" data-track-where="footer-list">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a></li>
           {SOCIAL.map(({ label, href }) => <li><a class="draw" href={href} rel="noopener" data-track="outbound_github">{label}</a></li>)}
           <li><a class="draw" href="/rss.xml">{t({ en: 'RSS feed', pt: 'Feed RSS' })}</a></li>
         </ul>
       </div>
+
+      <div>
+        <h2 class="footer__label">{t({ en: 'Contact', pt: 'Contacto' })}</h2>
+        <ul>
+          <li><a class="draw" href={L(BOOK_HREF)} data-track="book_click" data-track-where="footer-list">{t({ en: 'Book a meeting', pt: 'Marcar reunião' })}</a></li>
+          <li><a class="draw" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="draw" href={`mailto:${SITE.infoEmail}`}>{SITE.infoEmail}</a></li>
+          <li><a class="draw" href={SITE.phoneHref}>{SITE.phone}</a></li>
+          <li>{site.location}</li>
+        </ul>
+      </div>
     </div>
+
+    <a class="footer__mark" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}><Wordmark /></a>
 
     <div class="footer__bottom">
       <span>© {year} {SITE.name}. {t({ en: 'All rights reserved.', pt: 'Todos os direitos reservados.' })}</span>
-      <span>{site.location}</span>
-      <span class="footer__end">
-        <button class="footer__motion" type="button" data-motion-toggle hidden aria-pressed="false">
-          <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path></svg>
-          <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.75v8.5L10 6z"></path></svg>
-          <span>{t({ en: 'Motion', pt: 'Animações' })}:</span>
-          <b data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</b>
-        </button>
-        <a href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
-      </span>
+      <button class="footer__motion" type="button" data-motion-toggle hidden aria-pressed="false">
+        <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path></svg>
+        <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.75v8.5L10 6z"></path></svg>
+        <span>{t({ en: 'Motion', pt: 'Animações' })}: <span data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</span></span>
+      </button>
+      <a class="draw" href={L('/privacy/')}>{t({ en: 'Privacy', pt: 'Privacidade' })}</a>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer {
-    position: relative;
-    border-top: 1px solid var(--line);
-    background: var(--surface);
-  }
+  .footer { position: relative; padding-top: calc(var(--u) * 1.25); }
 
-  .footer__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-    gap: var(--s-12) var(--s-8);
-    padding-block: clamp(3rem, 6vw, 4.5rem);
-  }
+  .footer__main { display: grid; grid-template-columns: minmax(0, 7fr) repeat(3, minmax(0, 3fr)); gap: var(--s-12) 0; }
 
-  .footer__brand p {
-    max-width: 22rem;
-    margin-top: var(--s-5);
-    font-size: 0.9375rem;
-  }
+  .footer__slogan { max-width: 12em; color: var(--text); font: 700 var(--fs-h3) / 1.15 var(--display); letter-spacing: -0.02em; }
 
-  .footer__brand .footer__slogan {
-    margin-top: var(--s-3);
-    color: var(--text);
-    font-weight: 500;
-  }
+  .footer__label { margin-bottom: var(--s-3); color: var(--text); font: 600 1rem / 1.4 var(--sans); letter-spacing: 0; }
 
-  .footer :global(.footer__wordmark) {
-    width: 7.375rem;
-    height: auto;
-  }
+  li { padding-block: 0.3rem; font-size: 1rem; line-height: 1.4; }
+  li a { overflow-wrap: anywhere; }
 
-  .footer__label {
-    margin-bottom: var(--s-4);
-    color: var(--text);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-  }
-
-  .footer ul {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  .footer li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-  }
-
-  .footer li a {
-    font-size: 0.9375rem;
-    overflow-wrap: anywhere;
-    transition: color var(--dur-1), background-size 420ms var(--ease);
-  }
-
-  .footer li a:hover {
-    color: var(--text);
-  }
-
-  .footer__status {
-    color: var(--text-3);
-    font: 400 0.6875rem / 1 var(--mono);
+  /* The wordmark sits across the full width, cut by the joints of the wall. */
+  .footer__mark { position: relative; display: block; margin-top: calc(var(--u) * 1.25); }
+  .footer__mark :global(svg) { width: 100%; height: auto; }
+  .footer__mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg) 2px, transparent 0) 0 0 / var(--u) 100%,
+      linear-gradient(var(--bg) 2px, transparent 0) 0 0 / 100% var(--u);
+    pointer-events: none;
   }
 
   .footer__bottom {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2) var(--s-8);
-    padding-block: var(--s-6);
-    border-top: 1px solid var(--line);
-    color: var(--text-3);
-    font-size: var(--fs-label);
+    gap: var(--s-3) var(--s-8);
+    padding-block: var(--s-6) var(--s-8);
+    font-size: var(--fs-sm);
   }
-
-  .footer__end {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-4);
-    margin-left: auto;
-  }
+  .footer__bottom > span { margin-right: auto; }
 
   .footer__motion {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-3);
-    font: inherit;
-    transition: border-color var(--dur-1), color var(--dur-1);
+    gap: var(--s-2);
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+  .footer__motion:hover { color: var(--text); }
+
+  @media (max-width: 1099px) {
+    .footer__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s-10) var(--s-6); }
+    .footer__slogan { grid-column: 1 / -1; }
   }
 
-  .footer__motion b {
-    color: var(--text-2);
-    font-weight: 500;
-  }
-
-  .footer__motion:hover {
-    border-color: var(--line-2);
-    color: var(--text);
-  }
-
-  .footer__bottom a {
-    transition: color var(--dur-1);
-  }
-
-  .footer__bottom a:hover {
-    color: var(--text);
-  }
-
-  @media (max-width: 900px) {
-    .footer__main {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .footer__brand {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .footer__main {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .footer__main > div:last-child {
-      grid-column: 1 / -1;
-    }
-
-    .footer__end {
-      margin-left: 0;
-    }
+  @media (max-width: 699px) {
+    .footer__main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer__main > :last-child { grid-column: 1 / -1; }
+    .footer__bottom > span { width: 100%; }
   }
 </style>

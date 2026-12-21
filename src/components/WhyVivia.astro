@@ -1,310 +1,133 @@
 ---
+/** Why ViVia: the story the whole site is built on, the brief's five reasons, and (once there are enough) client logos. */
+import { Image } from 'astro:assets';
+import { CLIENTS, WALL_MIN } from '../data/clients';
 import { localeOf, tr } from '../i18n';
-import ClientWork from './ClientWork.astro';
 
-const locale = localeOf(Astro.currentLocale);
-const t = tr(locale);
+const t = tr(localeOf(Astro.currentLocale));
 
-// The brief's five themes, housed in clean architectural bento cards without zero-padded numbering.
 const reasons = [
   {
-    id: 'affordable',
-    lead: true,
     title: t({ en: 'Affordable innovation', pt: 'Inovação acessível' }),
     text: t({
       en: 'We aim to make useful technology and technical expertise more accessible.',
       pt: 'Procuramos tornar a tecnologia útil e o conhecimento técnico mais acessíveis.',
     }),
-    icon: 'M12 3a9 9 0 1 0 9 9M16 3h5v5M21 3l-7 7',
   },
   {
-    id: 'practical',
-    lead: false,
     title: t({ en: 'Practical solutions', pt: 'Soluções práticas' }),
     text: t({
       en: 'We focus on turning ideas and requirements into working outcomes.',
       pt: 'Focamo-nos em transformar ideias e requisitos em resultados funcionais.',
     }),
-    icon: 'M4 4h16v16H4zM8 12.5l2.5 2.5L16 9.5',
   },
   {
-    id: 'versatility',
-    lead: false,
     title: t({ en: 'Technical versatility', pt: 'Versatilidade técnica' }),
     text: t({
       en: 'We work across software, hardware, prototyping and technology consultancy.',
       pt: 'Trabalhamos em software, hardware, prototipagem e consultoria tecnológica.',
     }),
-    icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
   },
   {
-    id: 'learning',
-    lead: false,
     title: t({ en: 'Learning through building', pt: 'Aprender a construir' }),
     text: t({
       en: 'Our projects demonstrate experimentation, development and continuous improvement.',
       pt: 'Os nossos projetos refletem experimentação, desenvolvimento e melhoria contínua.',
     }),
-    icon: 'M3 20h5v-5h5v-5h5V5h3',
   },
   {
-    id: 'community',
-    lead: false,
     title: t({ en: 'Community and industry presence', pt: 'Presença na comunidade e na indústria' }),
     text: t({
       en: 'Participation in relevant events and communities helps us learn, connect and share our work.',
       pt: 'A participação em eventos e comunidades relevantes ajuda-nos a aprender, criar ligações e partilhar o nosso trabalho.',
     }),
-    icon: 'M12 5a2 2 0 1 0 0 .01M5 18a2 2 0 1 0 0 .01M19 18a2 2 0 1 0 0 .01M12 7v4l-6 5.5M12 11l6 5.5',
   },
-] as const;
+];
+const wall = CLIENTS.length >= WALL_MIN;
 ---
 
-<section class="section" id="why" aria-labelledby="why-title" data-tint="violet">
-  <div class="container why">
-    <div class="why__head">
-      <div data-reveal="1">
-        <h2 id="why-title">
-          {
-            locale === 'pt' ? (
-              <>
-                Porquê escolher a <span class="hl">ViVia?</span>
-              </>
-            ) : (
-              <>
-                Why Choose <span class="hl">ViVia?</span>
-              </>
-            )
-          }
-        </h2>
-        <p>
-          {
-            t({
-              en: 'We’re a young company, and we’d rather show than claim. Here’s what we bring, and the work that backs it up.',
-              pt: 'Somos uma empresa jovem e preferimos mostrar em vez de prometer. Eis o que trazemos e o trabalho que o comprova.',
-            })
-          }
-        </p>
-        <a class="link-arrow" href="#contact">{t({ en: 'Start a conversation', pt: 'Iniciar conversa' })}</a>
-      </div>
-    </div>
-
-    <div class="why__body">
-      <ul class="principles">
-        {
-          reasons.map((card, i) => (
-            <li
-              class:list={['principle', `principle--${card.id}`, { 'principle--lead': card.lead }]}
-              data-reveal={String((i % 3) + 1)}
-            >
-              <div class="principle__top">
-                <span class="principle__glyph" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-                    <path d={card.icon} />
-                  </svg>
-                </span>
-                {card.lead && (
-                  <svg class="principle__trace" viewBox="0 0 180 28" fill="none" aria-hidden="true">
-                    <path d="M0 22h86l14-14h72" stroke="currentColor" stroke-width="1" />
-                    <path d="M24 22l8-8h46l8-8h62" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
-                    <circle cx="172" cy="8" r="2.5" fill="currentColor" />
-                    <circle cx="148" cy="6" r="2" fill="currentColor" fill-opacity="0.55" />
-                  </svg>
-                )}
-              </div>
-              <h3>{card.title}</h3>
-              <p class="principle__text">{card.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-
-      <ClientWork />
-    </div>
+<section class="why" id="why" aria-labelledby="why-title" data-ground="cobalt">
+  <div class="container why__grid">
+    <h2 id="why-title" data-fit>{t({ en: 'Why choose ViVia?', pt: 'Porquê escolher a ViVia?' })}</h2>
+    <p class="why__story">
+      {
+        t({
+          en: 'After the 1755 earthquake, Lisbon had a city to rebuild, so its workshops turned to simple patterned tiles: quick to make, cheap enough for ordinary buildings, and still beautiful. We think technology should work the same way.',
+          pt: 'Depois do terramoto de 1755, Lisboa tinha uma cidade para reconstruir, e as oficinas viraram-se para azulejos simples, de padrão: rápidos de fazer, acessíveis a prédios comuns e, ainda assim, bonitos. Achamos que a tecnologia deve ser assim.',
+        })
+      }
+    </p>
+    <dl class="why__reasons">
+      {
+        reasons.map(({ title, text }) => (
+          <div>
+            <dt>{title}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    {
+      wall && (
+        <div class="why__clients">
+          <h3 id="clients-title">{t({ en: 'Clients', pt: 'Clientes' })}</h3>
+          <ul aria-labelledby="clients-title">
+            {CLIENTS.map((c) => (
+              <li>
+                <a href={c.href} rel="noopener" data-track="outbound_client" data-track-where="wall">
+                  <Image src={c.logo} alt={c.name} height={64} densities={[1, 2]} loading="lazy" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
   </div>
 </section>
 
 <style>
   .why {
-    display: grid;
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-    gap: var(--s-12) clamp(2rem, 6vw, 5.5rem);
-    align-items: start;
+    padding-block: var(--section);
+    /* The joints of a plain cobalt wall, on the page's grid. */
+    background-image: linear-gradient(var(--line) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--line) 1.5px, transparent 1.5px);
+    background-size: var(--u) var(--u);
+    background-position: calc(50% - var(--container) / 2) 0;
+  }
+  @supports (background: color-mix(in oklab, red, blue)) {
+    .why { background-image: linear-gradient(color-mix(in oklab, var(--line) 42%, transparent) 1.5px, transparent 1.5px), linear-gradient(90deg, color-mix(in oklab, var(--line) 42%, transparent) 1.5px, transparent 1.5px); }
   }
 
-  .why__head {
-    position: sticky;
-    top: calc(var(--header) + var(--s-8));
-  }
+  .why__grid { display: grid; grid-template-columns: repeat(16, var(--u)); }
+  .why h2 { grid-column: 1 / span 11; line-height: calc(var(--u) * 1); font-size: calc(var(--u) * 0.86); }
 
-  .why__head p {
-    max-width: 26rem;
-    margin-top: var(--s-5);
-    font-size: var(--fs-lead);
-  }
-
-  .why__head .link-arrow {
-    margin-top: var(--s-6);
-  }
-
-  .why__body {
-    min-width: 0;
-  }
-
-  /* Asymmetric 5-card bento: 1 full-width lead card + clean 2x2 grid below. */
-  .principles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
-  .principle {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.25rem, 2.2vw, 1.65rem);
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 16px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.028) 0%, transparent 44%), var(--surface);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.075),
-      0 20px 48px -32px rgb(0 0 0 / 0.92);
-    transition:
-      border-color var(--dur-2) var(--ease),
-      box-shadow var(--dur-2) var(--ease),
-      transform var(--dur-2) var(--ease);
-  }
-
-  /* Subtle per-card hover rim & 3D logo hue (clean obsidian fill, zero muddy surface wash). */
-  .principle--affordable {
-    --card-accent: var(--cyan);
-    --card-ink: var(--cyan-ink);
-    --ring-a: var(--cyan);
-    --ring-b: var(--azure);
-  }
-
-  .principle--practical {
-    --card-accent: var(--azure);
-    --card-ink: var(--azure-ink);
-    --ring-a: var(--azure);
-    --ring-b: var(--violet);
-  }
-
-  .principle--versatility {
-    --card-accent: var(--violet);
-    --card-ink: var(--violet-ink);
-    --ring-a: var(--violet);
-    --ring-b: var(--azure);
-  }
-
-  .principle--learning {
-    --card-accent: var(--violet);
-    --card-ink: var(--violet-ink);
-    --ring-a: var(--violet);
-    --ring-b: var(--pink);
-  }
-
-  .principle--community {
-    --card-accent: var(--pink);
-    --card-ink: var(--pink-ink);
-    --ring-a: var(--pink);
-    --ring-b: var(--violet);
-  }
-
-  .principle--lead {
-    grid-column: 1 / -1;
-    padding: clamp(1.5rem, 2.8vw, 2rem);
-  }
-
-  @media (hover: hover) {
-    .principle:hover {
-      border-color: color-mix(in oklch, var(--card-accent) 48%, rgb(255 255 255 / 0.18));
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.13),
-        0 24px 52px -28px color-mix(in oklch, var(--card-accent) 26%, rgb(0 0 0 / 0.96));
-      transform: translateY(-2px);
-    }
-  }
-
-  .principle__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    margin-bottom: var(--s-4);
-  }
-
-  .principle__glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--card-ink);
-    opacity: 0.88;
-    transition: opacity var(--dur-2), transform var(--dur-2) var(--ease);
-  }
-
-  .principle__glyph svg {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-
-  .principle:hover .principle__glyph {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-
-  .principle__trace {
-    width: 11rem;
-    height: auto;
-    color: color-mix(in oklch, var(--card-accent) 55%, rgb(255 255 255 / 0.25));
-    opacity: 0.52;
-    transition: opacity var(--dur-2) ease, color var(--dur-2) ease;
-  }
-
-  .principle:hover .principle__trace {
-    color: var(--card-ink);
-    opacity: 0.95;
-  }
-
-  .principle h3 {
+  .why__story {
+    grid-column: 1 / span 11;
+    margin-top: calc(var(--u) * 0.6);
     color: var(--text);
-    font-size: clamp(1.1rem, 1.02rem + 0.34vw, 1.25rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+    font: 500 clamp(1.375rem, calc(var(--u) * 0.36), 2rem) / 1.42 var(--sans);
+    letter-spacing: -0.012em;
   }
 
-  .principle--lead h3 {
-    font-size: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
+  .why__reasons { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: calc(var(--u) * 0.6); margin-top: calc(var(--u) * 1.1); }
+  .why__reasons > div { grid-column: span 5; padding-right: var(--s-6); }
+  /* Three on the first row, two on the second, each starting on a joint. */
+  .why__reasons > div:nth-child(2), .why__reasons > div:nth-child(5) { grid-column: 6 / span 5; }
+  .why__reasons > div:nth-child(3) { grid-column: 11 / span 6; }
+  .why__reasons > div:nth-child(4) { grid-column: 1 / span 5; }
+  dt { color: var(--text); font: 700 var(--fs-h4) / 1.25 var(--display); letter-spacing: -0.015em; }
+  dd { margin-top: var(--s-2); }
+
+  .why__clients { grid-column: 1 / -1; margin-top: calc(var(--u) * 1.1); }
+  .why__clients ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin-top: var(--s-5); }
+
+  @media (max-width: 1099px) {
+    .why__grid { display: block; }
+    .why h2 { font-size: var(--fs-h2); line-height: var(--lh-tight); }
+    .why__reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
+    .why__reasons > div:nth-child(n) { grid-column: auto; padding-right: 0; }
   }
-
-  .principle__text {
-    max-width: 38rem;
-    margin-top: var(--s-2);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    line-height: 1.58;
-  }
-
-  @media (max-width: 960px) {
-    .why {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-10);
-    }
-
-    .why__head {
-      position: static;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .principles {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .principle__trace {
-      display: none;
-    }
+  @media (max-width: 699px) {
+    .why__reasons { grid-template-columns: 1fr; gap: var(--s-6); }
   }
 </style>

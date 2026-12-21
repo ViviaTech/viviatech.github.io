@@ -6,13 +6,15 @@ date: 2026-11-27
 resources:
   - label: The router's source (router.ts)
     href: https://github.com/ViviaTech/viviatech.github.io/blob/main/src/scripts/circuit/router.ts
-  - label: The board renderer (board.ts)
-    href: https://github.com/ViviaTech/viviatech.github.io/blob/main/src/scripts/circuit/board.ts
+  - label: The boards behind the tiles (board.ts)
+    href: https://github.com/ViviaTech/viviatech.github.io/blob/main/src/scripts/wall/board.ts
   - label: A* search algorithm (Wikipedia)
     href: https://en.wikipedia.org/wiki/A*_search_algorithm
 ---
 
 import RouterLab from '../../components/journal/RouterLab.astro';
+
+*Update, December 2026: our homepage is now a wall of tiles, and this same router lays out the circuit behind them. Flip a tile to see its traces. The sections on routing around the page and on staying inside a frame describe the full-page board it replaced.*
 
 Every time the homepage loads, a small autorouter (the kind of program that lays out copper traces on a printed circuit board) measures the page, plans a set of connections, and routes them around the text in real time. No two visits draw the same board.
 

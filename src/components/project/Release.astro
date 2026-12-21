@@ -1,8 +1,7 @@
 ---
 /**
- * Compact release & versioning ledger, placed beneath Requirements.
- * Supports multi-channel tracks (Stable / Beta / Alpha on Atom) and live unreleased
- * developments synced from GitHub (`scripts/sync-releases.mjs`).
+ * Releases: the latest one, what is on main and not out yet (synced from GitHub by
+ * scripts/sync-releases.mjs), and the earlier ones. Atom has one list per channel.
  */
 import { localeOf, tr } from '../../i18n';
 import { formatDay, releasesForChannel, withCode, type Project, type Release, type ReleaseChannel } from '../../lib/projects';
@@ -42,10 +41,10 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
 ---
 
 <div class="rel" data-release-root data-tabs={multi ? '' : undefined}>
-  <div class="rel__top" data-reveal="1">
+  <div class="rel__top">
     <div class="rel__title">
       <h2 id="release-title">
-        {t({ en: 'Version', pt: 'Versão' })} <span class="hl" data-rel-version>{firstLatest?.version ?? project.version}</span>
+        {t({ en: 'Version', pt: 'Versão' })} <span data-rel-version>{firstLatest?.version ?? project.version}</span>
       </h2>
       <p class="rel__meta">
         {firstLatest?.date && <time datetime={firstLatest.date} data-rel-date>{formatDay(firstLatest.date, locale)}</time>}
@@ -56,7 +55,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
 
     {
       multi && (
-        <div class="rel__tabs" role="tablist" aria-label={t({ en: 'Release channel', pt: 'Canal de versões' })}>
+        <div class="rel__tabs pick" role="tablist" aria-label={t({ en: 'Release channel', pt: 'Canal de versões' })}>
           {tracks.map((trItem, i) => {
             const top = trItem.releases[0];
             return (
@@ -99,7 +98,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
           hidden={multi && i !== defaultIdx}
         >
           {latest ? (
-            <div class="rel__card" data-reveal="2">
+            <div class="block rel__card">
               <div class="rel__row">
                 <div class="rel__id">
                   <strong>v{latest.version}</strong>
@@ -118,25 +117,25 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                 <div class="rel__links">
                   {tagHref(latest) && (
                     <a class="rel__ext" href={tagHref(latest)} rel="noopener" data-track="outbound_github">
-                      {latest.tag} <span aria-hidden="true">↗</span>
+                      {latest.tag}
                     </a>
                   )}
                   {multi && (
                     <a class="rel__ext" href="#install" data-rel-install={trItem.id}>
-                      {t({ en: `Install ${trItem.label.toLowerCase()}`, pt: `Instalar ${trItem.label.toLowerCase()}` })} <span aria-hidden="true">→</span>
+                      {t({ en: `Install ${trItem.label.toLowerCase()}`, pt: `Instalar ${trItem.label.toLowerCase()}` })}
                     </a>
                   )}
                 </div>
               </div>
 
-              <ul class="rel__list">
+              <ul class="facts">
                 {latest.highlights.map((h) => (
                   <li set:html={withCode(h)} />
                 ))}
               </ul>
             </div>
           ) : (
-            <div class="rel__card rel__card--empty" data-reveal="2">
+            <div class="block rel__card rel__card--empty">
               <div class="rel__row">
                 <div class="rel__id">
                   <strong>{trItem.label}</strong>
@@ -144,7 +143,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                 </div>
                 {multi && project.defaultChannel && (
                   <a class="rel__ext" href="#install" data-rel-install={project.defaultChannel}>
-                    {t({ en: `Switch to ${channelLabel(project.defaultChannel)}`, pt: `Mudar para ${channelLabel(project.defaultChannel)}` })} <span aria-hidden="true">→</span>
+                    {t({ en: `Switch to ${channelLabel(project.defaultChannel)}`, pt: `Mudar para ${channelLabel(project.defaultChannel)}` })}
                   </a>
                 )}
               </div>
@@ -159,7 +158,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
 
           {hasDev && project.unreleased && (
             showDevOpen ? (
-              <div class="rel__card rel__card--dev">
+              <div class="block rel__card rel__card--dev">
                 <div class="rel__row">
                   <div class="rel__id">
                     <strong>{t({ en: 'Latest on main', pt: 'Mais recente em main' })}</strong>
@@ -168,11 +167,11 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                   </div>
                   {commitHref && (
                     <a class="rel__ext" href={commitHref} rel="noopener" data-track="outbound_github">
-                      {project.unreleased.commit ?? 'main'} <span aria-hidden="true">↗</span>
+                      {project.unreleased.commit ?? 'main'}
                     </a>
                   )}
                 </div>
-                <ul class="rel__list">
+                <ul class="facts">
                   {project.unreleased.items.map((item) => (
                     <li>{item}</li>
                   ))}
@@ -187,14 +186,14 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                   </span>
                 </summary>
                 <div class="rel__fold-body">
-                  <ul class="rel__list">
+                  <ul class="facts">
                     {project.unreleased.items.map((item) => (
                       <li>{item}</li>
                     ))}
                   </ul>
                   {commitHref && (
                     <a class="rel__ext" href={commitHref} rel="noopener" data-track="outbound_github">
-                      {t({ en: 'View commits on GitHub', pt: 'Ver commits no GitHub' })} <span aria-hidden="true">↗</span>
+                      {t({ en: 'View commits on GitHub', pt: 'Ver commits no GitHub' })}
                     </a>
                   )}
                 </div>
@@ -217,7 +216,7 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
                       <time datetime={r.date}>{formatDay(r.date, locale)}</time>
                       {r.channel && r.channel !== 'stable' && <span class="rel__tag">{channelLabel(r.channel)}</span>}
                     </p>
-                    <ul class="rel__list">
+                    <ul class="facts">
                       {r.highlights.map((h) => (
                         <li set:html={withCode(h)} />
                       ))}
@@ -252,314 +251,42 @@ const tagHref = (r: Release) => (repo && r.tag ? `${repo}/releases/tag/${r.tag}`
 </div>
 
 <style>
-  .rel {
-    display: grid;
-    gap: var(--s-5);
-  }
+  .rel { display: grid; gap: var(--s-8); }
+  .rel__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-5) var(--s-8); }
+  .rel__meta { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-6); margin-top: var(--s-4); }
+  :global(html:not(.js)) .rel__tabs { display: none; }
 
-  .rel__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--s-4) var(--s-6);
-  }
+  .rel__panel { display: grid; gap: var(--s-4); }
+  .rel__card { display: grid; gap: var(--s-5); padding: calc(var(--u) * 0.45); }
+  .rel__card--dev { background: none; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .rel__card--empty { background: none; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .rel__empty-copy { max-width: 48rem; }
 
-  .rel__title {
-    display: grid;
-    gap: var(--s-2);
-  }
+  .rel__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-6); }
+  .rel__id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+  .rel__id strong, .rel__hver strong { color: var(--text); font: 700 1.25rem / 1.2 var(--display); letter-spacing: -0.01em; }
+  .rel__tag { padding: 0.2rem 0.55rem; border-radius: var(--radius-s); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.2; }
+  .rel__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
+  .rel__ext { color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 0.28em; }
+  .rel__ext:hover { text-decoration-color: currentColor; }
 
-  h2 {
-    font-size: var(--fs-h2);
-  }
+  .rel__fold { border-bottom: 1.5px solid var(--line); }
+  .rel__fold summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 3.75rem; color: var(--text); font-weight: 600; font-size: 1.125rem; cursor: pointer; list-style: none; }
+  .rel__fold summary::-webkit-details-marker { display: none; }
+  .rel__fold summary:hover { color: var(--tint-ink); }
+  .rel__fold summary small { margin-left: var(--s-3); color: var(--text-3); font-weight: 400; font-size: var(--fs-sm); }
+  .rel__fold summary::after { content: ''; flex: none; width: 0.875rem; height: 0.875rem; background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; transition: rotate var(--dur-2) var(--ease); }
+  .rel__fold[open] summary::after { rotate: 45deg; }
+  .rel__fold-body { display: grid; justify-items: start; gap: var(--s-4); padding-bottom: var(--s-6); }
 
-  .rel__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-4);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.4 var(--mono);
-  }
+  .rel__history { display: grid; gap: var(--s-8); padding-block: var(--s-3) var(--s-8); }
+  .rel__history > li { display: grid; grid-template-columns: calc(var(--u) * 4) minmax(0, 1fr); column-gap: var(--u); }
+  .rel__hver { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: var(--s-1) var(--s-4); }
 
-  .rel__meta > * + *::before {
-    content: '·';
-    margin-right: var(--s-4);
-    color: var(--text-3);
-    opacity: 0.6;
-  }
+  .rel__foot { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-8); }
 
-  .rel__tabs {
-    display: inline-flex;
-    gap: 3px;
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--sunk);
-  }
-
-  .rel__tabs button {
-    min-height: 36px;
-    padding: 0 var(--s-4);
-    border: 1px solid transparent;
-    border-radius: 7px;
-    background: none;
-    color: var(--text-2);
-    font: 500 var(--fs-sm) / 1 var(--mono);
-    transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
-  }
-
-  .rel__tabs button:hover {
-    color: var(--text);
-  }
-
-  .rel__tabs button[aria-selected='true'] {
-    border-color: color-mix(in oklch, var(--tint) 45%, var(--line-2));
-    background: color-mix(in oklch, var(--tint) 14%, var(--surface-2));
-    color: var(--text);
-  }
-
-  :global(html:not(.js)) .rel__tabs {
-    display: none;
-  }
-
-  .rel__panel {
-    display: grid;
-    gap: var(--s-3);
-  }
-
-  .rel__card {
-    display: grid;
-    gap: var(--s-4);
-    padding: var(--s-5) var(--s-6);
-    border: 1px solid rgb(255 255 255 / 0.09);
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.024) 0%, transparent 42%), var(--surface);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-    transition: border-color var(--dur-2) var(--ease);
-  }
-
-  .rel__card:hover {
-    border-color: color-mix(in oklch, var(--tint) 42%, rgb(255 255 255 / 0.16));
-  }
-
-  .rel__card--dev {
-    border-style: dashed;
-    border-color: color-mix(in oklch, var(--tint) 32%, var(--line-2));
-  }
-
-  .rel__card--empty {
-    border-style: dashed;
-  }
-
-  .rel__empty-copy {
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    max-width: 48rem;
-  }
-
-  .rel__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
-  }
-
-  .rel__id {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-3);
-    font: 400 var(--fs-sm) / 1.3 var(--mono);
-  }
-
-  .rel__id strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .rel__id time {
-    color: var(--text-3);
-  }
-
-  .rel__tag {
-    padding: 0.16rem 0.55rem;
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.025);
-    color: var(--text-3);
-    font: 400 0.6875rem / 1.2 var(--mono);
-  }
-
-  .rel__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-4);
-  }
-
-  .rel__ext {
-    color: var(--text-2);
-    font: 400 var(--fs-label) / 1.3 var(--mono);
-    transition: color var(--dur-1);
-  }
-
-  .rel__ext:hover {
-    color: var(--text);
-  }
-
-  .rel__ext span {
-    color: var(--tint-ink);
-  }
-
-  .rel__list {
-    display: grid;
-    gap: var(--s-2);
-  }
-
-  .rel__list li {
-    position: relative;
-    padding-left: var(--s-5);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-  }
-
-  .rel__list li::before {
-    content: '';
-    position: absolute;
-    top: 0.68em;
-    left: 0;
-    width: 8px;
-    height: 1px;
-    background: color-mix(in oklch, var(--tint-ink) 65%, var(--text-3));
-  }
-
-  .rel__fold {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: color-mix(in oklch, var(--surface) 78%, var(--bg));
-    padding: 0 var(--s-5);
-    transition: border-color var(--dur-2) ease;
-  }
-
-  .rel__fold:hover {
-    border-color: color-mix(in oklch, var(--tint) 38%, var(--line-2));
-  }
-
-  .rel__fold summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    min-height: 3.1rem;
-    color: var(--text-2);
-    font: 500 var(--fs-sm) / 1.3 var(--sans);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .rel__fold summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .rel__fold summary > span {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-2) var(--s-3);
-  }
-
-  .rel__fold summary small {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.2 var(--mono);
-  }
-
-  .rel__fold summary::after {
-    content: '+';
-    flex: none;
-    color: var(--tint-ink);
-    font: 400 1.2rem / 1 var(--mono);
-    transition: rotate var(--dur-2) var(--ease);
-  }
-
-  .rel__fold[open] summary::after {
-    rotate: 45deg;
-  }
-
-  .rel__fold[open] summary {
-    color: var(--text);
-  }
-
-  .rel__fold-body {
-    display: grid;
-    gap: var(--s-3);
-    padding-bottom: var(--s-5);
-  }
-
-  .rel__history {
-    display: grid;
-    gap: var(--s-5);
-    margin: var(--s-1) 0 var(--s-5);
-    border-left: 1px solid var(--line-2);
-  }
-
-  .rel__history > li {
-    position: relative;
-    padding-left: var(--s-5);
-  }
-
-  .rel__history > li::before {
-    content: '';
-    position: absolute;
-    top: 0.42rem;
-    left: -3.5px;
-    width: 6px;
-    height: 6px;
-    border: 1.5px solid var(--tint-ink, var(--text-2));
-    border-radius: 50%;
-    background: var(--bg);
-  }
-
-  .rel__hver {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-3);
-    margin-bottom: var(--s-2);
-    font: 400 var(--fs-sm) / 1.3 var(--mono);
-  }
-
-  .rel__hver strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .rel__hver time {
-    color: var(--text-3);
-  }
-
-  .rel__foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-6);
-    padding-top: var(--s-1);
-    font-size: 0.9375rem;
-  }
-
-  @media (max-width: 600px) {
-    .rel__card {
-      padding: var(--s-4);
-    }
-
-    .rel__tabs {
-      width: 100%;
-    }
-
-    .rel__tabs button {
-      flex: 1;
-      padding-inline: var(--s-2);
-    }
+  @media (max-width: 899px) {
+    .rel__card { padding: var(--s-6); }
+    .rel__history > li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
   }
 </style>

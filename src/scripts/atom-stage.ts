@@ -1,11 +1,12 @@
 /**
- * Atom's real hero stage (components/project/AtomStage.astro): six wallpapers × desktop/launcher.
+ * Atom's opening screen (components/project/AtomStage.astro): six wallpapers, desktop or launcher.
  * Tours calmly while in view (honoring the site motion preference) until the visitor picks a look or
  * interacts with the Palette Lab below. Synchronizes bidirectionally with atom-lab.ts via atom:pick / atom:look.
  */
 import { t } from '../i18n/client';
 import { openLightbox } from './lightbox';
 import { motionPaused, onMotionChange } from './motion';
+import { changeFrame, middleOf, prepare } from './screen';
 import { track } from './track';
 
 const root = document.querySelector<HTMLElement>('[data-stage]');
@@ -32,13 +33,6 @@ if (root) {
   let timer = 0;
 
   const frameOf = (l: string, v: string) => frames.find((f) => f.dataset.look === l && f.dataset.view === v)!;
-
-  function prepare(frame: HTMLElement) {
-    if (!frame.classList.contains('is-active')) frame.classList.add('is-loading');
-    const img = frame.querySelector('img')!;
-    const loaded = img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener('load', r, { once: true }));
-    return Promise.race([loaded.then(() => img.decode().catch(() => {})), new Promise((r) => setTimeout(r, 5000))]);
-  }
 
   function syncTour() {
     clearTimeout(timer);
@@ -71,7 +65,7 @@ if (root) {
     }
   }
 
-  async function show(nextLook: string, nextView: typeof view, change: 'look' | 'view') {
+  async function show(nextLook: string, nextView: typeof view, from?: Element | null) {
     const mine = ++token;
     const target = frameOf(nextLook, nextView);
     const current = frames.find((f) => f.classList.contains('is-active'));
@@ -85,18 +79,7 @@ if (root) {
     if (mine !== token) return;
     look = nextLook;
     view = nextView;
-    stage.dataset.change = change;
-    void target.offsetWidth;
-    if (current) {
-      current.classList.remove('is-active');
-      current.classList.add('is-leaving');
-    }
-    target.classList.remove('is-loading');
-    target.classList.add('is-active');
-    window.setTimeout(() => {
-      current?.classList.remove('is-leaving');
-      frames.forEach((f) => f !== target && f.classList.remove('is-loading'));
-    }, 950);
+    changeFrame(stage, frames, target, middleOf(from));
     viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewButton === view)));
     name.textContent = meta[look]?.label ?? '';
     mood.textContent = MOODS[meta[look]?.mood] ?? '';
@@ -118,7 +101,7 @@ if (root) {
           )
         : leadText;
     }
-    if (!custom) show(id, view, 'look');
+    if (!custom) show(id, view, pickButtons.find((b) => b.dataset.stagePick === id));
     else {
       pickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
       syncTour();
@@ -136,7 +119,7 @@ if (root) {
   viewButtons.forEach((button) => {
     button.addEventListener('click', () => {
       userPaused = true;
-      show(look, button.dataset.viewButton as typeof view, 'view');
+      show(look, button.dataset.viewButton as typeof view, button);
       track('showcase_view', { view: button.dataset.viewButton! });
     });
     ['pointerenter', 'focus'].forEach((type) => button.addEventListener(type, () => prepare(frameOf(look, button.dataset.viewButton!))));
@@ -158,8 +141,8 @@ if (root) {
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
+      (entries) => {
+        visible = entries.at(-1)!.isIntersecting;
         syncTour();
       },
       { threshold: 0.2 },
@@ -171,7 +154,7 @@ if (root) {
   root.querySelector('[data-stage-expand]')?.addEventListener('click', () => {
     const active = frames.find((f) => f.classList.contains('is-active'));
     const picture = active?.querySelector('picture');
-    if (picture) openLightbox([picture], `${meta[look]?.label} · ${view === 'desk' ? t('Desktop', 'Ambiente de trabalho') : t('Launcher', 'Lançador')}`);
+    if (picture) openLightbox([picture], `${meta[look]?.label}, ${view === 'desk' ? t('desktop', 'ambiente de trabalho') : t('launcher', 'lançador')}`);
   });
 
   syncTour();

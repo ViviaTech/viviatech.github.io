@@ -1,77 +1,45 @@
 @layer reset, tokens, base, components, utilities;
 
+/**
+ * The site is laid on a tile grid and made of two materials: ceramic (glazed, painted, lit by the
+ * room) and circuit (what is behind the glaze). A section says which it is with `data-ground`, and
+ * every component reads the same variables whichever ground it stands on.
+ */
 @layer tokens {
   :root {
-    color-scheme: dark;
-
-    /* Brand gradient, sampled from the logo. A signal, not a wallpaper: the logo, the one
-       focal word in the hero, primary buttons, progress hairlines and the circuit's pulses. */
-    --cyan: #00f5eb;
+    /* The logo's four hues. In the ceramic they are glazes and reflections; on the circuit, signals. */
+    --cyan: #00e4ef;
     --azure: #2a8cff;
-    --violet: #8a6cf0;
-    --pink: #f56edb;
-    --gradient: linear-gradient(100deg, var(--cyan), var(--azure) 36%, var(--violet) 66%, var(--pink));
+    --violet: #7b6ee7;
+    --pink: #f07ad4;
+    --cobalt: #2340cf;
 
-    /* The same four hues softened for text on the dark surfaces (all 7:1 or better on --surface-2). */
-    --cyan-ink: #62e4db;
-    --azure-ink: #6aaeff;
-    --violet-ink: #a48cf6;
-    --pink-ink: #f58be2;
+    /* Status */
+    --ok: #0c7a6a;
+    --plan: #6a4fd0;
+    --warn: #8a5a00;
+    --bad: #b3261e;
+    --ok-bg: color-mix(in oklab, var(--ok) 12%, transparent);
+    --plan-bg: color-mix(in oklab, var(--plan) 12%, transparent);
+    --warn-bg: color-mix(in oklab, var(--warn) 12%, transparent);
 
-    /* Each section takes one hue from the logo's gradient, in order down the page, so scrolling
-       travels the gradient. --tint draws lines, glows and marks; --tint-ink colours text.
-       Set per section with data-tint="cyan|azure|violet|pink"; project pages use their accent. */
-    --tint: var(--azure);
-    --tint-ink: var(--azure-ink);
-
-    /* Surfaces, darkest first */
-    --bg: #04060b;
-    --surface: #080b13;
-    --surface-2: #0d111c;
-    --surface-3: #131826;
-    /* Below the page: wells for code and media frames. */
-    --sunk: #05070e;
-    /* The header and other bars over moving content: matte, not frosted. */
-    --veil: rgb(4 6 11 / 0.92);
-    --line: rgb(255 255 255 / 0.08);
-    --line-2: rgb(255 255 255 / 0.14);
-    --line-3: rgb(255 255 255 / 0.26);
-
-    /* Text. All AA on --surface-3 or darker; --text-3 is 6:1 on --surface-2. */
-    --text: #f0f3f9;
-    --text-2: #b4bdcd;
-    --text-3: #8e99ae;
-
-    /* Primary buttons: machined near-white ink, and the text on it. */
-    --ink: #eef1f7;
-    --ink-hover: #fff;
-    --ink-press: #dfe4ee;
-    --on-ink: #04060b;
-
-    /* Status, used for project and feature states */
-    --ok: #5fd9c3;
-    --plan: #a996e8;
-    --warn: #d9b56c;
-    --ok-bg: color-mix(in oklch, var(--ok) 12%, transparent);
-    --plan-bg: color-mix(in oklch, var(--plan) 13%, transparent);
-    --warn-bg: color-mix(in oklch, var(--warn) 12%, transparent);
-
-    /* Type */
-    --sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Type. Anybody has a width axis: headline lines are stretched to end on a joint (scripts/fit.ts). */
+    --display: 'Anybody Variable', 'Arial Black', ui-sans-serif, system-ui, sans-serif;
+    --sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    --fs-label: 0.75rem;
-    --fs-sm: 0.875rem;
-    --fs-body: 1rem;
-    --fs-lead: clamp(1.0625rem, 0.97rem + 0.42vw, 1.25rem);
-    --fs-h4: clamp(1.125rem, 1.04rem + 0.36vw, 1.3125rem);
-    --fs-h3: clamp(1.3125rem, 1.12rem + 0.8vw, 1.75rem);
-    --fs-h2: clamp(2.125rem, 1.45rem + 2.9vw, 3.5rem);
-    --fs-display: clamp(2.625rem, 1.3rem + 4.4vw, 5.25rem);
-    --lh-tight: 1.02;
-    --lh-snug: 1.22;
-    --lh-body: 1.65;
+    --fs-label: 0.8125rem;
+    --fs-sm: 0.9375rem;
+    --fs-body: 1.0625rem;
+    --fs-lead: clamp(1.125rem, 1.02rem + 0.42vw, 1.375rem);
+    --fs-h4: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    --fs-h3: clamp(1.375rem, 1.15rem + 0.85vw, 1.875rem);
+    --fs-h2: clamp(2.125rem, calc(var(--u) * 0.68), 4.25rem);
+    --fs-display: clamp(2.5rem, calc(var(--u) * 0.98), 6rem);
+    --lh-tight: 1.04;
+    --lh-snug: 1.2;
+    --lh-body: 1.6;
 
-    /* Space: a 4 px base */
+    /* Space inside things. Between things, count in tiles (--u). */
     --s-1: 0.25rem;
     --s-2: 0.5rem;
     --s-3: 0.75rem;
@@ -84,26 +52,162 @@
     --s-16: 4rem;
     --s-20: 5rem;
 
-    /* Layout */
-    --container: 77.5rem;
-    --measure: 42rem;
-    --gutter: clamp(1rem, 4.5vw, 3rem);
-    --section: clamp(5rem, 3.4rem + 6.8vw, 9rem);
-    --header: 4.25rem;
+    /* The grid: a whole number of square tiles across, and everything else in tiles. */
+    --cols: 6;
+    --gutter: 1.25rem;
+    --u: calc((100vw - 2 * var(--gutter)) / var(--cols));
+    --container: calc(var(--u) * var(--cols));
+    --measure: 40rem;
+    --section: calc(var(--u) * 1.75);
+    --header: 3.75rem;
     --bar: 3.25rem;
-    --radius-s: 8px;
-    --radius-m: 14px;
-    --radius-l: 20px;
+    /* Fired clay has almost no radius. */
+    --radius-s: 3px;
+    --radius-m: 4px;
+    --radius-l: 5px;
 
-    /* Motion. Calm and gradual: entrances are slow, interactions are quick and small. */
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Motion: a tile takes about a second to turn over, and nothing else is faster than it needs to be. */
+    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
     --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
     --dur-1: 180ms;
-    --dur-2: 260ms;
-    --dur-3: 650ms;
-    /* Asymmetric on purpose: things leave quickly and arrive calmly; colour glides slowly. */
+    --dur-2: 280ms;
+    --dur-3: 700ms;
     --dur-exit: 180ms;
-    --dur-enter: 550ms;
-    --dur-glide: 1100ms;
+    --dur-enter: 520ms;
+    --dur-glide: 900ms;
+  }
+
+  @media (min-width: 700px) {
+    :root { --cols: 10; --gutter: 2rem; --header: 4.25rem; }
+  }
+
+  @media (min-width: 1100px) {
+    :root {
+      --cols: 16;
+      --gutter: 3rem;
+      --u: min(calc((100vw - 2 * var(--gutter)) / var(--cols)), 5.5rem);
+      --section: calc(var(--u) * 2);
+      --header: var(--u);
+    }
+  }
+
+  /* Whole pixels keep the joints crisp and the WebGL wall in register with the page. */
+  @supports (width: round(down, 1.5px, 1px)) {
+    :root { --u: round(down, calc((100vw - 2 * var(--gutter)) / var(--cols)), 0.5px); }
+
+    @media (min-width: 1100px) {
+      :root { --u: round(down, min(calc((100vw - 2 * var(--gutter)) / var(--cols)), 5.5rem), 1px); }
+    }
+  }
+
+  /* ── Grounds ─────────────────────────────────────────────────────────── */
+
+  :root,
+  [data-ground='glaze'] {
+    color-scheme: light;
+    --bg: #f0f4fc;
+    --surface: #fff;
+    --surface-2: #e5ecf9;
+    --surface-3: #d9e3f6;
+    --sunk: #e8eefa;
+    --line: #d0daef;
+    --line-2: #b2c1e2;
+    --line-3: #8b9ecb;
+    --text: #0e1a5b;
+    --text-2: #37437f;
+    --text-3: #525e97;
+    --tint: #2340cf;
+    --tint-ink: #2340cf;
+    --act: #2340cf;
+    --act-hover: #1a32ad;
+    --on-act: #fff;
+    --grout: #c3cfe6;
+    --mark: #f7b9e6;
+  }
+
+  [data-ground='cobalt'] {
+    color-scheme: dark;
+    --bg: #2340cf;
+    --surface: #1d36b6;
+    --surface-2: #1a31a6;
+    --surface-3: #2f4ddd;
+    --sunk: #1a31a6;
+    --line: #4e67e2;
+    --line-2: #7388ee;
+    --line-3: #a3b2f8;
+    --text: #fff;
+    --text-2: #e2e9ff;
+    --text-3: #cfdaff;
+    --tint: #8fe6ff;
+    --tint-ink: #aeeeff;
+    --act: #fff;
+    --act-hover: #e2e9ff;
+    --on-act: #1a31a6;
+    --grout: #1a31a6;
+    --mark: #7a2f9e;
+    --ok: #9af0dc;
+    --plan: #ddd4ff;
+    --warn: #ffe0a3;
+    --bad: #ffd0ca;
+  }
+
+  [data-ground='circuit'] {
+    color-scheme: dark;
+    --bg: #0a1038;
+    --surface: #101849;
+    --surface-2: #161f5a;
+    --surface-3: #1e296f;
+    --sunk: #070b2b;
+    --line: #232e76;
+    --line-2: #3a49a4;
+    --line-3: #6172cf;
+    --text: #eff3ff;
+    --text-2: #b8c4f0;
+    --text-3: #93a1da;
+    --tint: #00e4ef;
+    --tint-ink: #62ebf1;
+    --act: #eff3ff;
+    --act-hover: #fff;
+    --on-act: #0a1038;
+    --grout: #050822;
+    --mark: #7a2f9e;
+    --ok: #62e0c4;
+    --plan: #b9a8ff;
+    --warn: #f0c673;
+    --bad: #ffb0a6;
+  }
+
+  /* Lights off: the ceramic goes blue, everything else hardly changes. */
+  :root[data-light='night'],
+  :root[data-light='night'] [data-ground='glaze'] {
+    color-scheme: dark;
+    --bg: #101a54;
+    --surface: #172367;
+    --surface-2: #1c2a76;
+    --surface-3: #243489;
+    --sunk: #0c1444;
+    --line: #293891;
+    --line-2: #4053b6;
+    --line-3: #6b7eda;
+    --text: #eff3ff;
+    --text-2: #bdc9f5;
+    --text-3: #9cabe3;
+    --tint: #8db6ff;
+    --tint-ink: #9dc0ff;
+    --act: #eff3ff;
+    --act-hover: #fff;
+    --on-act: #101a54;
+    --grout: #0a1140;
+    --mark: #7a2f9e;
+    --ok: #62e0c4;
+    --plan: #b9a8ff;
+    --warn: #f0c673;
+    --bad: #ffb0a6;
+  }
+
+  :root[data-light='night'] [data-ground='cobalt'] {
+    --bg: #1e37b8;
+    --surface: #1a30a2;
+    --line: #4059d2;
   }
 }

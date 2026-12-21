@@ -1,675 +1,102 @@
 ---
 /**
- * Work & Services on the homepage: two side-by-side panels (Technology + projects on the left,
- * Online presence + live interactive ServiceVisual animation on the right). Up to 960px wide, they
- * switch with a tab bar (scripts/offer-tabs.ts). Full service breakdowns live on /services/.
+ * What ViVia offers, on the two materials the site is made of: technology on circuit, online presence
+ * on ceramic. Details and process live on /services/.
  */
 import { getServices } from '../data/services';
 import { localeOf, localize, tr } from '../i18n';
-import { getProjects } from '../lib/projects';
 import { BOOK_HREF } from '../lib/site';
-import ProjectCard from './ProjectCard.astro';
-import ServiceVisual from './ServiceVisual.astro';
+import FigureTile, { type Figure } from './FigureTile.astro';
+import Flip from './Flip.astro';
 
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
-const { tech: TECH, presence: PRESENCE } = getServices(locale);
-const projects = getProjects(locale);
-const mocapId = 'mocap-preview';
+const { tech, presence } = getServices(locale);
 
-const techCapabilities = [
-  { id: 'software', name: t({ en: 'Software development', pt: 'Desenvolvimento de software' }) },
-  { id: 'hardware', name: t({ en: 'Hardware & prototyping', pt: 'Hardware e prototipagem' }) },
-  { id: 'consultancy', name: t({ en: 'Technology consultancy', pt: 'Consultoria tecnológica' }) },
-  { id: 'custom', name: t({ en: 'Custom tools & systems', pt: 'Ferramentas e sistemas à medida' }) },
-  { id: 'rd', name: t({ en: 'R&D & proof of concept', pt: 'I&D e prova de conceito' }) },
-] as const;
-
-const presenceItems = [
-  {
-    id: 'websites' as const,
-    name: t({ en: 'Websites', pt: 'Sites' }),
-    line: t({
-      en: 'Fast, phone-first sites built around calls, WhatsApp, and quote requests.',
-      pt: 'Sites rápidos, pensados para telemóvel, focados em chamadas, WhatsApp e pedidos de orçamento.',
-    }),
-  },
-  {
-    id: 'video' as const,
-    name: t({ en: 'Short-form video', pt: 'Vídeo curto' }),
-    line: t({
-      en: 'Reels, TikToks, and Shorts planned, filmed or edited, captioned and ready to post.',
-      pt: 'Reels, TikToks e Shorts planeados, filmados ou editados, legendados e prontos a publicar.',
-    }),
-  },
-  {
-    id: 'google-profile' as const,
-    name: t({ en: 'Google Business Profile', pt: 'Perfil Google' }),
-    line: t({
-      en: 'Accurate hours, categories, photos, and one-tap directions for local customers.',
-      pt: 'Horários, categorias, fotografias e direções num toque, sempre corretos para quem procura por perto.',
-    }),
-  },
-];
-
-const tabs = [
-  { id: 'tech', label: TECH.title },
-  { id: 'presence', label: PRESENCE.title },
-] as const;
+const techFigures: Figure[] = ['software', 'hardware', 'consultancy', 'tools', 'research'];
 ---
 
-<section class="section section--work" id="work" aria-labelledby="work-title" data-tint="azure">
-  <div class="container">
-    <div class="section-head" data-reveal="1">
-      <h2 id="work-title">
+<section class="services" id="services" aria-label={t({ en: 'Services', pt: 'Serviços' })} data-ground="circuit">
+  <div class="half half--tech">
+    <div class="half__in">
+      <h2 data-fit="half">{tech.title}</h2>
+      <p class="half__line">{tech.line}</p>
+      <ul>
         {
-          locale === 'pt' ? (
-            <>
-              O que <span class="hl">construímos</span>
-            </>
-          ) : (
-            <>
-              What we <span class="hl">build</span>
-            </>
-          )
-        }
-      </h2>
-    </div>
-
-    <div class="offers" id="services" data-offers>
-      <div class="seg" role="tablist" aria-label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} hidden>
-        {
-          tabs.map((tab, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`offer-tab-${tab.id}`}
-              aria-controls={`offer-panel-${tab.id}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              tabindex={i === 0 ? 0 : -1}
-            >
-              {tab.label}
-            </button>
+          tech.services.map((service, i) => (
+            <li class="service has-figure">
+              <FigureTile figure={techFigures[i]} />
+              <div>
+                <h3>{service.name}</h3>
+                <p>{service.problem}</p>
+              </div>
+            </li>
           ))
         }
-      </div>
+      </ul>
+      <p class="half__go">
+        <Flip href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">{t({ en: 'Discuss a project', pt: 'Discutir um projeto' })}</Flip>
+        <a class="link-arrow" href={L('/services/#technology')}>{t({ en: 'How we work on technology', pt: 'Como trabalhamos em tecnologia' })}</a>
+      </p>
+    </div>
+  </div>
 
-      <article
-        class="offer offer--tech"
-        id="offer-panel-tech"
-        aria-labelledby="offer-tech"
-        data-heading="offer-tech"
-        data-reveal="1"
-      >
-        <header class="offer__head">
-          <h3 id="offer-tech">{TECH.title}</h3>
-          <p class="offer__lead">{TECH.line}</p>
-        </header>
-
-        <ul class="caps" aria-label={t({ en: 'Technology capabilities', pt: 'Capacidades tecnológicas' })}>
-          {
-            techCapabilities.map((cap) => (
-              <li class="cap">{cap.name}</li>
-            ))
-          }
-        </ul>
-
-        <div class="projects-bay" id="projects">
-          <h4 class="bay-title" id="projects-title">{t({ en: 'Our projects', pt: 'Os nossos projetos' })}</h4>
-          <div class="projects" role="list" aria-labelledby="projects-title">
-            {
-              projects.map((project) => (
-                <div role="listitem">
-                  <ProjectCard project={project} />
-                </div>
-              ))
-            }
-            <div role="listitem">
-              <ProjectCard
-                soon={{
-                  id: 'mocap',
-                  name: t({ en: 'Motion Capture', pt: 'Captura de Movimento' }),
-                  kind: t({ en: 'Plug-and-play hardware', pt: 'Hardware plug-and-play' }),
-                  status: t({ en: 'In R&D', pt: 'Em I&D' }),
-                }}
-              >
-                <svg viewBox="0 0 480 300" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
-                  <defs>
-                    <linearGradient id={`${mocapId}-g`} x1="70" y1="36" x2="410" y2="264" gradientUnits="userSpaceOnUse">
-                      <stop offset="0" stop-color="#7cd4dc" />
-                      <stop offset=".45" stop-color="#5e92d9" />
-                      <stop offset=".78" stop-color="#8b7ec9" />
-                      <stop offset="1" stop-color="#b986b5" />
-                    </linearGradient>
-                    <radialGradient id={`${mocapId}-r`} cx="240" cy="150" r="185" gradientUnits="userSpaceOnUse">
-                      <stop offset="0" stop-color="#3c6bb8" stop-opacity=".3" />
-                      <stop offset=".55" stop-color="#6e5ea6" stop-opacity=".14" />
-                      <stop offset="1" stop-color="#06080f" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width="480" height="300" fill="#06080f" />
-                  <rect width="480" height="300" fill={`url(#${mocapId}-r)`} />
-                  <circle cx="240" cy="150" r="82" stroke={`url(#${mocapId}-g)`} stroke-opacity=".42" stroke-width="2.5" />
-                  <ellipse cx="240" cy="150" rx="156" ry="50" transform="rotate(-18 240 150)" stroke={`url(#${mocapId}-g)`} stroke-opacity=".34" stroke-width="2.5" />
-                  <path d="M160 206L200 144L240 116L280 144L320 206M240 80V116M200 144L174 98M280 144L306 98" stroke={`url(#${mocapId}-g)`} stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="240" cy="80" r="9.5" fill="#9de3e8" />
-                  <circle cx="240" cy="116" r="9.5" fill="#6b9ce2" />
-                  <circle cx="174" cy="98" r="8" fill="#8ad8de" />
-                  <circle cx="306" cy="98" r="8" fill="#9a8ed4" />
-                  <circle cx="160" cy="206" r="8.5" fill="#9a8ed4" />
-                  <circle cx="320" cy="206" r="8.5" fill="#c795c3" />
-                </svg>
-              </ProjectCard>
-            </div>
-          </div>
-        </div>
-
-        <div class="offer__foot">
-          <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="services-tech">
-            {t({ en: 'Discuss a project', pt: 'Discutir um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="link-arrow offer__more" href={L('/services/#technology')}>
-            {t({ en: 'Service details', pt: 'Detalhes do serviço' })}
-          </a>
-        </div>
-      </article>
-
-      <article
-        class="offer offer--presence"
-        id="offer-panel-presence"
-        aria-labelledby="offer-presence"
-        data-heading="offer-presence"
-        data-presence-demo
-        data-reveal="2"
-      >
-        <header class="offer__head" id="online-presence">
-          <h3 id="offer-presence">{PRESENCE.title}</h3>
-          <p class="offer__lead">
-            {
-              t({
-                en: 'Websites, short video, and Google Business Profile setup for local businesses in Lisbon.',
-                pt: 'Sites, vídeo curto e Google Business Profile para negócios locais em Lisboa.',
-              })
-            }
-          </p>
-        </header>
-
-        <div class="pstage" data-presence-stage data-live data-active-item="websites">
-          <div class="pstage__bar" role="group" aria-label={t({ en: 'Preview service', pt: 'Pré-visualizar serviço' })}>
-            {
-              presenceItems.map((item, i) => (
-                <button
-                  type="button"
-                  class="pstage__tab"
-                  data-presence-item={item.id}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
-                >
-                  <span class="pstage__dot" aria-hidden="true"></span>
-                  <span>{item.name}</span>
-                </button>
-              ))
-            }
-          </div>
-          <div class="pstage__canvas" aria-hidden="true">
-            {
-              presenceItems.map((item, i) => (
-                <div class:list={['pstage__slide', { 'is-active': i === 0 }]} data-presence-slide={item.id}>
-                  <ServiceVisual id={item.id} />
-                </div>
-              ))
-            }
-          </div>
-        </div>
-
-        <ul class="presence-list" aria-label={PRESENCE.title}>
-          {
-            presenceItems.map((item, i) => (
-              <li>
-                <a class:list={['pitem', { 'is-active': i === 0 }]} href={L(`/services/#${item.id}`)} data-presence-item={item.id}>
-                  <span class="pitem__icon" aria-hidden="true">
-                    {item.id === 'websites' && (
-                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
-                        <path d="M2.5 7.5h15M7 11.5h6M7 14h3.5" />
-                      </svg>
-                    )}
-                    {item.id === 'video' && (
-                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="5.5" y="2.5" width="9" height="15" rx="2.2" />
-                        <path d="M9 8.2l3 1.8-3 1.8V8.2z" fill="currentColor" stroke="none" />
-                      </svg>
-                    )}
-                    {item.id === 'google-profile' && (
-                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10 17.2s5.2-4.6 5.2-8.7a5.2 5.2 0 1 0-10.4 0c0 4.1 5.2 8.7 5.2 8.7z" />
-                        <circle cx="10" cy="8.5" r="1.9" />
-                      </svg>
-                    )}
-                  </span>
-                  <span class="pitem__copy">
-                    <span class="pitem__head">
-                      <span class="pitem__name">{item.name}</span>
-                      <span class="pitem__arrow" aria-hidden="true">→</span>
-                    </span>
-                    <span class="pitem__line">{item.line}</span>
-                  </span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-
-        <div class="offer__foot">
-          <a class="btn btn--primary" href={L('/contact/?type=presence#message')} data-track="contact_action" data-track-where="services">
-            {t({ en: 'Start a project', pt: 'Começar um projeto' })} <span class="btn__arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="link-arrow offer__more" href={locale === 'pt' ? '/pt/#sites' : L('/services/#websites')}>
-            {locale === 'pt' ? 'Ver exemplos de sites' : 'Service details'}
-          </a>
-        </div>
-      </article>
+  <div class="half half--presence" data-ground="glaze" data-ground-inner>
+    <div class="half__in">
+      <h2 data-fit="half">{presence.title}</h2>
+      <p class="half__line">{presence.line}</p>
+      <ul>
+        {
+          presence.services.map((service) => (
+            <li class="service has-figure">
+              <FigureTile figure={service.id} />
+              <div>
+                <h3><a href={L(`/services/#${service.id}`)}>{service.name}</a></h3>
+                <p>{service.promise}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="half__go">
+        <Flip href={L('/contact/?type=presence#message')} data-track="contact_click" data-track-where="services-presence">{t({ en: 'Tell us about your business', pt: 'Fale-nos do seu negócio' })}</Flip>
+        <a class="link-arrow" href={L('/services/#websites')}>{t({ en: 'What’s included', pt: 'O que está incluído' })}</a>
+      </p>
     </div>
   </div>
 </section>
 
-<script src="../scripts/offer-tabs.ts"></script>
-
 <style>
-  .section--work .section-head {
-    margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
+  .services { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .half { padding-block: var(--section); }
+  .half__in { width: calc(var(--container) / 2 - var(--u)); }
+  .half--tech .half__in { margin-left: auto; margin-right: var(--u); }
+  .half--presence .half__in { margin-left: var(--u); }
+
+  .half__line { max-width: 28rem; margin-top: var(--s-5); font-size: var(--fs-lead); line-height: 1.5; }
+
+  ul { display: grid; gap: calc(var(--u) * 0.45); margin-top: calc(var(--u) * 0.75); }
+  .service { display: grid; grid-template-columns: var(--u) minmax(0, 1fr); gap: calc(var(--u) * 0.35); align-items: start; }
+  .service p { margin-top: var(--s-2); font-size: 1rem; line-height: 1.55; }
+  .half--presence .service { grid-template-columns: calc(var(--u) * 2) minmax(0, 1fr); align-items: center; }
+  .half--presence ul { gap: calc(var(--u) * 0.32); }
+
+  h3 { font: 600 var(--fs-h4) / 1.25 var(--sans); letter-spacing: -0.012em; }
+  h3 a { text-decoration: underline; text-decoration-color: var(--line-3); text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; }
+  h3 a:hover { color: var(--tint-ink); text-decoration-color: currentColor; }
+
+  .half__go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5) var(--s-8); margin-top: calc(var(--u) * 0.85); }
+
+  @media (max-width: 1099px) {
+    .services { grid-template-columns: 1fr; }
+    .half .half__in { width: var(--container); max-width: 100%; margin-inline: auto; }
+    .half--presence .service { grid-template-columns: calc(var(--u) * 1.5) minmax(0, 1fr); }
   }
-
-  .offers {
-    display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
-    gap: var(--s-5);
-    align-items: stretch;
-  }
-
-  .offer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.375rem, 2.5vw, 2rem);
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 18px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.024) 0%, transparent 38%), var(--surface);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.075),
-      0 24px 56px -34px rgb(0 0 0 / 0.92);
-  }
-
-  .offer--tech {
-    container: tech / inline-size;
-  }
-
-  .offer--presence {
-    --tint: var(--pink);
-    --tint-ink: var(--pink-ink);
-  }
-
-  .offer__head {
-    scroll-margin-top: calc(var(--header) + 5rem);
-  }
-
-  .offer__head h3 {
-    color: var(--text);
-    font-size: var(--fs-h3);
-    letter-spacing: -0.025em;
-  }
-
-  .offer__lead {
-    margin-top: var(--s-2);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-
-  /* Capabilities */
-  .caps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: var(--s-5);
-  }
-
-  .cap {
-    padding: 0.42rem 0.78rem;
-    border: 1px solid rgb(255 255 255 / 0.09);
-    border-radius: 8px;
-    background: rgb(5 7 14 / 0.78);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    line-height: 1.3;
-    transition: border-color var(--dur-1), color var(--dur-1);
-  }
-
-  .cap:hover {
-    border-color: color-mix(in oklch, var(--azure) 44%, var(--line-2));
-    color: var(--text);
-  }
-
-  .bay-title {
-    color: var(--text-3);
-    font: 500 0.75rem / 1.3 var(--mono);
-  }
-
-  /* Projects showcase bay */
-  .projects-bay {
-    container: projects / inline-size;
-    margin-top: var(--s-6);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--line);
-  }
-
-  .projects-bay .bay-title {
-    margin-bottom: var(--s-3);
-  }
-
-  .projects {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-3);
-  }
-
-  .projects > div {
-    display: grid;
-    min-width: 0;
-  }
-
-  @container projects (min-width: 34rem) {
-    .projects {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* Live colour-synced ServiceVisual stage for Online presence */
-  .pstage {
-    --stage-accent: #f56edb;
-    --stage-accent-2: #8a6cf0;
-    margin-top: var(--s-5);
-    overflow: hidden;
-    border: 1px solid color-mix(in oklch, var(--stage-accent) 32%, rgb(255 255 255 / 0.1));
-    border-radius: 14px;
-    background: var(--sunk);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-    transition: border-color 360ms var(--ease);
-  }
-
-  .pstage[data-active-item='websites'] {
-    --stage-accent: #f56edb;
-    --stage-accent-2: #8a6cf0;
-  }
-
-  .pstage[data-active-item='video'] {
-    --stage-accent: #ff9c82;
-    --stage-accent-2: #f56edb;
-  }
-
-  .pstage[data-active-item='google-profile'] {
-    --stage-accent: #6aaeff;
-    --stage-accent-2: #5fd9c3;
-  }
-
-  .pstage__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    padding: 6px;
-    border-bottom: 1px solid var(--line);
-    background: rgb(255 255 255 / 0.018);
-  }
-
-  .pstage__tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 28px;
-    padding: 0 0.62rem;
-    border: 1px solid transparent;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--text-3);
-    font: 500 0.71875rem / 1 var(--mono);
-    transition: background-color var(--dur-1), border-color var(--dur-1), color var(--dur-1);
-  }
-
-  .pstage__tab:hover {
-    color: var(--text-2);
-  }
-
-  .pstage__tab[aria-pressed='true'] {
-    border-color: color-mix(in oklch, var(--stage-accent) 40%, var(--line-2));
-    background: color-mix(in oklch, var(--stage-accent) 12%, var(--surface));
-    color: var(--text);
-  }
-
-  .pstage__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.4;
-    transition: opacity var(--dur-1), background-color var(--dur-1);
-  }
-
-  .pstage__tab[aria-pressed='true'] .pstage__dot {
-    background: var(--stage-accent);
-    opacity: 1;
-  }
-
-  .pstage__canvas {
-    position: relative;
-    height: clamp(9.75rem, 14vw, 11.75rem);
-    padding: 0.55rem 0.75rem;
-  }
-
-  .pstage__slide {
-    position: absolute;
-    inset: 0.55rem 0.75rem;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(6px);
-    transition: opacity 340ms var(--ease), transform 440ms var(--ease);
-  }
-
-  .pstage__slide.is-active {
-    opacity: 1;
-    transform: none;
-  }
-
-  .pstage__slide :global(.sv) {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-  }
-
-  /* Online presence tactile cards */
-  .presence-list {
-    display: grid;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
-  }
-
-  /* Subtle 3D logo + active left bar + hover border tinting */
-  .pitem[data-presence-item='websites'] { --item-accent: #f56edb; --ring-a: #f56edb; --ring-b: #8a6cf0; }
-  .pitem[data-presence-item='video'] { --item-accent: #ff9c82; --ring-a: #f56edb; --ring-b: #ffab91; }
-  .pitem[data-presence-item='google-profile'] { --item-accent: #6aaeff; --ring-a: #f58be2; --ring-b: #2a8cff; }
-
-  .pitem {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: var(--s-3);
-    padding: 0.8rem 0.95rem;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.075);
-    border-radius: 12px;
-    background: rgb(5 7 14 / 0.72);
-    transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
-  }
-
-  .pitem::before {
-    content: '';
-    position: absolute;
-    inset: 18% auto 18% 0;
-    width: 2.5px;
-    border-radius: 0 3px 3px 0;
-    background: var(--item-accent, var(--pink));
-    opacity: 0;
-    transform: scaleY(0.35);
-    transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease);
-  }
-
-  .pitem.is-active {
-    border-color: color-mix(in oklch, var(--item-accent, var(--pink)) 44%, rgb(255 255 255 / 0.14));
-    background: rgb(9 13 22 / 0.88);
-  }
-
-  .pitem.is-active::before,
-  .pitem:hover::before,
-  .pitem:focus-visible::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-
-  .pitem:hover,
-  .pitem:focus-visible {
-    border-color: color-mix(in oklch, var(--item-accent, var(--pink)) 56%, rgb(255 255 255 / 0.18));
-    background: rgb(10 14 24 / 0.94);
-    transform: translateY(-1px);
-  }
-
-  .pitem__icon {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    margin-top: 1px;
-    color: var(--text-3);
-    transition: color var(--dur-2) ease;
-  }
-
-  .pitem__icon svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  .pitem.is-active .pitem__icon,
-  .pitem:hover .pitem__icon,
-  .pitem:focus-visible .pitem__icon {
-    color: var(--item-accent, var(--pink-ink));
-  }
-
-  .pitem__copy {
-    display: grid;
-    gap: 0.2rem;
-    min-width: 0;
-  }
-
-  .pitem__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
-  }
-
-  .pitem__name {
-    color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: -0.012em;
-  }
-
-  .pitem__arrow {
-    color: var(--text-3);
-    transition: transform var(--dur-2) var(--ease), color var(--dur-1) ease;
-  }
-
-  .pitem:hover .pitem__arrow {
-    color: var(--item-accent, var(--text));
-    transform: translateX(3px);
-  }
-
-  .pitem__line {
-    color: var(--text-2);
-    font-size: 0.84375rem;
-    line-height: 1.46;
-  }
-
-  .offer__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-6);
-    margin-top: auto;
-    padding-top: var(--s-6);
-  }
-
-  .offer__more {
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-
-  /* Phones & tablets (<= 960px): tabbed container */
-  @media (max-width: 960px) {
-    .offers {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .offers[data-tabbed] {
-      gap: 0;
-      border: 1px solid rgb(255 255 255 / 0.1);
-      border-radius: 18px;
-      background: var(--surface);
-      overflow: hidden;
-    }
-
-    .seg {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
-      padding: 6px;
-      border-bottom: 1px solid var(--line);
-      background: var(--sunk);
-    }
-
-    .seg[hidden] {
-      display: none;
-    }
-
-    .seg button {
-      min-height: 40px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-2);
-      font-size: var(--fs-sm);
-      font-weight: 500;
-      transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
-    }
-
-    .seg button[aria-selected='true'] {
-      border-color: var(--line-2);
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .offers[data-tabbed] .offer {
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    .offers[data-tabbed] .offer[data-off] {
-      display: none;
-    }
+  @media (max-width: 699px) {
+    ul { gap: var(--s-8); }
+    .half--presence ul { gap: var(--s-8); }
+    .service, .half--presence .service { grid-template-columns: calc(var(--u) * 1.25) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
   }
 </style>

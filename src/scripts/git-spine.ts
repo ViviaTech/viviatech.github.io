@@ -1,9 +1,6 @@
 /**
- * Rebuilt Git Visualizer repository spine (components/project/GitSpine.astro):
- * - Measures [data-commit] sections and [data-branch] side blocks, drawing a crisp 45° angular Git
- *   graph in the left margin on wide viewports (>= 1120px) with clickable commit nodes.
- * - Tracks HEAD as the reader scrolls, updating the active lit rail, ring position, bottom-right
- *   HEAD pill (short hash + commit name), and the searchable `/` git log dialog.
+ * The page's commit graph and `git log` (components/project/GitSpine.astro). Sections marked
+ * [data-commit] are commits, [data-branch] blocks are side branches; HEAD follows the reader.
  */
 const product = document.querySelector<HTMLElement>('.product--git-visualizer');
 const svg = document.querySelector<SVGSVGElement>('[data-spine-svg]');
@@ -58,21 +55,23 @@ if (product && svg) {
 
   function measure() {
     const top = product!.getBoundingClientRect().top + window.scrollY;
-    const container = product!.querySelector<HTMLElement>('.psec .container');
+    const container = product!.querySelector<HTMLElement>('.section .container');
     if (!container) return;
     const box = container.getBoundingClientRect();
     const contentLeft = box.left + parseFloat(getComputedStyle(container).paddingLeft);
-    x = Math.round(contentLeft - 28);
-    show = window.innerWidth >= 1120 && x >= 22;
+    x = Math.round(contentLeft - 24);
+    show = window.innerWidth >= 1100 && x >= 20;
     labels = x >= 116;
 
     nodes = [...document.querySelectorAll<HTMLElement>('[data-commit]')].map((section) => {
-      const anchor = section.querySelector<HTMLElement>('.commit-bar, h2, .intro__kicker') ?? section;
+      const anchor = section.querySelector<HTMLElement>('.commit-bar, h2') ?? section;
       const r = anchor.getBoundingClientRect();
+      // The first commit is where the opening wall ends: the trunk grows out of it.
+      const at = section.id === 'top' ? section.getBoundingClientRect().bottom : r.top + r.height / 2;
       return {
         el: section,
         id: section.id,
-        y: Math.round(r.top + window.scrollY - top + r.height / 2),
+        y: Math.round(at + window.scrollY - top),
         hash: section.dataset.hash ?? '',
         msg: section.dataset.commit ?? '',
         tag: section.dataset.tag,
@@ -113,8 +112,8 @@ if (product && svg) {
     lit.setAttribute('stroke-dasharray', `${litLength} ${litLength}`);
     lit.setAttribute('stroke-dashoffset', String(litLength));
 
-    // Side branches: crisp 45° fork and 45° merge back onto main
-    const laneOffset = 14;
+    // Side branches fork at 45° and merge back the same way
+    const laneOffset = 12;
     const lane = x + laneOffset;
     for (const b of branches) {
       const cls = b.isFix ? 'spine__branch spine__branch--fix' : 'spine__branch';
@@ -184,6 +183,7 @@ if (product && svg) {
 
     if (active.id !== head) {
       head = active.id;
+      document.querySelector<HTMLElement>('[data-gitlog-open]')!.dataset.at = head;
       if (headMsg) headMsg.textContent = active.msg;
       if (headHash && active.hash) headHash.textContent = active.hash;
 

@@ -1,0 +1,86 @@
+---
+/**
+ * A single-figure tile ("figura avulsa"): one small drawing per tile, with a flower in each corner,
+ * the way Portuguese kitchens have been tiled since the 1700s. Ours are drawn for the services.
+ * Pointing at its row turns the tile over.
+ */
+export type Figure = 'software' | 'hardware' | 'consultancy' | 'tools' | 'research' | 'websites' | 'video' | 'google-profile';
+
+interface Props {
+  figure: Figure;
+  class?: string;
+}
+
+const { figure, class: className } = Astro.props;
+
+/** Each figure: a wash (filled, pale) under a line drawing. */
+const FIGURES: Record<Figure, { wash: string; line: string }> = {
+  software: {
+    wash: 'M24 30H76V40H24ZM24 40H76V70H24Z',
+    line: 'M24 30H76V70H24ZM24 40H76M43 47Q39 47 39 51T36 55Q39 55 39 59T43 63M57 47Q61 47 61 51T64 55Q61 55 61 59T57 63M29 35H33',
+  },
+  hardware: {
+    wash: 'M35 35H65V65H35Z',
+    line: 'M35 35H65V65H35ZM43 43H57V57H43ZM42 35V25M50 35V22M58 35V25M42 65V75M50 65V78M58 65V75M35 42H25M35 50H22M35 58H25M65 42H75M65 50H78M65 58H75',
+  },
+  consultancy: {
+    wash: 'M50 24A26 26 0 1 0 50 76A26 26 0 1 0 50 24Z',
+    line: 'M50 24A26 26 0 1 0 50 76A26 26 0 1 0 50 24ZM50 28V32M50 68V72M28 50H32M68 50H72M60 40L54 54L40 60L46 46ZM46 46L54 54M50 18V21',
+  },
+  tools: {
+    wash: 'M60 24A14 14 0 0 0 46 43L25 64A7.500 7.500 0 0 0 36 75L57 54A14 14 0 0 0 76 40L67 45L58 42L55 33Z',
+    line: 'M66 24A15 15 0 0 0 46 43L25 64A7.500 7.500 0 0 0 36 75L57 54A15 15 0 0 0 76 34L66 43L57 34ZM31 69L31.500 69.500',
+  },
+  research: {
+    wash: 'M37 56H63L72 71Q73 77 67 77H33Q27 77 28 71Z',
+    line: 'M43 24H57M45 24V44L28 71Q26 77 33 77H67Q74 77 72 71L55 44V24M37 56H63M46 66H46.500M56 69H56.500M52 62H52.500',
+  },
+  websites: {
+    wash: 'M24 30H76L79 43A5.800 5.800 0 0 1 67.400 43A5.800 5.800 0 0 1 55.800 43A5.800 5.800 0 0 1 44.200 43A5.800 5.800 0 0 1 32.600 43A5.800 5.800 0 0 1 21 43Z',
+    line: 'M24 30H76L79 43A5.800 5.800 0 0 1 67.400 43A5.800 5.800 0 0 1 55.800 43A5.800 5.800 0 0 1 44.200 43A5.800 5.800 0 0 1 32.600 43A5.800 5.800 0 0 1 21 43ZM27 50V74H73V50M34 74V57H46V74M53 57H66V67H53Z',
+  },
+  video: {
+    wash: 'M37 22H63Q67 22 67 26V74Q67 78 63 78H37Q33 78 33 74V26Q33 22 37 22Z',
+    line: 'M37 22H63Q67 22 67 26V74Q67 78 63 78H37Q33 78 33 74V26Q33 22 37 22ZM45 40L59 49L45 58ZM41 69H54M59 69H59.500M46 27H54',
+  },
+  'google-profile': {
+    wash: 'M50 22A19 19 0 0 0 31 41C31 55 50 72 50 72S69 55 69 41A19 19 0 0 0 50 22Z',
+    line: 'M50 22A19 19 0 0 0 31 41C31 55 50 72 50 72S69 55 69 41A19 19 0 0 0 50 22ZM41 42L50 34L59 42M44 40V50H56V40M37 74Q50 81 63 74',
+  },
+};
+
+const { wash, line } = FIGURES[figure];
+// A quarter flower for the top left corner; the others are the same one turned.
+const corner = 'M0 0H15Q15 9 9 9Q9 15 0 15ZM12 12Q21 12 22 22Q12 21 12 12Z';
+---
+
+<span class:list={['figure', className]} aria-hidden="true">
+  <span class="figure__slab">
+    {
+      ['front', 'back'].map((side) => (
+        <svg class={`figure__side figure__side--${side}`} viewBox="0 0 100 100" focusable="false">
+          {[0, 90, 180, 270].map((turn) => <path class="figure__corner" d={corner} transform={`rotate(${turn} 50 50)`} />)}
+          <path class="figure__wash" d={wash} />
+          <path class="figure__line" d={line} />
+        </svg>
+      ))
+    }
+  </span>
+</span>
+
+<style>
+  .figure { display: block; width: 100%; aspect-ratio: 1; perspective: 600px; }
+  .figure__slab { display: grid; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 800ms var(--ease-soft); }
+  .figure__side { grid-area: 1 / 1; width: 100%; height: 100%; border-radius: var(--radius-s); backface-visibility: hidden; }
+  .figure__side--front { --paper: #f4f8ff; --ink: #2340cf; --wash: #a9d3f8; box-shadow: inset 0 0 0 1px #c9d6ee; background: var(--paper); }
+  .figure__side--back { --paper: #2340cf; --ink: #f4f8ff; --wash: #4b69ea; background: var(--paper); transform: rotateY(180deg); }
+  :global(html[data-light='night']) .figure__side--front { --paper: #16246f; --ink: #b9ccff; --wash: #2f48b4; box-shadow: inset 0 0 0 1px #2c3f9e; }
+
+  .figure__corner { fill: var(--ink); }
+  .figure__wash { fill: var(--wash); translate: 1.5px 1.5px; }
+  .figure__line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (hover: hover) {
+    :global(.has-figure:hover) .figure__slab { transform: rotateY(180deg); }
+  }
+</style>

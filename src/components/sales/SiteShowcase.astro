@@ -8,7 +8,7 @@
  * "Visitar o site" opens the real one. Nothing opens by clicking the slide itself.
  *
  * The carousel (scripts/sales/carousel.ts, loaded when the browser is idle) scrolls natively (swipe,
- * trackpad), and with the arrows, the dots or by dragging with the mouse; the slide in the middle is
+ * trackpad), and with the arrows, the dots or by dragging with the mouse; the slide on the page's margin is
  * the active one. The live mode
  * (scripts/sales/showcase.ts) loads on the first "Experimentar". Without JavaScript the row still
  * scrolls and each slide keeps its "Abrir" link.
@@ -16,7 +16,6 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { SHOWCASE, addressOf } from '../../data/showcase';
-import InlineStyle from '../InlineStyle.astro';
 import CarouselControls from './CarouselControls.astro';
 
 /** A capture as <picture> sources: the phone shot on narrow screens, the desktop shot elsewhere. */
@@ -52,11 +51,9 @@ const slides = await Promise.all(
 /** The label before the sector: a client's real site stands out from our demos. */
 const KIND = { client: 'Cliente', demo: 'Demo', soon: 'Em breve' } as const;
 
-const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};--ring-b:${s.accent[1]}}`).join('');
 ---
 
-<div class="showcase" data-carousel data-showcase data-reveal="2">
-  <InlineStyle css={css} />
+<div class="showcase" data-carousel data-showcase>
   <div class="showcase__viewport">
     <ul class="showcase__track" data-track aria-label="Sites">
       {
@@ -112,7 +109,7 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
                   <>
                     <picture class="stage__poster">
                       {poster.sources.map((s) => (
-                        <source media={s.media} type={s.type} srcset={s.srcset} sizes="(max-width: 760px) 90vw, 52rem" />
+                        <source media={s.media} type={s.type} srcset={s.srcset} sizes="(max-width: 760px) 90vw, 62vw" />
                       ))}
                       <img src={poster.fallback} alt={site.shots.alt} width="1280" height="800" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
                     </picture>
@@ -129,25 +126,7 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
                 )}
                 {site.kind === 'soon' && (
                   <div class="stage__soon" aria-hidden="true">
-                    <div class="wire">
-                      <span class="wire__nav">
-                        <i />
-                        <b />
-                        <b />
-                        <b />
-                      </span>
-                      <span class="wire__hero">
-                        <b />
-                        <b />
-                        <i />
-                      </span>
-                      <span class="wire__cards">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    </div>
-                    <span class="badge badge--plan stage__badge">Em breve</span>
+                    <span class="stage__badge">Em breve</span>
                   </div>
                 )}
               </div>
@@ -176,11 +155,11 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
                   </button>
                   {site.kind === 'demo' ? (
                     <a class="btn btn--ghost btn--sm" href={site.live} target="_blank" rel="noopener" data-track="showcase_open" data-track-where={site.id}>
-                      Abrir numa nova aba <span aria-hidden="true">↗</span>
+                      Abrir numa nova aba
                     </a>
                   ) : (
                     <a class="btn btn--ghost btn--sm" href={site.href} target="_blank" rel="noopener" data-track="outbound_client" data-track-where="showcase">
-                      Visitar o site <span aria-hidden="true">↗</span>
+                      Visitar o site
                     </a>
                   )}
                 </div>
@@ -213,500 +192,124 @@ const css = SHOWCASE.map((s) => `[data-site="${s.id}"]{--ring-a:${s.accent[0]};-
 </script>
 
 <style>
-  .showcase {
-    --slide: min(100%, 52rem);
-    position: relative;
-  }
+  .showcase { --slide: calc(var(--u) * 10); position: relative; }
 
-  /* The row stays inside the page's column; the neighbours peek in and fade out at its edges. */
-  .showcase__viewport {
-    margin-inline: calc(var(--gutter) * -0.5);
-    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  }
+  /* The row runs the width of the page; the site on the page's margin is the one you can use. */
+  .showcase__viewport { margin-inline: calc(50% - 50vw); overflow: clip; }
 
   .showcase__track {
+    --edge: calc((100vw - var(--container)) / 2);
     display: flex;
-    gap: clamp(1rem, 2.4vw, 2rem);
-    margin: 0;
-    padding: var(--s-4) calc((100% - var(--slide)) / 2) var(--s-6);
+    gap: calc(var(--u) * 0.5);
+    padding: 0 calc(100vw - var(--slide) - var(--edge)) var(--s-6) var(--edge);
+    scroll-padding-inline: var(--edge);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    list-style: none;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
+  .showcase__track::-webkit-scrollbar { display: none; }
+  .showcase__track:global(.is-dragging) { scroll-snap-type: none; cursor: grabbing; }
+  .showcase__track:focus-visible { outline-offset: -4px; }
 
-  .showcase__track::-webkit-scrollbar {
-    display: none;
-  }
+  .site { flex: 0 0 var(--slide); min-width: 0; scroll-snap-align: start; }
 
-  :global(.is-dragging) .showcase__track,
-  .showcase__track:global(.is-dragging) {
-    scroll-snap-type: none;
-    cursor: grabbing;
-  }
+  /* Neighbours wait quietly (inert); a click on one makes it the current one (carousel.ts). */
+  .site__meta, .stage__tools, .stage__cover { transition: opacity 600ms var(--ease); }
+  .showcase[data-ready] .site:not([data-active]) { cursor: pointer; }
+  .showcase[data-ready] .site:not([data-active]) :is(.site__meta, .stage__tools, .stage__cover) { opacity: 0; }
 
-  .site {
-    flex: 0 0 var(--slide);
-    min-width: 0;
-    scroll-snap-align: center;
-    transition:
-      opacity 700ms var(--ease),
-      scale 700ms var(--ease);
-  }
+  /* ── The browser window ──────────────────────────────────────────────── */
+  .stage { position: relative; overflow: clip; border-radius: var(--radius-l); background: #0a1038; box-shadow: 0 1.5rem 3rem -1.5rem rgb(10 20 90 / 0.5); }
+  .stage__bar { display: flex; align-items: center; gap: var(--s-3); min-height: 3rem; padding: 0 var(--s-2) 0 var(--s-5); color: #dfe7ff; }
+  .stage__url { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+  .stage__tools { display: flex; flex: none; align-items: center; gap: var(--s-1); margin-left: auto; }
 
-  /* Neighbours wait quietly (inert); a click on one brings it to the middle (carousel.ts). */
-  .showcase[data-ready] .site:not([data-active]) {
-    opacity: 0.4;
-    scale: 0.95;
-  }
-
-  :global(html:not(.js)) [data-js] {
-    display: none !important;
-  }
-
-  /* ---- The browser window ---- */
-  .stage {
-    --tint: var(--ring-a);
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.13);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 26px 64px -32px color-mix(in oklch, var(--tint) 24%, rgb(0 0 0 / 0.94));
-    transition: border-color 400ms ease, box-shadow 400ms ease;
-  }
-
-  .site[data-active] .stage:hover,
-  .site[data-state='live'] .stage {
-    border-color: color-mix(in oklch, var(--tint) 48%, rgb(255 255 255 / 0.22));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 30px 72px -30px color-mix(in oklch, var(--tint) 34%, rgb(0 0 0 / 0.96));
-  }
-
-  .stage__bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    min-height: 2.75rem;
-    padding: 0.375rem 0.5rem 0.375rem var(--s-4);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-2);
-  }
-
-  .stage__url {
-    min-width: 0;
-    flex: 0 1 22rem;
-    padding: 0.3rem 0.75rem;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    background: var(--sunk);
-    color: var(--text-3);
-    font: 400 0.75rem / 1.3 var(--mono);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .stage__tools {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--s-1);
-    margin-left: auto;
-  }
-
-  .seg {
-    display: inline-flex;
-    padding: 2px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--sunk);
-  }
-
-  .seg__btn,
-  .stage__icon {
+  .seg { display: inline-flex; gap: 2px; }
+  .seg__btn, .stage__icon {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 30px;
-    padding: 0 0.6rem;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--text-3);
-    font: 500 0.75rem / 1 var(--sans);
-    cursor: pointer;
-    transition: background-color 250ms ease, color 250ms ease;
-  }
-
-  .stage__icon {
-    width: 32px;
     justify-content: center;
-    padding: 0;
+    gap: 0.4rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: #b8c4f0;
+    font: 500 var(--fs-label) / 1 var(--sans);
+    transition: background-color var(--dur-1), color var(--dur-1);
   }
+  .stage__icon { padding: 0; }
+  .stage__icon[hidden] { display: none; }
+  .seg__btn svg, .stage__icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .seg__btn:hover, .stage__icon:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+  .seg__btn[aria-pressed='true'] { background: #2340cf; color: #fff; }
 
-  .stage__icon[hidden] {
-    display: none;
-  }
+  .stage__screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #070b2b; }
+  .stage__poster, .stage__poster img { display: block; width: 100%; height: 100%; }
+  .stage__poster img { object-fit: cover; object-position: top; user-select: none; transition: filter 600ms ease; }
 
-  .seg__btn svg,
-  .stage__icon svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .seg__btn:hover,
-  .stage__icon:hover {
-    color: var(--text);
-  }
-
-  .seg__btn[aria-pressed='true'] {
-    background: rgb(255 255 255 / 0.09);
-    color: var(--text);
-  }
-
-  .stage__screen {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--sunk);
-  }
-
-  .stage__poster,
-  .stage__poster img {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .stage__poster img {
-    object-fit: cover;
-    object-position: top;
-    user-select: none;
-    transition: scale 1.2s var(--ease), filter 600ms ease;
-  }
-
-  .site[data-active] .stage__screen:hover .stage__poster img {
-    scale: 1.015;
-  }
-
-  .stage__cover {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: end center;
-    padding-bottom: clamp(1.25rem, 4%, 2.25rem);
-    background: linear-gradient(0deg, rgb(4 6 11 / 0.72), rgb(4 6 11 / 0.18) 42%, transparent 62%);
-    transition: opacity 500ms ease;
-  }
-
+  .stage__cover { position: absolute; inset: 0; display: grid; place-items: end start; padding: var(--s-5); pointer-events: none; }
   .stage__go {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    min-height: 46px;
-    padding: 0 1.25rem 0 1rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: rgb(8 11 19 / 0.74);
-    color: var(--text);
-    font: 500 var(--fs-sm) / 1 var(--sans);
-    box-shadow: 0 14px 40px -12px rgb(0 0 0 / 0.8);
-    backdrop-filter: blur(6px);
-    cursor: pointer;
-    transition: background-color 300ms ease, border-color 300ms ease, translate 400ms var(--ease);
+    min-height: 3.375rem;
+    padding: 0 1.5rem 0 1.25rem;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: #fff;
+    color: #0e1a5b;
+    box-shadow: 0 0.75rem 2rem -0.5rem rgb(6 14 60 / 0.7), inset 0 -2px 0 rgb(8 16 70 / 0.16);
+    font: 600 1.0625rem / 1 var(--sans);
+    pointer-events: auto;
+    transition: background-color var(--dur-1), color var(--dur-1);
   }
+  .stage__go svg { width: 16px; height: 16px; fill: currentColor; }
+  .stage__go:hover { background: #2340cf; color: #fff; }
 
-  .stage__go svg {
-    width: 14px;
-    height: 14px;
-    fill: var(--tint);
-  }
-
-  .stage__go:hover {
-    border-color: color-mix(in oklch, var(--tint) 60%, white);
-    background: rgb(12 16 27 / 0.9);
-    translate: 0 -2px;
-  }
-
-  /* ---- Live: the site itself (a demo) or its full-page capture (a client), at a device's width ---- */
-  .stage__device {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    overflow: hidden;
-    translate: -50% 0;
-    background: var(--sunk);
-  }
-
-  .stage__device[hidden] {
-    display: none;
-  }
-
-  .site[data-state='live'] .stage__poster,
-  .site[data-state='loading'] .stage__poster {
-    filter: blur(14px) brightness(0.45);
-  }
-
-  .site:is([data-state='live'], [data-state='loading']) .stage__cover {
-    opacity: 0;
-    pointer-events: none;
-  }
+  /* ── Live: the site itself (a demo) or its full-page capture (a client), at a device's width ── */
+  .stage__device { position: absolute; top: 0; left: 50%; overflow: hidden; translate: -50% 0; background: #070b2b; }
+  .stage__device[hidden] { display: none; }
+  .site:is([data-state='live'], [data-state='loading']) .stage__poster { filter: blur(14px) brightness(0.45); }
+  .site:is([data-state='live'], [data-state='loading']) .stage__cover { opacity: 0; visibility: hidden; }
 
   /* A phone on a wide screen: a framed phone in the middle of the window. */
-  .site[data-device='phone'] .stage__device:global(.is-framed) {
-    top: 50%;
-    translate: -50% -50%;
-    border-radius: 26px;
-    outline: 7px solid #0a0d15;
-    box-shadow: 0 0 0 8px var(--line-2), 0 24px 60px -20px rgb(0 0 0 / 0.9);
-  }
+  .site[data-device='phone'] .stage__device:global(.is-framed) { top: 50%; translate: -50% -50%; border-radius: 26px; outline: 7px solid #050822; box-shadow: 0 0 0 8px #3a49a4, 0 24px 60px -20px rgb(0 0 0 / 0.9); }
 
-  .stage__device :global(.stage__view) {
-    display: block;
-    border: 0;
-    background: #fff;
-    transform-origin: 0 0;
-  }
+  .stage__device :global(.stage__view) { display: block; border: 0; background: #fff; transform-origin: 0 0; }
+  .stage__device :global(.stage__scroll) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .stage__device :global(.stage__scroll img) { display: block; width: 100%; height: auto; }
 
-  .stage__device :global(.stage__scroll) {
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
+  .site[data-state='loading'] .stage__screen::after { content: 'A carregar…'; position: absolute; inset: 0; display: grid; place-items: center; color: #eff3ff; font-weight: 600; }
 
-  .stage__device :global(.stage__scroll img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
+  .stage:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+  .stage:fullscreen .stage__screen { flex: 1; aspect-ratio: auto; }
 
-  /* While the site loads. */
-  .site[data-state='loading'] .stage__screen::after {
-    content: 'A carregar…';
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: var(--text-2);
-    font: 500 var(--fs-label) / 1 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+  /* ── A slide still to come ───────────────────────────────────────────── */
+  .stage__soon { position: absolute; inset: 0; display: grid; place-items: center; background: url('/tiles/vivia-night.svg') 0 0 / 10% auto; }
+  .stage__badge { padding: 0.75rem 1.25rem; border-radius: var(--radius-m); background: #fff; color: #0e1a5b; font: 600 1.0625rem / 1 var(--sans); }
 
-  .stage:fullscreen {
-    display: flex;
-    flex-direction: column;
-    border: 0;
-    border-radius: 0;
-  }
+  /* ── Under the window: what it is, and the ways in ───────────────────── */
+  .site__meta { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-5) var(--s-8); padding-top: var(--s-6); }
+  .site__text { flex: 1 1 24rem; min-width: 0; max-width: 34rem; }
+  .site__category { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); color: var(--text-3); font-size: var(--fs-sm); }
+  .site__kind { display: inline-flex; align-items: center; gap: 0.35em; min-height: 1.625rem; padding: 0 0.6em; border-radius: var(--radius-s); background: color-mix(in oklab, var(--text) 9%, transparent); color: var(--text-2); font: 600 var(--fs-label) / 1 var(--sans); }
+  .site__kind--client { background: var(--act); color: var(--on-act); }
+  .site__kind svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .site__name { margin-top: var(--s-3); }
+  .site__summary { margin-top: var(--s-2); }
+  .site__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-  .stage:fullscreen .stage__screen {
-    flex: 1;
-    aspect-ratio: auto;
-  }
-
-  /* ---- A slide still to come ---- */
-  .stage__soon {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(60% 70% at 50% 40%, color-mix(in oklch, var(--ring-a) 10%, transparent), transparent 75%),
-      var(--sunk);
-  }
-
-  .wire {
-    position: absolute;
-    inset: 8% 9%;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 9%;
-    opacity: 0.55;
-  }
-
-  .wire span {
-    display: flex;
-    gap: 3%;
-  }
-
-  .wire i,
-  .wire b {
-    display: block;
-    border: 1px solid color-mix(in oklab, var(--ring-a) 34%, var(--line));
-    border-radius: 6px;
-  }
-
-  .wire__nav {
-    align-items: center;
-  }
-
-  .wire__nav i {
-    width: 9%;
-    height: 14px;
-    margin-right: auto;
-  }
-
-  .wire__nav b {
-    width: 8%;
-    height: 8px;
-  }
-
-  .wire .wire__hero {
-    flex-direction: column;
-    justify-content: center;
-    gap: 6%;
-  }
-
-  .wire__hero b:first-child {
-    width: 58%;
-    height: 18%;
-    background: color-mix(in oklch, var(--ring-a) 9%, transparent);
-  }
-
-  .wire__hero b:nth-child(2) {
-    width: 40%;
-    height: 8%;
-  }
-
-  .wire__hero i {
-    width: 18%;
-    height: 11%;
-    border-radius: 999px;
-  }
-
-  .wire__cards i {
-    flex: 1;
-    height: clamp(40px, 9vw, 96px);
-  }
-
-  .stage__badge {
-    position: relative;
-  }
-
-  /* ---- Under the window: what it is, and the two ways in ---- */
-  .site__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--s-4) var(--s-6);
-    padding: var(--s-5) var(--s-2) 0;
-  }
-
-  .site__text {
-    min-width: 0;
-    max-width: 34rem;
-  }
-
-  .site__category {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-3);
-    color: var(--text-3);
-    font-size: var(--fs-label);
-  }
-
-  .site__kind {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    min-height: 1.5rem;
-    padding: 0 0.55em;
-    border: 1px solid var(--line-2);
-    border-radius: 6px;
-    color: var(--text-2);
-    font: 500 0.6875rem / 1 var(--mono);
-    white-space: nowrap;
-  }
-
-  .site__kind--client {
-    border-color: color-mix(in oklch, var(--ring-a) 50%, var(--line-2));
-    background: color-mix(in oklch, var(--ring-a) 12%, transparent);
-    color: var(--text);
-  }
-
-  .site__kind svg {
-    width: 0.95em;
-    height: 0.95em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .site__kind--soon {
-    border-color: color-mix(in oklch, var(--plan) 45%, transparent);
-    color: var(--plan);
-  }
-
-  .site__name {
-    margin-top: var(--s-2);
-    font-size: var(--fs-h4);
-    font-weight: 600;
-  }
-
-  .site__summary {
-    margin-top: var(--s-2);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-
-  .site__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
+  @media (min-width: 700px) and (max-width: 1099px) { .showcase { --slide: calc(var(--u) * 9); } }
+  @media (max-width: 699px) { .showcase { --slide: calc(var(--u) * 5.6); } }
   @media (max-width: 760px) {
-    .showcase {
-      --slide: 88%;
-    }
-
-    .showcase__viewport {
-      margin-inline: calc(var(--gutter) * -1);
-      mask-image: none;
-    }
-
-    .stage__screen {
-      aspect-ratio: 4 / 5;
-    }
-
+    .stage__screen { aspect-ratio: 4 / 5; }
+    .stage__bar { padding-left: var(--s-4); }
     /* Icons only; the words stay for screen readers. */
-    .seg__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .stage__url {
-      flex-basis: auto;
-    }
-
-    .site__meta {
-      padding-inline: var(--s-1);
-    }
-  }
-
-  @media (max-width: 420px) {
-    .stage__lights {
-      display: none;
-    }
+    .seg__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .site__actions { width: 100%; }
   }
 </style>

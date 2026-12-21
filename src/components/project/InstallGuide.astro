@@ -12,8 +12,8 @@ let n = 0;
 const cmdId = () => `cmd-${++n}`;
 ---
 
-<div class="install" data-tabs data-reveal="1">
-  <div class="install__tabs" role="tablist" aria-label={t({ en: 'Installation method', pt: 'Método de instalação' })}>
+<div class="install" data-tabs>
+  <div class="install__tabs pick" role="tablist" aria-label={t({ en: 'Installation method', pt: 'Método de instalação' })}>
     {
       methods.map((m, i) => (
         <button
@@ -60,85 +60,19 @@ const cmdId = () => `cmd-${++n}`;
 </div>
 
 <style>
-  .install__tabs {
-    display: inline-flex;
-    gap: 2px;
-    margin-bottom: var(--s-6);
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-  }
-
-  .install__tabs button {
-    min-height: 38px;
-    padding: 0 var(--s-4);
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    transition: background-color var(--dur-1), color var(--dur-1);
-  }
-
-  .install__tabs button[aria-selected='true'] {
-    background: var(--surface-3);
-    color: var(--text);
-    box-shadow: inset 0 -1.5px 0 var(--tint);
-  }
+  .install__tabs { margin-bottom: var(--s-8); }
 
   /* Without JavaScript both methods are listed, one after the other. */
-  :global(html:not(.js)) .install__tabs {
-    display: none;
-  }
+  :global(html:not(.js)) .install__tabs { display: none; }
+  :global(html:not(.js)) .install__panel[hidden] { display: block !important; margin-top: var(--s-10); }
 
-  :global(html:not(.js)) .install__panel[hidden] {
-    display: block !important;
-    margin-top: var(--s-10);
-  }
+  .install__intro { max-width: 44rem; font-size: var(--fs-lead); line-height: 1.5; }
+  .install__steps { display: grid; gap: var(--s-8); margin-top: var(--s-8); counter-reset: step; }
+  .install__steps li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding-left: 3.75rem; counter-increment: step; }
+  /* The steps happen in order, so they carry their number, on a tile. */
+  .install__steps li::before { content: counter(step); position: absolute; top: -0.25rem; left: 0; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-s); background: var(--surface-3); color: var(--text); font: 700 1.125rem / 1 var(--display); }
+  .install__steps .step__title { font: 600 var(--fs-h4) / 1.3 var(--sans); letter-spacing: -0.01em; }
+  .install__steps p { max-width: 44rem; }
 
-  .install__intro {
-    max-width: 44rem;
-  }
-
-  .install__steps {
-    display: grid;
-    gap: var(--s-6);
-    margin-top: var(--s-8);
-    counter-reset: step;
-  }
-
-  .install__steps li {
-    position: relative;
-    display: grid;
-    gap: var(--s-3);
-    padding-left: 2rem;
-    counter-increment: step;
-  }
-
-  .install__steps li::before {
-    content: counter(step) '.';
-    position: absolute;
-    top: 0.05rem;
-    left: 0;
-    color: var(--tint-ink);
-    font: 500 0.9375rem / 1.3 var(--mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .install__steps .step__title {
-    font-size: 1.0625rem;
-  }
-
-  .install__steps p {
-    max-width: 44rem;
-    font-size: 0.9375rem;
-  }
-
-  @media (max-width: 480px) {
-    .install__steps li {
-      padding-left: 1.75rem;
-    }
-  }
+  @media (max-width: 480px) { .install__steps li { padding-left: 3rem; } }
 </style>

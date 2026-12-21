@@ -1,5 +1,5 @@
 ---
-/** A project page's opening: back link, the project's mark and name, the question, the answer, the actions. */
+/** A project page's opening, on whole tiles: the way back, the question, the answer and the actions. */
 import { localeOf, localize, tr } from '../../i18n';
 import type { Project } from '../../lib/projects';
 import BackLink from '../BackLink.astro';
@@ -12,110 +12,48 @@ interface Props {
 const { project } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
-const L = (href: string) => localize(href, locale);
 const stable = project.status === 'stable';
-const at = project.highlight ? project.question.lastIndexOf(project.highlight) : -1;
-const [before, marked, after] =
-  at < 0
-    ? [project.question, '', '']
-    : [project.question.slice(0, at), project.highlight!, project.question.slice(at + project.highlight!.length)];
 ---
 
 <div class="intro">
-  <div class="intro__back">
-    <BackLink href={L('/#work')} label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} />
-  </div>
-  <p class="intro__kicker" data-reveal="1">
-    <ProjectMark slug={project.slug} />
-    <span>{project.name}</span>
+  <p class="intro__back" data-keepout>
+    <BackLink href={localize('/#work', locale)} label={t({ en: 'Work & Services', pt: 'Trabalho & Serviços' })} />
   </p>
-  <h1 class:list={{ 'intro__long': project.question.length > 64 }} data-reveal="1">
-    {before}
-    {marked && <span class="hl">{marked}</span>}
-    {after}
-  </h1>
-  <div class="intro__aside" data-reveal="2">
+  <p class="intro__name" data-keepout>
+    <ProjectMark slug={project.slug} />
+    <strong>{project.name}</strong>
+    <span class:list={['badge', stable ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
+  </p>
+  <h1 data-fit data-keepout>{project.question}</h1>
+  <div class="intro__aside" data-keepout>
     <p class="intro__lead">{project.summary}</p>
     <div class="intro__actions"><slot /></div>
     <p class="intro__meta">
-      <span class:list={['badge', stable ? 'badge--ok' : 'badge--plan']}>{project.statusLabel}</span>
-      {project.version && <span>v{project.version}</span>}
+      {project.version && <span>{t({ en: 'Version', pt: 'Versão' })} {project.version}</span>}
       <span>{project.compatibility}</span>
     </p>
   </div>
 </div>
 
 <style>
-  .intro {
-    max-width: 52rem;
-  }
+  .intro { position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--u)); align-items: start; }
+  .intro__back { position: absolute; top: calc(var(--u) * -1); left: 0; display: flex; align-items: center; height: var(--u); }
+  .intro__name { position: absolute; top: calc(var(--u) * -1); left: calc(var(--u) * 10); display: flex; align-items: center; gap: var(--s-3); height: var(--u); color: var(--text); }
+  .intro__name :global(.project-mark) { width: 2.25rem; height: 2.25rem; }
 
-  .intro__back {
-    margin-bottom: var(--s-5);
-  }
+  h1 { grid-column: 1 / span 9; font-size: calc(var(--u) * 0.84); line-height: var(--u); letter-spacing: -0.03em; }
+  .intro__aside { grid-column: 11 / -1; }
+  .intro__lead { color: var(--text); font-size: 1.1875rem; line-height: 1.5; }
+  .intro__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+  .intro__actions :global(.btn--ghost) { min-height: 3.375rem; background: var(--bg); }
+  .intro__meta { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin-top: var(--s-5); color: var(--text-3); }
 
-  @media (min-width: 1100px) {
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      grid-template-areas: 'back back' 'kicker kicker' 'title aside';
-      column-gap: clamp(2.5rem, 5vw, 5rem);
-      align-items: end;
-      max-width: none;
-    }
-
-    .intro__back { grid-area: back; justify-self: start; }
-    .intro__kicker { grid-area: kicker; }
-    h1 { grid-area: title; }
-    .intro__aside { grid-area: aside; padding-bottom: 0.35rem; }
-    .intro__lead { margin-top: 0; }
-  }
-
-  .intro__kicker {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    margin-bottom: var(--s-4);
-    color: var(--text);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .intro__kicker :global(.project-mark) {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  h1 {
-    font-size: clamp(1.875rem, 1.3rem + 2vw, 3rem);
-    letter-spacing: -0.035em;
-    line-height: 1.06;
-  }
-
-  h1.intro__long {
-    font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.625rem);
-  }
-
-  .intro__lead {
-    max-width: 34rem;
-    margin-top: var(--s-4);
-    font-size: var(--fs-lead);
-  }
-
-  .intro__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-5);
-  }
-
-  .intro__meta {
-    margin-top: var(--s-4);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-3);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.4 var(--mono);
+  @media (max-width: 1099px) {
+    .intro { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); }
+    .intro__back, .intro__name { position: static; width: fit-content; height: auto; }
+    .intro__name { margin-bottom: calc(var(--s-3) * -1); }
+    h1, .intro__aside { grid-column: auto; }
+    h1 { font-size: clamp(2.375rem, calc(var(--u) * 0.86), 4.5rem); line-height: 1.06; }
+    .intro__aside { max-width: 40rem; }
   }
 </style>

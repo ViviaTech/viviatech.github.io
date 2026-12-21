@@ -1,6 +1,6 @@
 /**
- * Clients we can name. One entry feeds the homepage (Why ViVia: a case card for `featured` clients,
- * then the logo wall), the service the work belongs to on /services/, and the tests.
+ * Clients we can name. One entry feeds the homepage (a `featured` client is one of the works,
+ * and Why ViVia ends with the logo wall), the service the work belongs to on /services/, and the tests.
  *
  * Rules (the site shows rather than claims; tests/content.test.ts checks what it can):
  * - Only people and companies who hired the team and agreed to be shown here.
@@ -29,9 +29,7 @@ export interface Client {
   /** What we did for them. */
   work: Words;
   shots: { desktop: ImageMetadata; phone?: ImageMetadata; alt: Words; phoneAlt?: Words };
-  /** Their brand colours (#rrggbb): the hover accent and the homepage logo's light. */
-  accent: [string, string];
-  /** Gets a case card on the homepage. */
+  /** One of the works on the homepage's shared screen. */
   featured?: boolean;
 }
 
@@ -59,7 +57,6 @@ export const CLIENTS: Client[] = [
         pt: 'A mesma página inicial num telemóvel, com o lema Knowledge. Performance. Impact.',
       },
     },
-    accent: ['#c9a227', '#efe3bf'],
     featured: true,
   },
 ];

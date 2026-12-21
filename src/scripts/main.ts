@@ -1,5 +1,13 @@
 /** Site-wide behaviour. Everything here is an enhancement: every page works without it. */
+import { fitAll } from './fit';
+
+const root = document.documentElement;
 const header = document.querySelector<HTMLElement>('[data-header]');
+
+fitAll();
+
+// Walls come from their own chunk, once there is one on the page.
+if (document.querySelector('[data-wall]')) import('./wall').then((m) => m.start());
 
 // Remember explicit language choices so first-visit auto-detection never overrides them.
 document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach((link) => {
@@ -12,10 +20,58 @@ document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach((lin
   });
 });
 
-// Header surface appears once the page has scrolled.
+// The light: day or night, the system's until the visitor picks one.
+const lights = document.querySelectorAll<HTMLButtonElement>('[data-light-toggle]');
+function setLight(light: string, save = false) {
+  root.dataset.light = light;
+  const night = light === 'night';
+  const pt = root.lang.startsWith('pt');
+  lights.forEach((button) => {
+    if (!button.textContent?.trim()) button.setAttribute('aria-label', pt ? (night ? 'Acender as luzes' : 'Apagar as luzes') : night ? 'Turn the lights on' : 'Turn the lights off');
+    const label = button.querySelector<HTMLElement>('[data-light-label]');
+    if (label) label.textContent = label.dataset.lightLabel!.split('|')[night ? 1 : 0];
+  });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+  if (save) {
+    try {
+      localStorage.setItem('vivia-light', light);
+    } catch {
+      // Lasts as long as the page.
+    }
+  }
+  dispatchEvent(new Event('vivia:light'));
+}
+setLight(root.dataset.light ?? 'day');
+lights.forEach((button) => button.addEventListener('click', () => setLight(root.dataset.light === 'night' ? 'day' : 'night', true)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  try {
+    if (localStorage.getItem('vivia-light')) return;
+  } catch {
+    // Follow the system.
+  }
+  setLight(e.matches ? 'night' : 'day');
+});
+
+// The header gets a surface once the page has scrolled, in the colours of whatever is under it.
 if (header) {
-  const update = () => header.classList.toggle('is-stuck', window.scrollY > 8);
-  window.addEventListener('scroll', update, { passive: true });
+  const grounds = [...document.querySelectorAll<HTMLElement>('main [data-ground], .footer')].filter((el) => !el.closest('dialog') && !el.hasAttribute('data-ground-inner'));
+  const home = header.dataset.ground!;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    header.classList.toggle('is-stuck', scrollY > 8);
+    const line = header.offsetHeight * 0.6;
+    let ground = home;
+    for (const el of grounds) {
+      const box = el.getBoundingClientRect();
+      if (box.top <= line && box.bottom > line) ground = el.dataset.ground!;
+    }
+    if (header.dataset.ground !== ground) header.dataset.ground = ground;
+  };
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }, { passive: true });
   update();
 }
 
@@ -25,14 +81,13 @@ const stripLocale = (p: string) => p.replace(/^\/pt(?=\/)/, '');
 document.querySelectorAll<HTMLAnchorElement>('a[data-back]').forEach((link) => {
   link.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (window.history.length <= 1 || !document.referrer) return;
+    if (history.length <= 1 || !document.referrer) return;
     try {
       const ref = new URL(document.referrer);
       const refBase = stripLocale(ref.pathname);
-      const curBase = stripLocale(location.pathname);
-      if (ref.origin === location.origin && refBase !== curBase && !/^\/book\/?$/.test(refBase)) {
+      if (ref.origin === location.origin && refBase !== stripLocale(location.pathname) && !/^\/book\/?$/.test(refBase)) {
         event.preventDefault();
-        window.history.back();
+        history.back();
       }
     } catch {
       // Malformed referrer: follow href.
@@ -40,26 +95,14 @@ document.querySelectorAll<HTMLAnchorElement>('a[data-back]').forEach((link) => {
   });
 });
 
-// Sticky sub-bars (e.g. /services/ jump rail): mark stuck once their sentinel passes the header.
-const barSentinel = document.querySelector<HTMLElement>('[data-bar-sentinel]');
-const stickyBar = document.querySelector<HTMLElement>('[data-sticky-bar]');
-if (barSentinel && stickyBar && 'IntersectionObserver' in window) {
-  const offset = (header?.offsetHeight ?? 68) + 1;
-  new IntersectionObserver(
-    ([entry]) => {
-      stickyBar.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top <= offset);
-    },
-    { rootMargin: `-${offset}px 0px 0px 0px` },
-  ).observe(barSentinel);
-}
-
 // Project pages: once the hero has gone, the header's centre swaps the site links for the page's
 // sections. Only the shown nav is reachable; the other is inert.
 const sentinel = document.querySelector('[data-header-sentinel]');
 const siteNav = header?.querySelector<HTMLElement>('[data-nav-site]');
 const sectionNav = header?.querySelector<HTMLElement>('[data-nav-sections]');
 if (header && sentinel && siteNav && sectionNav) {
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver((entries) => {
+    const entry = entries.at(-1)!;
     const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
     header.dataset.mode = past ? 'section' : 'site';
     siteNav.inert = past;
@@ -73,47 +116,29 @@ document.querySelectorAll('[data-menu-open]').forEach((button) => button.addEven
 document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
 menu?.addEventListener('click', (event) => {
   const target = event.target as Element;
-  // A link was followed, or the backdrop (the dialog itself) was clicked.
   if (target.closest('a') || target === menu) menu.close();
 });
 
-// Scroll-spy: highlights the nav item for the section in view (homepage anchors, product bar).
-function spy(links: HTMLAnchorElement[]) {
-  const linkTarget = (link: HTMLAnchorElement) => {
-    if (link.hash) return decodeURIComponent(link.hash.slice(1));
-    if (link.pathname.endsWith('/contact/')) return 'contact';
-    return null;
-  };
-  const targets = links
-    .map((link) => {
-      const id = linkTarget(link);
-      return id ? document.getElementById(id) : null;
-    })
-    .filter((section): section is HTMLElement => section !== null);
-  if (targets.length === 0) return;
-  const nav = links[0]?.closest<HTMLElement>('.nav');
+// Scroll-spy: marks the nav link of the section being read.
+const spies = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+if (spies.length) {
+  const idOf = (link: HTMLAnchorElement) => (link.hash ? decodeURIComponent(link.hash.slice(1)) : link.pathname.endsWith('/contact/') ? 'contact' : '');
+  const ids = new Set(['top', 'why', ...spies.map(idOf)]);
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const id = entry.target.id;
-        // #why sits between Work & Services and Contact; #top restores Home.
-        if (nav) {
-          if (id === 'why') nav.dataset.spyIdle = '1';
-          else delete nav.dataset.spyIdle;
-        }
-        for (const link of links) link.classList.toggle('is-active', linkTarget(link) === id);
+        // "Why" has no link of its own: it closes Work & Services.
+        const id = entry.target.id === 'why' ? 'work' : entry.target.id;
+        if (entry.isIntersecting) for (const link of spies) link.classList.toggle('is-active', idOf(link) === id);
       }
     },
     { rootMargin: '-40% 0px -55% 0px' },
   );
-  targets.forEach((section) => observer.observe(section));
-  for (const extra of ['top', 'why']) {
-    const el = document.getElementById(extra);
+  ids.forEach((id) => {
+    const el = id && document.getElementById(id);
     if (el) observer.observe(el);
-  }
+  });
 }
-spy([...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')]);
 
 // Tabs: [data-tabs] holds role=tab buttons and role=tabpanel panels. Arrow keys move between tabs.
 document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
@@ -142,76 +167,10 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
   });
 });
 
-// Calm, one-shot entrances across the site.
-const reveals = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
-if (reveals.length > 0 && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-in');
-        observer.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -5% 0px' },
-  );
-  for (const element of reveals) {
-    const rect = element.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.add('is-in')));
-    } else {
-      observer.observe(element);
-    }
-  }
-} else {
-  reveals.forEach((element) => element.classList.add('is-in'));
-}
-
-// Focal headline words (.hl): sweep the section's ink across the word once as it arrives.
-const lit = [...document.querySelectorAll<HTMLElement>('.hl')];
-if (lit.length > 0 && 'IntersectionObserver' in window) {
-  const lighter = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-lit');
-        lighter.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -14% 0px' },
-  );
-  for (const element of lit) {
-    if (element.getBoundingClientRect().top < window.innerHeight * 0.85) {
-      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.add('is-lit')));
-    } else {
-      lighter.observe(element);
-    }
-  }
-} else {
-  lit.forEach((element) => element.classList.add('is-lit'));
-}
-
-document.documentElement.dataset.revealReady = '1';
-
-// The header wears the hue of the section under it (its active-link underline).
-const tinted = [...document.querySelectorAll<HTMLElement>('main [data-tint], #top')];
-if (header && tinted.length > 1) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) header.dataset.tint = (entry.target as HTMLElement).dataset.tint ?? '';
-      }
-    },
-    { rootMargin: '-40% 0px -55% 0px' },
-  );
-  tinted.forEach((section) => observer.observe(section));
-}
-
 // Shared-element morphs between pages (Chrome, Edge, Safari): the card you click carries its image
-// into the next page's hero. The name is given to that one element for that one navigation only,
-// so other navigations never morph something in from off screen.
+// into the next page's hero. The name is given to that one element for that one navigation only.
 const MORPH_KEY = 'vivia-morph';
-window.addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTransition }) => {
+addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTransition }) => {
   let wanted: string | null = null;
   try {
     wanted = sessionStorage.getItem(MORPH_KEY);
@@ -226,8 +185,8 @@ window.addEventListener('pagereveal', ((event: Event & { viewTransition?: ViewTr
   event.viewTransition.finished.then(clear, clear);
 }) as EventListener);
 
-// Enhancements that can wait until the browser is idle: the gliding nav underline, card tilt,
-// hover prefetch where speculation rules are missing, copy confirmations.
+// What can wait until the browser is idle: hover prefetch where speculation rules are missing,
+// copy confirmations, the motion switch.
 const later = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
 later(() => import('./enhance'));
 

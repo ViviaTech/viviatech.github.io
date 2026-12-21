@@ -1,5 +1,5 @@
 ---
-import BackLink from '../components/BackLink.astro';
+import PageHead from '../components/PageHead.astro';
 import { localeOf, localize, tr } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { ANALYTICS, BOOKING, CONTACT, getSite, SITE } from '../lib/site';
@@ -8,7 +8,7 @@ const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
 const site = getSite(locale);
-const UPDATED = t({ en: '29 November 2026', pt: '29 de novembro de 2026' });
+const UPDATED = t({ en: '21 December 2026', pt: '21 de dezembro de 2026' });
 const analyticsOn = Boolean(ANALYTICS.websiteId);
 const bookingLive = Boolean(BOOKING.api);
 const bookingOn = Boolean(BOOKING.url || BOOKING.embedUrl);
@@ -23,24 +23,18 @@ const contactLive = Boolean(CONTACT.api);
   })}
   breadcrumbs={[{ name: t({ en: 'Privacy', pt: 'Privacidade' }), path: L('/privacy/') }]}
 >
-  <article class="container privacy" data-tint="azure">
-    <header data-reveal="1">
-      <div class="privacy__back">
-        <BackLink href={L('/')} label={t({ en: 'Back', pt: 'Voltar' })} smart />
-      </div>
-      <h1>{t({ en: 'Privacy', pt: 'Privacidade' })}</h1>
-      <p class="privacy__lead">
-        {
-          t({
-            en: 'What this website collects, what it stores locally, and when data is sent to third parties.',
-            pt: 'O que este site recolhe, o que guarda localmente e quando são enviados dados a terceiros.',
-          })
-        }
-      </p>
-      <p class="privacy__meta">{t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
-    </header>
-
-    <div class="prose" data-reveal="2">
+  <PageHead
+    title={t({ en: 'Privacy', pt: 'Privacidade' })}
+    lead={t({
+      en: 'What this website collects, what it stores locally, and when data is sent to third parties.',
+      pt: 'O que este site recolhe, o que guarda localmente e quando são enviados dados a terceiros.',
+    })}
+    back={{ href: L('/'), label: t({ en: 'Back', pt: 'Voltar' }), smart: true }}
+  />
+  <article class="privacy" data-ground="glaze">
+   <div class="container">
+    <p class="privacy__meta">{t({ en: `Updated ${UPDATED}`, pt: `Atualizado a ${UPDATED}` })}</p>
+    <div class="prose">
       <h2>{t({ en: 'Who we are', pt: 'Quem somos' })}</h2>
       <p>
         {SITE.name}, {t({ en: `based in ${site.location}. For anything about your data, write to `, pt: `com sede em ${site.location}. Para qualquer assunto sobre os seus dados, escreva para ` })}
@@ -51,8 +45,8 @@ const contactLive = Boolean(CONTACT.api);
       <p>
         {
           t({
-            en: 'This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts all come from this site. Your browser may remember two preferences locally: whether animations are paused, and on the Atom Desktop page, the look you picked. Neither leaves your device. If you use one of your own images as a wallpaper on the Atom Desktop page, it is analysed in your browser and never uploaded.',
-            pt: 'Este site não define cookies nem carrega recursos de outras empresas quando abre uma página: tipos de letra, imagens e scripts vêm todos deste site. O seu navegador pode guardar duas preferências localmente: se as animações estão em pausa e, na página do Atom Desktop, o aspeto que escolheu. Nenhuma sai do seu dispositivo. Se usar uma imagem sua como papel de parede na página do Atom Desktop, ela é analisada no seu navegador e nunca é enviada.',
+            en: 'This site sets no cookies and loads nothing from other companies when you open a page: fonts, images and scripts all come from this site. Your browser may remember a few preferences locally: the language you picked, day or night, whether animations are paused, the name you typed into the tile maker, and on the Atom Desktop page, the look you picked. None of them leaves your device. If you use one of your own images as a wallpaper on the Atom Desktop page, it is analysed in your browser and never uploaded.',
+            pt: 'Este site não define cookies nem carrega recursos de outras empresas quando abre uma página: tipos de letra, imagens e scripts vêm todos deste site. O seu navegador pode guardar algumas preferências localmente: a língua que escolheu, dia ou noite, se as animações estão em pausa, o nome que escreveu no criador de azulejos e, na página do Atom Desktop, o aspeto que escolheu. Nenhuma sai do seu dispositivo. Se usar uma imagem sua como papel de parede na página do Atom Desktop, ela é analisada no seu navegador e nunca é enviada.',
           })
         }
       </p>
@@ -142,54 +136,11 @@ const contactLive = Boolean(CONTACT.api);
         }
       </p>
     </div>
+   </div>
   </article>
 </Base>
 
 <style>
-  .privacy {
-    max-width: calc(var(--measure) + var(--gutter) * 2);
-    padding-block: calc(var(--header) + clamp(1.75rem, 4vw, 3.25rem)) var(--section);
-  }
-
-  .privacy__back {
-    margin-bottom: var(--s-5);
-  }
-
-  .privacy h1 {
-    font-size: clamp(2.375rem, 1.4rem + 3.8vw, 4rem);
-  }
-
-  .privacy__lead {
-    margin-top: var(--s-6);
-    font-size: var(--fs-lead);
-  }
-
-  .privacy__meta {
-    margin-top: var(--s-5);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
-  }
-
-  .prose {
-    margin-top: var(--s-12);
-    color: #cfd5e1;
-    font-size: 1.0625rem;
-    line-height: 1.75;
-  }
-
-  .prose h2 {
-    margin: var(--s-10) 0 var(--s-3);
-    font-size: var(--fs-h4);
-  }
-
-  .prose h2:first-child {
-    margin-top: 0;
-  }
-
-  .prose a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--azure);
-    text-underline-offset: 3px;
-  }
+  .privacy { padding-block: calc(var(--u) * 1) var(--section); }
+  .privacy__meta { margin-bottom: var(--s-10); color: var(--text-3); }
 </style>

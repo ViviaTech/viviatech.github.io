@@ -2,7 +2,7 @@
  * Site-wide motion switch. Animations play by default — even on Windows systems that silently
  * enable `prefers-reduced-motion: reduce` under performance profiles — and pause whenever a
  * visitor clicks the Motion toggle (remembered in localStorage across visits and tabs).
- * Everything that moves by itself (Aperture, ContactRing, Circuit, tours, CSS) reads from here.
+ * Everything that moves by itself (the walls, tours, CSS) reads from here.
  */
 import { t } from '../i18n/client';
 
@@ -27,8 +27,11 @@ export function motionPaused() {
   return fallbackPaused ?? false;
 }
 
-/** The raw OS preference (reported in diagnostics; does not force-disable animations by default). */
-export const prefersReducedMotion = () => query.matches;
+/**
+ * True when big movement shouldn't start by itself: the system asks for reduced motion and the visitor
+ * hasn't answered with the site's own switch. The wall is then laid at once and only turns when asked.
+ */
+export const motionCalm = () => motionPaused() || (query.matches && saved() === null);
 
 function apply() {
   const paused = motionPaused();

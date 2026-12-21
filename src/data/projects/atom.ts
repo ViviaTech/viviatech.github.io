@@ -39,10 +39,10 @@ const project: Project = {
   question: 'A desktop shaped by your wallpaper.',
   highlight: 'your wallpaper.',
   summary:
-    'Atom’s own taskbar with a live editor, per-screen materials and shader plugins, dual launchers, Control Center, Game Keeper, and Atom Settings on KDE Plasma — all themed from each screen’s wallpaper.',
+    'Atom’s own taskbar with a live editor, per-screen materials and shader plugins, dual launchers, Control Center, Game Keeper, and Atom Settings on KDE Plasma, all themed from each screen’s wallpaper.',
   description:
     'Atom Desktop is a desktop shell built on KDE Plasma: its own panel container and live Taskbar Editor (no Panel Colorizer), live KWin Liquid Glass and custom GLSL shader materials per screen, orbital and simplified launchers, redesigned Control Center, Game Keeper, and Atom Settings. Free and open source.',
-  card: 'A desktop shell built on KDE Plasma: Atom’s own taskbar and live editor, per-screen glass and shader materials, dual launchers, and settings — all themed from your wallpaper.',
+  card: 'A desktop shell built on KDE Plasma: Atom’s own taskbar and live editor, per-screen glass and shader materials, dual launchers, and settings, all themed from your wallpaper.',
   statement: [
     'Every screen gets its own wallpaper and materials.',
     'Atom draws its own taskbar, extracts an OKLab palette per screen, and bends live KWin glass across bars, launchers, windows, login, and lighting.',
@@ -75,7 +75,7 @@ const project: Project = {
     },
     {
       title: 'Per-screen materials & shader plugins',
-      text: 'Choose independent materials for each screen’s taskbar, launcher, and windows — seven built-ins plus custom GLSL shader plugins (`atom material add`, like Ember) with live parameter sliders.',
+      text: 'Choose independent materials for each screen’s taskbar, launcher, and windows: seven built-ins plus custom GLSL shader plugins (`atom material add`, like Ember) with live parameter sliders.',
       images: [
         {
           image: themeMaterialsShot,
@@ -216,7 +216,7 @@ const project: Project = {
     },
     {
       title: 'Three-tier native features',
-      text: 'Toggle auto-tiling, keyboard RGB, battery saver, boot/login theming, Game Keeper, TV Focus, Depth effect, and Room lighting as Auto, On, or Off — no Panel Colorizer needed.',
+      text: 'Toggle auto-tiling, keyboard RGB, battery saver, boot/login theming, Game Keeper, TV Focus, Depth effect, and Room lighting as Auto, On, or Off, no Panel Colorizer needed.',
       images: [
         {
           image: settingsFeaturesShot,
@@ -286,7 +286,7 @@ const project: Project = {
     },
     {
       title: 'Atom’s own taskbar & editor',
-      text: 'First-party Plasma panel container (`com.viviatech.bar`) with live showroom editor and plugin bar styles — zero Panel Colorizer.',
+      text: 'First-party Plasma panel container (`com.viviatech.bar`) with live showroom editor and plugin bar styles, zero Panel Colorizer.',
       status: 'implemented',
       shownIn: 'spotlight',
     },

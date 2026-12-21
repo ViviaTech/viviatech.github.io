@@ -134,7 +134,6 @@ test('the website showcase is complete', () => {
     assert.ok(!ids.has(site.id), `${site.id}: unique id`);
     ids.add(site.id);
     assert.ok(site.name.trim() && site.category.trim() && site.summary.trim(), `${site.id}: named, with a category and a line`);
-    for (const hex of site.accent) assert.ok(/^#[0-9a-f]{6}$/i.test(hex), `${site.id}: accent ${hex} is #rrggbb`);
     // Nothing ViVia builds is a template: our own concepts are "demos".
     const words = [site.name, site.category, site.summary, site.kind === 'soon' ? '' : site.shots.alt].join(' ');
     assert.doesNotMatch(words, /template/i, `${site.id}: says "demo", never "template"`);
@@ -202,7 +201,6 @@ test('clients are real, linked, described and in both languages', () => {
       assert.ok(w.en.trim() && w.pt.trim() && w.en !== w.pt, `${c.id}: "${w.en}" has its Portuguese`);
     }
     assert.ok(c.shots.alt.en.length > 20, `${c.id}: the capture has a real description`);
-    for (const hex of c.accent) assert.ok(/^#[0-9a-f]{6}$/i.test(hex), `${c.id}: accent ${hex} is #rrggbb`);
   }
   assert.ok(WALL_MIN >= 3, 'the logo wall waits for enough clients to read as a wall');
 });

@@ -5,10 +5,12 @@ import { localeOf, tr } from '../i18n';
 const t = tr(localeOf(Astro.currentLocale));
 ---
 
-<dialog class="lightbox" data-lightbox aria-label={t({ en: 'Image viewer', pt: 'Visualizador de imagens' })}>
+<dialog class="lightbox" data-ground="circuit" data-lightbox aria-label={t({ en: 'Image viewer', pt: 'Visualizador de imagens' })}>
   <div class="lightbox__top">
     <p class="lightbox__title" data-lightbox-title></p>
-    <button type="button" data-lightbox-close aria-label={t({ en: 'Close viewer', pt: 'Fechar visualizador' })}>✕</button>
+    <button type="button" data-lightbox-close aria-label={t({ en: 'Close viewer', pt: 'Fechar visualizador' })}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+    </button>
   </div>
   <div class="lightbox__body" data-lightbox-body></div>
 </dialog>
@@ -16,65 +18,16 @@ const t = tr(localeOf(Astro.currentLocale));
 <script src="../scripts/lightbox.ts"></script>
 
 <style>
-  .lightbox {
-    width: min(96vw, 1920px);
-    max-width: none;
-    max-height: 96dvh;
-    padding: var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    color: var(--text);
-  }
+  .lightbox { width: min(96vw, 1920px); max-width: none; max-height: 96dvh; padding: var(--s-3); border: 0; border-radius: var(--radius-l); }
+  .lightbox::backdrop { background: rgb(5 8 34 / 0.92); }
+  @media (prefers-reduced-motion: no-preference) { .lightbox[open] { animation: lightbox-in var(--dur-2) var(--ease); } }
+  @keyframes lightbox-in { from { opacity: 0; } }
 
-  .lightbox::backdrop {
-    background: rgb(3 4 8 / 0.9);
-  }
+  .lightbox__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: 0 var(--s-2) var(--s-3); }
+  .lightbox__title { color: var(--text); font-weight: 600; }
+  .lightbox__top button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1.5px solid var(--line-2); border-radius: var(--radius-m); background: none; color: var(--text); }
+  .lightbox__top button:hover { border-color: var(--text); }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .lightbox[open] {
-      animation: lightbox-in var(--dur-2) var(--ease);
-    }
-  }
-
-  @keyframes lightbox-in {
-    from {
-      opacity: 0;
-      scale: 0.985;
-    }
-  }
-
-  .lightbox__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    padding: 0 var(--s-2) var(--s-3);
-  }
-
-  .lightbox__title {
-    font: 500 var(--fs-sm) / 1.3 var(--mono);
-  }
-
-  .lightbox__top button {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-s);
-    background: none;
-  }
-
-  .lightbox__body {
-    display: grid;
-    gap: var(--s-3);
-  }
-
-  .lightbox__body :global(img) {
-    width: 100%;
-    max-height: calc(96dvh - 6rem);
-    object-fit: contain;
-    border-radius: var(--radius-m);
-  }
+  .lightbox__body { display: grid; gap: var(--s-3); }
+  .lightbox__body :global(img) { width: 100%; max-height: calc(96dvh - 6rem); object-fit: contain; border-radius: var(--radius-s); }
 </style>

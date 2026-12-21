@@ -3,8 +3,8 @@
  * snap points, so swiping, trackpads and the keyboard work as they do anywhere; this adds the arrows,
  * the dots, dragging with the mouse, and which slide is active.
  *
- * - `data-carousel="stage"` (the websites): one slide in the middle is active (data-active); arrows
- *   move one slide; a click on a neighbour brings it to the middle instead of using it.
+ * - `data-carousel="stage"` (the websites): one slide, on the page's left margin, is active (data-active); arrows
+ *   move one slide; a click on a neighbour brings it there instead of using it.
  * - `data-carousel="shelf"` (the videos): several cards at once; arrows move by what fits.
  *
  * The websites' live mode (showcase.ts) loads on the first "Experimentar". The videos play here.
@@ -29,7 +29,6 @@ function setup(root: HTMLElement) {
   const offsetOf = (slide: HTMLElement) => {
     const t = track.getBoundingClientRect();
     const b = slide.getBoundingClientRect();
-    if (mode === 'stage') return b.left + b.width / 2 - (t.left + t.width / 2);
     return b.left - t.left - parseFloat(getComputedStyle(track).paddingLeft);
   };
   const nearest = () => {
@@ -59,7 +58,7 @@ function setup(root: HTMLElement) {
     const i = nearest();
     if (i === active) return;
     active = i;
-    // Stage: only the slide in the middle is usable (and read out); its neighbours are a glimpse,
+    // Stage: only the current slide is usable (and read out); its neighbours are a glimpse,
     // reached with the arrows, the dots, or a click (below).
     if (mode === 'stage')
       slides.forEach((slide, k) => {
@@ -96,7 +95,7 @@ function setup(root: HTMLElement) {
   });
 
   if (mode === 'stage') {
-    // A click on a neighbour (inert, so the click lands on the row) brings it to the middle.
+    // A click on a neighbour (inert, so the click lands on the row) makes it the current one.
     track.addEventListener('click', (e) => {
       if ((e.target as Element).closest('[data-slide][data-active]')) return;
       const hit = slides.find((slide) => {

@@ -1,0 +1,56 @@
+---
+/**
+ * The top of an inner page: its title painted one line to a course of tiles, on the visitor's wall
+ * (scripts/wall/pattern-wall.ts). Anything passed in goes under the text.
+ */
+import BackLink from './BackLink.astro';
+import Wall from './Wall.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  back?: { href: string; label: string; smart?: boolean };
+}
+
+const { title, lead, back } = Astro.props;
+---
+
+<header class="phead" data-ground="glaze" data-wall="head">
+  <Wall />
+  <div class="container phead__in">
+    {back && <p class="phead__back" data-keepout><BackLink {...back} /></p>}
+    <h1 data-fit data-keepout>{title}</h1>
+    {lead && <p class="phead__lead" data-keepout>{lead}</p>}
+    <slot />
+  </div>
+  <div class="phead__end" data-header-sentinel aria-hidden="true"></div>
+</header>
+
+<style>
+  .phead { position: relative; padding-bottom: calc(var(--u) * 1.4); }
+  @supports (height: round(up, 1px, 2px)) {
+    .phead { min-height: calc(var(--u) * 6); }
+  }
+
+  .phead__in { position: relative; padding-top: calc(var(--u) * 2); pointer-events: none; }
+  .phead__in :global(:is(a, button)) { pointer-events: auto; }
+
+  /* Sits in the course above the title. */
+  .phead__back { position: absolute; top: var(--u); left: 0; display: flex; align-items: center; height: var(--u); }
+
+  h1 { max-width: calc(var(--u) * 12); font-size: calc(var(--u) * 0.94); line-height: var(--u); letter-spacing: -0.03em; }
+  .phead__lead { width: fit-content; max-width: calc(var(--u) * 7.5); margin-top: calc(var(--u) * 0.42); color: var(--text); font-size: var(--fs-lead); line-height: 1.45; }
+
+  .phead__end { position: absolute; bottom: 0; width: 1px; height: 1px; }
+
+  @media (max-width: 1099px) {
+    h1 { max-width: none; }
+    .phead__lead { max-width: 34rem; }
+  }
+  @media (max-width: 699px) {
+    .phead__in { padding-top: calc(var(--u) * 2.5); }
+    .phead__back { top: calc(var(--u) * 1.4); }
+    h1 { font-size: calc(var(--u) * 0.8); line-height: calc(var(--u) * 0.92); }
+    .phead { padding-bottom: calc(var(--u) * 2.4); }
+  }
+</style>

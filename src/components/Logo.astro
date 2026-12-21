@@ -3,10 +3,12 @@ import { uid } from '../lib/uid';
 
 interface Props {
   variant?: 'mark' | 'ring';
+  /** One colour (the text's), for grounds the gradient wouldn't read on. */
+  plain?: boolean;
   class?: string;
 }
 
-const { variant = 'mark', class: className } = Astro.props;
+const { variant = 'mark', plain = false, class: className } = Astro.props;
 const id = uid('logo');
 
 // Geometry measured from the original PNG logo.
@@ -40,7 +42,7 @@ const arcs = GAP_CENTRES.map((gap) => {
           <stop offset="1" stop-color="#ee72e8" />
         </linearGradient>
       </defs>
-      {V.map((points) => <polygon points={points} fill={`url(#${id})`} />)}
+      {V.map((points) => <polygon points={points} fill={plain ? 'currentColor' : `url(#${id})`} />)}
     </svg>
   ) : (
     <svg class:list={['ring', className]} viewBox="-372 -372 744 744" aria-hidden="true" focusable="false">

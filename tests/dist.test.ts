@@ -162,23 +162,21 @@ function scriptBytes(src: string, seen: Set<string>, out = { critical: 0, deferr
   seen.add(src);
   const code = readFileSync(join(DIST, src), 'utf8');
   out[deferred ? 'deferred' : 'critical'] += gzipSync(code).length;
-  for (const [, chunk] of code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) {
+  for (const [, chunk] of code.matchAll(/(?:from|import)\s*["'`]\.\/([^"'`]+\.js)["'`]/g)) {
     scriptBytes(join(src, '..', chunk), seen, out, deferred);
   }
-  for (const [, chunk] of code.matchAll(/import\(\s*["']\.\/([^"']+\.js)["']\s*\)/g)) {
+  for (const [, chunk] of code.matchAll(/import\(\s*["'`]\.\/([^"'`]+\.js)["'`]\s*\)/g)) {
     scriptBytes(join(src, '..', chunk), seen, out, true);
   }
   return out;
 }
 
 test('pages stay inside their JavaScript budget', () => {
-  // Gzipped JS per page. Critical: what loads with the page; the homepage and product/lab pages
-  // carry the circuit and exhibits. Deferred: what a page may load later (the Aperture, Atom's
-  // theme engine, Git Visualizer's log); budgets in REDESIGN_PLAN.md.
-  // /pt/sobre/ is the English homepage in Portuguese (the company page).
-  const heavy = ['/', '/sobre/', '/atom/', '/git-visualizer/', '/journal/how-our-homepage-routes-its-own-circuit/', '/404.html'];
-  // /contact/ shares the Aperture scene chunk with / (cached from the homepage) plus the contact composer.
-  const deferredBudget: Record<string, number> = { '/': 14_000, '/sobre/': 14_000, '/contact/': 17_000, '/atom/': 18_000, '/git-visualizer/': 8_000 };
+  // Gzipped JS per page. Critical: what loads with the page; Atom's page carries its palette engine.
+  // Deferred: what a page may load later. The wall (and every kind of wall, wherever used) is counted
+  // for every page, because the site-wide script can import it; the rest is a page's own exhibits.
+  const criticalBudget: Record<string, number> = { '/atom/': 16_000, '/git-visualizer/': 11_000, '/journal/how-our-homepage-routes-its-own-circuit/': 10_000 };
+  const deferredBudget: Record<string, number> = { '/': 29_000, '/contact/': 29_500, '/atom/': 29_000 };
   for (const f of pages) {
     const page = read(f);
     const seen = new Set<string>();
@@ -188,9 +186,10 @@ test('pages stay inside their JavaScript budget', () => {
       if (!attrs.includes('ld+json')) out.critical += gzipSync(body).length;
     }
     const base = baseRoute(route(f));
-    const budget = heavy.includes(base) ? 18_000 : 6_000;
+    const budget = criticalBudget[base] ?? 6_000;
     assert.ok(out.critical <= budget, `${route(f)}: ${out.critical} B of JS (budget ${budget})`);
-    const later = deferredBudget[base] ?? 4_000;
+    if (process.env.JS_SIZES) console.log(route(f), out);
+    const later = deferredBudget[base] ?? 26_000;
     assert.ok(out.deferred <= later, `${route(f)}: ${out.deferred} B of deferred JS (budget ${later})`);
   }
 });

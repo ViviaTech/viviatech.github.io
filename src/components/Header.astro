@@ -1,12 +1,13 @@
 ---
 /**
- * The one header, on every page. On a project page it carries a breadcrumb (ViVia / Project) from
- * the start, and once the hero has scrolled away its centre slot cross-fades from the site links
- * to the page's own sections (main.ts). Book a Meeting never moves.
+ * The one header, on every page. It stands on whatever ground is under it (main.ts sets data-ground
+ * as sections pass) and is one tile tall on a computer. On a project page it carries a breadcrumb,
+ * and once the hero has gone its centre swaps the site's links for the page's own sections.
  */
 import { getProjects, projectUrl } from '../lib/projects';
 import { counterpart, LANG_NAMES, localeOf, localize, stripLocale, tr } from '../i18n';
 import { BOOK_HREF, getNav, getSite, SITE } from '../lib/site';
+import Flip from './Flip.astro';
 import Logo from './Logo.astro';
 import ProjectMark from './ProjectMark.astro';
 
@@ -18,9 +19,12 @@ export interface HeaderProject {
 
 interface Props {
   project?: HeaderProject;
+  /** Other long pages: just the sections, without the project's breadcrumb. */
+  sections?: HeaderProject['sections'];
+  ground?: string;
 }
 
-const { project } = Astro.props;
+const { project, sections = project?.sections, ground = 'glaze' } = Astro.props;
 const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const L = (href: string) => localize(href, locale);
@@ -35,8 +39,6 @@ const langHref = /^\/404(\.html|\/)?$/.test(path) ? '/pt/' : counterpart(path, l
 const projects = getProjects(locale);
 const onHome = basePath === '/';
 const onJournal = basePath.startsWith('/journal/');
-// The Portuguese company page (/pt/sobre/) is the English homepage: same hero, same header.
-const homeLike = onHome || (locale === 'pt' && basePath === '/sobre/');
 const current = (href: string) => (href === '/' ? onHome : !href.includes('#') && basePath.startsWith(href));
 // Projects and the Journal belong to Work & Services and Journal; in Portuguese, to the company page.
 const isCurrent = (label: string, href: string) =>
@@ -44,24 +46,23 @@ const isCurrent = (label: string, href: string) =>
   (locale === 'en' && (Boolean(project) || basePath.startsWith('/services/')) && label === 'Work & Services') ||
   (locale === 'en' && onJournal && label === 'Journal') ||
   (locale === 'pt' && (Boolean(project) || onJournal) && label === 'About Us');
+const book = t({ en: 'Book a meeting', pt: 'Marcar reunião' });
+const home = t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` });
 ---
 
-<header class:list={['header', { 'header--project': project, 'header--home': homeLike }]} data-header data-mode="site">
+<header class:list={['header', { 'header--project': project }]} data-header data-ground={ground} data-mode="site">
   <div class="container header__row">
     <div class="header__left">
-      <a class="brand" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}>
+      <a class="brand" href={L('/')} aria-label={home}>
         <Logo class="brand__mark" />
         <span class="brand__name">ViVia</span>
       </a>
       {
         project && (
-          <>
-            <span class="crumb__sep" aria-hidden="true">/</span>
-            <button class="crumb" type="button" popovertarget="project-switcher" aria-label={t({ en: `${project.name}. Switch project`, pt: `${project.name}. Mudar de projeto` })}>
-              {project.name}
-              <svg class="crumb__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4.75l3 3 3-3"></path></svg>
-            </button>
-          </>
+          <button class="crumb" type="button" popovertarget="project-switcher" aria-label={t({ en: `${project.name}. Switch project`, pt: `${project.name}. Mudar de projeto` })}>
+            {project.name}
+            <svg class="crumb__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4.75l3 3 3-3" /></svg>
+          </button>
         )
       }
     </div>
@@ -75,28 +76,31 @@ const isCurrent = (label: string, href: string) =>
             </a>
           ))
         }
-        <span class="nav__ink" aria-hidden="true"></span>
       </nav>
       {
-        project && (
+        sections && (
           <nav class="nav nav--sections" aria-label={t({ en: 'On this page', pt: 'Nesta página' })} data-nav-sections inert>
-            {project.sections.map((s) => (
+            {sections.map((s) => (
               <a href={`#${s.id}`} data-spy>
                 {s.label}
               </a>
             ))}
-            <span class="nav__ink" aria-hidden="true" />
-            <span class="nav__rule" aria-hidden="true" />
-            <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog">
-              {t({ en: 'Menu', pt: 'Menu' })}
-            </button>
+            <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog">Menu</button>
           </nav>
         )
       }
     </div>
 
-    <a class="lang" href={langHref} hreflang={other} lang={other} data-lang-switch={other} aria-label={LANG_NAMES[other]} title={LANG_NAMES[other]}>{other.toUpperCase()}</a>
-    <a class="btn btn--primary btn--sm header__cta" href={L(BOOK_HREF)} data-track="book_click" data-track-where="header">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
+    <div class="header__tools">
+      <a class="tool" href={langHref} hreflang={other} lang={other} data-lang-switch={other} aria-label={LANG_NAMES[other]} title={LANG_NAMES[other]}>{other.toUpperCase()}</a>
+      <button class="tool tool--light" type="button" data-light-toggle data-js aria-label={t({ en: 'Turn the lights off', pt: 'Apagar as luzes' })}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <g class="tool__sun"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"></path></g>
+          <path class="tool__moon" d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+    <Flip class="header__cta" size="sm" href={L(BOOK_HREF)} data-track="book_click" data-track-where="header">{book}</Flip>
 
     <button class="menu-button" type="button" data-menu-open aria-label={t({ en: 'Open menu', pt: 'Abrir menu' })} aria-haspopup="dialog">
       <span></span>
@@ -107,9 +111,8 @@ const isCurrent = (label: string, href: string) =>
 
 {
   project && (
-    <div class="switcher" id="project-switcher" popover>
-      <p class="switcher__label">{t({ en: 'Projects by ViVia', pt: 'Projetos da ViVia' })}</p>
-      <ul class="switcher__list">
+    <div class="switcher" id="project-switcher" data-ground="circuit" popover>
+      <ul class="switcher__list" aria-label={t({ en: 'Projects by ViVia', pt: 'Projetos da ViVia' })}>
         {projects.map((p) => (
           <li>
             <a class="switcher__item" href={L(projectUrl(p))} aria-current={p.slug === project.slug ? 'page' : undefined}>
@@ -128,66 +131,40 @@ const isCurrent = (label: string, href: string) =>
   )
 }
 
-<dialog class="menu" data-menu aria-label={t({ en: 'Menu', pt: 'Menu' })}>
+<dialog class="menu" data-menu data-ground="cobalt" aria-label="Menu">
   <div class="menu__top">
-    <a class="brand" href={L('/')} aria-label={t({ en: `${SITE.name}, home`, pt: `${SITE.name}, início` })}>
-      <Logo class="brand__mark" />
+    <a class="brand" href={L('/')} aria-label={home}>
+      <Logo class="brand__mark" plain />
       <span class="brand__name">ViVia</span>
     </a>
     <button class="menu__close" type="button" data-menu-close aria-label={t({ en: 'Close menu', pt: 'Fechar menu' })}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M5 5l14 14M19 5L5 19"></path>
-      </svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
     </button>
   </div>
   <div class="menu__body">
     {
-      project && (
-        <section class="menu__group">
-          <p class="menu__label">{t({ en: 'On this page', pt: 'Nesta página' })} · {project.name}</p>
-          <nav aria-label={t({ en: `${project.name} sections`, pt: `Secções de ${project.name}` })} class="menu__sections">
-            {project.sections.map((s) => (
-              <a href={`#${s.id}`}>{s.label}</a>
-            ))}
-          </nav>
-        </section>
+      sections && (
+        <nav aria-label={t({ en: 'On this page', pt: 'Nesta página' })} class="menu__sections">
+          <p class="menu__label">{project?.name ?? t({ en: 'On this page', pt: 'Nesta página' })}</p>
+          {sections.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
+        </nav>
       )
     }
-    {
-      project && (
-        <section class="menu__group">
-          <p class="menu__label">{t({ en: 'Projects', pt: 'Projetos' })}</p>
-          <nav aria-label={t({ en: 'Projects', pt: 'Projetos' })} class="menu__sections">
-            {projects.map((p) => (
-              <a href={L(projectUrl(p))} aria-current={p.slug === project.slug ? 'page' : undefined}>
-                {p.name}
-              </a>
-            ))}
-          </nav>
-        </section>
-      )
-    }
-    <section class="menu__group">
-      {project && <p class="menu__label">ViVia</p>}
-      <nav aria-label="Menu" class="menu__site">
-        {NAV.map(({ label, pt, href }) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}>{t({ en: label, pt })}</a>)}
-        <a class="menu__lang" href={langHref} hreflang={other} lang={other} data-lang-switch={other}>
-          {LANG_NAMES[other]}
-          <span>{other.toUpperCase()}</span>
-        </a>
-      </nav>
-      <button class="menu__motion" type="button" data-motion-toggle hidden aria-pressed="false">
-        <span class="menu__motion-ico" aria-hidden="true">
-          <svg class="motion-ico motion-ico--pause" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 2h2.25v8H2.5zM7.25 2H9.5v8H7.25z"></path></svg>
-          <svg class="motion-ico motion-ico--play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.75v8.5L10 6z"></path></svg>
-        </span>
-        <span class="menu__motion-name">{t({ en: 'Motion', pt: 'Animações' })}</span>
-        <span class="menu__motion-state" data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</span>
+    <nav aria-label="Menu" class="menu__site">
+      {NAV.map(({ label, pt, href }) => <a href={L(href)} aria-current={isCurrent(label, href) ? 'page' : undefined}>{t({ en: label, pt })}</a>)}
+    </nav>
+    <div class="menu__tools">
+      <a href={langHref} hreflang={other} lang={other} data-lang-switch={other}>{LANG_NAMES[other]}</a>
+      <button type="button" data-light-toggle><span data-light-label={t({ en: 'Night|Day', pt: 'Noite|Dia' })}>{t({ en: 'Night', pt: 'Noite' })}</span></button>
+      <button type="button" data-motion-toggle hidden aria-pressed="false">
+        {t({ en: 'Motion', pt: 'Animações' })}: <span data-motion-state>{t({ en: 'On', pt: 'Ativo' })}</span>
       </button>
-    </section>
+    </div>
   </div>
-  <a class="btn btn--primary" href={L(BOOK_HREF)} data-track="book_click" data-track-where="menu">{t({ en: 'Book a Meeting', pt: 'Marcar reunião' })}</a>
-  <p class="menu__foot"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  <div class="menu__foot">
+    <Flip href={L(BOOK_HREF)} data-track="book_click" data-track-where="menu">{book}</Flip>
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </div>
 </dialog>
 
 <style>
@@ -195,574 +172,218 @@ const isCurrent = (label: string, href: string) =>
     position: fixed;
     inset: 0 0 auto;
     z-index: 100;
-    border-bottom: 1px solid transparent;
-    transition: background-color var(--dur-2), border-color var(--dur-2);
+    transition: background-color var(--dur-2), color var(--dur-2);
     view-transition-name: site-header;
   }
 
-  /* Matte, not frosted: a blur over the animating circuit would recomposite every frame. */
-  .header:global(.is-stuck) {
-    border-bottom-color: var(--line);
-    background: var(--veil);
-  }
+  .header:not(:global(.is-stuck)) { background-color: transparent; }
+  .header:global(.is-stuck) { box-shadow: 0 1px 0 var(--line); }
+  /* Over a wall that is only a picture (no WebGL, no JavaScript) the links need a ground of their own. */
+  :global(html:not(.js)) .header.header, :global(body:has([data-wall-static])) .header.header { background-color: var(--bg); }
 
   .header__row {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto auto;
     align-items: center;
-    gap: var(--s-6);
+    column-gap: var(--s-6);
     height: var(--header);
+    transition: height 420ms var(--ease);
   }
 
-  .header__left {
-    display: flex;
+  @media (min-width: 1100px) {
+    .header:global(.is-stuck) .header__row { height: 4.25rem; }
+  }
+
+  .header__left { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+
+  .brand { display: inline-flex; flex: none; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+  .brand :global(.brand__mark) { width: 1.6rem; height: auto; }
+  .brand__name { color: var(--text); font: 800 1.375rem / 1 var(--display); letter-spacing: -0.03em; }
+
+  .crumb {
+    display: inline-flex;
     align-items: center;
-    gap: var(--s-3);
+    gap: 0.4rem;
     min-width: 0;
-  }
-
-  .brand {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 0.625rem;
-  }
-
-  .brand :global(.brand__mark) {
-    width: 1.5rem;
-    height: auto;
-  }
-
-  .brand__name {
-    color: var(--text);
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .crumb__sep {
-    color: var(--text-3);
-    font-weight: 300;
-  }
-
-  .crumb {
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
     overflow: hidden;
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: color 240ms var(--ease);
-  }
-
-  .header[data-mode='section'] .crumb,
-  .crumb:hover,
-  .crumb:focus-visible {
-    color: var(--text);
-  }
-
-  /* The breadcrumb opens the project switcher (a popover: light dismiss and Esc for free). */
-  .crumb {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.5rem;
-    margin: -0.375rem -0.5rem;
     border: 0;
     border-radius: var(--radius-s);
-    background: none;
-    cursor: pointer;
-  }
-
-  .crumb:hover {
-    background: rgb(255 255 255 / 0.05);
-  }
-
-  .crumb__chev {
-    width: 0.75rem;
-    height: 0.75rem;
-    color: var(--text-3);
-    transition: rotate var(--dur-2) var(--ease);
-  }
-
-  .header:has(~ .switcher:popover-open) .crumb__chev {
-    rotate: 180deg;
-  }
-
-  .switcher {
-    position: fixed;
-    inset: calc(var(--header) - 0.25rem) auto auto max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter));
-    width: min(25rem, calc(100vw - var(--gutter) * 2));
-    margin: 0;
-    padding: var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-m);
-    background: var(--surface-2);
+    background: color-mix(in oklab, var(--text) 9%, transparent);
     color: var(--text);
-    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.06);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .switcher {
-      opacity: 0;
-      translate: 0 -6px;
-      transition: opacity 260ms var(--ease), translate 260ms var(--ease), display 260ms allow-discrete, overlay 260ms allow-discrete;
-    }
-
-    .switcher:popover-open {
-      opacity: 1;
-      translate: 0 0;
-    }
-
-    @starting-style {
-      .switcher:popover-open {
-        opacity: 0;
-        translate: 0 -6px;
-      }
-    }
-  }
-
-  .switcher__label {
-    padding: var(--s-1) var(--s-3) var(--s-2);
-    color: var(--text-3);
-    font-size: var(--fs-label);
-    font-weight: 500;
-  }
-
-  .switcher__list {
-    display: grid;
-    gap: 2px;
-  }
-
-  .switcher__item {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-    gap: var(--s-3);
-    align-items: center;
-    padding: var(--s-2) var(--s-3);
-    border-radius: var(--radius-s);
+    font: 600 1rem / 1 var(--sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
     transition: background-color var(--dur-1);
   }
+  .crumb:hover { background: color-mix(in oklab, var(--text) 16%, transparent); }
+  .crumb__chev { flex: none; width: 0.75rem; height: 0.75rem; transition: rotate var(--dur-2) var(--ease); }
+  .header:has(~ .switcher:popover-open) .crumb__chev { rotate: 180deg; }
 
-  .switcher__item:hover,
-  .switcher__item:focus-visible {
-    background: rgb(255 255 255 / 0.06);
-  }
+  .header__center { display: grid; justify-items: end; min-width: 0; }
 
-  .switcher__item :global(.project-mark) {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .switcher__text {
-    display: grid;
-    min-width: 0;
-  }
-
-  .switcher__text b {
-    font-weight: 600;
-  }
-
-  .switcher__text small {
-    overflow: hidden;
-    color: var(--text-3);
-    font-size: var(--fs-label);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .switcher__meta {
-    color: var(--text-3);
-    font: 400 0.6875rem / 1 var(--mono);
-  }
-
-  .switcher__item[aria-current] .switcher__meta {
-    color: var(--ok);
-  }
-
-  .switcher__all {
-    margin: var(--s-3) var(--s-3) var(--s-1);
-    font-size: var(--fs-sm);
-  }
-
-  /* Both navs share one cell; only one is ever shown, so nothing around them moves. */
-  .header__center {
-    display: grid;
-    justify-items: end;
-    min-width: 0;
-  }
-
-  .nav {
-    display: flex;
-    grid-area: 1 / 1;
-    align-items: center;
-    gap: 0.125rem;
-    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s;
-  }
-
-  .nav a,
-  .nav__menu {
+  .nav { display: flex; grid-area: 1 / 1; align-items: center; transition: opacity 260ms, visibility 260ms; }
+  .nav a, .nav__menu {
     position: relative;
-    padding: 0.5rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: 500 1rem / 1 var(--sans);
+    white-space: nowrap;
+    transition: color var(--dur-1);
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.875rem 0.45rem;
+    height: 3px;
+    background: var(--tint);
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition: scale 420ms var(--ease);
+  }
+  .nav a:hover, .nav a:global(.is-active), .nav a[aria-current], .nav__menu:hover { color: var(--text); }
+  .nav a[aria-current]::after, .nav a:global(.is-active)::after { scale: 1; }
+  /* While a section is being read, its link carries the mark, not the page's. */
+  .nav:has(a:global(.is-active)) a[aria-current]:not(:global(.is-active))::after { scale: 0 1; }
+
+  .nav[inert] { opacity: 0; visibility: hidden; }
+
+  .header__tools { display: flex; gap: var(--s-1); }
+  .tool {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
     border: 0;
     border-radius: var(--radius-s);
     background: none;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    white-space: nowrap;
-    transition: color var(--dur-1), background-color var(--dur-1);
-  }
-
-  .nav a:hover,
-  .nav__menu:hover {
     color: var(--text);
-    background: rgb(255 255 255 / 0.05);
+    font: 600 0.9375rem / 1 var(--sans);
+    transition: background-color var(--dur-1);
   }
-
-  .nav a[aria-current],
-  .nav a:global(.is-active) {
-    color: var(--text);
-  }
-
-  .nav:has(:global(.is-active)) a[aria-current]:not(:global(.is-active)),
-  .nav:global([data-spy-idle]) a[aria-current] {
-    color: var(--text-2);
-  }
-
-  /* One underline per nav that glides to the current item (scripts/main.ts writes --ink-x and
-     --ink-w), wearing the hue of the section being read (main.ts sets the header's data-tint).
-     Without the script, the current page's link keeps a plain underline. */
-  .nav {
-    position: relative;
-  }
-
-  .nav__ink {
-    position: absolute;
-    bottom: 0.25rem;
-    left: 0;
-    width: 100px;
-    height: 1px;
-    background: var(--text-2);
-    opacity: 0;
-    transform: translateX(var(--ink-x, 0px)) scaleX(var(--ink-w, 0));
-    transform-origin: left;
-    pointer-events: none;
-  }
-
-  .nav:global([data-ink]) .nav__ink {
-    opacity: 1;
-  }
-
-  .nav:global([data-ink='glide']) .nav__ink {
-    transition: transform 520ms var(--ease), opacity 300ms ease;
-  }
-
-  :global(html:not(.js)) .nav a[aria-current]::after {
-    content: '';
-    position: absolute;
-    inset: auto 0.75rem 0.25rem;
-    height: 1px;
-    background: var(--text-2);
-  }
-
-  .nav__rule {
-    width: 1px;
-    height: 16px;
-    margin-inline: var(--s-2);
-    background: var(--line-2);
-  }
-
-  .nav--sections {
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 5px;
-    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s 380ms;
-  }
-
-  .header[data-mode='section'] .nav--site {
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 -5px;
-    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s 380ms;
-  }
-
-  .header[data-mode='section'] .nav--sections {
-    visibility: visible;
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 380ms var(--ease), translate 380ms var(--ease), visibility 0s;
-  }
-
-  /* On the homepage before scrolling, let the hero's primary CTA lead; once stuck, step up to solid ink. */
-  .header--home:not(:global(.is-stuck)) .header__cta {
-    border-color: var(--line-2);
-    background: transparent;
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .header--home:not(:global(.is-stuck)) .header__cta:hover {
-    border-color: var(--line-3);
-    background: rgb(255 255 255 / 0.06);
-  }
-
-  /* The other language, one quiet link beside Book a Meeting. */
-  .lang {
-    display: grid;
-    place-items: center;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-s);
-    color: var(--text-2);
-    font: 500 var(--fs-label) / 1 var(--mono);
-    letter-spacing: 0.06em;
-    transition: border-color var(--dur-1), color var(--dur-1);
-  }
-
-  .lang:hover {
-    border-color: var(--line-3);
-    color: var(--text);
-  }
+  .tool:hover { background: color-mix(in oklab, var(--text) 10%, transparent); }
+  .tool svg { width: 1.375rem; height: 1.375rem; }
+  .tool__moon { display: none; }
+  :global(html[data-light='night']) .tool__sun { display: none; }
+  :global(html[data-light='night']) .tool__moon { display: block; }
 
   .menu-button {
     display: none;
     place-content: center;
-    gap: 6px;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
+    gap: 7px;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
     border: 0;
     background: none;
   }
+  .menu-button span { width: 1.5rem; height: 2.5px; background: var(--text); }
 
-  .menu-button span {
-    display: block;
-    width: 22px;
-    height: 1.5px;
-    background: var(--text);
+  .switcher {
+    position: fixed;
+    inset: calc(var(--header) + 0.25rem) auto auto calc((100vw - var(--container)) / 2);
+    width: min(26rem, calc(100vw - var(--gutter) * 2));
+    margin: 0;
+    padding: var(--s-3);
+    border: 0;
+    border-radius: var(--radius-l);
+    box-shadow: 0 24px 60px -16px rgb(4 8 40 / 0.55);
   }
+  .switcher__list { display: grid; gap: 2px; }
+  .switcher__item { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-3); border-radius: var(--radius-s); }
+  .switcher__item:hover { background: var(--surface-2); }
+  .switcher__item :global(.project-mark) { width: 2.5rem; height: 2.5rem; }
+  .switcher__text { display: grid; min-width: 0; line-height: 1.3; }
+  .switcher__text b { color: var(--text); font-weight: 600; }
+  .switcher__text small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+  .switcher__meta { color: var(--text-3); font-size: var(--fs-label); }
+  .switcher__all { margin: var(--s-3); font-size: var(--fs-sm); }
 
   .menu {
-    width: min(100%, 26rem);
+    width: 100%;
     max-width: none;
     height: 100dvh;
     max-height: none;
-    margin: 0 0 0 auto;
-    padding: 0 var(--gutter) var(--s-8);
+    margin: 0;
+    padding: 0 var(--gutter) var(--s-6);
     border: 0;
-    border-left: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  .menu[open] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .menu[open] {
-      animation: menu-in 320ms var(--ease);
-    }
-  }
-
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      translate: 16px 0;
-    }
-  }
-
-  .menu::backdrop {
-    background: rgb(3 4 8 / 0.7);
-  }
-
-  .menu__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--header);
-  }
-
-  .menu__close {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
-    border: 0;
-    background: none;
-  }
-
-  .menu__body {
-    display: grid;
-    flex: 1;
-    align-content: start;
-    gap: var(--s-8);
-    padding-top: var(--s-4);
     overflow-y: auto;
   }
-
-  .menu__label {
-    margin-bottom: var(--s-2);
-    color: var(--text-3);
-    font-size: var(--fs-label);
-    font-weight: 500;
-  }
-
-  .menu__sections {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
-  .menu__sections a {
-    padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-
-  .menu__sections a[aria-current] {
-    border-color: var(--line-3);
-    color: var(--text);
-  }
-
-  .menu__site {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .menu__site a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-4);
-    padding: var(--s-4) 0;
-    border-bottom: 1px solid var(--line);
-    font-size: clamp(1.375rem, 4.5vw, 1.75rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-
-  .menu__lang span {
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1 var(--mono);
-  }
-
-  .menu__motion {
-    display: flex;
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu::backdrop { background: #0a1038; }
+  .menu__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--header); }
+  .menu__close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.6rem; padding: 0; border: 0; background: none; color: var(--text); }
+  .menu__body { display: grid; flex: 1; align-content: center; gap: var(--s-8); padding-block: var(--s-6); }
+  .menu__site { display: grid; }
+  .menu__site a { padding-block: 0.3rem; color: var(--text); font: 700 clamp(1.875rem, 9vw, 2.75rem) / 1.12 var(--display); letter-spacing: -0.03em; }
+  .menu__site a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.18em; text-decoration-color: var(--pink); }
+  .menu__sections { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .menu__label { width: 100%; color: var(--text); font-weight: 600; }
+  .menu__sections a, .menu__tools > * {
+    display: inline-flex;
     align-items: center;
-    gap: var(--s-3);
-    width: 100%;
-    margin-top: var(--s-4);
-    padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--line);
+    gap: 0.35em;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--line-2);
     border-radius: var(--radius-s);
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    text-align: left;
-    transition: border-color var(--dur-1), color var(--dur-1);
-  }
-
-  .menu__motion:hover {
-    border-color: var(--line-2);
+    background: none;
     color: var(--text);
+    font: 500 1rem / 1 var(--sans);
+  }
+  .menu__tools { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .menu__foot { display: grid; gap: var(--s-4); }
+  .menu__foot > a:last-child { justify-self: center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu { clip-path: inset(0 0 100% 0); transition: clip-path 420ms var(--ease-soft), display 420ms allow-discrete, overlay 420ms allow-discrete; }
+    .menu[open] { clip-path: inset(0); }
+    @starting-style { .menu[open] { clip-path: inset(0 0 100% 0); } }
+    .switcher { opacity: 0; translate: 0 -6px; transition: opacity 240ms var(--ease), translate 240ms var(--ease), display 240ms allow-discrete, overlay 240ms allow-discrete; }
+    .switcher:popover-open { opacity: 1; translate: 0 0; }
+    @starting-style { .switcher:popover-open { opacity: 0; translate: 0 -6px; } }
   }
 
-  .menu__motion-ico {
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    color: var(--text-2);
+  @media (max-width: 1099px) {
+    .header__row { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: var(--s-3); }
+    .header__center { display: none; }
+    .menu-button { display: grid; margin-right: -0.6rem; }
   }
 
-  .menu__motion-name {
-    font-weight: 500;
-    color: var(--text);
+  @media (min-width: 1100px) and (max-width: 1239px) {
+    .header__row { column-gap: var(--s-4); }
+    .nav a, .nav__menu { padding-inline: 0.55rem; font-size: 0.9375rem; }
+    .nav a::after { left: 0.55rem; right: 0.55rem; }
   }
 
-  .menu__motion-state {
-    margin-left: auto;
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1 var(--mono);
+  /* With a project's name in it there is no room for the links until later: the menu has them all. */
+  @media (min-width: 1100px) and (max-width: 1399px) {
+    .header--project .nav--site { display: none; }
+    .header--project[data-mode='site'] .menu-button { display: grid; }
+  }
+  @media (min-width: 1100px) and (max-width: 1299px) {
+    .header--project .header__center { visibility: hidden; }
+    .header--project .nav--sections { display: none; }
+    .header--project .menu-button { display: grid; }
   }
 
-  .menu__motion[data-paused='true'] .menu__motion-state {
-    color: var(--tint-ink);
+  @media (max-width: 480px) {
+    .header--project .brand__name { display: none; }
   }
-
-  .menu > .btn {
-    margin-top: var(--s-6);
-  }
-
-  .menu__foot {
-    margin-top: var(--s-5);
-    color: var(--text-3);
-    font: 400 var(--fs-sm) / 1.4 var(--mono);
-    text-align: center;
-  }
-
-  @media (max-width: 1079px) {
-    .header__center {
-      display: none;
-    }
-
-    .header__row {
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
-      gap: var(--s-3);
-    }
-
-    .menu-button {
-      display: grid;
-    }
-  }
-
-  @media (max-width: 479px) {
-    .header--project .brand__name {
-      display: none;
-    }
-
-    .header__row {
-      gap: var(--s-2);
-    }
-
-    .lang {
-      min-width: 2rem;
-      min-height: 2rem;
-      font-size: 0.6875rem;
-    }
-
-    .header__cta {
-      min-height: 34px;
-      padding-inline: 0.75rem;
-      font-size: 0.8125rem;
-    }
-  }
-
   @media (max-width: 359px) {
-    .header__row {
-      gap: 0.375rem;
-    }
+    .header--project .header__row { column-gap: var(--s-2); }
+    .crumb { padding-inline: 0.5rem; font-size: 0.9375rem; }
+  }
 
-    .brand {
-      gap: 0.45rem;
-    }
-
-    .brand__name {
-      font-size: 1rem;
-    }
-
-    .header__cta {
-      padding-inline: 0.625rem;
-      font-size: 0.75rem;
-    }
+  @media (max-width: 560px) {
+    .header__row { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .header__tools > a, .header :global(.header__cta) { display: none; }
   }
 </style>

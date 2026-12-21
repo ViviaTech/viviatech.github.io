@@ -13,7 +13,6 @@
  *   scroll the captures instead, and the "Visitar o site" button opens the real one.
  * - `shots` are the fold captures the slide shows before it's tried: desktop 1280×800 at 1.5x and phone
  *   390×844 at 2x (the capture tool's settings are in the README, "Website showcase").
- * - `accent`: two colours of the site (#rrggbb): the slide's hover light and the 3D logo's light.
  *
  * A `soon` entry is a placeholder slide ("Em breve"): no captures, no buttons.
  */
@@ -43,7 +42,6 @@ interface Base {
   category: string;
   /** One line about it. */
   summary: string;
-  accent: [string, string];
 }
 
 export interface DemoSite extends Base {
@@ -82,7 +80,6 @@ export const SHOWCASE: ShowcaseSite[] = [
       alt: 'Página inicial de pedrobritoxavier.pt: o logótipo PBX, o menu e um retrato a preto e branco de Pedro Brito Xavier.',
     },
     pages: { desktop: pbxPageDesktop, phone: pbxPagePhone },
-    accent: ['#c9a227', '#efe3bf'],
   },
   {
     id: 'clinica-dentaria',
@@ -96,7 +93,6 @@ export const SHOWCASE: ShowcaseSite[] = [
       phone: dentPhone,
       alt: 'Página inicial da demo de clínica dentária: título “Um sorriso saudável começa com tempo para si.” ao lado da foto de um médico dentista a conversar com uma paciente, com o botão Marcar Consulta.',
     },
-    accent: ['#1ea49c', '#0e1a2c'],
   },
   {
     id: 'restaurante',
@@ -110,7 +106,6 @@ export const SHOWCASE: ShowcaseSite[] = [
       phone: restPhone,
       alt: 'Página inicial da demo de restaurante: título “Sabores do Atlântico, servidos sem pressa.” sobre a foto de um prato numa mesa posta, com os botões Reservar Mesa e Descobrir Menu.',
     },
-    accent: ['#d9b56c', '#a48cf6'],
   },
   {
     id: 'climatizacao',
@@ -124,7 +119,6 @@ export const SHOWCASE: ShowcaseSite[] = [
       phone: climaPhone,
       alt: 'Página inicial da demo de climatização: título “Engenharia térmica de precisão para espaços modernos”, botão Pedir Orçamento e a foto de uma sala com ar condicionado embutido no teto.',
     },
-    accent: ['#3d8fc4', '#1e4d6b'],
   },
 ];
 

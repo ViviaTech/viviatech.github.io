@@ -1,0 +1,21 @@
+---
+/** The band where ceramic turns over to circuit as you scroll (scripts/wall/turn.ts). */
+import Wall from './Wall.astro';
+
+interface Props {
+  /** `down`: ceramic above, circuit below. `up`: the other way round. */
+  to?: 'down' | 'up';
+}
+
+const { to = 'down' } = Astro.props;
+---
+
+<div class="turn" data-wall="turn" data-turn={to} data-ground="glaze" aria-hidden="true">
+  <Wall />
+  <div class="container"></div>
+</div>
+
+<style>
+  .turn { position: relative; height: calc(var(--u) * 4); }
+  html:not(:global(.js)) .turn { height: calc(var(--u) * 1); }
+</style>

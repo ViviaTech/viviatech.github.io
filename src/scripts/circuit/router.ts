@@ -11,6 +11,10 @@
  * runs it at build time to generate the journal covers.
  */
 
+import type { Random } from '../../lib/random';
+
+export { createRandom, hashSeed, type Random } from '../../lib/random';
+
 export interface Point {
   x: number;
   y: number;
@@ -42,8 +46,6 @@ export interface RouterOptions {
   /** Search limit per net, so one impossible net can't stall a frame. */
   maxExpansions?: number;
 }
-
-export type Random = () => number;
 
 const KEEPOUT = 4; // Grid bits 0 and 1 mark a trace on layer 0 and 1.
 
@@ -316,28 +318,6 @@ export class Router {
       }
     });
   }
-}
-
-/** Small seeded generator (mulberry32), so a seed always gives the same board. */
-export function createRandom(seed: number): Random {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** FNV-1a, for turning a post slug into a seed. */
-export function hashSeed(text: string) {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
 }
 
 /**

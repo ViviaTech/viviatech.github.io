@@ -1,9 +1,8 @@
 ---
 /**
- * Git Visualizer's hero stage: four real extension views (Map, List, Details, Compare) × VS Code
- * Dark and Light themes. Mirrors AtomStage's calm grammar: cross-fades once the next image has
- * decoded, tours gently while on screen until someone picks, opens full size in the lightbox, and
- * falls back to a clean static capture without JavaScript.
+ * Git Visualizer's opening screen: four real views of the extension in VS Code's dark and light
+ * themes. The tiles turn over to the next one, it tours by itself until someone picks, and "Try it
+ * live" puts the extension's real interface in its place. A still capture without JavaScript.
  */
 import { Picture } from 'astro:assets';
 import { getStageViews } from '../../data/projects/git-visualizer';
@@ -18,15 +17,15 @@ const locale = localeOf(Astro.currentLocale);
 const t = tr(locale);
 const STAGE_VIEWS = getStageViews(locale);
 const first = STAGE_VIEWS[0];
-const sizes = '(max-width: 1420px) 94vw, 1340px';
+const sizes = '(max-width: 1099px) 100vw, (max-width: 1640px) 82vw, 1300px';
 ---
 
-<div class="gstage-wrap" data-git-stage data-reveal="2">
-  <div class="gstage" data-gstage-frames data-morph-target>
+<div class="stage-wrap" data-git-stage data-solid>
+  <div class="stage" data-gstage-frames data-wall-screen data-morph-target>
     {
       STAGE_VIEWS.map((view, i) => (
         <>
-          <div class:list={['gframe', { 'is-active': i === 0 }]} data-view={view.id} data-theme="dark">
+          <div class:list={['frame', { 'is-active': i === 0 }]} data-view={view.id} data-theme="dark">
             <Picture
               src={view.dark}
               alt={view.altDark}
@@ -37,7 +36,7 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
               fetchpriority={i === 0 ? 'high' : undefined}
             />
           </div>
-          <div class="gframe" data-view={view.id} data-theme="light">
+          <div class="frame" data-view={view.id} data-theme="light">
             <Picture
               src={view.light}
               alt={view.altLight}
@@ -52,50 +51,43 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
     }
   </div>
 
-  <div class="gdock" data-gstage-dock>
-    <button class="gdock__live" type="button" data-glive>
-      {t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}
-    </button>
-    <a class="gdock__live gdock__live--link" href="/demo/git-visualizer/">{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
-    <button class="gdock__back" type="button" data-glive-back>{t({ en: '← Screenshots', pt: '← Capturas' })}</button>
-    <span class="gdock__rule gdock__rule--live" aria-hidden="true"></span>
-    <div class="gdock__views" role="group" aria-label={t({ en: 'View', pt: 'Vista' })}>
+  <div class="dock" data-gstage-dock>
+    <button class="dock__main dock__live" type="button" data-glive>{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</button>
+    <a class="dock__main dock__demo" href="/demo/git-visualizer/">{t({ en: 'Try it live', pt: 'Experimentar ao vivo' })}</a>
+    <button class="dock__back" type="button" data-glive-back>{t({ en: 'Back to the captures', pt: 'Voltar às capturas' })}</button>
+    <div class="dock__group dock__views" role="group" aria-label={t({ en: 'View', pt: 'Vista' })}>
       {
         STAGE_VIEWS.map((view, i) => (
-          <button class="gview" type="button" data-gview={view.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <button type="button" data-gview={view.id} aria-pressed={i === 0 ? 'true' : 'false'}>
             <span>{view.label}</span>
-            <span class="gview__bar" aria-hidden="true"></span>
+            <span class="dock__bar" aria-hidden="true"></span>
           </button>
         ))
       }
     </div>
-    <span class="gdock__rule" aria-hidden="true"></span>
-    <div class="gdock__controls">
-      <div class="gdock__themes" role="group" aria-label={t({ en: 'VS Code theme', pt: 'Tema do VS Code' })}>
-        <button type="button" data-gtheme="dark" aria-pressed="true">{t({ en: 'Dark', pt: 'Escuro' })}</button>
-        <button type="button" data-gtheme="light" aria-pressed="false">{t({ en: 'Light', pt: 'Claro' })}</button>
-      </div>
-      <a class="gdock__full" href="/demo/git-visualizer/" target="_blank" rel="noopener">{t({ en: 'Open full screen', pt: 'Abrir em ecrã inteiro' })}</a>
-      <button class="gdock__icon" type="button" data-gstage-expand aria-label={t({ en: 'View full size', pt: 'Ver em tamanho real' })} title={t({ en: 'View full size', pt: 'Ver em tamanho real' })}>
-        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path></svg>
+    <span class="dock__rule" aria-hidden="true"></span>
+    <div class="dock__group" role="group" aria-label={t({ en: 'VS Code theme', pt: 'Tema do VS Code' })}>
+      <button type="button" data-gtheme="dark" aria-pressed="true">{t({ en: 'Dark', pt: 'Escuro' })}</button>
+      <button type="button" data-gtheme="light" aria-pressed="false">{t({ en: 'Light', pt: 'Claro' })}</button>
+    </div>
+    <div class="dock__group">
+      <a class="dock__full" href="/demo/git-visualizer/" target="_blank" rel="noopener">{t({ en: 'Open full screen', pt: 'Abrir em ecrã inteiro' })}</a>
+      <button class="dock__icon" type="button" data-gstage-expand aria-label={t({ en: 'View full size', pt: 'Ver em tamanho real' })} title={t({ en: 'View full size', pt: 'Ver em tamanho real' })}>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5L7 5M4.5 10.5h-3v-3M1.5 10.5L5 7"></path></svg>
       </button>
-      <button class="gdock__play gdock__icon" type="button" data-gplay aria-label={t({ en: 'Pause the view tour', pt: 'Pausar a apresentação de vistas' })}>
-        <svg class="gdock__pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"></path></svg>
-        <svg class="gdock__resume" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"></path></svg>
+      <button class="dock__play dock__icon" type="button" data-gplay aria-label={t({ en: 'Pause the view tour', pt: 'Pausar a apresentação de vistas' })}>
+        <svg class="dock__pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"></path></svg>
+        <svg class="dock__resume" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"></path></svg>
       </button>
     </div>
   </div>
 
-  <p class="gstage__caption" aria-live="polite">
-    <span class="gcaption__lead gcaption__lead--shots">
-      {
-        t({
-          en: `Git Visualizer ${version} · 45-branch sample`,
-          pt: `Git Visualizer ${version} · exemplo com 45 branches`,
-        })
-      }
+  <p class="stage__caption" aria-live="polite" data-keepout>
+    <span class="caption--shots">
+      <b data-gcaption-view>{first.label}</b>, <span data-gcaption-theme>{t({ en: 'dark theme', pt: 'tema escuro' })}</span>.
+      {t({ en: `Git Visualizer ${version} on a sample repository with 45 branches.`, pt: `Git Visualizer ${version} num repositório de exemplo com 45 branches.` })}
     </span>
-    <span class="gcaption__lead gcaption__lead--live">
+    <span class="caption--live">
       {
         t({
           en: 'Live extension UI on a sample repo. VS Code actions preview what they’d run.',
@@ -103,323 +95,24 @@ const sizes = '(max-width: 1420px) 94vw, 1340px';
         })
       }
     </span>
-    <span class="gcaption__state">
-      <span aria-hidden="true">·</span>
-      <b data-gcaption-view>{first.label}</b>
-      <span aria-hidden="true">·</span>
-      <span data-gcaption-theme>{t({ en: 'Dark theme', pt: 'Tema escuro' })}</span>
-    </span>
   </p>
 </div>
 
 <script src="../../scripts/git-stage.ts"></script>
 
 <style>
-  /* Try it live: the real webview takes the stage's place (scripts/git-stage.ts adds the frame). */
-  .gstage :global(.glive) {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: #1f1f1f;
-  }
+  /* Try it live: the real webview takes the capture's place (scripts/git-stage.ts adds the frame). */
+  .stage :global(.glive) { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; border: 0; background: #1f1f1f; }
 
-  .gstage-wrap:not([data-live]) .gstage :global(.glive),
-  .gstage-wrap:not([data-live]) .gdock__back,
-  .gstage-wrap:not([data-live]) .gdock__full,
-  .gstage-wrap:not([data-live]) .gdock__rule--live,
-  .gstage-wrap:not([data-live]) .gcaption__lead--live,
-  .gstage-wrap[data-live] .gdock__live,
-  .gstage-wrap[data-live] .gdock__views,
-  .gstage-wrap[data-live] [data-gstage-expand],
-  .gstage-wrap[data-live] [data-gplay],
-  .gstage-wrap[data-live] .gcaption__lead--shots,
-  .gstage-wrap[data-live] .gcaption__state,
-  .gstage-wrap[data-live] .gdock__rule:not(.gdock__rule--live) {
-    display: none;
-  }
+  .stage-wrap:not([data-live]) :is(.dock__back, .dock__full, .caption--live, .stage :global(.glive)),
+  .stage-wrap[data-live] :is(.dock__live, .dock__views, .dock__rule, [data-gstage-expand], [data-gplay], .caption--shots) { display: none; }
 
-  .gdock__live {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 34px;
-    padding: 0 var(--s-4);
-    border: 0;
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--on-ink);
-    font: 600 0.8125rem / 1 var(--sans);
-    white-space: nowrap;
-  }
+  .stage__caption b { color: var(--text); font-weight: 600; }
 
-  .gdock__live:hover {
-    background: var(--ink-hover);
-  }
-
-  .gdock__live--link {
-    display: none;
-  }
-
+  /* Small screens open the demo as a page of its own. */
+  .dock .dock__demo { display: none; }
   @media (max-width: 900px) {
-    .gdock__live:not(.gdock__live--link) {
-      display: none;
-    }
-
-    .gdock__live--link {
-      display: inline-flex;
-    }
-  }
-
-  .gdock__back,
-  .gdock__full {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    padding: 0 var(--s-3);
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-2);
-    font: 500 0.8125rem / 1 var(--sans);
-    white-space: nowrap;
-  }
-
-  .gdock__back:hover,
-  .gdock__full:hover {
-    background: rgb(255 255 255 / 0.06);
-    color: var(--text);
-  }
-
-  .gstage-wrap {
-    position: relative;
-    isolation: isolate;
-    width: min(94vw, 1340px);
-    margin-inline: auto;
-  }
-
-  .gstage-wrap::before {
-    content: '';
-    position: absolute;
-    inset: -10% -6% 4%;
-    z-index: -1;
-    background: radial-gradient(
-      65% 65% at 50% 45%,
-      color-mix(in oklch, var(--accent) 20%, transparent),
-      color-mix(in oklch, var(--azure) 8%, transparent) 48%,
-      transparent 74%
-    );
-    filter: blur(48px);
-    pointer-events: none;
-  }
-
-  .gstage {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border: 1px solid color-mix(in oklch, var(--accent) 24%, var(--line-2));
-    border-radius: 16px;
-    background: #1f1f1f;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
-  }
-
-  .gframe {
-    position: absolute;
-    inset: 0;
-    display: none;
-    opacity: 0;
-  }
-
-  .gframe:global(.is-loading),
-  .gframe:global(.is-leaving) {
-    display: block;
-  }
-
-  .gframe.is-active,
-  .gframe:global(.is-active) {
-    z-index: 2;
-    display: block;
-    opacity: 1;
-    transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .gframe :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .gdock {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-2);
-    width: fit-content;
-    max-width: 100%;
-    margin: var(--s-5) auto 0;
-    padding: 6px;
-    border: 1px solid var(--line-2);
-    border-radius: 14px;
-    background: rgb(10 13 21 / 0.9);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  }
-
-  .gdock__views,
-  .gdock__controls,
-  .gdock__themes {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .gview {
-    position: relative;
-    min-height: 34px;
-    padding: 0 var(--s-3);
-    overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-2);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
-  }
-
-  .gview:hover {
-    color: var(--text);
-  }
-
-  .gview[aria-pressed='true'] {
-    border-color: color-mix(in oklch, var(--accent) 40%, var(--line-2));
-    background: rgb(255 255 255 / 0.09);
-    color: var(--text);
-  }
-
-  .gview__bar {
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .gview:global(.is-timing) .gview__bar {
-    animation: gview-timer var(--tour-ms, 6500ms) linear forwards;
-  }
-
-  .gstage-wrap:global([data-held]) .gview__bar {
-    animation-play-state: paused;
-  }
-
-  @keyframes gview-timer {
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  .gdock__rule {
-    width: 1px;
-    height: 22px;
-    margin-inline: 4px;
-    background: var(--line-2);
-  }
-
-  .gdock__themes button {
-    min-height: 34px;
-    padding: 0 var(--s-3);
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-2);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: background-color var(--dur-1), color var(--dur-1);
-  }
-
-  .gdock__themes button:hover {
-    color: var(--text);
-  }
-
-  .gdock__themes button[aria-pressed='true'] {
-    background: rgb(255 255 255 / 0.1);
-    color: var(--text);
-  }
-
-  .gdock__icon {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-2);
-  }
-
-  .gdock__icon:hover {
-    color: var(--text);
-    background: rgb(255 255 255 / 0.06);
-  }
-
-  .gdock__icon svg {
-    width: 11px;
-    height: 11px;
-  }
-
-  .gdock__play[data-paused='true'] .gdock__pause,
-  .gdock__play:not([data-paused='true']) .gdock__resume {
-    display: none;
-  }
-
-  .gstage__caption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-2);
-    margin-top: var(--s-4);
-    color: var(--text-3);
-    font: 400 var(--fs-label) / 1.5 var(--mono);
-    text-align: center;
-  }
-
-  .gcaption__state {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-
-  .gcaption__state b {
-    color: var(--text-2);
-    font-weight: 500;
-  }
-
-  :global(html:not(.js)) .gdock,
-  :global(html:not(.js)) .gcaption__state {
-    display: none;
-  }
-
-  @media (max-width: 600px) {
-    .gstage {
-      border-radius: 10px;
-    }
-
-    .gcaption__state > span:first-child {
-      display: none;
-    }
-
-    .gdock {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .gdock__rule {
-      display: none;
-    }
+    .dock .dock__live { display: none; }
+    .dock .dock__demo { display: inline-flex; }
   }
 </style>

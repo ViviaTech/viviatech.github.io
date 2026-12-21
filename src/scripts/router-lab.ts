@@ -50,11 +50,11 @@ function mount(root: HTMLElement) {
   function draw() {
     const w = cell * COLS;
     const h = cell * ROWS;
-    ctx.fillStyle = '#070a11';
+    ctx.fillStyle = '#0a1038';
     ctx.fillRect(0, 0, w, h);
 
     // Grid points
-    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillStyle = 'rgba(143,166,255,0.22)';
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) ctx.fillRect(centre(x) - 1, centre(y) - 1, 2, 2);
 
     // The search: every state the router expanded, as a faint heat tint.
@@ -73,7 +73,7 @@ function mount(root: HTMLElement) {
     }
 
     // Obstacles
-    ctx.fillStyle = '#1e2534';
+    ctx.fillStyle = '#2a3a9c';
     for (const c of blocked) {
       const x = c % COLS;
       const y = (c - x) / COLS;
@@ -111,8 +111,8 @@ function mount(root: HTMLElement) {
 
     // Vias and pads
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#f0f3f9';
-    ctx.fillStyle = '#070a11';
+    ctx.strokeStyle = '#eef2ff';
+    ctx.fillStyle = '#0a1038';
     for (const v of result.vias) {
       ctx.beginPath();
       ctx.arc(centre(v.x), centre(v.y), cell * 0.2, 0, Math.PI * 2);
@@ -120,7 +120,7 @@ function mount(root: HTMLElement) {
       ctx.stroke();
     }
     NETS.forEach(({ from, to }, i) => {
-      ctx.fillStyle = result.nets[i] ? colourAt(tone(i)) : '#f2c46d';
+      ctx.fillStyle = result.nets[i] ? colourAt(tone(i)) : '#ff9d8a';
       for (const p of [from, to]) {
         ctx.beginPath();
         ctx.arc(centre(p.x), centre(p.y), cell * 0.16, 0, Math.PI * 2);

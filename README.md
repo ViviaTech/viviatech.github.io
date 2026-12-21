@@ -62,7 +62,7 @@ Events: `book_click` (with where), `booking_time` and `booking_done` (topic) in 
 Each project is one typed file in `src/data/projects/`. That file feeds the homepage card, the project page (`/atom/`, `/git-visualizer/`), the footer, the structured data and the tests. The pages themselves (`src/pages/atom.astro`, `git-visualizer.astro`) compose sections from `src/components/project/` inside `src/layouts/ProjectPage.astro`, which adds the header's section links, the closing call to action and a full-size image viewer.
 
 - Only features marked `implemented` are shown as available; the tests fail if a project without a release claims one or shows screenshots.
-- **Atom Desktop** (`/atom/`) is a live recreation: the hero is a desktop (`components/project/AtomDesk.astro`, `scripts/atom-live.ts`, `styles/atom-desk.css`) themed by a TypeScript port of Atom's own engine (`src/lib/atom-engine.ts`, from `atom/palette.py`; `tests/atom-engine.test.ts` compares it with Atom's Python output in `tests/fixtures/atom-golden.json`). Liquid glass and Aurora on the desk are Atom's shader ported to WebGL2 (`scripts/atom-glass.ts`). The real captures follow in "Real desktop" (`AtomStage`).
+- **Atom Desktop** (`/atom/`): the hero is a tile wall whose tiles turn over to each real capture (`AtomStage.astro`, `scripts/atom-stage.ts`), and the page is dyed in that wallpaper's palette. The palette lab (`AtomLab.astro`, `scripts/atom-lab.ts`) runs a TypeScript port of Atom's own engine (`src/lib/atom-engine.ts`, from `atom/palette.py`; `tests/atom-engine.test.ts` compares it with Atom's Python output in `tests/fixtures/atom-golden.json`), on the visitor's own image if they drop one in. Liquid glass and Aurora there are Atom's shader ported to WebGL2 (`scripts/atom-glass.ts`).
 - **Git Visualizer** (`/git-visualizer/`, `v0.4.0`, beta): "Try it live" frames the extension's real webview from `public/demo/git-visualizer/` (see below), and the page reads as a repository (`GitSpine.astro`, `scripts/git-spine.ts`: sections are commits, `data-branch` blocks are side topics, `/` opens the log).
 - Every project page ends with the next project (`components/project/NextProject.astro`); the header's breadcrumb opens a project switcher.
 
@@ -164,14 +164,14 @@ coverAlt: What the image shows, for people who can't see it.
 The article, in Markdown.
 ```
 
-The Journal page, homepage, related articles, RSS feed and sitemap update themselves. Topic filters appear once there are 6 articles across 3 topics, and pages of 9 once there are more than 10. Without a `cover`, an article gets a circuit board generated from its filename.
+The Journal page, homepage, related articles, RSS feed and sitemap update themselves. Topic filters appear once there are 6 articles across 3 topics, and pages of 9 once there are more than 10. Without a `cover`, an article gets a tile painted from its filename.
 
 ## Clients
 
 Clients live in `src/data/clients.ts`, only with their OK. Each one has a light logo, captures of their live site and a line on what we actually did, in English and Portuguese. One entry feeds:
 
-- **The homepage**, at the end of Why ViVia (`components/ClientWork.astro`). A `featured` client gets a case card with their logo; the captures of their site are on `/services/`. Hovering it lights the 3D logo in the client's `accent` colours.
-- **The logo wall** above the case cards. It turns on by itself once there are `WALL_MIN` (4) clients, because one or two logos look thinner than none.
+- **The homepage**: a `featured` client is one of the works on the shared screen (`components/Work.astro`).
+- **The logo wall** at the end of Why ViVia. It turns on by itself once there are `WALL_MIN` (4) clients, because one or two logos look thinner than none.
 - **`/services/`**, as "Client work" under the service the work belongs to (`service`).
 
 To add one, put the assets in `src/assets/clients/<id>/`: `logo.png` (white or pale, transparent), `desktop.jpg` (the 1440×900 fold) and optionally `phone.jpg` (390×844). Then add the entry. `tests/content.test.ts` checks the link, the files and both languages.
@@ -212,31 +212,28 @@ ffmpeg -ss 1 -i public/videos/<name>.mp4 -frames:v 1 -q:v 3 src/assets/reels/<na
 | A project's facts, versions, install steps | `src/data/projects/*.ts` |
 | Clients (case cards, logo wall, client work on /services/) | `src/data/clients.ts` and `src/assets/clients/` |
 | Team names, roles, bios, photos | `src/components/Team.astro` and `src/assets/team/` |
-| Colors, type, spacing, motion | `src/styles/tokens.css` |
-| A section's hue, a heading's highlighted word, card spotlights | `data-tint="cyan\|azure\|violet\|pink"`, `<span class="hl">`, `data-spot` (styles in `src/styles/base.css`, behaviour in `src/scripts/main.ts`) |
+| Colors, type, the tile grid, motion | `src/styles/tokens.css` (the rules behind them: [DESIGN.md](DESIGN.md)) |
+| What a section is made of | `data-ground="glaze\|circuit\|cobalt"` |
+| A tile painting | the seed: `data-tile="<name>"`; how seeds become tiles: `src/lib/tile/motif.ts` |
 | Homepage sections | `src/components/` and `src/pages/index.astro` |
 | Product page layout | `src/layouts/ProjectPage.astro` |
 | Retired URLs | `redirects` in `astro.config.mjs`, stubs in `public/` |
 
-## Motion, transitions and the logo flight
+## The tile walls
 
-- **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default, the visitor's choice (footer, hero) wins and is remembered. The circuit, the logo flight and the service drawings follow it.
-- **Page transitions**: cross-document view transitions (Chrome, Edge, Safari) with a card → hero morph (`data-morph`, `data-morph-source`, `data-morph-target`); Firefox gets a short entrance (`html.enter`). Links prefetch on hover (speculation rules, or `enhance.ts`).
-- **The logo flight** (`scripts/aperture/`, `components/Aperture.astro`, spec in `LOGO_FLIGHT.md`): the ViVia logo itself, raw WebGL2. It takes over from the hero's SVG mark on the first scroll and frames each section (the V around the team, the ring around the projects and turning toward the hovered one, an exploded view around the services, the ring around the invitation). The Portuguese homepage has its own choreography (`<Aperture flight="sales" />`: around the website being shown, apart around the videos, around the call to action, an arch over contact and about); the stages are `FLIGHTS` in `Aperture.astro`. Poses are in screen space in `scene.ts` (`poseFor`); `?aperture=now` skips the wait, `?aperture=off` disables it, `?perf` shows frame times, `__aperture.state()` and `__aperture.pose({...})` help tuning. Phones, reduced motion and software renderers get two still layers (`src/assets/aperture/`: ring, V), re-rendered with `?aperture=now,force,still` and the redesign tools' `logostills.mjs`.
+The site is laid on a tile grid and drawn with one small WebGL2 engine. [DESIGN.md](DESIGN.md) has the idea, the rules and a map of the code; in short:
+
+- **Walls** (`src/scripts/wall/`): any positioned section with `data-wall="…"` and a `<Wall />` in it. They draw only while something moves, and fall back to a CSS background.
+- **Circuits** (`src/scripts/circuit/router.ts`): what is behind the tiles is a working two-layer PCB autorouter, an A* search over (cell, heading, layer). It has no DOM dependency, so it also runs in the tests and at build time. The Journal article [How our homepage routes its own circuit](https://viviatechnologies.com/journal/how-our-homepage-routes-its-own-circuit/) explains it, with a live lab.
+- **One motion switch** (`scripts/motion.ts`): the system's reduced-motion setting is the default; the visitor's choice (footer, menu) wins and is remembered.
+- **One light switch**: day or night, the same way.
+- **Page transitions**: cross-document view transitions (Chrome, Edge, Safari), with a card → hero morph (`data-morph`, `data-morph-source`, `data-morph-target`). Links prefetch on hover.
 - **Services** come from `src/data/services.ts` (homepage section and `/services/`).
-
-## The circuit
-
-The animated board on the homepage is a working two-layer PCB autorouter. The Journal article [How our homepage routes its own circuit](https://viviatechnologies.com/journal/how-our-homepage-routes-its-own-circuit/) explains it, with a live lab.
-
-- **`src/scripts/circuit/router.ts`**: A* over a grid where the search state is (cell, heading, layer). It has no DOM dependency, so it also runs at build time for Journal covers (`src/lib/cover.ts`) and the lab's fallback.
-- **`src/scripts/circuit/board.ts`**: measures the page, routes around elements marked `data-keepout` into `data-circuit-target`, animates the signals. `?seed=N` in the address pins the layout.
-- **`src/scripts/circuit/index.ts`**: one animation loop for every board; pauses off screen, in hidden tabs, and under reduced motion (the hero's play button overrides that, and the browser remembers).
 
 ## Quality checks
 
 - `npm test`: the router, and content rules (what projects may claim, palette contrast, booking URLs, the brief's navigation, no placeholders).
 - `npm run test:dist` (part of `build`): every page links home, to the main navigation and to booking; nothing mentions the old github.io host; every inline script and style is covered by the Content Security Policy; internal links and anchors resolve; images have alt text and sizes; structured data parses; one h1 per page; JavaScript stays inside its budget.
-- `npm run verify:ui`: every page at 375, 768, 1024, 1440 and 2560 px in Chromium, with axe (WCAG 2.2 AA) and a failure on any console error or CSP violation, or sideways scrolling. Screenshots go to `.verify/`. Run `npx playwright install chromium` once first.
+- `npm run verify:ui`: every page at 375, 768, 1024, 1440 and 2560 px in Chromium, plus phone and computer with the lights off, with axe (WCAG 2.2 AA) and a failure on any console error or CSP violation, or sideways scrolling. Screenshots go to `.verify/`. Run `npx playwright install chromium` once first.
 
 The security policy ships as a `<meta>` tag (GitHub Pages can't send headers), so inline `style=""` attributes are blocked: style generated at build time goes through `InlineStyle.astro`, which adds its hash.

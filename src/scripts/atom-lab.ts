@@ -1,11 +1,11 @@
 /**
- * Atom's Palette & Material Lab (components/project/AtomLab.astro).
- * Runs Atom's exact OKLab palette engine (lib/atom-engine.ts), updates all 3 extracted accents across
- * the entire display page, handles local image drop/paste/pick, copies hex swatches, lazily loads
- * Atom's WebGL2 optical glass shader when the lab nears view, and stays synced with AtomStage above.
+ * Atom's palette lab (components/project/AtomLab.astro). Runs Atom's own palette engine
+ * (lib/atom-engine.ts) on a wallpaper or a dropped image, themes the page and glazes its walls with the
+ * result, and loads Atom's glass shader when the lab comes near. In step with AtomStage above.
  */
 import { t } from '../i18n/client';
 import { analysePixels, buildScheme, liftForDark, schemeVars, toOklch, type Analysis, type Mood } from '../lib/atom-engine';
+import { middleOf, setGlazes } from './screen';
 import { track } from './track';
 
 interface LookData {
@@ -20,6 +20,10 @@ interface State {
   mood: Mood | 'auto';
   material: Material;
 }
+
+/** `b`'s share of a mix of two hex colours. */
+const mixHex = (a: string, b: string, share: number) =>
+  `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - share) + parseInt(b.slice(i, i + 2), 16) * share).toString(16).padStart(2, '0')).join('')}`;
 
 const lab = document.querySelector<HTMLElement>('[data-atom-lab]');
 const root = document.documentElement;
@@ -131,12 +135,15 @@ if (lab) {
     activeAccents = rawAccents.map((h) => h.toUpperCase());
     rawAccents.forEach((hex, i) => {
       root.style.setProperty(`--atom-${i + 1}`, liftForDark(hex));
-      root.style.setProperty(`--raw-${i + 1}`, hex);
       const [L, C, H] = toOklch(hex);
-      root.style.setProperty(`--hue-${i + 1}`, `${Math.round(H)}deg`);
       lab!.querySelectorAll<HTMLElement>(`[data-hex="${i}"]`).forEach((el) => (el.textContent = hex.toUpperCase()));
       lab!.querySelectorAll<HTMLElement>(`[data-oklch="${i}"]`).forEach((el) => (el.textContent = `${L.toFixed(2)} / ${C.toFixed(2)} / ${Math.round(H)}°`));
     });
+
+    // The wall at the top is glazed in the same three colours, over the page's own ground.
+    const ground = scheme.light ? '#05070d' : scheme.surfaceLowest;
+    const chip = document.querySelector(`[data-stage-pick="${look.id}"]`);
+    setGlazes([mixHex(ground, liftForDark(scheme.primary), 0.08), mixHex(liftForDark(scheme.primary), ground, 0.28), scheme.secondary, scheme.tertiary], middleOf(chip));
 
     root.dataset.atomScene = look.id;
     root.dataset.material = state.material;
@@ -381,8 +388,8 @@ if (lab) {
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
         labNear = true;
         io.disconnect();
         syncGlass(currentScheme());

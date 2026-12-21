@@ -1,7 +1,7 @@
 /**
- * Browser sweep of the built site: every page at five widths, with axe (WCAG 2.2 AA), and a hard
- * failure on any console error, uncaught exception or Content Security Policy violation, plus
- * horizontal overflow. Screenshots land in .verify/ for a look.
+ * Browser sweep of the built site: every page at five widths by day, and on a phone and a laptop by
+ * night, with axe (WCAG 2.2 AA), and a hard failure on any console error, uncaught exception or Content
+ * Security Policy violation, plus horizontal overflow. Screenshots land in .verify/ for a look.
  *
  *   npm run build && npm run verify:ui
  *
@@ -45,11 +45,12 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const problems = [];
 
-for (const width of WIDTHS) {
-  const context = await browser.newContext({ viewport: { width, height: width < 600 ? 820 : 900 } });
+const RUNS = [...WIDTHS.map((width) => ({ width, night: false })), { width: 375, night: true }, { width: 1440, night: true }];
+for (const { width, night } of RUNS) {
+  const context = await browser.newContext({ viewport: { width, height: width < 600 ? 820 : 900 }, colorScheme: night ? 'dark' : 'light' });
   for (const path of PAGES) {
     const page = await context.newPage();
-    const where = `${path} @${width}`;
+    const where = `${path} @${width}${night ? ' night' : ''}`;
     page.on('pageerror', (e) => problems.push(`${where}: ${e.message}`));
     page.on('console', (m) => {
       if (m.type() === 'error' && !(path === '/does-not-exist/' && m.text().includes('404'))) problems.push(`${where}: ${m.text()}`);
@@ -64,7 +65,7 @@ for (const width of WIDTHS) {
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       for (const v of axe.violations) problems.push(`${where}: axe ${v.id} (${v.nodes.length}) ${v.help}`);
     }
-    await page.screenshot({ path: join(OUT, `${path.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home'}-${width}.png`) });
+    await page.screenshot({ path: join(OUT, `${path.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home'}-${width}${night ? '-night' : ''}.png`) });
     await page.close();
   }
   await context.close();
@@ -72,5 +73,5 @@ for (const width of WIDTHS) {
 
 await browser.close();
 server.close();
-console.log(problems.length ? problems.join('\n') : `Clean: ${PAGES.length} pages × ${WIDTHS.length} widths.`);
+console.log(problems.length ? problems.join('\n') : `Clean: ${PAGES.length} pages, ${RUNS.length} runs.`);
 process.exit(problems.length ? 1 : 0);

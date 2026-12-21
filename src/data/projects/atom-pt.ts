@@ -9,10 +9,10 @@ const projectPt: DeepPartial<Project> = {
   question: 'Um ambiente moldado pelo seu papel de parede.',
   highlight: 'papel de parede.',
   summary:
-    'Barra própria do Atom com editor em direto, materiais e shaders por ecrã, dois lançadores, Centro de Controlo, Game Keeper e Atom Settings no KDE Plasma — tudo com o tema do papel de parede de cada ecrã.',
+    'Barra própria do Atom com editor em direto, materiais e shaders por ecrã, dois lançadores, Centro de Controlo, Game Keeper e Atom Settings no KDE Plasma, tudo com o tema do papel de parede de cada ecrã.',
   description:
     'O Atom Desktop é uma shell de ambiente de trabalho construída sobre o KDE Plasma: contentor de barra próprio e Editor da Barra em direto (sem Panel Colorizer), Liquid Glass em direto no KWin e shaders GLSL por ecrã, lançadores orbital e simplificado, Centro de Controlo redesenhado, Game Keeper e Atom Settings. Gratuito e de código aberto.',
-  card: 'Uma shell de ambiente de trabalho sobre o KDE Plasma: barra própria com editor em direto, materiais de vidro e shaders por ecrã, dois lançadores e definições — tudo guiado pelo papel de parede.',
+  card: 'Uma shell de ambiente de trabalho sobre o KDE Plasma: barra própria com editor em direto, materiais de vidro e shaders por ecrã, dois lançadores e definições, tudo guiado pelo papel de parede.',
   statement: [
     'Cada ecrã tem o seu próprio papel de parede e materiais.',
     'O Atom desenha a sua própria barra, extrai uma paleta OKLab por ecrã e aplica vidro KWin em direto nas barras, lançadores, janelas, login e luzes.',
@@ -35,7 +35,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Materiais por ecrã e plugins de shader',
-      text: 'Escolha materiais independentes para a barra, o lançador e as janelas de cada ecrã — sete incluídos mais shaders GLSL próprios (`atom material add`, como o Ember) com controlos em direto.',
+      text: 'Escolha materiais independentes para a barra, o lançador e as janelas de cada ecrã: sete incluídos mais shaders GLSL próprios (`atom material add`, como o Ember) com controlos em direto.',
       images: [
         {
           alt: 'Página Materiais do Atom mostrando os seletores Tudo, Barra, Lançador e Janelas acima das pré-visualizações em direto de Solid, Satin, Aurora, Sanded glass, Blur, Liquid glass, Clear e do plugin de shader Ember marcado como Yours',
@@ -139,7 +139,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Funcionalidades nativas em três níveis',
-      text: 'Ative auto-tiling, luzes do teclado, poupança de bateria, temas de arranque/login, Game Keeper, Foco TV, efeito Profundidade e iluminação Room como Auto, On ou Off — sem Panel Colorizer.',
+      text: 'Ative auto-tiling, luzes do teclado, poupança de bateria, temas de arranque/login, Game Keeper, Foco TV, efeito Profundidade e iluminação Room como Auto, On ou Off, sem Panel Colorizer.',
       images: [
         {
           alt: 'Página Features do Atom Settings com os nove módulos nativos incluindo Tiling, Keyboard lights, Battery saver, Boot e Login themes, Game Keeper, TV Focus, Depth effect e Room com controlos Auto, On e Off',
@@ -190,7 +190,7 @@ const projectPt: DeepPartial<Project> = {
     },
     {
       title: 'Barra própria do Atom e editor',
-      text: 'Contentor de painel próprio (`com.viviatech.bar`) com editor em ecrã inteiro e estilos de barra em plugin — sem Panel Colorizer.',
+      text: 'Contentor de painel próprio (`com.viviatech.bar`) com editor em ecrã inteiro e estilos de barra em plugin, sem Panel Colorizer.',
     },
     {
       title: 'Materiais por ecrã e shaders próprios',

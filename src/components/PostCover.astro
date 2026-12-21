@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { post, widths, sizes, lead = false } = Astro.props;
-const { cover, coverAlt } = post.data;
+const { cover, coverAlt, category } = post.data;
 ---
 
 <div class="post-cover">
@@ -29,22 +29,12 @@ const { cover, coverAlt } = post.data;
         fetchpriority={lead ? 'high' : undefined}
       />
     ) : (
-      <Cover slug={post.id} />
+      <Cover slug={post.id} tiled={category === 'engineering' ? 0.42 : 0.72} />
     )
   }
 </div>
 
 <style>
-  .post-cover {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: #090c15;
-  }
-
-  .post-cover :global(.post-cover__photo) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .post-cover { position: relative; width: 100%; height: 100%; background: #0a1038; }
+  .post-cover :global(.post-cover__photo) { width: 100%; height: 100%; object-fit: cover; }
 </style>
