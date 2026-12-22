@@ -43,7 +43,6 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 12h3l3-7 6 14 3-7h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -400,15 +399,27 @@
           </button>
           <p class="gallery__cap">Unidade interior com acesso aos filtros</p>
         </li>
-        <!-- FOTO A ADICIONAR: trabalho de canalização. Trocar o .ph por um <button class="gallery__btn" data-lightbox="6"> como os anteriores. -->
+        <!-- IMAGEM ILUSTRATIVA (Unsplash, Marian Florinel Condruz, unsplash.com/photos/C-oYJoIfgCs). Trocar por fotografia de obra: substituir os ficheiros canalizacao-ilustrativa-* e tirar "(imagem ilustrativa)" da legenda. -->
         <li class="gallery__item" data-reveal>
-          <div class="ph ph--frame"><svg aria-hidden="true"><use href="#i-camera"/></svg><span class="mono">Fotografia a adicionar</span><span>Canalização</span></div>
-          <p class="gallery__cap">Trabalho de canalização</p>
+          <button class="gallery__btn" type="button" data-lightbox="6" aria-label="Ampliar: canalização, aperto de tubagem num termoacumulador">
+            <picture>
+              <source type="image/webp" srcset="assets/img/canalizacao-ilustrativa-560.webp 560w, assets/img/canalizacao-ilustrativa-900.webp 900w" sizes="(min-width: 900px) 33vw, (min-width: 560px) 46vw, 92vw">
+              <img src="assets/img/canalizacao-ilustrativa-900.jpg" srcset="assets/img/canalizacao-ilustrativa-560.jpg 560w, assets/img/canalizacao-ilustrativa-900.jpg 900w" sizes="(min-width: 900px) 33vw, (min-width: 560px) 46vw, 92vw" width="900" height="675" alt="Aperto da tubagem de um termoacumulador com um alicate" loading="lazy" decoding="async">
+            </picture>
+            <span class="gallery__zoom" aria-hidden="true"><svg><use href="#i-expand"/></svg></span>
+          </button>
+          <p class="gallery__cap">Trabalho de canalização (imagem ilustrativa)</p>
         </li>
-        <!-- FOTO A ADICIONAR: trabalho de desentupimento -->
+        <!-- IMAGEM ILUSTRATIVA (Unsplash, Timur Shakerzianov, unsplash.com/photos/c314Gh8dXAo). Trocar por fotografia de obra: substituir os ficheiros desentupimento-ilustrativa-* e tirar "(imagem ilustrativa)" da legenda. -->
         <li class="gallery__item gallery__item--wide-sm" data-reveal>
-          <div class="ph ph--frame"><svg aria-hidden="true"><use href="#i-camera"/></svg><span class="mono">Fotografia a adicionar</span><span>Desentupimento</span></div>
-          <p class="gallery__cap">Trabalho de desentupimento</p>
+          <button class="gallery__btn" type="button" data-lightbox="7" aria-label="Ampliar: desentupimento, intervenção no sifão de um lava-loiça">
+            <picture>
+              <source type="image/webp" srcset="assets/img/desentupimento-ilustrativa-560.webp 560w, assets/img/desentupimento-ilustrativa-900.webp 900w" sizes="(min-width: 900px) 33vw, (min-width: 560px) 92vw, 92vw">
+              <img src="assets/img/desentupimento-ilustrativa-900.jpg" srcset="assets/img/desentupimento-ilustrativa-560.jpg 560w, assets/img/desentupimento-ilustrativa-900.jpg 900w" sizes="(min-width: 900px) 33vw, (min-width: 560px) 92vw, 92vw" width="900" height="675" alt="Técnico a trabalhar no sifão por baixo de um lava-loiça" loading="lazy" decoding="async">
+            </picture>
+            <span class="gallery__zoom" aria-hidden="true"><svg><use href="#i-expand"/></svg></span>
+          </button>
+          <p class="gallery__cap">Trabalho de desentupimento (imagem ilustrativa)</p>
         </li>
       </ul>
     </div>
@@ -417,7 +428,7 @@
   <!-- Visualizador de imagens -->
   <dialog class="lightbox" aria-label="Visualizador de imagens" data-lightbox-dialog>
     <div class="lightbox__bar">
-      <p class="mono" data-lb-count>01 / 06</p>
+      <p class="mono" data-lb-count>01 / 08</p>
       <button class="icon-btn icon-btn--light" type="button" aria-label="Fechar visualizador" data-lb-close><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <figure class="lightbox__stage">
