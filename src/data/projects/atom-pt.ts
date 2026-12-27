@@ -1,59 +1,172 @@
-/** European Portuguese overrides for Atom Desktop 2.0; merged onto atom.ts by lib/projects.ts. */
+/** European Portuguese overrides for Atom Desktop 2.0.0-alpha.4; merged onto atom.ts by lib/projects.ts. */
 import type { DeepPartial } from '../../i18n/index';
 import type { Project } from '../../lib/projects';
 
 const projectPt: DeepPartial<Project> = {
   kind: 'Shell de ambiente de trabalho sobre o KDE Plasma',
   shortKind: 'Shell para o KDE Plasma',
-  tagline: 'Barra própria, vidro líquido em direto e temas guiados pelo papel de parede para KDE Plasma.',
+  tagline: 'Camadas Customize em direto, quatro estilos de barra, ecrã de bloqueio, vidro ótico em 5 zonas e temas guiados pelo papel de parede para KDE Plasma.',
   question: 'Um ambiente moldado pelo seu papel de parede.',
   highlight: 'papel de parede.',
   summary:
-    'Barra própria do Atom com editor em direto, materiais e shaders por ecrã, dois lançadores, Centro de Controlo, Game Keeper e Atom Settings no KDE Plasma — tudo com o tema do papel de parede de cada ecrã.',
+    'Um estúdio Customize em camadas, quatro estilos de barra em qualquer margem, ecrã de bloqueio com profundidade, vidro ótico em 5 zonas com misturas, Centro de Controlo redesenhado e add-ons no KDE Plasma — tudo guiado pelo papel de parede de cada ecrã.',
   description:
-    'O Atom Desktop é uma shell de ambiente de trabalho construída sobre o KDE Plasma: contentor de barra próprio e Editor da Barra em direto (sem Panel Colorizer), Liquid Glass em direto no KWin e shaders GLSL por ecrã, lançadores orbital e simplificado, Centro de Controlo redesenhado, Game Keeper e Atom Settings. Gratuito e de código aberto.',
-  card: 'Uma shell de ambiente de trabalho sobre o KDE Plasma: barra própria com editor em direto, materiais de vidro e shaders por ecrã, dois lançadores e definições — tudo guiado pelo papel de parede.',
+    'O Atom Desktop é uma shell de ambiente de trabalho sobre o KDE Plasma: estúdio Customize em camadas com anulação passo a passo, quatro estilos de barra em qualquer margem (Islands, Bubbles, Full, Drawer), relógios Monument/Still/Orbit com profundidade, Liquid Glass em 5 zonas com misturas, widgets do ambiente e do KDE, Centro de Controlo redesenhado, Alt+Tab e OSD em direto, Game Keeper, add-ons unificados e versões assinadas. Gratuito e de código aberto.',
+  card: 'Uma shell de ambiente de trabalho sobre o KDE Plasma: camadas Customize em direto, quatro estilos de barra em qualquer margem, ecrã de bloqueio com profundidade, vidro ótico em 5 zonas, Centro de Controlo redesenhado e add-ons — tudo guiado pelo papel de parede.',
   statement: [
-    'Cada ecrã tem o seu próprio papel de parede e materiais.',
-    'O Atom desenha a sua própria barra, extrai uma paleta OKLab por ecrã e aplica vidro KWin em direto nas barras, lançadores, janelas, login e luzes.',
+    'Cada ecrã tem o seu papel de parede, widgets, barra e materiais.',
+    'O Atom separa todo o ambiente em camadas no Customize, extrai uma paleta OKLab com contraste WCAG por ecrã e aplica vidro KWin 4× mais rápido e fiel em HDR nas barras, lançadores, painéis, janelas, ecrã de bloqueio e luzes.',
   ],
   statusLabel: 'Alpha',
   channel: 'Alpha (Beta e Estável vazios por agora)',
   compatibility: 'KDE Plasma 6.8 em Wayland',
   cover: {
-    alt: 'Atom Desktop 2.0 com aurora boreal sobre uma cordilheira, com as ilhas Liquid Glass da barra própria do Atom na margem inferior e o relógio inteligente no topo',
+    alt: 'Atom Desktop 2.0.0-alpha.4 com aurora boreal sobre uma cordilheira, com as ilhas Liquid Glass da barra própria do Atom na margem inferior e o relógio inteligente acima',
   },
   spotlights: [
     {
-      title: 'Barra própria do Atom e editor em direto',
-      text: 'Substitui o painel do KDE e o Panel Colorizer pelo contentor de barra do Atom e por um showroom de edição em ecrã inteiro: arraste widgets e ilhas, guarde extras na reserva, escolha estilos de barra em plugin e materiais, desfaça/refaça ou controle com teclado e comando.',
+      title: 'Customize: o seu ambiente, desmontado em camadas',
+      text: '`atom customize` levanta o ambiente de trabalho em camadas interativas em direto — Ponteiro, Painéis, Lançador, Janelas, Barra, Ambiente e Papel de parede — junto a Aspeto geral, Cores, Ícones, Tipos de letra, Sons, Movimento, Bloqueio e login, Ecrãs e Add-ons, com pesquisa ao escrever e Anular seletivo passo a passo (`Ctrl+Z`).',
       images: [
         {
-          alt: 'Editor da Barra do Atom Desktop em ecrã inteiro sobre a aurora boreal com a prateleira de Widgets à esquerda, pré-visualização das margens do ecrã ao centro, painel Estilo e Material incluindo o shader personalizado Ember à direita e a barra de cinco ilhas em baixo',
+          alt: 'Página Customize do Atom Desktop sobre a aurora boreal mostrando o ambiente desmontado em camadas 3D inclinadas ao centro, controlos de camada de Pointer a Wallpaper à esquerda e Whole look, Colours, Icons, Fonts, Sounds, Motion, Lighting, Lock and login, Apps, Screens e Add-ons à direita',
         },
       ],
     },
     {
-      title: 'Materiais por ecrã e plugins de shader',
-      text: 'Escolha materiais independentes para a barra, o lançador e as janelas de cada ecrã — sete incluídos mais shaders GLSL próprios (`atom material add`, como o Ember) com controlos em direto.',
+      title: 'Estilos de barra, margens e edição em direto',
+      text: 'Alterne entre Islands, Bubbles, Full e Drawer, coloque barras em qualquer margem (até uma segunda barra por ecrã), arraste widgets ou botões e configure cada widget — incluindo os do KDE — nativamente num só painel.',
       images: [
         {
-          alt: 'Página Materiais do Atom mostrando os seletores Tudo, Barra, Lançador e Janelas acima das pré-visualizações em direto de Solid, Satin, Aurora, Sanded glass, Blur, Liquid glass, Clear e do plugin de shader Ember marcado como Yours',
+          alt: 'Vista Taskbar do Customize mostrando pré-visualizações na aurora para os estilos Islands, Bubbles, Full e Drawer, cantos e espaçamento, seletor de margem, espessura, material Liquid glass, editor de ilhas em direto e a prateleira de widgets Atom, add-ons, botões e KDE em baixo',
+        },
+      ],
+    },
+    {
+      title: 'Seis aspetos prontos e aspetos guardados',
+      text: 'Percorra seis aspetos incluídos — Solid ground, Clear water, Frosted glass, Northern light, Soft silk e Bare desk — guarde os seus aspetos completos com cartões desenhados em direto ou aplique temas globais do KDE em segurança.',
+      images: [
+        {
+          alt: 'Vista Whole look do Customize com as camadas 3D ao lado de seis aspetos prontos do Atom com pré-visualizações em direto e cartões de temas globais do KDE em baixo',
+        },
+      ],
+    },
+    {
+      title: 'Materiais em 5 zonas, misturas e shaders',
+      text: 'Escolha materiais independentes por ecrã para barra, lançador, painéis, janelas e teclado — sete incluídos com controlos de cor, fosco e legibilidade em direto, misturas guardadas (`atom material mix`) e shaders de add-ons.',
+      images: [
+        {
+          alt: 'Painel Material do Customize mostrando sete cartões em direto (Solid, Satin, Aurora, Sanded glass, Blur, Liquid glass, Clear) com Liquid glass selecionado sobre amostras de cor, força de cor, desfoque, opção Keep text readable e Use it everywhere',
+        },
+      ],
+    },
+    {
+      title: 'Barra Bubbles, relógio Monument e Profundidade',
+      text: 'Faça flutuar bolhas arredondadas na margem do ecrã e coloque o relógio Monument de largura total atrás dos picos nevados com Depth Anything V2 local, com o Clawd empoleirado nos dígitos.',
+      images: [
+        {
+          alt: 'Atom Desktop num cume nevado iluminado com a barra flutuante Bubbles em Liquid Glass em baixo, o Clawd a pescar no topo dos dígitos gigantes Monument e o pico nevado a passar à frente da hora com o efeito Profundidade',
+        },
+      ],
+    },
+    {
+      title: 'Barras verticais, relógio Orbit e widgets',
+      text: 'As barras adaptam-se na perfeição às margens esquerda e direita com relógio em duas linhas e medidores circulares; combine com o relógio Orbit em anel de luz, Meteorologia, Agenda, Anéis de sistema e widgets do KDE.',
+      images: [
+        {
+          alt: 'Atom Desktop sobre dunas ao nascer do sol com barra vertical em Liquid Glass na margem esquerda, relógio em duas linhas, relógio luminoso Orbit em anel, widget de meteorologia horária e anéis de sistema CPU/RAM/GPU sobre o papel de parede',
+        },
+      ],
+    },
+    {
+      title: 'Faces do ecrã de bloqueio do Atom',
+      text: 'Monument, Still e Orbit correm dentro do ecrã de bloqueio oficial do Plasma com Profundidade atrás do cenário, faces de add-ons, proteção automática contra falhas e desbloqueio por comando com o teclado no ecrã.',
+      images: [
+        {
+          alt: 'Face de ecrã de bloqueio Orbit do Atom Desktop sobre a Via Láctea e silhuetas rochosas, exibindo um arco circular luminoso dos minutos em torno da hora, data e meteorologia em branco nítido',
+        },
+      ],
+    },
+    {
+      title: 'Widgets no ambiente e widgets do KDE',
+      text: 'Arraste os relógios, meteorologia, agenda, música e anéis do Atom — ou qualquer widget do KDE como notas autocolantes ou calculadora — diretamente para o papel de parede com colocação inteligente, fundo suave opcional e Anular.',
+      images: [
+        {
+          alt: 'Vista Desktop do Customize exibindo a pré-visualização no cume nevado com o relógio Monument atrás da montanha, controlos de widgets e ficheiros à direita e a prateleira de arrastar do Atom e do KDE em baixo',
+        },
+      ],
+    },
+    {
+      title: 'Centro de Controlo redesenhado',
+      text: 'Barras verticais altas de Brilho e Volume ao lado de ligação Wi-Fi com palavra-passe e emparelhamento Bluetooth no próprio painel, A reproduzir, Não Incomodar temporizado, HDR, VPN, modo de avião, Área de Transferência e botões redondos reordenáveis.',
+      images: [
+        {
+          alt: 'Centro de Controlo redesenhado do Atom Desktop em Liquid Glass sobre dunas ao nascer do sol com A reproduzir, Wi-Fi e Bluetooth, barras verticais altas de Brilho e Volume, botões redondos de Não Incomodar, Luz noturna, VPN e Assistente de Voz e atalhos no topo',
+        },
+      ],
+    },
+    {
+      title: 'Ilhas adaptativas e indicadores IA',
+      text: 'Ilhas na margem do ecrã ativo em Liquid Glass escuro ou claro de alto contraste, com o Clawd no topo, ondas gravitacionais do Gemini, medidores de Rede e Armazenamento e modo clássico de janelas abertas ou Gaveta de Apps móvel.',
+      images: [
+        {
+          alt: 'Ilhas Liquid Glass da barra do Atom em modo escuro sobre a aurora boreal com o Clawd no topo, anel Claude, ondas do Gemini, anéis CPU/RAM/GPU e botão de tiling',
+          label: 'Aurora · Liquid glass escuro',
+        },
+        {
+          alt: 'As mesmas ilhas Liquid Glass em modo claro nítido sobre um campo de neve iluminado com anéis e ícones escuros de alto contraste sobre biséis refrativos',
+          label: 'Neve · Liquid glass claro',
+        },
+      ],
+    },
+    {
+      title: 'Notificações ricas, cópias e área de transferência',
+      text: 'Cartões de progresso de cópia de ficheiros com Pausar e Parar, resposta direta na própria notificação, Não Incomodar real e histórico da Área de Transferência (`Meta+V`) com itens fixados, imagens e Anular.',
+      images: [
+        {
+          alt: 'Cartões de notificação em Liquid Glass sobre a ilha de estado na aurora boreal mostrando uma cópia de ficheiros do Dolphin com barra de progresso, Pausar e Parar e uma mensagem Matrix com botões Reply e Mark as read',
+        },
+      ],
+    },
+    {
+      title: 'Alt+Tab em cartões e OSD do Atom',
+      text: 'Alternador `Alt+Tab` próprio do Atom com pré-visualizações em direto (cartões ou lista nas cores do papel de parede), acompanhado pelas placas flutuantes de Volume, Brilho e Touchpad no material dos painéis.',
+      images: [
+        {
+          alt: 'Alternador de janelas Alt+Tab em direto do Atom Desktop centrado sobre o Dolphin na aurora boreal, exibindo cartões em direto do Kate, Dolphin e Konsole destacados pela cor verde da paleta',
+        },
+      ],
+    },
+    {
+      title: 'Página inicial redesenhada do Atom Settings',
+      text: 'Abre diretamente nos cartões de estado em direto de Wi-Fi, Bluetooth, Ecrã, Som, Customize, Notificações, Energia e Atualizações, com navegação completa por teclado e comando em todos os módulos do KDE.',
+      images: [
+        {
+          alt: 'Página inicial redesenhada do Atom Settings em Liquid Glass com tons da aurora boreal, pesquisa rápida no topo e cartões de estado para Wi-Fi, Bluetooth, Display, Sound, Customize, Notifications, Power e Updates',
+        },
+      ],
+    },
+    {
+      title: 'Atalhos do Atom, Meteorologia e Calendário',
+      text: 'Todos os atalhos do ambiente, painéis e add-ons numa só página com deteção de conflitos e teste imediato, junto à página Meteorologia e Calendário sem comandos para Google, Outlook, iCloud, Proton e Nextcloud.',
+      images: [
+        {
+          alt: 'Página Atom’s keys do Atom Settings em vidro da aurora com a barra lateral do Atom (Customize, Manager, Features, Keys, Battery saver, Game Keeper, Weather & calendar, Claude, Gemini, Voice, Update Check) ao lado dos atalhos configuráveis',
         },
       ],
     },
     {
       title: 'Lançador orbital',
-      text: 'Aplicações fixadas, jogos e recentes em anéis orbitais contínuos à volta de um núcleo de vidro luminoso, com seletores de foco Fade, Glide ou personalizados.',
+      text: 'Aplicações fixadas, jogos e recentes em anéis orbitais contínuos à volta de um núcleo de vidro, com lista de apps vizinhas, pesquisa instantânea dos painéis e páginas do Customize e ponteiro no manípulo esquerdo do comando.',
       images: [
         {
-          alt: 'Lançador orbital do Atom Desktop sobre a aurora boreal: anéis concêntricos de aplicações Pinned, Play e Recent à volta de um núcleo de vidro verde',
+          alt: 'Lançador orbital do Atom Desktop sobre a aurora boreal com anéis concêntricos de aplicações fixadas à volta de um núcleo de vidro verde e controlos de pesquisa e Customize no topo direito',
         },
       ],
     },
     {
       title: 'Lançador Simplified e jogos',
-      text: 'Mude em direto para linhas de mosaicos com marca de água em destaque, capas verticais da Steam e lançadores prontos para teclado e comando.',
+      text: 'Mude em direto para linhas de mosaicos com marca de água em destaque, capas verticais da Steam, filtros de loja com contagens e navegação completa por teclado e comando.',
       images: [
         {
           alt: 'Lançador Simplified do Atom Desktop com uma linha de aplicações fixadas acima das capas verticais dos jogos da Steam e lançadores sobre fundo fosco',
@@ -61,49 +174,8 @@ const projectPt: DeepPartial<Project> = {
       ],
     },
     {
-      title: 'Estúdio de papéis de parede por cor',
-      text: 'A sua coleção ordenada por tom OKLab com filtros de estilo, pré-visualização clara/escura ao passar o cursor, mini mapa dos ecrãs e pesquisa online integrada.',
-      images: [
-        {
-          alt: 'Estúdio de Papéis de Parede do Atom com grelha ordenada por cor de doze fotografias, pontos de destaque, filtros de estilo e pré-visualização em modo claro ao passar por cima de Snowfield',
-        },
-      ],
-    },
-    {
-      title: 'Liquid Glass em direto e materiais de janelas',
-      text: 'O efeito KWin `atom_glass` do Atom aplica vidro ótico em direto e transições suaves de papel de parede por baixo de terminais translúcidos, Dolphin e molduras em gradiente.',
-      images: [
-        {
-          alt: 'Janelas lado a lado do Konsole a executar atom bar, atom material e atom modules list junto ao Dolphin com vidro líquido em direto e molduras arredondadas em gradiente verde e rosa sobre a aurora boreal',
-        },
-      ],
-    },
-    {
-      title: 'Ilhas adaptativas e indicadores IA',
-      text: 'Ilhas na margem do ecrã ativo em Liquid Glass escuro ou claro automático, com o Clawd no topo, ondas gravitacionais do Gemini, anéis multi-GPU amigos da bateria e tiling.',
-      images: [
-        {
-          alt: 'Ilhas Liquid Glass da barra do Atom em modo escuro sobre a aurora boreal com o Clawd no topo, anel Claude, ondas do Gemini, anéis CPU/RAM/GPU e botão de tiling',
-          label: 'Aurora · Liquid glass escuro',
-        },
-        {
-          alt: 'As mesmas ilhas Liquid Glass em modo claro nítido sobre um campo de neve iluminado com ícones escuros e biséis de vidro refrativo',
-          label: 'Neve · Liquid glass claro',
-        },
-      ],
-    },
-    {
-      title: 'Centro de Controlo redesenhado e Foco TV',
-      text: 'Cartões agrupados para atalhos rápidos, brilho por monitor, A reproduzir, misturador de Som por aplicação com vários fluxos, Assistente de Voz e botão Foco TV.',
-      images: [
-        {
-          alt: 'Centro de Controlo redesenhado do Atom sobre dunas ao nascer do sol mostrando Wi-Fi, Bluetooth, Assistente de Voz, controlos de brilho para vários ecrãs, A reproduzir e misturador de Som por aplicação',
-        },
-      ],
-    },
-    {
       title: 'Painéis Liquid Glass adaptativos',
-      text: 'Papéis de parede luminosos mudam toda a shell para modo claro; um único painel morphing cresce de qualquer ilha com refração ótica em direto e relógio inteligente.',
+      text: 'Papéis de parede luminosos mudam toda a shell para modo claro nítido; um único painel morphing cresce de qualquer ilha com Agenda, Meteorologia, feriados regionais e refração ótica em direto.',
       images: [
         {
           alt: 'Atom Desktop em modo claro sobre um campo de neve ao nascer do sol com o painel Calendário e Agenda em Liquid Glass em direto e tipografia escura nítida no relógio',
@@ -111,44 +183,17 @@ const projectPt: DeepPartial<Project> = {
       ],
     },
     {
-      title: 'Finder flutuante em vidro',
-      text: 'Substitui o KRunner por uma placa de pesquisa fosca diretamente sobre as janelas abertas para aplicações, definições, ficheiros, área de transferência e cálculos.',
+      title: 'Liquid Glass em direto e materiais de janelas',
+      text: 'O efeito KWin `atom_glass` do Atom aplica vidro fosco 4× mais rápido, realces fiéis em HDR e transições suaves de papel de parede por baixo de terminais translúcidos, Dolphin e molduras em gradiente.',
       images: [
         {
-          alt: 'Placa de pesquisa fosca Finder do Atom flutuando sobre janelas abertas do Konsole e Dolphin com resultados instantâneos de aplicações e definições',
+          alt: 'Janelas lado a lado do Konsole e Dolphin com vidro líquido em direto e molduras arredondadas em gradiente verde e rosa sobre a aurora boreal',
         },
       ],
     },
     {
-      title: 'Notificações e indicadores na ilha',
-      text: 'Cartões de notificação surgem da ilha de estado com o material das janelas do ecrã e deixam indicadores discretos das aplicações na barra até serem lidos.',
-      images: [
-        {
-          alt: 'Dois cartões de notificação foscos do Atom Desktop empilhados sobre a ilha de estado na aurora boreal, com indicadores correspondentes na barra',
-        },
-      ],
-    },
-    {
-      title: 'Atom Settings e mapa de ecrãs',
-      text: 'Todas as entradas de definições do KDE abrem no Atom Settings com o vidro das janelas, mapa interativo multi-monitor e reversão automática em 15 segundos.',
-      images: [
-        {
-          alt: 'Janela Atom Settings em vidro translúcido sobre a aurora boreal, exibindo dois monitores lado a lado no mapa de Configuração de Ecrãs',
-        },
-      ],
-    },
-    {
-      title: 'Funcionalidades nativas em três níveis',
-      text: 'Ative auto-tiling, luzes do teclado, poupança de bateria, temas de arranque/login, Game Keeper, Foco TV, efeito Profundidade e iluminação Room como Auto, On ou Off — sem Panel Colorizer.',
-      images: [
-        {
-          alt: 'Página Features do Atom Settings com os nove módulos nativos incluindo Tiling, Keyboard lights, Battery saver, Boot e Login themes, Game Keeper, TV Focus, Depth effect e Room com controlos Auto, On e Off',
-        },
-      ],
-    },
-    {
-      title: 'Menu em jogo e afinação Game Keeper',
-      text: 'Mantenha Guide ou prima Meta+Esc sobre qualquer jogo para ver telemetria GPU/VRAM, modo ponteiro, ferramentas de jogo, forçar saída, vigilância da cache Steam/Proton e painel lateral.',
+      title: 'Menu em jogo e afinação num clique Game Keeper',
+      text: 'Mantenha Guide ou prima `Meta+Esc` sobre qualquer jogo para ver telemetria GPU/VRAM, modo ponteiro e forçar saída; ative afinação Steam/Proton por jogo, correção automática de shader cache e reversão de Proton sem comandos.',
       images: [
         {
           alt: 'Menu de sobreposição do Game Keeper centrado sobre um jogo escurecido com capa do jogo, temperatura da GPU, VRAM e oito mosaicos prontos para comando de Retomar até Forçar saída',
@@ -156,8 +201,8 @@ const projectPt: DeepPartial<Project> = {
       ],
     },
     {
-      title: 'Teclado completo de portátil no ecrã',
-      text: 'Controle todo o ambiente por comando de jogos ou ponteiro com disposição XKB completa de portátil (Esc, F1–F12, navegação, setas), modificadores fixáveis e legendas do comando.',
+      title: 'Teclado redimensionável no ecrã, bloqueio e login',
+      text: 'Arraste um canto ou use `-/+` para redimensionar o teclado XKB completo de portátil com material e estilo próprios — funciona em Wayland, XWayland/Steam, no ecrã de bloqueio e no ecrã de login do Plasma com comando.',
       images: [
         {
           alt: 'Teclado QWERTY completo de portátil do Atom Desktop sobre um cume nevado com Esc, F1 a F12, Home/End/PgUp/PgDn, setas, modificadores fixáveis e legendas do comando',
@@ -165,20 +210,29 @@ const projectPt: DeepPartial<Project> = {
       ],
     },
     {
-      title: 'Módulos opcionais: Claude, Gemini e Voz',
-      text: 'Ligue ou desligue Claude + Clawd, Gemini, Assistente de Voz local (Parakeet ASR, verificação de voz, vozes Kokoro e Supertonic) e alertas de atualização, ou adicione os seus.',
+      title: 'Add-ons unificados: Claude, Gemini e Voz',
+      text: 'Instale faces de relógio, materiais, estilos de barra, widgets, botões, painéis e módulos a partir de uma pasta, `.zip` ou URL GitHub (`atom addon add`), com revisão prévia, verificação de integridade e desativação automática em caso de falha.',
       images: [
         {
-          alt: 'Página Misc Modules do Atom sobre fundo sedoso Aurora com cartões de configuração para Claude + Clawd, estilos de estrela do Gemini e vozes e idiomas do Assistente de Voz',
+          alt: 'Página Add-ons do Customize sobre a aurora boreal com zona de arrastar pastas ou ficheiros zip, botão Make one e seletores para Claude + Clawd, Gemini, Voice Agent e Update Check',
         },
       ],
     },
     {
-      title: 'Atom Manager e canal Alpha',
-      text: 'Gestor integrado de versões e canais (apenas Alpha enquanto o Atom evolui diariamente, com Beta e Estável marcados como vazios), diagnósticos e reversão automática em caso de falha.',
+      title: 'Finder flutuante em vidro',
+      text: 'Substitui o KRunner por uma placa de pesquisa fosca diretamente sobre as janelas abertas para aplicações, secções do Customize, painéis, área de transferência, ficheiros e cálculos.',
       images: [
         {
-          alt: 'Vista Updates do Atom Manager sobre fundo Sanded glass de dunas mostrando o Atom Desktop 2.0.0-alpha.2, canal Alpha ativo com Beta e Estável vazios e novidades da 2.0',
+          alt: 'Placa de pesquisa fosca Finder do Atom flutuando sobre janelas abertas do Konsole e Dolphin com resultados instantâneos de aplicações e definições',
+        },
+      ],
+    },
+    {
+      title: 'Versões assinadas e reversão de 30 dias',
+      text: 'O Atom Manager verifica assinaturas OpenSSH antes de instalar, segue o canal Alpha diário (com Beta e Estável marcados como vazios) e restaura tanto o código como as definições e disposição do ambiente ao reverter.',
+      images: [
+        {
+          alt: 'Vista Updates do Atom Manager sobre fundo quente de dunas mostrando o Atom Desktop 2.0.0-alpha.4, canal Alpha ativo e novidades da 2.0.0-alpha.4 para Customize, definições KDE e Gaveta de Apps',
         },
       ],
     },
@@ -186,70 +240,92 @@ const projectPt: DeepPartial<Project> = {
   features: [
     {
       title: 'Tema a partir do papel de parede',
-      text: 'Paletas OKLab por ecrã com cinco estilos no KDE, molduras, terminais, VS Code, Zen, login e iluminação.',
+      text: 'Paletas OKLab com contraste WCAG por ecrã e cinco estilos no KDE, molduras, terminais, VS Code, Zen, ecrã de bloqueio, login e luzes.',
     },
     {
-      title: 'Barra própria do Atom e editor',
-      text: 'Contentor de painel próprio (`com.viviatech.bar`) com editor em ecrã inteiro e estilos de barra em plugin — sem Panel Colorizer.',
+      title: 'Camadas Customize em direto e anulação passo a passo',
+      text: 'Todo o ambiente desmontado em direto, com pesquisa imediata e anulação seletiva de qualquer alteração.',
     },
     {
-      title: 'Materiais por ecrã e shaders próprios',
-      text: 'Materiais independentes para barra, lançador e janelas por ecrã, sete incluídos, KWin `atom_glass` em direto e plugins GLSL.',
+      title: 'Quatro estilos de barra em qualquer margem',
+      text: 'Islands, Bubbles, Full e Drawer no topo, fundo, esquerda ou direita, além de segundas barras e definições nativas de widgets KDE.',
     },
     {
-      title: 'Dois lançadores',
-      text: 'Anéis orbitais ou linhas Simplified, partilhando o mesmo estúdio Tema.',
+      title: 'Materiais em 5 zonas, misturas e vidro HDR',
+      text: 'Materiais independentes por ecrã para barra, lançador, painéis, janelas e teclado, misturas guardadas e Liquid Glass 4× mais rápido em HDR.',
     },
     {
-      title: 'Centro de Controlo redesenhado',
-      text: 'Cartões agrupados de Som (vários fluxos por app), brilho por ecrã, multimédia, atalhos, Foco TV e sub-páginas compactas.',
+      title: 'Ecrã de bloqueio, widgets no ambiente e Profundidade',
+      text: 'Faces Monument, Still e Orbit, widgets do Atom e do KDE arrastáveis e oclusão de primeiro plano por Profundidade.',
     },
     {
-      title: 'Atom Settings',
-      text: 'Todas as entradas de definições do KDE abrem no Atom Settings com mapa de ecrãs interativo.',
+      title: 'Centro de Controlo redesenhado e notificações ricas',
+      text: 'Barras verticais de Volume e Brilho, Wi-Fi e Bluetooth no painel, cópias com progresso, resposta direta e Área de Transferência.',
     },
     {
-      title: 'Game Keeper e teclado de portátil no ecrã',
-      text: 'Menu em jogo, afinação de cache Steam/Proton, painel lateral de jogos, navegação por comando e teclado completo de portátil.',
+      title: 'Atom Settings, Alt+Tab em direto e OSD',
+      text: 'Página inicial de cartões, Atalhos do Atom, calendários iCal sem CLI, cartões Alt+Tab em direto e OSD flutuante.',
     },
     {
-      title: 'Módulos opcionais',
-      text: 'Claude + Clawd, Gemini, Assistente de Voz, atualizações e módulos próprios.',
+      title: 'Game Keeper, teclado redimensionável e add-ons',
+      text: 'Menu em jogo, afinação Steam num toque, teclado no ambiente/bloqueio/login e ecossistema `atom addon`.',
     },
     {
-      title: 'Finder e atualizações seguras',
-      text: 'Finder flutuante em vidro sobre as janelas e Atom Manager com reversão automática em caso de falha.',
+      title: 'Tipos de letra, sons, ponteiro, movimento e vídeos de fundo',
+      text: 'Tudo o que o KDE espalhava por janelas separadas vive agora no Customize: tipos de letra por arrastar, sons por evento com pré-audição, galeria de ponteiros, botões e sombras de janelas, velocidade de animações, papéis de parede em vídeo (`ffmpeg`), rotação automática e aspetos Dia/Noite com luz noturna.',
     },
     {
-      title: 'Estilos de barra, shaders e seletores em plugin',
-      text: 'Estenda o Atom sem mexer no Core: adicione estilos de barra em `~/.config/atom-plasma/bar-styles/`, compile shaders GLSL com `atom material add`, crie seletores de foco (`Fade`, `Glide` ou o seu `Motion.qml`) ou junte módulos autónomos.',
+      title: 'Gaveta de Apps móvel ou barra clássica',
+      text: 'Coloque a Gaveta de Apps em qualquer margem livre (`atom drawer edge=left`, em vertical com pré-visualizações e música nas laterais), ou junte as janelas abertas na barra a seguir às fixadas — ou em ambos os sítios.',
     },
     {
-      title: 'Todos os ecrãs, qualquer disposição e pastas de excesso',
-      text: 'Monitores identificados por EDID ao ligar, escala adaptada ao DPI e distância, painéis KDE criados por si ficam intactos (`atom bar convert` é opcional) e ícones a mais recolhem-se numa pasta em ecrãs estreitos.',
+      title: 'Anular seletivo, Refazer e CLI unificada',
+      text: 'Cada alteração visual tem um aviso Anular de 10 segundos, `Ctrl+Z` / `Ctrl+Shift+Z` e um histórico de Alterações para reverter qualquer passo isolado. Fixe cores próprias entre papéis de parede ou leia e mude qualquer opção com `atom get` e `atom set`.',
     },
     {
-      title: 'Relógio inteligente e efeito Profundidade opcional',
-      text: 'Lê a textura, sujeitos e brilho do papel de parede para escolher um sítio calmo, aplica um halo fosco sem borda só quando precisa e opcionalmente coloca o primeiro plano à frente dos dígitos com Depth Anything V2 Small local (~78 MB).',
+      title: 'Leitor de ecrã, escala de texto e formato regional',
+      text: 'O tamanho de texto do sistema amplia a barra, painéis, lançador e Atom Settings até 1,5× automaticamente; todos os controlos se anunciam a leitores de ecrã (`Atom.Reader`); datas, 12/24 h, início da semana e °C/°F seguem a sua região.',
     },
     {
-      title: 'Anéis multi-GPU amigos da bateria',
-      text: 'Deteta automaticamente GPUs NVIDIA, AMD e Intel, deixa GPUs dedicadas adormecidas em portáteis e permite um anel para a GPU mais ocupada ou um por GPU.',
+      title: 'Instalação numa linha em direto, Primeiros Passos e desinstalação limpa',
+      text: 'O instalador transforma a sessão atual no Atom de imediato, pede uma vez a cidade e feriados, recebe-o com um cartão Primeiros Passos (`atom welcome`), imprime comandos exatos no Fedora e openSUSE e repõe o KDE original com `atom uninstall`.',
     },
     {
-      title: 'Todas as definições do KDE numa só janela',
-      text: 'Atalhos do Centro de Controlo, botões «Configurar…» de widgets, pesquisa do lançador e regras de janelas abrem numa única janela do Atom Settings; páginas de tema abrem diretamente no estúdio Tema.',
+      title: 'Quick Settings, medidores Rede/Disco e botões de barra',
+      text: 'Adicione medidores de Rede e Armazenamento, painel compacto Quick Settings ou Botões de barra (Área de Transferência, Customize, Definições, Vista Geral, Room, Foco TV, Game Keeper, Voz) com pastas automáticas em ecrãs estreitos e rastreio EDID.',
     },
     {
       title: 'Assistente de Voz local e filamento Horizon',
-      text: 'Reconhecimento de fala Parakeet TDT 0.6B v3 na CPU (25 idiomas), cancelamento de eco WebRTC no PipeWire, palavra de ativação própria, verificação de voz 3D-Speaker, continuações naturais, paragem silenciosa, vozes Kokoro/Supertonic, tarefas no T3 Code e luz Horizon mesmo sobre ecrã inteiro.',
+      text: 'Reconhecimento Parakeet TDT 0.6B v3 na CPU (25 idiomas), cancelamento de eco WebRTC no PipeWire, palavra de ativação própria, verificação de voz 3D-Speaker, continuações naturais, lista segura de escrita por app, vozes Kokoro/Supertonic, delegação no T3 Code e luz Horizon em ecrã inteiro.',
     },
     {
       title: 'Arranque, login, teclado e iluminação Room genérica',
-      text: 'Leve a paleta de cada ecrã ao Limine, Plymouth, Plasma Login Manager, teclados ASUS ou Razer compatíveis e luzes inteligentes da divisão (`room.json`).',
+      text: 'Leve a paleta de cada ecrã ao Limine, Plymouth, Plasma Login Manager (com teclado por comando no ecrã de login via `bin/boot.py login-keyboard`), teclados ASUS ou Razer compatíveis (com configuração Razer num clique) e luzes inteligentes da divisão (`room.json`).',
     },
   ],
   releases: [
+    {
+      version: '2.0.0-alpha.4',
+      date: '2026-12-27',
+      channel: 'alpha',
+      highlights: [
+        'Customize (`atom customize`) substitui a página Tema e o Editor da Barra: o ambiente desmonta-se em camadas 3D em direto com definições nativas para widgets do Atom e do KDE, Tipos de letra, Sons, Ponteiro, Janelas, Movimento, vídeos e rotação de papéis de parede, aspetos Dia/Noite, pesquisa imediata e Anular seletivo passo a passo (`Ctrl+Z`).',
+        'Widgets no ambiente (`atom desk`) e faces de relógio: coloque vários relógios (Quiet, Monument, Still, Orbit), Meteorologia, Agenda, Música, Anéis de sistema e widgets do KDE sobre o papel de parede com posicionamento inteligente, fundo suave e Profundidade atrás do cenário; barras verticais à esquerda/direita, Gaveta de Apps móvel ou barra clássica com janelas abertas.',
+        'Centro de Controlo redesenhado (barras altas de Volume e Brilho, ligação Wi-Fi com palavra-passe e emparelhamento Bluetooth no painel, Não Incomodar temporizado, HDR, VPN, modo de avião e botões reordenáveis), notificações ricas (progresso de cópia com Pausar/Parar e resposta direta), Área de Transferência com fixação e imagens, `Alt+Tab` próprio em cartões e OSD flutuante.',
+        'Ecossistema unificado de add-ons (`atom addon add` por pasta, `.zip` ou URL GitHub; `atom addon new`), seis aspetos prontos, ícones com cor do papel de parede, página inicial do Atom Settings redesenhada, Atalhos do Atom, calendários iCal sem CLI, afinação Game Keeper num toque, desbloqueio/login por comando, escala de texto do sistema, leitor de ecrã e formatos regionais.',
+      ],
+    },
+    {
+      version: '2.0.0-alpha.3',
+      date: '2026-12-22',
+      channel: 'alpha',
+      highlights: [
+        'Ecrã de bloqueio próprio do Atom (`atom lockscreen monument|still|orbit`) integrado no greeter do Plasma com Profundidade atrás do cenário, verificação automática de segurança e faces personalizadas.',
+        'Materiais independentes em 5 zonas por ecrã (`taskbar`, `launcher`, `panels`, `windows`, `keyboard`) com controlos de cor, fosco e legibilidade em direto, Misturas guardadas (`atom material mix`), Liquid Glass fosco 4× mais rápido, fidelidade HDR, Clear verdadeiro e Sanded Glass em direto.',
+        'Três novos estilos de barra além de Islands (`Bubbles`, `Full`, `Drawer`), Botões de barra, Quick Settings, medidores de Rede e Armazenamento, esquemas de barra prontos e teclado no ecrã redimensionável com suporte XWayland/Steam.',
+        'Versões assinadas com OpenSSH, reversão de 30 dias que restaura definições e disposição do ambiente, recompilação automática do vidro KWin após atualizações do sistema, instalação numa linha em direto, suporte multi-distro e `atom uninstall` limpo.',
+      ],
+    },
     {
       version: '2.0.0-alpha.2',
       date: '2026-12-19',
@@ -263,12 +339,8 @@ const projectPt: DeepPartial<Project> = {
       date: '2026-12-19',
       channel: 'alpha',
       highlights: [
-        'A barra própria do Atom (`com.viviatech.bar`) substitui o painel do KDE + Panel Colorizer (já pode desinstalar `plasma6-applets-panel-colorizer`), com Editor da Barra em ecrã inteiro (`Edit Taskbar…` / `atom bar edit`), estilos de barra em plugin e `atom bar convert --undo`.',
-        'Materiais independentes em 3 partes por ecrã (`taskbar`, `launcher`, `windows`), plugins de shader GLSL (`atom material add`, ex. `Ember`) com controlos em direto, Liquid Glass em direto no KWin (`pkg/atom-glass`), materiais sob janelas e transições suaves de papel de parede.',
-        'Centro de Controlo redesenhado (Som agrupado com vários fluxos por app, brilho multi-monitor, cartão Room, botão Foco TV e sub-páginas compactas) e todas as entradas de definições do KDE encaminhadas para o Atom Settings.',
-        'Game Keeper integrado com afinação Steam/Proton, menu de sobreposição em jogo por comando, painel lateral e teclado completo de portátil no ecrã (Esc, F1–F12, navegação, setas e modificadores fixáveis).',
-        'Relógio inteligente com posicionamento calmo, halo fosco sem borda e efeito Profundidade opcional; anéis multi-GPU amigos da bateria; seletores Fade/Glide em plugin; e Assistente de Voz com continuações, verificação de voz, paragem silenciosa e Horizon sobre ecrã inteiro.',
-        'Canal apenas Alpha por agora: o Atom evolui todos os dias, pelo que Beta e Estável ficam vazios até estabilizar (as tags pré-2.0 foram retiradas a 2026-12-19).',
+        'A barra própria do Atom (`com.viviatech.bar`) substitui o painel do KDE + Panel Colorizer (já pode desinstalar `plasma6-applets-panel-colorizer`), com estilos de barra em plugin e `atom bar convert --undo`.',
+        'Liquid Glass em direto no KWin (`pkg/atom-glass`), materiais sob janelas, transições suaves de papel de parede, integração Game Keeper e canal apenas Alpha enquanto a 2.0 amadurece.',
       ],
     },
   ],
@@ -276,23 +348,29 @@ const projectPt: DeepPartial<Project> = {
     {
       label: 'Instalação numa linha',
       intro:
-        'Verifica o KDE Plasma 6.8 em Wayland, instala os pacotes em falta num só pedido, compila os módulos nativos (`atom-native`, `atom-glass`, `atom-settings`, `atom-pad-im`) e segue o canal Alpha por omissão.',
+        'Verifica a assinatura OpenSSH da versão antes de executar, valida o KDE Plasma 6.8 em Wayland, instala pacotes em falta num só pedido, compila os módulos nativos (`atom-native`, `atom-glass`, `atom-settings`, `atom-pad-im`) e transforma logo a sua sessão atual no Atom.',
       steps: [
         { title: 'Executar o instalador' },
-        { title: 'Terminar e voltar a iniciar sessão', text: 'O Plasma carrega a barra própria do Atom, o efeito KWin `atom_glass` em direto e a shell na sessão seguinte.' },
-        { title: 'Concluir e aplicar um papel de parede' },
+        {
+          title: 'Confirmar meteorologia e feriados',
+          text: 'Prima Enter para aceitar a cidade e o país do seu fuso horário (editável em Atom Settings › Weather & calendar). O ambiente muda logo para o Atom com o cartão Primeiros Passos.',
+        },
+        {
+          title: 'Terminar e voltar a iniciar sessão',
+          text: 'Ativa o efeito KWin `atom_glass` em direto, molduras de janelas e temas opcionais de arranque/login. Execute `atom customize` a qualquer momento ou `atom uninstall` para repor o KDE original.',
+        },
       ],
     },
     {
       label: 'Inspecionar primeiro',
-      intro: 'Clone, pré-visualize as alterações em dry run e depois instale. Seguro para repetir; comandos root são mostrados para executar manualmente.',
+      intro: 'Clone, pré-visualize cada alteração com dry run e depois instale. Seguro para repetir e retoma onde parou; comandos root são apresentados para si.',
       steps: [
         { title: 'Clonar o repositório' },
         { title: 'Pré-visualizar e instalar' },
-        { title: 'Terminar sessão, voltar a entrar e concluir' },
+        { title: 'Aplicar à sessão atual e verificar' },
         {
-          title: 'Clones de programador e CLI da barra',
-          text: 'Qualquer branch além de `atom-release` nunca é alterado automaticamente. Use `atom bar edit` para abrir o Editor da Barra em direto ou `atom update` para ver os comandos.',
+          title: 'Clones de programador e CLI Customize',
+          text: 'Qualquer branch além de `atom-release` nunca é alterado automaticamente. Use `atom customize` para abrir o estúdio em camadas, `atom addon` para gerir add-ons ou `atom uninstall --dry-run` para pré-visualizar a remoção completa.',
         },
       ],
     },
@@ -301,55 +379,58 @@ const projectPt: DeepPartial<Project> = {
     { label: 'Ambiente de trabalho', items: ['KDE Plasma 6.8', 'Sessão Wayland'] },
     {
       label: 'Pacotes necessários',
-      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject, evdev)', 'ImageMagick'],
+      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject)', 'ImageMagick, git e OpenSSH (verifica assinaturas das versões)'],
     },
     {
       label: 'Compilação nativa (sem root)',
       items: [
-        'CMake, Ninja e compilador C++20/23',
-        'qt6-declarative e libdbusmenu-lxqt',
+        'CMake, Ninja, extra-cmake-modules e compilador C++20/23',
+        'qt6-declarative, vulkan-headers, libdbusmenu-lxqt, libpipewire e libplasma',
         'Cabeçalhos KWin 6 e KF6 kcmutils (para `atom-glass` e `atom-settings`)',
       ],
     },
     {
       label: 'Opcional',
       items: [
-        'Krohnkite (auto-tiling)',
-        'Darkly e Klassy (janelas translúcidas e molduras arredondadas em gradiente)',
-        'Steam e `/dev/uinput` (afinação Game Keeper, menu em jogo e teclado por comando)',
-        'Limine, Plymouth e Plasma Login Manager (arranque e login)',
-        'python-icalendar (Google Calendar no painel do relógio)',
-        'Claude Code, Gemini CLI ou T3 Code (módulos de utilização IA e Assistente de Voz local)',
+        'Krohnkite (auto-tiling), Darkly e Klassy (janelas translúcidas e molduras arredondadas em gradiente)',
+        'ffmpeg (papéis de parede em vídeo silencioso)',
+        'Steam e `/dev/uinput` (afinação Game Keeper, menu em jogo e teclado por comando no ambiente/bloqueio/login)',
+        'Limine, Plymouth e Plasma Login Manager (temas de arranque e login)',
+        'python-icalendar e python-recurring-ical-events (calendários Google/Outlook/iCloud/Proton/Nextcloud)',
+        'Claude Code, Gemini CLI ou T3 Code (add-ons de utilização IA e Assistente de Voz local)',
       ],
     },
   ],
   tested: [
     'Usado diariamente em CachyOS (Arch) com KDE Plasma 6.8 em Wayland num portátil, monitores externos e uma TV de sala.',
-    'Validado por mais de 548 testes automatizados em Python, QML e KWin aninhado, além de mais de 20 disposições multi-monitor simuladas.',
+    'Validado por mais de 1.260 testes automatizados (mais de 1.195 testes unitários Python e QML mais 67 suites KWin aninhadas isoladas) e mais de 20 disposições multi-monitor simuladas.',
   ],
   limitations: [
-    'Apenas Alpha por agora: o Atom Desktop muda todos os dias enquanto a 2.0 amadurece, pelo que os canais Beta e Estável ficam vazios até ficar polido.',
-    'Cada versão suporta uma gama específica do Plasma, e o instalador verifica a compatibilidade antes de alterar ficheiros.',
-    'Apenas Wayland (sem suporte para X11).',
-    'Iluminação do teclado requer um portátil ASUS (`asusd`) ou teclado Razer.',
-    'Outras distribuições não estão testadas: o instalador lista os pacotes para instalação manual.',
+    'Apenas Alpha por agora: o Atom Desktop muda diariamente enquanto a 2.0 amadurece, pelo que Beta e Estável ficam vazios até estabilizar.',
+    'Apenas Wayland (sem suporte para X11), feito para KDE Plasma 6.8.',
+    'Na família Arch (Arch, CachyOS, EndeavourOS, Manjaro) instala pacotes automaticamente; no Fedora e openSUSE Tumbleweed mostra os comandos exatos (sem Klassy/Darkly/better-blur); Debian e Ubuntu aguardam Plasma 6.8.',
+    'Iluminação do teclado requer um portátil ASUS (`asusd`) ou teclado Razer compatível.',
   ],
   troubleshooting: [
     {
       q: 'Algo não parece certo após instalar ou atualizar',
-      a: 'Execute `atom doctor` (ao lado) ou abra Health no Atom Manager para verificar o efeito `atom_glass`, a barra e as dependências.',
+      a: 'Execute `atom doctor` (ao lado) ou abra Health no Atom Manager para verificar o efeito `atom_glass`, as barras, assinaturas e dependências.',
     },
     {
-      q: 'Atualizar de pré-2.0 ou converter um painel KDE',
-      a: 'As barras Atom pré-2.0 migram automaticamente para `com.viviatech.bar` e pode desinstalar o Panel Colorizer (`plasma6-applets-panel-colorizer`). Os seus próprios painéis KDE ficam intactos salvo se usar `atom bar convert` (ou reverter com `--undo`).',
+      q: 'Desfazer uma personalização ou um add-on com falha',
+      a: 'Prima `Ctrl+Z` (ou execute `atom undo`) para reverter qualquer alteração visual ou de widget, ou abra Customize › Changes para anular apenas um passo. Se um add-on de terceiros falhar, o Atom desativa-o sozinho — ou desligue todos pelo terminal.',
+    },
+    {
+      q: 'Voltar ao KDE Plasma original',
+      a: 'O Atom regista cada alteração externa que faz. Execute `atom uninstall --dry-run` para rever cada passo e depois `atom uninstall` para repor painéis, atalhos, tema e efeitos do KDE (os seus papéis de parede nunca são tocados; use `--purge` para apagar as definições guardadas do Atom).',
+    },
+    {
+      q: 'O ambiente não regressou após atualizar, ou quero voltar à versão anterior',
+      a: 'Arranques com falha revertem automaticamente; durante 30 dias pode também clicar em «Go back…» no Atom Manager ou executar `atom update rollback` para restaurar o código, definições e disposição anteriores.',
     },
     {
       q: 'O Atom Manager diz que o meu canal está vazio',
-      a: 'O Atom 2.0 lança atualmente apenas no canal Alpha enquanto evolui diariamente. Mude para Alpha para receber atualizações.',
-    },
-    {
-      q: 'O ambiente de trabalho não regressou após atualizar',
-      a: 'O atualizador deteta falhas no arranque e reverte automaticamente para o branch de cópia guardado antes.',
+      a: 'O Atom 2.0 lança atualmente apenas no canal Alpha enquanto evolui diariamente. Mude para Alpha para receber atualizações assinadas.',
     },
     {
       q: 'Ecrãs sobrepostos ou com escala errada',
@@ -363,6 +444,7 @@ const projectPt: DeepPartial<Project> = {
   links: [
     { label: 'Código-fonte no GitHub' },
     { label: 'Registo de alterações completo' },
+    { label: 'Guia de add-ons' },
     { label: 'Tags de versão' },
     { label: 'Notas de arquitetura' },
     { label: 'Licença (GPL-3.0)' },
@@ -375,7 +457,7 @@ const projectPt: DeepPartial<Project> = {
   ],
   cta: {
     title: 'Instalar o Atom Desktop',
-    text: 'Experimente a alpha 2.0 no KDE Plasma 6.8 num minuto ou fale com a equipa da ViVia.',
+    text: 'Experimente a 2.0.0-alpha.4 no KDE Plasma 6.8 num minuto ou fale com a equipa da ViVia.',
   },
 };
 

@@ -635,11 +635,11 @@ html[data-glass-live] .specimen-stage [data-glass-surface] {
   backdrop-filter: none;
 }
 
-/* Keep specimen card text effortlessly legible even on Clear material over busy photos. */
+/* Keep Clear sharp (no blur) with just enough tonal veil for WCAG readability over bright photos. */
 html[data-material='clear'] .specimen-card {
-  background: color-mix(in oklch, var(--a-surface) 64%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: color-mix(in oklch, var(--a-surface) 42%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .specimen-stage__foot {

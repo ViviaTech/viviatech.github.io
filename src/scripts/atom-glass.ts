@@ -61,18 +61,22 @@ void main(){
   float innerShadow = smoothstep(-bw * 0.55, -bw * 0.18, d) * (1.0 - smoothstep(-bw * 0.18, -0.8, d));
   if (mode > 0.5) {
     vec2 w = vUv - 0.5;
-    float g1 = exp(-dot(w - vec2(-0.34, -0.18), w - vec2(-0.34, -0.18)) * 5.2);
-    float g2 = exp(-dot(w - vec2(0.04, 0.22), w - vec2(0.04, 0.22)) * 5.8);
-    float g3 = exp(-dot(w - vec2(0.36, -0.12), w - vec2(0.36, -0.12)) * 5.2);
-    vec3 baseFrost = liftVibrancy(texture(blurTex, cov(reflectUv(baseUv))).rgb, 1.15);
-    vec3 silk = mix(tintColor.rgb, baseFrost, isLight > 0.5 ? 0.22 : 0.16);
-    float sK = isLight > 0.5 ? 0.38 : 0.48;
-    silk = mix(silk, liftVibrancy(rimA.rgb, 1.35), clamp(g1 * sK, 0.0, 0.62));
-    silk = mix(silk, liftVibrancy(rimC.rgb, 1.35), clamp(g2 * sK * 0.88, 0.0, 0.56));
-    silk = mix(silk, liftVibrancy(rimB.rgb, 1.35), clamp(g3 * sK, 0.0, 0.62));
-    vec3 col = silk + vec3(1.0) * smoothstep(0.55, 0.0, vUv.y) * (isLight > 0.5 ? 0.18 : 0.09);
+    vec2 q = w + vec2(sin(w.y * 3.1 + w.x * 1.4) * 0.08, cos(w.x * 2.6 - w.y * 1.7) * 0.07);
+    float g1 = exp(-dot(q - vec2(-0.34, -0.18), q - vec2(-0.34, -0.18)) * 5.2);
+    float g2 = exp(-dot(q - vec2(0.04, 0.22), q - vec2(0.04, 0.22)) * 5.8);
+    float g3 = exp(-dot(q - vec2(0.36, -0.12), q - vec2(0.36, -0.12)) * 5.2);
+    vec3 silk = tintColor.rgb;
+    float sK = isLight > 0.5 ? 0.36 : 0.44;
+    silk = mix(silk, liftVibrancy(rimA.rgb, 1.35), clamp(g1 * sK, 0.0, 0.60));
+    silk = mix(silk, liftVibrancy(rimC.rgb, 1.35), clamp(g2 * sK * 0.88, 0.0, 0.54));
+    silk = mix(silk, liftVibrancy(rimB.rgb, 1.35), clamp(g3 * sK, 0.0, 0.60));
+    if (isLight < 0.5) {
+      float peak = sqrt(dot(silk * silk, vec3(0.2126, 0.7152, 0.0722)));
+      silk *= min(1.0, 0.34 / max(peak, 0.01));
+    }
+    vec3 col = silk + vec3(1.0) * smoothstep(0.55, 0.0, vUv.y) * (isLight > 0.5 ? 0.14 : 0.05);
     col += mix(vec3(1.0), accentGrad, 0.45) * (rimStroke * topWeight * (isLight > 0.5 ? 0.65 : 0.52));
-    float outA = clamp(glassAlpha + rimStroke * 0.35, 0.0, 1.0) * mask;
+    float outA = mask;
     fragColor = vec4(clamp(col, 0.0, 1.0) * outA, outA);
     return;
   }

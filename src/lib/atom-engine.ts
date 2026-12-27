@@ -84,6 +84,35 @@ const hueToward = (h: number, target: number, t: number) => {
   return (((h + d * t) % 360) + 360) % 360;
 };
 
+const TEXT_CONTRAST = 4.5;
+
+/** Relative luminance (WCAG), 0..1. */
+export function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio of two hex colours, 1..21. */
+export function contrastRatio(a: string, b: string) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const lo = Math.min(la, lb);
+  const hi = Math.max(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Atom's reach(): nudge lightness as little as needed to meet `ratio` against every colour in `against`. */
+export function reach(col: string, against: string[], up: boolean, ratio = TEXT_CONTRAST): string | null {
+  let [L, C, H] = toOklch(col);
+  let cur = col;
+  while (against.some((b) => contrastRatio(cur, b) < ratio)) {
+    if (!(L > 0 && L < 1)) return null;
+    L = up ? Math.min(1, L + 0.005) : Math.max(0, L - 0.005);
+    cur = oklch(L, C, H);
+  }
+  return cur;
+}
+
 // ---- Analysis ------------------------------------------------------------------------------------
 
 /**
@@ -237,9 +266,23 @@ export function buildScheme(a: Analysis, override?: Mood, { lightUi = true, soft
     if (mood === 'void') return oklch([0.8, 0.62, 0.9][i], 0.012, 255);
     return oklch([0.84, 0.68, 0.76][i], 0.008, h);
   };
-  const [primary, secondary, tertiary] = hues.map(([h, c], i) => accent(i, h, c));
-  const [pL, pC, ph] = toOklch(primary);
-  const onPrimary = pL > 0.6 ? oklch(0.17, Math.min(pC, 0.05), ph) : oklch(0.97, Math.min(pC, 0.02), ph);
+  const accents = hues.map(([h, c], i) => {
+    let col = accent(i, h, c);
+    let [L, C, H] = toOklch(col);
+    const inks: [string, boolean][] = [
+      [oklch(0.97, Math.min(C, 0.02), H), true],
+      [oklch(0.17, Math.min(C, 0.05), H), false],
+    ];
+    if (L > 0.6) inks.reverse();
+    let ink = reach(inks[0][0], [col], inks[0][1]);
+    if (!ink) {
+      ink = inks[0][1] ? '#ffffff' : '#000000';
+      col = reach(col, [ink], !inks[0][1]) ?? col;
+      [L, C, H] = toOklch(col);
+    }
+    return { col, on: ink ?? reach(inks[1][0], [col], inks[1][1]) ?? inks[1][0], L, C, H };
+  });
+  const [{ col: primary, on: onPrimary, C: pC, H: ph }, { col: secondary }, { col: tertiary }] = accents;
   const primaryContainer = light ? oklch(0.9, Math.min(pC * 0.4, 0.05), ph) : oklch(0.3, pC * 0.5, ph);
 
   let ladder: number[];
@@ -265,6 +308,8 @@ export function buildScheme(a: Analysis, override?: Mood, { lightUi = true, soft
     fg = [0.91, 0.76, 0.58];
   }
   const ramp = ladder.map((L, i) => oklch(L, sc * (i >= 7 ? 1.5 : 1), sh));
+  const textSurfaces = ramp.slice(0, 6);
+  const ensure = (col: string) => reach(col, textSurfaces, !light) ?? col;
   return {
     mood,
     auto,
@@ -283,9 +328,9 @@ export function buildScheme(a: Analysis, override?: Mood, { lightUi = true, soft
     surfaceHighest: ramp[6],
     outlineVariant: ramp[7],
     outline: ramp[8],
-    onSurface: oklch(fg[0], light ? 0.012 : Math.min(sc, 0.03), sh),
-    onSurfaceVariant: oklch(fg[1], light ? 0.015 : Math.min(sc * 1.3, 0.04), sh),
-    muted: oklch(fg[2], light ? 0.018 : Math.min(sc * 1.6, 0.05), sh),
+    onSurface: ensure(oklch(fg[0], light ? 0.012 : Math.min(sc, 0.03), sh)),
+    onSurfaceVariant: ensure(oklch(fg[1], light ? 0.015 : Math.min(sc * 1.3, 0.04), sh)),
+    muted: ensure(oklch(fg[2], light ? 0.018 : Math.min(sc * 1.6, 0.05), sh)),
     glow: { neon: 1, soft: 0.7, graphite: 0.4, void: 0.35, light: 0.15 }[mood],
   };
 }

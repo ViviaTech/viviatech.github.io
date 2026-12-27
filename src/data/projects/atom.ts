@@ -1,27 +1,33 @@
 /**
  * Atom Desktop. Facts come from github.com/ViviaTech/atom-desktop (release metadata is refreshed
  * automatically by `scripts/sync-releases.mjs` into `releases.json`). Screenshots are clean,
- * unretouched 2.0.0-alpha.2 captures of the real shell (`com.viviatech.bar` + KWin `atom_glass`)
- * on copyright-free wallpapers (see atom-looks.ts).
+ * unretouched 2.0.0-alpha.4 captures of the real shell (`com.viviatech.bar`, `atom customize`,
+ * `com.viviatech.lock`, and KWin `atom_glass`) on copyright-free wallpapers (see atom-looks.ts).
  */
 import aurora from '../../assets/projects/atom/desks/aurora.jpg';
 import islandsDark from '../../assets/projects/atom/islands-dark.jpg';
 import islandsLight from '../../assets/projects/atom/islands-light.jpg';
 import launcherAurora from '../../assets/projects/atom/launcher/aurora.jpg';
+import alttabCardsShot from '../../assets/projects/atom/showcase/alttab-cards.jpg';
 import calendarShot from '../../assets/projects/atom/showcase/calendar.jpg';
 import controlCenterShot from '../../assets/projects/atom/showcase/control-center.jpg';
+import customizeAddonsShot from '../../assets/projects/atom/showcase/customize-addons.jpg';
+import customizeDesktopShot from '../../assets/projects/atom/showcase/customize-desktop.jpg';
+import customizeLayersShot from '../../assets/projects/atom/showcase/customize-layers.jpg';
+import customizeLookShot from '../../assets/projects/atom/showcase/customize-look.jpg';
+import customizeMaterialsShot from '../../assets/projects/atom/showcase/customize-materials.jpg';
+import customizeTaskbarShot from '../../assets/projects/atom/showcase/customize-taskbar.jpg';
+import desktopBubblesShot from '../../assets/projects/atom/showcase/desktop-bubbles-monument.jpg';
+import desktopVerticalShot from '../../assets/projects/atom/showcase/desktop-vertical-orbit.jpg';
 import finderShot from '../../assets/projects/atom/showcase/finder.jpg';
 import gamekeeperMenuShot from '../../assets/projects/atom/showcase/gamekeeper-menu.jpg';
+import lockOrbitShot from '../../assets/projects/atom/showcase/lock-orbit.jpg';
 import managerUpdatesShot from '../../assets/projects/atom/showcase/manager-updates.jpg';
 import notifyShot from '../../assets/projects/atom/showcase/notify.jpg';
 import oskShot from '../../assets/projects/atom/showcase/osk.jpg';
-import settingsDisplaysShot from '../../assets/projects/atom/showcase/settings-displays.jpg';
-import settingsFeaturesShot from '../../assets/projects/atom/showcase/settings-features.jpg';
+import settingsHomeShot from '../../assets/projects/atom/showcase/settings-home.jpg';
+import settingsKeysShot from '../../assets/projects/atom/showcase/settings-keys.jpg';
 import simplifiedLauncherShot from '../../assets/projects/atom/showcase/simplified-launcher.jpg';
-import taskbarEditorShot from '../../assets/projects/atom/showcase/taskbar-editor.jpg';
-import themeMaterialsShot from '../../assets/projects/atom/showcase/theme-materials.jpg';
-import themeModulesShot from '../../assets/projects/atom/showcase/theme-modules.jpg';
-import themeWallsShot from '../../assets/projects/atom/showcase/theme-walls.jpg';
 import workspaceTiledShot from '../../assets/projects/atom/showcase/workspace-tiled.jpg';
 import type { Project } from '../../lib/projects';
 
@@ -35,71 +41,223 @@ const project: Project = {
   name: 'Atom Desktop',
   kind: 'Desktop shell built on KDE Plasma',
   shortKind: 'KDE Plasma desktop shell',
-  tagline: 'Custom taskbar, live glass materials, and wallpaper-driven theming for KDE Plasma.',
+  tagline: 'Live Customize layers, four taskbar styles, lock screen faces, 5-place optical glass, and wallpaper-driven theming for KDE Plasma.',
   question: 'A desktop shaped by your wallpaper.',
   highlight: 'your wallpaper.',
   summary:
-    'Atom’s own taskbar with a live editor, per-screen materials and shader plugins, dual launchers, Control Center, Game Keeper, and Atom Settings on KDE Plasma — all themed from each screen’s wallpaper.',
+    'A live layered Customize studio, four taskbar styles on any edge, lock screen faces with depth, 5-place optical glass with mixes, redesigned Control Center, and unified add-ons on KDE Plasma — all themed from each screen’s wallpaper.',
   description:
-    'Atom Desktop is a desktop shell built on KDE Plasma: its own panel container and live Taskbar Editor (no Panel Colorizer), live KWin Liquid Glass and custom GLSL shader materials per screen, orbital and simplified launchers, redesigned Control Center, Game Keeper, and Atom Settings. Free and open source.',
-  card: 'A desktop shell built on KDE Plasma: Atom’s own taskbar and live editor, per-screen glass and shader materials, dual launchers, and settings — all themed from your wallpaper.',
+    'Atom Desktop is a desktop shell built on KDE Plasma: a live layered Customize studio with per-step undo, four taskbar styles on any edge (Islands, Bubbles, Full, Drawer), Monument/Still/Orbit lock and desk clocks with depth, 5-place KWin Liquid Glass materials and mixes, desktop and KDE widgets, redesigned Control Center, live Alt+Tab and OSD, Game Keeper, unified add-ons, and signed releases. Free and open source.',
+  card: 'A desktop shell built on KDE Plasma: live Customize layers, four taskbar styles on any edge, lock screen faces with depth, 5-place optical glass, redesigned Control Center, and unified add-ons — all themed from your wallpaper.',
   statement: [
-    'Every screen gets its own wallpaper and materials.',
-    'Atom draws its own taskbar, extracts an OKLab palette per screen, and bends live KWin glass across bars, launchers, windows, login, and lighting.',
+    'Every screen gets its own wallpaper, widgets, taskbar, and materials.',
+    'Atom lifts your whole desktop apart in Customize, extracts a WCAG-checked OKLab palette per screen, and bends 4× faster HDR-accurate KWin glass across bars, launchers, panels, windows, lock screen, and lighting.',
   ],
   status: 'alpha',
   statusLabel: 'Alpha',
   defaultChannel: 'alpha',
-  version: '2.0.0-alpha.2',
-  released: '2026-12-19',
+  version: '2.0.0-alpha.4',
+  released: '2026-12-27',
   channel: 'Alpha (Beta & Stable empty for now)',
   channels: ['alpha', 'beta', 'stable'],
   license: 'GPL-3.0-or-later',
   compatibility: 'KDE Plasma 6.8 on Wayland',
   cover: {
     image: aurora,
-    alt: 'Atom Desktop 2.0 on the northern lights over a mountain range, with Atom’s own Liquid Glass taskbar islands along the bottom edge and the smart desk clock above',
+    alt: 'Atom Desktop 2.0.0-alpha.4 on the northern lights over a mountain range, with Atom’s own Liquid Glass taskbar islands along the bottom edge and the smart desk clock above',
   },
   spotlights: [
     {
-      title: 'Atom’s own taskbar & live editor',
-      text: 'Replaces KDE’s panel and Panel Colorizer with Atom’s own panel container and a full-screen Taskbar Editor showroom: drag widgets and islands, stash extras, pick plugin bar styles and materials, undo/redo, or drive it with keys and a controller.',
+      title: 'Customize: your desktop, taken apart',
+      text: '`atom customize` lifts your desktop apart into live interactive layers — Pointer, Panels, Launcher, Windows, Taskbar, Desktop, and Wallpaper — alongside Whole look, Colours, Icons, Fonts, Sounds, Motion, Lock & login, Screens, and Add-ons, with Find by typing and selective per-step Undo (`Ctrl+Z`).',
       images: [
         {
-          image: taskbarEditorShot,
-          alt: 'Atom Desktop Taskbar Editor showroom over the northern lights wallpaper showing the Widgets shelf on the left, glowing dock-edge screen preview in the centre, Style and Material deck including the custom Ember shader on the right, and the live five-island taskbar below',
+          image: customizeLayersShot,
+          alt: 'Atom Desktop Customize page over the aurora wallpaper showing the live desktop exploded into tilted 3D layers in the centre, layer controls from Pointer to Wallpaper on the left, and Whole look, Colours, Icons, Fonts, Sounds, Motion, Lighting, Lock and login, Apps, Screens, and Add-ons on the right',
         },
       ],
       span: 7,
-      focus: '50% 56%',
+      focus: '52% 48%',
     },
     {
-      title: 'Per-screen materials & shader plugins',
-      text: 'Choose independent materials for each screen’s taskbar, launcher, and windows — seven built-ins plus custom GLSL shader plugins (`atom material add`, like Ember) with live parameter sliders.',
+      title: 'Taskbar styles, edges & live layout',
+      text: 'Switch between Islands, Bubbles, Full, and Drawer styles, place bars on any edge (even a second bar per screen), drag widgets or buttons on and off, and configure every widget — KDE’s own included — natively in one sheet.',
       images: [
         {
-          image: themeMaterialsShot,
-          alt: 'Atom Theme page Materials studio showing per-screen Everything, Taskbar, Launcher, and Windows selectors above live-rendered preview cards for Solid, Satin, Aurora, Sanded glass, Blur, Liquid glass, Clear, and the custom Ember shader plugin marked Yours',
+          image: customizeTaskbarShot,
+          alt: 'Customize Taskbar view showing live aurora previews for Islands, Bubbles, Full, and Drawer styles, corner and spacing controls, screen edge selector, thickness slider, Liquid glass material, live island editor, and the shelf of Atom, add-on, button, and KDE widgets below',
         },
       ],
       span: 5,
-      focus: '54% 48%',
+      focus: '54% 52%',
     },
     {
-      title: 'Orbital launcher',
-      text: 'Pinned apps, games, and recents arranged on continuous orbital rings around a glowing glass core, with Fade, Glide, or custom focus selectors.',
+      title: 'Six ready looks & saved looks',
+      text: 'Walk through six built-in looks — Solid ground, Clear water, Frosted glass, Northern light, Soft silk, and Bare desk — save your own whole desktop looks with live-rendered cards, or apply KDE global themes safely.',
       images: [
         {
-          image: launcherAurora,
-          alt: 'Atom Desktop orbital launcher over the northern lights wallpaper: concentric rings of Pinned, Play, and Recent apps around a glowing green glass core',
+          image: customizeLookShot,
+          alt: 'Customize Whole look view displaying the exploded 3D desktop layers beside six built-in Atom looks with live wallpaper previews and KDE global theme cards below',
         },
       ],
       span: 4,
-      focus: '58% 50%',
+      focus: '62% 46%',
+    },
+    {
+      title: '5-place materials, mixes & shaders',
+      text: 'Pick independent materials per screen for taskbar, launcher, panels, windows, and keyboard — seven built-ins with live colour, frost, and readability controls, named mixes (`atom material mix`), plus custom shader add-ons.',
+      images: [
+        {
+          image: customizeMaterialsShot,
+          alt: 'Customize Taskbar Material sheet showing seven live material cards (Solid, Satin, Aurora, Sanded glass, Blur, Liquid glass, Clear) with Liquid glass selected above live colour swatches, colour strength, frost slider, Keep text readable toggle, and Use it everywhere button',
+        },
+      ],
+      span: 4,
+      focus: '66% 44%',
+    },
+    {
+      title: 'Bubbles bar, Monument clock & Depth',
+      text: 'Float rounded Bubbles along the screen edge and set the full-width Monument clock behind foreground mountain peaks via local Depth Anything V2, with Clawd perched right on the digits.',
+      images: [
+        {
+          image: desktopBubblesShot,
+          alt: 'Atom Desktop over a sunlit snowy peak with the floating Liquid Glass Bubbles taskbar at the bottom, Clawd fishing on top of the oversized Monument clock digits, and the snow-capped peak rising cleanly in front of the time through the Depth effect',
+        },
+      ],
+      span: 4,
+      focus: '52% 48%',
+    },
+    {
+      title: 'Vertical edge bars, Orbit clock & widgets',
+      text: 'Taskbars adapt cleanly to left and right edges with stacked clocks and ring meters; pair them with the Orbit ring-of-light clock, Weather, Agenda, System rings, and KDE desktop widgets.',
+      images: [
+        {
+          image: desktopVerticalShot,
+          alt: 'Atom Desktop over sunrise dunes with a vertical left-edge Liquid Glass taskbar showing stacked icons, ring meters, and two-line clock alongside the glowing Orbit ring clock, hourly Weather widget, and CPU/RAM/GPU System rings on the wallpaper',
+        },
+      ],
+      span: 4,
+      focus: '50% 54%',
+    },
+    {
+      title: 'Atom’s lock screen faces',
+      text: 'Monument, Still, and Orbit faces run inside Plasma’s own lock greeter with Depth behind scenery, custom add-on faces, automatic safety fallback, and controller unlock via the on-screen keyboard.',
+      images: [
+        {
+          image: lockOrbitShot,
+          alt: 'Atom Desktop Orbit lock screen face over a starry Milky Way night sky and rock silhouettes, displaying a luminous circular minute arc around clean white time, date, and weather typography',
+        },
+      ],
+      span: 4,
+      focus: '42% 48%',
+    },
+    {
+      title: 'Desktop widgets & KDE widgets',
+      text: 'Drag Atom’s clocks, weather, agenda, music, and system rings — or any KDE widget like sticky notes or a calculator — straight onto the wallpaper with automatic calm-spot placement, optional glass backing, and Undo.',
+      images: [
+        {
+          image: customizeDesktopShot,
+          alt: 'Customize Desktop sheet showing the live Summit preview with Monument clock occluded behind the snowy mountain peak, Widgets and Files settings on the right, and Atom plus KDE desktop widgets in the drag-and-drop shelf below',
+        },
+      ],
+      span: 4,
+      focus: '50% 48%',
+    },
+    {
+      title: 'Redesigned Control Center',
+      text: 'Tall vertical Brightness and Volume sliders beside in-panel Wi-Fi password join and Bluetooth pairing, Now Playing, timed Do Not Disturb, HDR, VPN, Airplane mode, Clipboard shortcut, and arrangeable round toggles.',
+      images: [
+        {
+          image: controlCenterShot,
+          alt: 'Redesigned Atom Desktop Control Center in Liquid Glass over sunrise dunes showing Now Playing, Wi-Fi and Bluetooth pills, tall vertical Brightness and Volume sliders, round switches for Do Not Disturb, Night light, VPN, and Voice Agent, and top action buttons',
+        },
+      ],
+      span: 4,
+      focus: '94% 94%',
+      zoom: 1.72,
+    },
+    {
+      title: 'Adaptive islands & AI meters',
+      text: 'Active-screen edge islands in dark or crisp dark-on-pale light Liquid Glass with Clawd on the roof, Gemini gravity waves, Network and Storage meters, and classic open-windows or movable App Drawer mode.',
+      images: [
+        {
+          image: islandsDark,
+          alt: 'Atom Bar Liquid Glass meters, status, and clock islands in dark mode over the aurora wallpaper showing Clawd on the roof, Claude usage ring, Gemini gravity waves, CPU/RAM/GPU rings, and tiling toggle',
+          label: 'Aurora · dark Liquid glass',
+        },
+        {
+          image: islandsLight,
+          alt: 'The same Atom Bar Liquid Glass islands switched automatically to crisp light mode over a sunlit snowfield wallpaper with dark-on-pale rings, icons, and refracting glass rims',
+          label: 'Snowfield · light Liquid glass',
+        },
+      ],
+      span: 4,
+    },
+    {
+      title: 'Rich notifications, file jobs & clipboard',
+      text: 'Live file-copy progress cards with Pause and Stop, inline message Reply right on the card, true Do Not Disturb silencing, plus `Meta+V` Clipboard history with pinned items, image previews, and Undo.',
+      images: [
+        {
+          image: notifyShot,
+          alt: 'Atom Desktop Liquid Glass notification cards above the aurora status island showing a live Dolphin file copy progress bar with Pause and Stop buttons and a Matrix chat card with inline Reply and Mark as read actions',
+        },
+      ],
+      span: 4,
+      focus: '92% 94%',
+      zoom: 1.72,
+    },
+    {
+      title: 'Live Alt+Tab cards & Atom OSD',
+      text: 'Atom’s own live-preview `Alt+Tab` window switcher (cards or list in your wallpaper’s palette) paired with sleek floating panel-material Volume, Brightness, and Touchpad OSD plates.',
+      images: [
+        {
+          image: alttabCardsShot,
+          alt: 'Atom Desktop live Alt+Tab window switcher centered over Dolphin on the aurora wallpaper, displaying live preview cards for Kate, Dolphin, and Konsole framed in the wallpaper’s green accent border',
+        },
+      ],
+      span: 4,
+      focus: '50% 48%',
+      zoom: 1.38,
+    },
+    {
+      title: 'Redesigned Atom Settings start page',
+      text: 'Opens directly on live status cards for Wi-Fi, Bluetooth, Display, Sound, Customize, Notifications, Power, and Updates, with full keyboard and game-controller navigation across every KDE module.',
+      images: [
+        {
+          image: settingsHomeShot,
+          alt: 'Redesigned Atom Settings start page floating in aurora-tinted Liquid Glass with quick search at the top and live status cards for Wi-Fi, Bluetooth, Display, Sound, Customize, Notifications, Power, and Updates',
+        },
+      ],
+      span: 4,
+      focus: '50% 44%',
+    },
+    {
+      title: 'Atom’s keys, Weather & Calendar',
+      text: 'Every desktop, panel, and add-on shortcut on one page with conflict detection and try buttons, alongside zero-CLI Weather & Calendar settings supporting Google, Outlook, iCloud, Proton, and Nextcloud calendars.',
+      images: [
+        {
+          image: settingsKeysShot,
+          alt: 'Atom Settings Atom’s keys page in aurora-tinted glass showing the Atom sidebar (Customize, Manager, Features, Keys, Battery saver, Game Keeper, Weather & calendar, Claude, Gemini, Voice, Update Check) beside configurable desktop and panel shortcuts',
+        },
+      ],
+      span: 4,
+      focus: '48% 46%',
+    },
+    {
+      title: 'Orbital launcher',
+      text: 'Pinned apps, games, and recents on continuous orbital rings around a glass core, with live neighbor app lists, instant search of Atom’s panels and Customize places, and controller left-stick pointer support.',
+      images: [
+        {
+          image: launcherAurora,
+          alt: 'Atom Desktop orbital launcher over the northern lights wallpaper showing concentric rings of pinned apps around a glowing green glass core with search and Customize controls at the top right',
+        },
+      ],
+      span: 4,
+      focus: '56% 50%',
     },
     {
       title: 'Simplified launcher & games',
-      text: 'Switch live to a row-based launcher with a hero watermark, Steam portrait covers, and launchers in one keyboard- and controller-ready view.',
+      text: 'Switch live to a row-based launcher with a hero watermark, Steam portrait covers, store filters with counts, and full keyboard and controller navigation.',
       images: [
         {
           image: simplifiedLauncherShot,
@@ -110,62 +268,8 @@ const project: Project = {
       focus: '0% 35%',
     },
     {
-      title: 'Wallpaper studio by accent hue',
-      text: 'Your wallpaper library sorted by OKLab hue with mood filters, live light/dark hover preview, a mini desk map, and built-in online browsing.',
-      images: [
-        {
-          image: themeWallsShot,
-          alt: 'Atom Theme page Wallpapers studio showing a hue-sorted grid of twelve photographs with accent dots, mood filter chips, and live light-mode hover preview on Snowfield',
-        },
-      ],
-      span: 4,
-      focus: '52% 38%',
-    },
-    {
-      title: 'Live Liquid Glass & window materials',
-      text: 'Atom’s KWin `atom_glass` effect renders live optical glass and calm wallpaper cross-fades directly behind translucent terminals, Dolphin, and rounded gradient borders.',
-      images: [
-        {
-          image: workspaceTiledShot,
-          alt: 'Side-by-side tiled translucent Konsole running atom bar, atom material, and atom modules list alongside Dolphin with live Liquid Glass window panes and rounded green-to-rose gradient borders over the aurora wallpaper',
-        },
-      ],
-      span: 4,
-      focus: '50% 42%',
-    },
-    {
-      title: 'Adaptive islands & AI meters',
-      text: 'Active-screen edge islands in dark or automatic light Liquid Glass with Clawd on the roof, Gemini gravity waves, multi-GPU battery-friendly rings, and tiling toggle.',
-      images: [
-        {
-          image: islandsDark,
-          alt: 'Atom Bar Liquid Glass meters, status, and clock islands in dark mode over the aurora wallpaper showing Clawd on the roof, Claude usage ring, Gemini gravity waves, CPU/RAM/GPU rings, and tiling toggle',
-          label: 'Aurora · dark Liquid glass',
-        },
-        {
-          image: islandsLight,
-          alt: 'The same Atom Bar Liquid Glass islands switched automatically to crisp light mode over a sunlit snowfield wallpaper with dark icons and refracting glass rims',
-          label: 'Snowfield · light Liquid glass',
-        },
-      ],
-      span: 4,
-    },
-    {
-      title: 'Redesigned Control Center & TV Focus',
-      text: 'Calm grouped cards for quick toggles, multi-display brightness, Now Playing, per-app multi-stream Sound mixer, Voice Agent toggle, and a one-tap TV Focus tile.',
-      images: [
-        {
-          image: controlCenterShot,
-          alt: 'Redesigned Atom Control Center over the sunrise dunes wallpaper showing grouped Wi-Fi, Bluetooth, Voice Agent, multi-monitor Screens brightness sliders, Now Playing, and per-app multi-stream Sound mixer cards',
-        },
-      ],
-      span: 4,
-      focus: '88% 88%',
-      zoom: 1.45,
-    },
-    {
       title: 'Morphing Liquid Glass sheets',
-      text: 'Bright wallpapers flip the entire shell to light mode; one morphing sheet grows from any island with live Snell’s-law optical refraction and smart desk clock placement.',
+      text: 'Bright wallpapers flip the entire shell to crisp light mode; one morphing sheet grows from any island with Agenda, Weather, regional holidays, and live optical glass refraction.',
       images: [
         {
           image: calendarShot,
@@ -177,58 +281,20 @@ const project: Project = {
       zoom: 1.45,
     },
     {
-      title: 'Floating frosted Finder',
-      text: 'Replaces KRunner with a floating glass search plate directly over open windows for apps, settings, files, clipboard search, and calculations.',
+      title: 'Live Liquid Glass & window materials',
+      text: 'Atom’s KWin `atom_glass` effect renders 4× faster frosted glass, HDR-accurate highlights, and calm wallpaper cross-fades directly behind translucent terminals, Dolphin, and rounded gradient borders.',
       images: [
         {
-          image: finderShot,
-          alt: 'Atom floating frosted glass Finder search plate hovering over open tiled Konsole and Dolphin windows with instant application and settings results',
+          image: workspaceTiledShot,
+          alt: 'Side-by-side tiled translucent Konsole alongside Dolphin with live Liquid Glass window panes and rounded green-to-rose gradient borders over the aurora wallpaper',
         },
       ],
       span: 4,
-      focus: '50% 38%',
-      zoom: 1.25,
+      focus: '50% 42%',
     },
     {
-      title: 'Toast notifications & status beads',
-      text: 'Notification cards rise directly from the status island wearing your screen’s window material and leave quiet app beads on the bar until read.',
-      images: [
-        {
-          image: notifyShot,
-          alt: 'Two frosted Atom Desktop toast notification cards stacked cleanly above the status island over the aurora wallpaper, with matching notification beads on the bar',
-        },
-      ],
-      span: 4,
-      focus: '94% 96%',
-      zoom: 1.75,
-    },
-    {
-      title: 'Atom Settings & Displays desk map',
-      text: 'Every KDE settings entry routes into Atom Settings in your window glass, with a drag-and-drop multi-monitor desk map and 15-second safe revert.',
-      images: [
-        {
-          image: settingsDisplaysShot,
-          alt: 'Atom Settings window floating in translucent glass over the aurora wallpaper, showing two live monitors side-by-side on the Display Configuration desk map',
-        },
-      ],
-      span: 4,
-      focus: '52% 46%',
-    },
-    {
-      title: 'Three-tier native features',
-      text: 'Toggle auto-tiling, keyboard RGB, battery saver, boot/login theming, Game Keeper, TV Focus, Depth effect, and Room lighting as Auto, On, or Off — no Panel Colorizer needed.',
-      images: [
-        {
-          image: settingsFeaturesShot,
-          alt: 'Atom Settings Features page listing all nine native desktop modules including Tiling, Keyboard lights, Battery saver, Boot and Login themes, Game Keeper, TV Focus, Depth effect, and Room with Auto, On, and Off controls',
-        },
-      ],
-      span: 4,
-      focus: '56% 48%',
-    },
-    {
-      title: 'Game Keeper overlay & Steam tuning',
-      text: 'Hold Guide or press Meta+Esc over any game for live GPU/VRAM telemetry, pointer mode, game tools, force-quit, plus Steam/Proton shader-cache watching and a Control Center side panel.',
+      title: 'Game Keeper overlay & one-switch tuning',
+      text: 'Hold Guide or press `Meta+Esc` over any game for live GPU/VRAM telemetry, pointer mode, and force-quit; toggle per-game Steam/Proton tuning, automatic shader-cache fixes, and Proton rollback with zero commands.',
       images: [
         {
           image: gamekeeperMenuShot,
@@ -240,8 +306,8 @@ const project: Project = {
       zoom: 1.18,
     },
     {
-      title: 'Full laptop on-screen keyboard',
-      text: 'Drive the whole desktop from a game controller or pointer with a full XKB laptop layout (Esc, F1–F12, nav keys, arrows), sticky/locked modifiers, and live controller hints.',
+      title: 'Resizable OSK on desktop, lock & login',
+      text: 'Drag a corner or tap `-/+` to resize the full laptop XKB on-screen keyboard with its own material and key styling — works in Wayland, XWayland/Steam, on the lock screen, and on Plasma’s login screen with a controller.',
       images: [
         {
           image: oskShot,
@@ -253,24 +319,37 @@ const project: Project = {
       zoom: 1.18,
     },
     {
-      title: 'Optional modules: Claude, Gemini & Voice',
-      text: 'Enable Claude + Clawd, Gemini, local Voice Agent (Parakeet ASR, voice verification, Kokoro & Supertonic voices), and Update Check independently, or drop in your own modules.',
+      title: 'Unified add-ons: Claude, Gemini & Voice',
+      text: 'Install clock faces, materials, bar styles, desktop widgets, buttons, panels, and modules from a folder, `.zip`, or GitHub URL (`atom addon add`), with pre-install capability review, file-integrity checks, and crash auto-disable.',
       images: [
         {
-          image: themeModulesShot,
-          alt: 'Atom Theme page Misc Modules over an Aurora silk mesh backdrop showing configuration cards for Claude + Clawd, Gemini star styles, and local Voice Agent voices and languages',
+          image: customizeAddonsShot,
+          alt: 'Customize Add-ons page over the aurora wallpaper featuring a drag-and-drop dropzone for folders or zip archives, Make one scaffold button, and toggles for Claude + Clawd, Gemini, Voice Agent, and Update Check',
         },
       ],
       span: 4,
       focus: '54% 48%',
     },
     {
-      title: 'Atom Manager & Alpha channel',
-      text: 'Built-in version and channel manager (Alpha-only while Atom evolves daily, with Beta and Stable honestly marked empty), health checks, and automatic rollback if startup fails.',
+      title: 'Floating frosted Finder',
+      text: 'Replaces KRunner with a floating glass search plate directly over open windows for apps, Atom’s Customize places, panels, clipboard history, files, and calculations.',
+      images: [
+        {
+          image: finderShot,
+          alt: 'Atom floating frosted glass Finder search plate hovering over open tiled Konsole and Dolphin windows with instant application and settings results',
+        },
+      ],
+      span: 4,
+      focus: '50% 38%',
+      zoom: 1.25,
+    },
+    {
+      title: 'Signed releases & 30-day rollback',
+      text: 'Atom Manager verifies OpenSSH release signatures before anything runs, tracks the daily Alpha channel (with Beta and Stable honestly marked empty), and restores both code and desktop settings/layout on rollback.',
       images: [
         {
           image: managerUpdatesShot,
-          alt: 'Atom Manager Updates view over a warm Sanded glass dunes backdrop showing Atom Desktop 2.0.0-alpha.2, Alpha selected with Beta and Stable marked empty, and 2.0 release highlights',
+          alt: 'Atom Manager Updates view over a warm dunes backdrop showing Atom Desktop 2.0.0-alpha.4, Alpha selected, and 2.0.0-alpha.4 release highlights for Customize, KDE settings integration, and the App Drawer',
         },
       ],
       span: 4,
@@ -280,101 +359,122 @@ const project: Project = {
   features: [
     {
       title: 'Themed from your wallpaper',
-      text: 'Per-screen OKLab palettes with five moods across KDE, window borders, terminals, VS Code, Zen, login, and lighting.',
+      text: 'Per-screen WCAG-checked OKLab palettes with five moods across KDE, window borders, terminals, VS Code, Zen, lock screen, login, and lighting.',
       status: 'implemented',
       shownIn: 'hero',
     },
     {
-      title: 'Atom’s own taskbar & editor',
-      text: 'First-party Plasma panel container (`com.viviatech.bar`) with live showroom editor and plugin bar styles — zero Panel Colorizer.',
+      title: 'Live Customize layers & per-step undo',
+      text: 'Every part of the desktop lifted apart live, with Find by typing and selective Undo for any single step.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Per-screen materials & shader plugins',
-      text: 'Independent taskbar, launcher, and window materials per screen, seven built-ins, live KWin `atom_glass`, plus custom GLSL plugins.',
+      title: 'Four taskbar styles on any edge',
+      text: 'Islands, Bubbles, Full, and Drawer styles on top, bottom, left, or right edges, plus second bars and native KDE widget settings.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Two launchers',
-      text: 'Orbital rings or Simplified rows sharing one Theme studio.',
+      title: '5-place materials, mixes & HDR glass',
+      text: 'Independent materials per screen for taskbar, launcher, panels, windows, and keyboard, named mixes, and 4× faster HDR-accurate Liquid Glass.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Redesigned Control Center',
-      text: 'Grouped Sound (multi-stream per app), multi-screen brightness, media, toggles, TV Focus, and narrow sub-pages.',
+      title: 'Lock screen faces, desktop widgets & Depth',
+      text: 'Monument, Still, and Orbit faces, drag-and-drop Atom and KDE widgets, and foreground Depth occlusion.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Atom Settings',
-      text: 'Every KDE settings door routes into Atom Settings in your window glass, with a live Displays desk map.',
+      title: 'Redesigned Control Center & notifications',
+      text: 'Tall Volume and Brightness sliders, in-panel Wi-Fi and Bluetooth pairing, file-copy progress cards, inline Reply, and Clipboard history.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Game Keeper & full laptop OSK',
-      text: 'In-game overlay menu, Steam/Proton shader-cache tuning, Control Center game panel, controller desktop navigation, and full laptop OSK.',
+      title: 'Atom Settings, live Alt+Tab & OSD',
+      text: 'Status-card start page, Atom’s keys, Weather & Calendar iCal setup, live Alt+Tab cards, and floating panel-material OSD.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Optional modules',
-      text: 'Claude + Clawd, Gemini, Voice Agent, Update Check, plus drop-in user modules.',
+      title: 'Game Keeper, resizable OSK & unified add-ons',
+      text: 'In-game menu, one-switch Steam tuning, resizable OSK on desktop/lock/login, and `atom addon` extensibility.',
       status: 'implemented',
       shownIn: 'spotlight',
     },
     {
-      title: 'Finder & safe updates',
-      text: 'Floating glass Finder over windows, plus Atom Manager with automatic rollback on failed startup.',
-      status: 'implemented',
-      shownIn: 'spotlight',
-    },
-    {
-      title: 'Pluggable bar styles, shaders & selectors',
-      text: 'Extend Atom without touching Core: drop custom bar styles into `~/.config/atom-plasma/bar-styles/`, compile custom GLSL materials with `atom material add`, write custom focus selectors (`Fade`, `Glide`, or your own `Motion.qml`), or add standalone modules.',
+      title: 'Fonts, sounds, pointer, motion & video wallpapers',
+      text: 'Everything KDE kept in separate windows lives inside Customize too: drag-to-install fonts, event sounds with preview, live pointer gallery, window buttons and shadows, motion speed, silent video wallpapers (`ffmpeg`), auto-rotating wallpapers, and automatic Day/Night looks with night light.',
       status: 'implemented',
     },
     {
-      title: 'Every screen, any layout & overflow folders',
-      text: 'Monitors are matched by EDID on plug-in, UI scale adapts automatically to DPI and viewing distance, user-created KDE panels stay untouched (`atom bar convert` is opt-in), and pins fold into an overflow folder on narrow screens.',
+      title: 'Movable App Drawer or classic taskbar',
+      text: 'Place the App Drawer on any free screen edge (`atom drawer edge=left`, stacked vertically with previews and media on side edges), or put open windows directly on the taskbar after pinned apps — or in both places.',
       status: 'implemented',
     },
     {
-      title: 'Smart desk clock & opt-in Depth effect',
-      text: 'Reads wallpaper texture, subjects, and glare to choose a calm spot, adds a soft edge-free frost backing only where needed, and optionally places foreground scenery in front of the digits via local Depth Anything V2 Small (~78 MB).',
+      title: 'Selective Undo, Redo & unified CLI',
+      text: 'Every look change has a 10-second Undo toast, `Ctrl+Z` / `Ctrl+Shift+Z`, and a Changes timeline where any single past change can be reversed alone. Lock hand-picked accents across wallpaper changes, or read and change every option cleanly with `atom get` and `atom set`.',
       status: 'implemented',
     },
     {
-      title: 'Multi-GPU, battery-friendly hardware rings',
-      text: 'Auto-detects NVIDIA, AMD, and Intel GPUs, lets sleeping discrete GPUs stay asleep on laptops, and offers one busiest-GPU ring or a ring per GPU.',
+      title: 'Screen reader, font scaling & regional formats',
+      text: 'System font scaling grows the taskbar, panels, launcher, and Atom Settings up to 1.5× automatically; every interactive control announces itself to screen readers (`Atom.Reader`); dates, 12/24-hour clocks, week start, and °C/°F follow your locale.',
       status: 'implemented',
     },
     {
-      title: 'Every KDE settings entry, one window',
-      text: 'Control Center links, widget “Configure…” buttons, launcher search, and window rules all open in one Atom Settings window; theming KCMs route straight to Atom’s Theme page.',
+      title: 'One-line live setup, First Steps & clean uninstall',
+      text: 'The installer transitions your running session into Atom right away, asks once for your city and holidays, greets you with an interactive First Steps card (`atom welcome`), supports Fedora and openSUSE package instructions, and reverts cleanly to stock KDE with `atom uninstall`.',
+      status: 'implemented',
+    },
+    {
+      title: 'Quick Settings, Network/Storage meters & bar buttons',
+      text: 'Add live Network throughput and Disk Storage meters, compact Quick Settings panels, or one-click Bar Buttons (Clipboard, Customize, Settings, Overview, Room, TV Focus, Game Keeper, Voice) with automatic overflow folders on narrow screens and EDID monitor tracking.',
       status: 'implemented',
     },
     {
       title: 'Local Voice Agent & Horizon filament',
-      text: 'CPU-only Parakeet TDT 0.6B v3 speech recognition (25 languages), PipeWire WebRTC echo cancellation, custom wake words, 3D-Speaker voice verification (“Stick to your voice”), follow-ups, quiet abort, Kokoro/Supertonic voices, T3 Code tasks, and a Horizon light even over fullscreen apps.',
+      text: 'CPU-only Parakeet TDT 0.6B v3 speech recognition (25 languages), PipeWire WebRTC echo cancellation, custom wake words, 3D-Speaker voice verification (“Stick to your voice”), follow-ups, safe per-app typing guards, Kokoro/Supertonic voices, T3 Code delegation, and fullscreen Horizon.',
       status: 'implemented',
     },
     {
       title: 'Boot, login, keyboard & generic Room lighting',
-      text: 'Carry each screen’s palette into Limine, Plymouth, Plasma Login Manager, supported ASUS or Razer keyboards, and device-agnostic smart room lights (`room.json`).',
+      text: 'Carry each screen’s palette into Limine, Plymouth, Plasma Login Manager (with optional controller login keyboard via `bin/boot.py login-keyboard`), supported ASUS or Razer keyboards (with one-click Razer setup), and device-agnostic smart room lights (`room.json`).',
       status: 'implemented',
     },
   ],
   releases: [
     {
+      version: '2.0.0-alpha.4',
+      date: '2026-12-27',
+      channel: 'alpha',
+      highlights: [
+        'Customize (`atom customize`) replaces the Theme page and Taskbar Editor: your desktop lifts apart into live 3D layers with native settings for Atom and KDE widgets, Fonts, Sounds, Pointer, Windows, Motion, video and auto-rotating wallpapers, Day/Night looks, Find by typing, and selective per-step Undo (`Ctrl+Z`).',
+        'Desktop widgets (`atom desk`) & clock faces: place multiple clocks (Quiet, Monument, Still, Orbit), Weather, Agenda, Music, System rings, and KDE widgets on the wallpaper with calm-spot placement, optional backing, and Depth behind scenery; vertical left/right taskbars, movable App Drawer, or classic open-windows taskbar.',
+        'Redesigned Control Center (tall Volume and Brightness sliders, in-panel Wi-Fi password join and Bluetooth pairing, timed Do Not Disturb, HDR, VPN, Airplane mode, arrangeable switches), rich notifications (file-copy progress with Pause/Stop, inline Reply), Clipboard pins/images, Atom’s own live `Alt+Tab` cards, and floating OSD.',
+        'Unified add-on ecosystem (`atom addon add` from folder, `.zip`, or GitHub URL; `atom addon new`), six built-in ready looks, wallpaper-tinted icon sets, redesigned Atom Settings start page, Atom’s keys, zero-CLI Weather & Calendar iCal setup, one-switch Game Keeper tuning, controller login/lock-screen unlock, system font scaling, screen reader support, and regional formats.',
+      ],
+    },
+    {
+      version: '2.0.0-alpha.3',
+      date: '2026-12-22',
+      channel: 'alpha',
+      highlights: [
+        'Atom’s own lock screen (`atom lockscreen monument|still|orbit`) inside Plasma’s greeter with Depth behind scenery, safety testing, and custom faces.',
+        '5-place per-screen Materials (`taskbar`, `launcher`, `panels`, `windows`, `keyboard`) with live colour/frost/readability sliders, named Mixes (`atom material mix`), 4× faster frosted Liquid Glass, HDR-accurate glass, true Clear, and live Sanded Glass.',
+        'Three new taskbar styles beside Islands (`Bubbles`, `Full`, `Drawer`), bar Buttons, Quick Settings, Network and Storage meters, bar layout presets, and resizable on-screen keyboard with XWayland/Steam support.',
+        'OpenSSH-signed releases, 30-day rollback restoring settings and desktop layout, automatic KWin glass rebuilds after system updates, one-line live desktop install, multi-distro package instructions, and clean `atom uninstall`.',
+      ],
+    },
+    {
       version: '2.0.0-alpha.2',
       date: '2026-12-19',
       channel: 'alpha',
       highlights: [
-        'Housekeeping release: dead code and legacy screenshot helpers removed after the 2.0 taskbar cutover, and updater CI tests fixed.',
+        'Housekeeping release: unused code and legacy screenshot helpers removed after the 2.0 taskbar cutover, and updater CI tests fixed.',
       ],
     },
     {
@@ -382,12 +482,8 @@ const project: Project = {
       date: '2026-12-19',
       channel: 'alpha',
       highlights: [
-        'Atom’s own taskbar (`com.viviatech.bar`) replaces KDE’s panel + Panel Colorizer (`plasma6-applets-panel-colorizer` can be uninstalled), with a live full-screen Taskbar Editor showroom (`Edit Taskbar…` / `atom bar edit`), plugin bar styles, and `atom bar convert --undo`.',
-        'Per-screen 3-part Materials (`taskbar`, `launcher`, `windows`), custom GLSL shader plugins (`atom material add`, e.g. `Ember`) with live sliders, KWin live Liquid Glass (`pkg/atom-glass`), window material underlays, and calm wallpaper/material cross-fades.',
-        'Redesigned Control Center (grouped Sound with multi-stream app rows, multi-monitor Screens brightness, Room card, TV Focus tile, narrow sub-pages) and every KDE settings door routed into one Atom Settings window.',
-        'Game Keeper integrated with Steam/Proton tuning, controller-driven in-game overlay menu, side panel, and full laptop On-Screen Keyboard (Esc, F1–F12, nav column, arrows, sticky/locked modifiers).',
-        'Smart desk clock with calm placement, soft edge-free frost backing, and opt-in Depth effect; battery-friendly multi-GPU rings; pluggable Fade/Glide focus selectors; and Voice Agent follow-ups, voice verification, quiet abort, and fullscreen Horizon.',
-        'Alpha-only release track for now: Atom evolves daily, so Beta and Stable stay empty until polish (earlier pre-2.0 tags were withdrawn on 2026-12-19).',
+        'Atom’s own taskbar (`com.viviatech.bar`) replaces KDE’s panel + Panel Colorizer (`plasma6-applets-panel-colorizer` can be uninstalled), with plugin bar styles and `atom bar convert --undo`.',
+        'Live KWin Liquid Glass (`pkg/atom-glass`), window material underlays, calm wallpaper/material cross-fades, Game Keeper integration, and Alpha-only release track while 2.0 matures.',
       ],
     },
   ],
@@ -396,27 +492,30 @@ const project: Project = {
       id: 'quick',
       label: 'One-line install',
       intro:
-        'Checks KDE Plasma 6.8 on Wayland, installs missing packages with one prompt, builds Atom’s native modules (`atom-native`, `atom-glass`, `atom-settings`, `atom-pad-im`), and tracks Alpha by default.',
+        'Verifies the OpenSSH release signature before running, checks KDE Plasma 6.8 on Wayland, installs missing packages with one prompt, builds native modules (`atom-native`, `atom-glass`, `atom-settings`, `atom-pad-im`), and switches your live session into Atom right away.',
       steps: [
         { title: 'Run the installer', commands: [`curl -fsSL ${INSTALL_URL} | sh`] },
-        { title: 'Log out and back in', text: 'Plasma loads Atom’s taskbar container, live `atom_glass` KWin effect, and shell on your next login.' },
         {
-          title: 'Finish setup and apply a wallpaper',
-          commands: ['atom setup', 'atom random'],
+          title: 'Confirm weather & holidays',
+          text: 'Press Enter to accept your timezone’s city and country (changeable any time in Atom Settings › Weather & calendar). Your desktop switches to Atom immediately with a First Steps card.',
+        },
+        {
+          title: 'Log out and back in',
+          text: 'Completes the live `atom_glass` KWin effect, window borders, and optional login/boot theming. Run `atom customize` anytime to make the desktop yours, or `atom uninstall` to restore stock KDE.',
         },
       ],
     },
     {
       id: 'manual',
       label: 'Inspect first',
-      intro: 'Clone, preview every change with a dry run, then install. Safe to re-run; root commands are printed for you.',
+      intro: 'Clone, preview every change with a dry run, then install. Safe to re-run and resumes where it left off; root commands are printed for you.',
       steps: [
         { title: 'Clone the repository', commands: [`git clone ${REPO}.git`, 'cd atom-desktop'] },
         { title: 'Preview, then install', commands: ['./rice.py install --dry-run', './rice.py install'] },
-        { title: 'Log out and back in, then finish', commands: ['atom setup', 'atom random', 'atom doctor'] },
+        { title: 'Apply to the running session & verify', commands: ['./rice.py first-run', 'atom doctor'] },
         {
-          title: 'Developer clones & taskbar CLI',
-          text: 'Any branch other than `atom-release` is left untouched by auto-updates. Run `atom bar edit` to open the live Taskbar Editor or `atom update` to see update commands.',
+          title: 'Developer clones & Customize CLI',
+          text: 'Any branch other than `atom-release` is left untouched by auto-updates. Run `atom customize` to open the layered studio, `atom addon` to manage add-ons, or `atom uninstall --dry-run` to preview full removal.',
         },
       ],
     },
@@ -425,57 +524,62 @@ const project: Project = {
     { label: 'Desktop', items: ['KDE Plasma 6.8', 'Wayland session'] },
     {
       label: 'Required packages',
-      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject, evdev)', 'ImageMagick'],
+      items: ['Python 3 (Pillow, numpy, dbus-python, PyGObject)', 'ImageMagick, git & OpenSSH (verifies release signatures)'],
     },
     {
       label: 'Native builds (no root)',
       items: [
-        'CMake, Ninja & C++20/23 compiler',
-        'qt6-declarative & libdbusmenu-lxqt',
+        'CMake, Ninja, extra-cmake-modules & C++20/23 compiler',
+        'qt6-declarative, vulkan-headers, libdbusmenu-lxqt, libpipewire & libplasma',
         'KWin 6 & KF6 kcmutils dev headers (for `atom-glass` & `atom-settings`)',
       ],
     },
     {
       label: 'Optional',
       items: [
-        'Krohnkite (auto-tiling)',
-        'Darkly & Klassy (translucent app chrome and rounded gradient borders)',
-        'Steam & `/dev/uinput` (Game Keeper tuning, in-game menu & controller OSK)',
+        'Krohnkite (auto-tiling), Darkly & Klassy (translucent app chrome & rounded gradient borders)',
+        'ffmpeg (silent video wallpapers)',
+        'Steam & `/dev/uinput` (Game Keeper tuning, in-game menu & controller OSK on desktop/lock/login)',
         'Limine, Plymouth & Plasma Login Manager (boot & login theming)',
-        'python-icalendar (Google Calendar in the clock sheet)',
-        'Claude Code, Gemini CLI or T3 Code (AI usage & local Voice Agent modules)',
+        'python-icalendar & python-recurring-ical-events (Google/Outlook/iCloud/Proton/Nextcloud calendars)',
+        'Claude Code, Gemini CLI or T3 Code (AI usage & local Voice Agent add-ons)',
       ],
     },
   ],
   tested: [
     'Daily-driven on CachyOS (Arch) with KDE Plasma 6.8 on Wayland across a laptop, external desktop monitors, and a living-room TV.',
-    'Verified by 548+ automated Python, QML, and nested-KWin tests plus 20+ simulated multi-monitor rigs.',
+    'Verified by 1,260+ automated tests (1,195+ Python & QML unit tests plus 67 isolated nested-KWin shell suites) and 20+ simulated multi-monitor rigs.',
   ],
   limitations: [
     'Alpha-only for now: Atom Desktop changes daily while 2.0 matures, so Beta and Stable channels stay empty until it is polished.',
-    'Each release targets a specific Plasma range, and the installer checks compatibility before touching files.',
-    'Wayland only (no X11 support).',
-    'Keyboard lighting requires an ASUS laptop (`asusd`) or Razer keyboard.',
-    'Non-Arch distros are untested: the installer prints packages to install manually.',
+    'Wayland only (no X11 support), targeting KDE Plasma 6.8.',
+    'Arch family (Arch, CachyOS, EndeavourOS, Manjaro) installs packages automatically; Fedora and openSUSE Tumbleweed print exact package commands (without Klassy/Darkly/better-blur); Debian and Ubuntu await Plasma 6.8.',
+    'Keyboard lighting requires an ASUS laptop (`asusd`) or supported Razer keyboard.',
   ],
   troubleshooting: [
     {
       q: 'Something looks off after install or update',
-      a: 'Run `atom doctor` (shown beside this list) or open Health inside Atom Manager to check KWin `atom_glass`, bar containers, and dependencies.',
+      a: 'Run `atom doctor` (shown beside this list) or open Health inside Atom Manager to verify KWin `atom_glass`, bar containers, signed releases, and dependencies.',
     },
     {
-      q: 'Upgrading from pre-2.0 or converting a KDE panel',
-      a: 'Pre-2.0 Atom bars migrate automatically to `com.viviatech.bar` and Panel Colorizer (`plasma6-applets-panel-colorizer`) can be uninstalled. Your own KDE panels stay untouched unless you opt in with `atom bar convert` (or revert via `--undo`).',
-      command: 'atom bar convert --undo',
+      q: 'Undo a customization or a broken add-on',
+      a: 'Press `Ctrl+Z` (or run `atom undo`) to reverse any look or widget change, or open Customize › Changes to undo a single step alone. If a third-party add-on misbehaves, Atom disables it automatically — or turn them all off from a terminal.',
+      command: 'atom addon off --all',
+    },
+    {
+      q: 'Return to stock KDE Plasma',
+      a: 'Atom records every external change it makes. Run `atom uninstall --dry-run` to inspect every step, then `atom uninstall` to restore KDE’s panels, shortcuts, theme, and effects (your wallpapers are never touched; add `--purge` to delete saved Atom settings).',
+      command: 'atom uninstall --dry-run',
+    },
+    {
+      q: 'Desktop didn’t return after an update, or I want the previous version back',
+      a: 'Failed startups roll back automatically; within 30 days you can also click “Go back…” in Atom Manager or run `atom update rollback` to restore both code and your previous settings and desktop layout.',
+      command: 'atom update rollback',
     },
     {
       q: 'Atom Manager says my channel is empty',
-      a: 'Atom 2.0 currently ships on Alpha only while evolving daily. Switch your channel to Alpha to receive updates.',
+      a: 'Atom 2.0 currently ships on Alpha only while evolving daily. Switch your channel to Alpha to receive signed updates.',
       command: 'atom update channel alpha',
-    },
-    {
-      q: 'Desktop didn’t return after an update',
-      a: 'The updater detects failed startups and rolls back automatically to the backup branch saved before the update.',
     },
     {
       q: 'Screens overlap or scale incorrectly',
@@ -490,6 +594,7 @@ const project: Project = {
   links: [
     { label: 'Source on GitHub', href: REPO, track: 'outbound_github' },
     { label: 'Full changelog', href: `${REPO}/blob/main/CHANGELOG.md`, track: 'outbound_github' },
+    { label: 'Add-ons guide', href: `${REPO}/blob/main/docs/ADDONS.md`, track: 'outbound_github' },
     { label: 'Release tags', href: `${REPO}/tags`, track: 'outbound_github' },
     { label: 'Architecture notes', href: `${REPO}/blob/main/docs/ARCHITECTURE.md`, track: 'outbound_github' },
     { label: 'License (GPL-3.0)', href: `${REPO}/blob/main/LICENSE`, track: 'outbound_github' },
@@ -502,7 +607,7 @@ const project: Project = {
   ],
   cta: {
     title: 'Install Atom Desktop',
-    text: 'Try the 2.0 alpha on KDE Plasma 6.8 in a minute, or reach out to the ViVia team.',
+    text: 'Try 2.0.0-alpha.4 on KDE Plasma 6.8 in a minute, or reach out to the ViVia team.',
   },
   schema: {
     applicationCategory: 'DesktopEnhancementApplication',

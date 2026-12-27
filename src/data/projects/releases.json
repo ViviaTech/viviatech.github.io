@@ -1,14 +1,42 @@
 {
-  "syncedAt": "2026-12-19T18:06:50.922Z",
+  "syncedAt": "2026-12-27T15:03:26.463Z",
   "projects": {
     "atom": {
       "repo": "ViviaTech/atom-desktop",
-      "version": "2.0.0-alpha.2",
-      "released": "2026-12-19",
+      "version": "2.0.0-alpha.4",
+      "released": "2026-12-27",
       "latestByChannel": {
-        "alpha": "2.0.0-alpha.2"
+        "alpha": "2.0.0-alpha.4"
       },
       "releases": [
+        {
+          "version": "2.0.0-alpha.4",
+          "tag": "v2.0.0-alpha.4",
+          "refSha": "9525916c66e50fdbcfe46487be0d972afcadb92c",
+          "date": "2026-12-27",
+          "channel": "alpha",
+          "summary": "The Customize page: your whole desktop taken apart and set in one place, widgets on the desktop, add-ons, undo for every change, a new Control Center",
+          "highlights": [
+            "One page for how all of it looks and what's on it (atom customize).",
+            "What stands on a layer opens a step further in: the taskbar, one of its islands, a widget on it.",
+            "The desktop's widgets are placed by hand: drag them in the picture.",
+            "KDE's widgets stand on the desktop too (sticky notes, a calculator, a picture frame, other people's): the list under the picture has them beside Atom's."
+          ]
+        },
+        {
+          "version": "2.0.0-alpha.3",
+          "tag": "v2.0.0-alpha.3",
+          "refSha": "3b59905ef306f7de1d3a6f584e3fbbe6ea016081",
+          "date": "2026-12-22",
+          "channel": "alpha",
+          "summary": "Atom's own lock screen, materials per place with mixes, three more taskbar styles, the on-screen keyboard at any size, signed releases",
+          "highlights": [
+            "Each screen now has five places, each with its own material: taskbar, launcher, panels, windows and, new, the on-screen keyboard.",
+            "The options, per screen or on all of them: its colour, how much of it, how frosted Liquid glass is, and whether text is kept readable.",
+            "Mixes: keep a material with its options under a name and wear it on any place, on any screen, in one press.",
+            "Text reads on every material, over any window behind it: Atom works out how little shade that takes."
+          ]
+        },
         {
           "version": "2.0.0-alpha.2",
           "tag": "v2.0.0-alpha.2",
@@ -39,11 +67,11 @@
     "git-visualizer": {
       "repo": "ViviaTech/git-visualizer",
       "version": "0.4.0",
-      "released": "2026-11-27",
+      "released": "2026-12-23",
       "releases": [
         {
           "version": "0.4.0",
-          "date": "2026-11-27",
+          "date": "2026-12-23",
           "channel": "beta",
           "highlights": []
         }
