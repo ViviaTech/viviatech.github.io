@@ -131,6 +131,12 @@ Keep it off the homepage and the `/pt/` showcase (no entry in `src/data/showcase
 
 `/demo/magnificente2/` is a second, more corporate take on the same client draft, kept side by side with the first so the client can compare. Same content, contacts and rules (no demo bar, `noindex`, off the homepage and showcase, self-contained folder you edit in place). It's light-only on purpose: white base with navy colour panels, Geist for text and Geist Mono for labels, and the thermostat in the hero (default 21 °C) sets the accent colour of the whole page. "Por onde começar" uses a dropdown instead of chips. Two gallery slots still say "Fotografia a adicionar" (search `FOTO A ADICIONAR` in its `index.html`): plumbing and drain unblocking; fill them the same way as above.
 
+### The Feng Shui client draft
+
+`/demo/feng/` is a **draft for a real person**: a proposal for Carla Carrelo's site (Feng Shui and Astrologia do Ki consultations, e-books and workshops), in European Portuguese, served here so she can review it. It's one self-contained `index.html` with no build step (fonts and photos are embedded at the end of the file); edit it in place. Prices, dates, products and contacts are in `CONTEUDO` at the top, colours in `:root`.
+
+Anything tagged `[EXEMPLO]` is a placeholder she hasn't confirmed, and the booking, purchase and newsletter forms only simulate the request (nothing leaves the browser). The photos come from her Instagram and need her approval and the originals before a real launch. It's `noindex`; keep it off the homepage and the `/pt/` showcase until she approves it.
+
 ### Atom's captures
 
 The stage shows the same desk on six copyright-free photographs (credits in `src/data/projects/atom-looks.ts`), and the launcher over each. Make them with a **sanitized** run of Atom's own showcase tool, so nothing personal shows: an empty desktop folder, only neutral system apps (no games, game art or launcher history). The script lives outside this repo, in the redesign tools (`atom-showcase-clean.sh`); it copies `tools/nested/showcase.sh` with those changes and never touches the rice repo:
